@@ -43,7 +43,7 @@ public final class HubPlugin extends JavaPlugin {
             tipsTask.cancel();
             tipsTask = null;
         }
-        if (settings.tips() && !settings.tipMessages().isEmpty()) {
+        if (settings.tips() && (!settings.tipMessages().isEmpty() || !settings.tipBeforeLogin().isEmpty())) {
             tipsTask = new TipsTask(this).start();
         }
     }

@@ -29,8 +29,11 @@ tips:
   interval-seconds: 40
   # 每条显示多少秒
   stay-seconds: 5
+  # 登录后轮播
   messages:
     - "&e小贴士：&f按 &aShift+F &f打开菜单"
+  # 装了 AuthMe 时：还没登录的人一直显示这些（每隔 interval-seconds 换一条），登录后自动换成上面的
+  before-login-messages: []
 
 # 聊天格式。{message} 是玩家说的话（玩家输入的内容不会被当成颜色码）
 chat:

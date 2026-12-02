@@ -24,21 +24,22 @@ final class TipsTask extends BukkitRunnable {
     @Override
     public void run() {
         HubSettings s = plugin.settings();
-        List<String> msgs = s.tipMessages();
-        if (msgs.isEmpty()) {
-            return;
-        }
         int pos = second % s.tipInterval();
         second++;
         if (pos == 0) {
-            index = (index + 1) % msgs.size();
+            index++;
         }
-        if (index < 0 || pos >= s.tipStay()) {
+        if (index < 0) {
             return;
         }
-        String msg = msgs.get(index % msgs.size());
+        boolean showTips = pos < s.tipStay();
         for (Player p : plugin.getServer().getOnlinePlayers()) {
-            p.sendActionBar(Text.of(p, msg));
+            // 没登录（AuthMe）的人一直显示 before-login-messages；登录后按间隔轮播 messages
+            boolean logged = AuthHook.loggedIn(p);
+            List<String> msgs = logged ? s.tipMessages() : s.tipBeforeLogin();
+            if (!msgs.isEmpty() && (showTips || !logged)) {
+                p.sendActionBar(Text.of(p, msgs.get(index % msgs.size())));
+            }
         }
     }
 }

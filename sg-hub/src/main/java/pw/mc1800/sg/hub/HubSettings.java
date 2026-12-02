@@ -15,7 +15,7 @@ record HubSettings(
         boolean shiftF, String shiftFCommand,
         String joinTitle, String joinSubtitle, int fadeIn, int stay, int fadeOut, int titleDelay,
         String joinMessage, String quitMessage,
-        boolean tips, int tipInterval, int tipStay, List<String> tipMessages,
+        boolean tips, int tipInterval, int tipStay, List<String> tipMessages, List<String> tipBeforeLogin,
         boolean chat, String chatFormat,
         Lobby lobby) {
 
@@ -77,6 +77,7 @@ record HubSettings(
                 c.getString("join.join-message", "default"), c.getString("join.quit-message", "default"),
                 c.getBoolean("tips.enabled", false), Math.max(5, c.getInt("tips.interval-seconds", 40)),
                 Math.max(1, c.getInt("tips.stay-seconds", 5)), List.copyOf(c.getStringList("tips.messages")),
+                List.copyOf(c.getStringList("tips.before-login-messages")),
                 c.getBoolean("chat.enabled", false), c.getString("chat.format", "&f%player_name%&7: &f{message}"),
                 lobby);
     }
