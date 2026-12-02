@@ -22,6 +22,7 @@ public final class HubPlugin extends JavaPlugin {
         pm.registerEvents(new CommonListener(this), this);
         pm.registerEvents(lobby, this);
         startTips();
+        applyLobbyWorlds();
         portals = new Portals(this);
         portals.load(getConfig());
         pm.registerEvents(portals, this);
@@ -60,6 +61,16 @@ public final class HubPlugin extends JavaPlugin {
         }
     }
 
+    /** 大厅模式：所有世界设为和平（server.properties 的 difficulty 对已有世界不一定生效）。 */
+    private void applyLobbyWorlds() {
+        if (!settings.lobby().enabled() || !getConfig().getBoolean("lobby.peaceful", true)) {
+            return;
+        }
+        for (org.bukkit.World w : getServer().getWorlds()) {
+            w.setDifficulty(org.bukkit.Difficulty.PEACEFUL);
+        }
+    }
+
     Portals portals() {
         return portals;
     }
@@ -74,6 +85,7 @@ public final class HubPlugin extends JavaPlugin {
             reloadConfig();
             settings = HubSettings.load(getConfig(), getLogger());
             startTips();
+            applyLobbyWorlds();
             portals.load(getConfig());
             sender.sendMessage(Text.color("&a[SG-Hub] 配置已重载。大厅道具在玩家下次进服时更新。"));
             return true;
