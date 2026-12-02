@@ -21,17 +21,17 @@ rank:
   allow-demote: false
   # 累计经验门槛；prefix 是 MiniMessage 格式
   levels:
-    - { id: 1,  name: 列兵,   exp: 0,     prefix: "<gray>[列兵]" }
-    - { id: 2,  name: 上等兵, exp: 50,    prefix: "<gray>[上等兵]" }
-    - { id: 3,  name: 下士,   exp: 150,   prefix: "<white>[下士]" }
-    - { id: 4,  name: 中士,   exp: 300,   prefix: "<white>[中士]" }
-    - { id: 5,  name: 上士,   exp: 600,   prefix: "<white>[上士]" }
-    - { id: 6,  name: 少尉,   exp: 1000,  prefix: "<green>[少尉]" }
-    - { id: 7,  name: 中尉,   exp: 1600,  prefix: "<green>[中尉]" }
-    - { id: 8,  name: 上尉,   exp: 2500,  prefix: "<green>[上尉]" }
-    - { id: 9,  name: 少校,   exp: 4000,  prefix: "<aqua>[少校]" }
-    - { id: 10, name: 中校,   exp: 6000,  prefix: "<aqua>[中校]" }
-    - { id: 11, name: 上校,   exp: 9000,  prefix: "<aqua>[上校]" }
+    - { id: 1,  name: 列兵,   exp: 0,     prefix: "<green>[列兵]" }
+    - { id: 2,  name: 上等兵, exp: 50,    prefix: "<green>[上等兵]" }
+    - { id: 3,  name: 下士,   exp: 150,   prefix: "<yellow>[下士]" }
+    - { id: 4,  name: 中士,   exp: 300,   prefix: "<yellow>[中士]" }
+    - { id: 5,  name: 上士,   exp: 600,   prefix: "<yellow>[上士]" }
+    - { id: 6,  name: 少尉,   exp: 1000,  prefix: "<aqua>[少尉]" }
+    - { id: 7,  name: 中尉,   exp: 1600,  prefix: "<aqua>[中尉]" }
+    - { id: 8,  name: 上尉,   exp: 2500,  prefix: "<aqua>[上尉]" }
+    - { id: 9,  name: 少校,   exp: 4000,  prefix: "<blue>[少校]" }
+    - { id: 10, name: 中校,   exp: 6000,  prefix: "<blue>[中校]" }
+    - { id: 11, name: 上校,   exp: 9000,  prefix: "<blue>[上校]" }
     - { id: 12, name: 大校,   exp: 13000, prefix: "<light_purple>[大校]" }
     - { id: 13, name: 少将,   exp: 18000, prefix: "<gold>[少将]" }
     - { id: 14, name: 中将,   exp: 25000, prefix: "<gold>[中将]" }

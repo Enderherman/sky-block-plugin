@@ -12,6 +12,7 @@ import java.util.List;
 /**
  * %sgguild_name% %sgguild_tag% %sgguild_role% %sgguild_level% %sgguild_funds% %sgguild_members%
  * %sgguild_chat_tag%：有公会时为 "[标签] "，没有公会时为空（聊天格式用）
+ * %sgguild_chat_name%：有公会时为金色 "[公会名] "，没有公会时为空（聊天格式最前面用）
  * 排行榜（按累计资金，第 N 名，N=1~10）：%sgguild_top_name_N% %sgguild_top_funds_N% %sgguild_top_members_N%
  */
 final class GuildExpansion extends PlaceholderExpansion {
@@ -55,7 +56,7 @@ final class GuildExpansion extends PlaceholderExpansion {
         if (g == null) {
             return switch (params) {
                 case "name", "tag", "role" -> plugin.messages().raw("placeholder.none");
-                case "chat_tag" -> "";
+                case "chat_tag", "chat_name" -> "";
                 case "level", "funds", "members" -> "0";
                 default -> null;
             };
@@ -64,6 +65,7 @@ final class GuildExpansion extends PlaceholderExpansion {
             case "name" -> g.name();
             case "tag" -> g.displayTag();
             case "chat_tag" -> "&7[&b" + g.displayTag() + "&7] ";
+            case "chat_name" -> "&6[&e" + g.name() + "&6] ";
             case "role" -> plugin.service().roleName(m.role());
             case "level" -> String.valueOf(g.level());
             case "funds" -> String.format("%.0f", g.funds());
