@@ -47,7 +47,11 @@ final class RankExpansion extends PlaceholderExpansion {
         }
         RankData d = plugin.service().cached(player.getUniqueId());
         if (d == null) {
-            return "";
+            // 进服时数据还在异步加载；数字类返回 0，避免 TAB 排序报警
+            return switch (params) {
+                case "level", "exp", "kills", "deaths" -> "0";
+                default -> "";
+            };
         }
         RankRules rules = plugin.settings().rules();
         RankLevel lv = rules.levelFor(d.exp());
