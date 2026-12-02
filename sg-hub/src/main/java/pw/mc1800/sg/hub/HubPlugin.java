@@ -11,6 +11,7 @@ public final class HubPlugin extends JavaPlugin {
     private volatile HubSettings settings;
     private LobbyListener lobby;
     private BukkitTask tipsTask;
+    private Portals portals;
 
     @Override
     public void onEnable() {
@@ -21,16 +22,27 @@ public final class HubPlugin extends JavaPlugin {
         pm.registerEvents(new CommonListener(this), this);
         pm.registerEvents(lobby, this);
         startTips();
+        portals = new Portals(this);
+        portals.load(getConfig());
+        pm.registerEvents(portals, this);
+        getServer().getMessenger().registerOutgoingPluginChannel(this, Portals.CHANNEL);
+        getServer().getMessenger().registerIncomingPluginChannel(this, Portals.CHANNEL, portals);
+        if (Text.papi()) {
+            new HubExpansion(this).register();
+        }
         HubSettings s = settings;
         getLogger().info("已启用：Shift+F 菜单 " + onOff(s.shiftF()) + "，小贴士 " + onOff(s.tips())
                 + "，聊天格式 " + onOff(s.chat()) + "，大厅模式 " + onOff(s.lobby().enabled())
-                + "，PlaceholderAPI " + (Text.papi() ? "已找到" : "未安装"));
+                + "，" + portals.summary() + "，PlaceholderAPI " + (Text.papi() ? "已找到" : "未安装"));
     }
 
     @Override
     public void onDisable() {
         if (tipsTask != null) {
             tipsTask.cancel();
+        }
+        if (portals != null) {
+            portals.stop();
         }
     }
 
@@ -48,6 +60,10 @@ public final class HubPlugin extends JavaPlugin {
         }
     }
 
+    Portals portals() {
+        return portals;
+    }
+
     HubSettings settings() {
         return settings;
     }
@@ -58,6 +74,7 @@ public final class HubPlugin extends JavaPlugin {
             reloadConfig();
             settings = HubSettings.load(getConfig(), getLogger());
             startTips();
+            portals.load(getConfig());
             sender.sendMessage(Text.color("&a[SG-Hub] 配置已重载。大厅道具在玩家下次进服时更新。"));
             return true;
         }

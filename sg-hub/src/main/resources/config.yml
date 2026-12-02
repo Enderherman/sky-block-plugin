@@ -40,6 +40,26 @@ chat:
   enabled: false
   format: "%luckperms_prefix%&f%player_name%&7: &f{message}"
 
+# 传送门选区：走进门（一块方块范围）就传送到对应区服。一般只在大厅开
+portals:
+  enabled: false
+  # 同一个人两次触发至少间隔几秒（目标服没开时不会一直刷屏）
+  cooldown-seconds: 3
+  # 装了 AuthMe 时，没登录的人走进门的提示
+  need-login-message: "&c请先登录：&a/l 密码"
+  list:
+    sky1:
+      server: sky1          # Velocity 里的服名
+      world: lobby          # 门所在的世界
+      from: "11 65 7"       # 门的一个角（x y z）
+      to: "11 66 7"         # 门的另一个角；1×2 的门就是上下两格
+      message: "&a正在传送到空岛一区……"
+
+# 跨服在线人数：定时向代理查询，变量 %sghub_online_<服名>%（例：%sghub_online_sky1%）
+online-count:
+  servers: []
+  interval-seconds: 5
+
 # 大厅模式：只在大厅开
 lobby:
   enabled: false
