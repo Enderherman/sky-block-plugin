@@ -1,0 +1,23 @@
+name: SG-Sign
+version: '${version}'
+main: pw.mc1800.sg.sign.SignPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 个人每日签到（连续签到奖励递增，封顶 30 天；上线聊天提醒带可点击签到按钮）
+authors: [shengguang]
+softdepend: [Vault, PlaceholderAPI]
+commands:
+  qd:
+    description: 每日签到
+    usage: /qd（签到）、/qd gui（签到日历）、/qd info（查看）
+    aliases: [qiandao, 签到]
+    permission: sg.sign.use
+permissions:
+  sg.sign.use:
+    description: 使用签到
+    default: true
+  sg.sign.bypass-ip:
+    description: 不受“每个 IP 每天最多几个账号签到”限制
+    default: false
+  sg.sign.admin:
+    description: 签到管理（/qd reload、/qd admin）
+    default: op

@@ -1,0 +1,76 @@
+# SG-Sign 个人每日签到
+# 改完输入 /qd reload 生效（不用重启）。玩家数据在同目录 data.yml，不要在开服时手改。
+
+# 按哪个时区算“一天”（0 点换日）
+timezone: Asia/Shanghai
+
+# 连续签到奖励封顶天数：连续超过这个天数后，每天都按这一天的奖励发
+max-streak: 30
+
+# ──────────────────────────────────────────────
+# 每天的奖励（数值来自金融架构文档 9.1 节建议，【用户未审，暂定】）
+# 公式：第 d 天（d = 连续天数，最多 max-streak）
+#   d < from 时不给；否则 数量 = base + ((d - from) / every 取整) * step，再不超过 max（max: 0 表示不限）
+# 例：铁锭 from 0 base 4 every 5 step 2 → 4 + 2×⌊d/5⌋：第 1~4 天 4 个，第 5~9 天 6 个……第 30 天 16 个
+# ──────────────────────────────────────────────
+rewards:
+  # 金币（OpenEco，通过 Vault 发）：30 + 4×(d−1)，第 1 天 30 → 第 30 天 146
+  money: {from: 1, base: 30, every: 1, step: 4, max: 0}
+  # 经验点数（不是等级）：20 + 5×(d−1)，第 30 天 165
+  exp: {from: 1, base: 20, every: 1, step: 5, max: 0}
+  items:
+    - {material: IRON_INGOT, from: 0, base: 4, every: 5, step: 2, max: 0}   # 4 + 2×⌊d/5⌋，第 30 天 16
+    - {material: GOLD_INGOT, from: 7, base: 2, every: 7, step: 1, max: 5}   # 第 7 天起 2 + ⌊(d−7)/7⌋，最多 5
+
+# 连续签到正好到这几天时的额外奖励（每轮连续只发一次；断签后重新计算）
+milestones:
+  7:  {items: {DIAMOND: 1}, broadcast: false}
+  14: {items: {DIAMOND: 1}, broadcast: false}
+  21: {items: {DIAMOND: 2}, broadcast: false}
+  28: {items: {DIAMOND: 2}, broadcast: false}
+  30: {items: {DIAMOND: 3}, broadcast: true}
+
+# 连续超过 max-streak 天以后，每再满 every 天发一次（第 37、44、51……天）
+after-max:
+  every: 7
+  items: {DIAMOND: 2}
+  broadcast: false
+
+# 防刷：同一个 IP 每天最多几个账号能领签到奖励（0 = 不限）。有 sg.sign.bypass-ip 权限的不受限
+ip-limit-per-day: 2
+
+# 上线提醒：当天还没签到的玩家进服后在聊天栏提示，带可点击的［签到］按钮
+reminder:
+  enabled: true
+  delay-seconds: 3
+  # 0 点换日时，给在线且没签到的玩家也提醒一次
+  at-midnight: true
+
+# 签到日历界面（/qd gui，菜单里的签到入口用这个）
+gui:
+  title: "&8每日签到 · 已连续 &a{streak} &8天"
+
+messages:
+  prefix: "&6[签到] "
+  signed: "&a签到成功！&7连续签到 &e{streak} &7天，获得："
+  already: "&7你今天已经签到过了，已连续 &e{streak} &7天。明天再来吧！"
+  broken: "&7你断签了，连续天数从 1 重新开始。"
+  milestone: "&d★ 连续签到 {day} 天额外奖励："
+  broadcast: "&6[签到] &f{player} &e已连续签到 &a{day} &e天，获得额外奖励！"
+  inventory-full: "&c背包满了，放不下的物品掉在你脚下。"
+  ip-limit: "&c同一个 IP 今天已经有 {limit} 个账号签到过了。"
+  no-economy: "&c金币发放失败（没找到经济插件），请联系管理员。"
+  reminder:
+    - "&8&m                                                  "
+    - "&e&l每日签到 &7今天还没签到哦！已连续 &a{streak} &7天"
+    - "&7今天签到可得：{rewards}"
+    - "{buttons}"
+    - "&8按 T 打开聊天栏，点上面的按钮即可"
+    - "&8&m                                                  "
+  button-sign: "&a&l［点击签到］"
+  button-sign-hover: "&7点击签到（也可以输入 &f/qd&7）"
+  button-gui: "&b［签到日历］"
+  button-gui-hover: "&7查看 30 天的签到奖励"
+  info: "&7已连续签到 &e{streak} &7天，最长 &e{best} &7天，累计 &e{total} &7天。今天：{today}"
+  today-yes: "&a已签到"
+  today-no: "&c未签到"
