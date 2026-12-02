@@ -1,0 +1,69 @@
+# SG-Rank 军衔配置。改完用 /rank admin reload 生效（数据库段要重启）。
+
+# 军衔全服共用，连 sg_global 库
+database:
+  host: 127.0.0.1
+  port: 3306
+  name: sg_global
+  user: shengguang
+  password: CHANGE_ME
+  pool-size: 6
+
+# 本区标识，写进击杀日志
+server-id: sky1
+
+rank:
+  # 只有这些世界里的击杀算军衔
+  worlds: [pvp]
+  exp-per-kill: 10
+  exp-lost-on-death: 3
+  # false = 被杀扣经验也不会掉到当前军衔门槛以下
+  allow-demote: false
+  # 累计经验门槛；prefix 是 MiniMessage 格式
+  levels:
+    - { id: 1,  name: 列兵,   exp: 0,     prefix: "<gray>[列兵]" }
+    - { id: 2,  name: 上等兵, exp: 50,    prefix: "<gray>[上等兵]" }
+    - { id: 3,  name: 下士,   exp: 150,   prefix: "<white>[下士]" }
+    - { id: 4,  name: 中士,   exp: 300,   prefix: "<white>[中士]" }
+    - { id: 5,  name: 上士,   exp: 600,   prefix: "<white>[上士]" }
+    - { id: 6,  name: 少尉,   exp: 1000,  prefix: "<green>[少尉]" }
+    - { id: 7,  name: 中尉,   exp: 1600,  prefix: "<green>[中尉]" }
+    - { id: 8,  name: 上尉,   exp: 2500,  prefix: "<green>[上尉]" }
+    - { id: 9,  name: 少校,   exp: 4000,  prefix: "<aqua>[少校]" }
+    - { id: 10, name: 中校,   exp: 6000,  prefix: "<aqua>[中校]" }
+    - { id: 11, name: 上校,   exp: 9000,  prefix: "<aqua>[上校]" }
+    - { id: 12, name: 大校,   exp: 13000, prefix: "<light_purple>[大校]" }
+    - { id: 13, name: 少将,   exp: 18000, prefix: "<gold>[少将]" }
+    - { id: 14, name: 中将,   exp: 25000, prefix: "<gold>[中将]" }
+    - { id: 15, name: 上将,   exp: 35000, prefix: "<red>[上将]" }
+    - { id: 16, name: 元帅,   exp: 50000, prefix: "<dark_red><bold>[元帅]" }
+  # 晋升时由控制台执行（每升一级执行一遍）。可用 {player} {rank} {rank_id}。留空 = 不执行
+  on-promote-commands: []
+  #  - "lp user {player} permission set sg.rank.{rank_id}"
+
+# 防刷
+anti-farm:
+  # 同一对玩家：A 杀 B 后，这段时间内再杀 B 不给经验
+  pair-cooldown: 10m
+  # 同 IP 互杀不给经验
+  block-same-ip: true
+  # 每人每天从击杀获得的经验上限（0 = 不限）
+  daily-cap: 300
+  # 被杀者军衔比击杀者低这么多级及以上，经验减半（0 = 关闭）
+  level-gap-halve: 5
+  # 被杀者在本服累计在线不足这么多分钟，不给经验（0 = 关闭）
+  newbie-protect-minutes: 30
+
+luckperms:
+  # 军衔前缀写到 LuckPerms 的哪个权重（别和 VIP 前缀撞）
+  prefix-weight: 100
+  # legacy = 转成 &a 这种格式写进 LuckPerms（TAB/聊天插件通用）；minimessage = 原样写
+  prefix-format: legacy
+
+broadcast:
+  # true = 晋升通过代理广播到所有区（Velocity 要开 bungee-plugin-message-channel）
+  cross-server: true
+
+top:
+  cache: 5m
+  page-size: 10

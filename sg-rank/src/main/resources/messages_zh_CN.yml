@@ -1,0 +1,36 @@
+# SG-Rank 提示文字（MiniMessage 格式）。<prefix> 引用下面的 prefix。
+prefix: "<gold>[军衔]</gold> "
+player-only: "<prefix><red>只有玩家能用这个指令"
+player-not-found: "<prefix><red>找不到玩家 <player>"
+db-busy: "<prefix><red>数据繁忙，请稍后再试"
+
+kill:
+  gain: "<prefix><green>击杀 <white><victim></white>，军衔经验 +<exp>（共 <total>）"
+  lost: "<prefix><gray>被 <killer> 击杀，军衔经验 -<exp>"
+  blocked:
+    cooldown: "<prefix><gray>短时间内重复击杀 <victim>，不加经验"
+    same_ip: "<prefix><gray>与 <victim> 同一 IP，不加经验"
+    daily_cap: "<prefix><gray>今天的击杀经验已达上限"
+    newbie: "<prefix><gray><victim> 是新玩家，不加经验"
+
+info:
+  self-header: "<gold>===== 我的军衔 ====="
+  other-header: "<gold>===== <player> 的军衔 ====="
+  rank: "<gray>军衔：<rank_prefix> <gray>（第 <level> 级）"
+  exp: "<gray>经验：<white><exp>"
+  next: "<gray>距离 <white><next></white> 还差 <yellow><need></yellow> 经验"
+  max: "<gold>已是最高军衔"
+  kd: "<gray>击杀 <white><kills></white>  死亡 <white><deaths>"
+
+top:
+  header: "<gold>===== 军衔排行 第 <page> 页 ====="
+  line: "<yellow><pos>. <rank_prefix> <white><player> <gray>- <exp> 经验"
+  empty: "<gray>没有数据"
+
+promote:
+  broadcast: "<gold>[军衔]</gold> <yellow>恭喜 <white><player></white> 晋升为 <rank_prefix><yellow>！"
+
+admin:
+  done: "<prefix><green>已把 <player> 的军衔经验改为 <exp>（<rank>）"
+  reloaded: "<prefix><green>配置已重载"
+  reload-failed: "<prefix><red>重载失败：<error>"

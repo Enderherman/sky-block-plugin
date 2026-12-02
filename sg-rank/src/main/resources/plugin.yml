@@ -1,0 +1,16 @@
+name: SG-Rank
+version: '${version}'
+main: pw.mc1800.sg.rank.RankPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 军衔（PVP 击杀攒经验，全服共用）
+authors: [shengguang]
+softdepend: [LuckPerms, PlaceholderAPI]
+libraries:
+  - com.mysql:mysql-connector-j:${mysqlDriverVersion}
+permissions:
+  sg.rank.use:
+    description: 查看军衔、排行
+    default: true
+  sg.rank.admin:
+    description: 管理军衔经验、重载
+    default: op
