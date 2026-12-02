@@ -1,0 +1,99 @@
+# 系统商店（设计/金融经济架构-v2.md 第 6 节，含用户 2026-12-02 改价）。改完 /sgshop reload。
+# type: item（默认，给 amount 个 material）| spawner（刷怪笼，entity 写生物）| haste（限时急迫 II）| xpboost（经验加成）
+# price：每份价格；open-day：开服第几天开放（要在 config.yml 填 shop.open-date）；bulk：能否 Shift 一次买 8 份
+# 原则：只卖空岛拿不到/很难拿到但发育必需的东西；铁、金、钻石等可回收矿物不卖
+categories:
+  farm:
+    name: '&a起步农业'
+    icon: WHEAT_SEEDS
+    items:
+      - {id: wheat_seeds, material: WHEAT_SEEDS, amount: 16, price: 20, name: '&f小麦种子'}
+      - {id: beetroot_seeds, material: BEETROOT_SEEDS, amount: 16, price: 30, name: '&f甜菜种子'}
+      - {id: carrot, material: CARROT, amount: 1, price: 30, name: '&f胡萝卜'}
+      - {id: potato, material: POTATO, amount: 1, price: 30, name: '&f马铃薯'}
+      - {id: pumpkin_seeds, material: PUMPKIN_SEEDS, amount: 5, price: 100, name: '&f南瓜种子'}
+      - {id: melon_seeds, material: MELON_SEEDS, amount: 5, price: 100, name: '&f西瓜种子'}
+      - {id: sugar_cane, material: SUGAR_CANE, amount: 1, price: 50, name: '&f甘蔗'}
+      - {id: cactus, material: CACTUS, amount: 1, price: 50, name: '&f仙人掌'}
+      - {id: bamboo, material: BAMBOO, amount: 1, price: 50, name: '&f竹子'}
+      - {id: kelp, material: KELP, amount: 1, price: 50, name: '&f海带'}
+      - {id: cocoa, material: COCOA_BEANS, amount: 1, price: 50, name: '&f可可豆'}
+      - {id: sweet_berries, material: SWEET_BERRIES, amount: 1, price: 50, name: '&f甜浆果'}
+      - {id: oak_sapling, material: OAK_SAPLING, amount: 1, price: 50, name: '&f橡树树苗'}
+      - {id: spruce_sapling, material: SPRUCE_SAPLING, amount: 1, price: 50, name: '&f云杉树苗'}
+      - {id: birch_sapling, material: BIRCH_SAPLING, amount: 1, price: 50, name: '&f白桦树苗'}
+      - {id: jungle_sapling, material: JUNGLE_SAPLING, amount: 1, price: 50, name: '&f丛林树苗'}
+      - {id: acacia_sapling, material: ACACIA_SAPLING, amount: 1, price: 50, name: '&f金合欢树苗'}
+      - {id: dark_oak_sapling, material: DARK_OAK_SAPLING, amount: 1, price: 50, name: '&f深色橡树树苗'}
+      - {id: cherry_sapling, material: CHERRY_SAPLING, amount: 1, price: 50, name: '&f樱花树苗'}
+      - {id: mangrove_propagule, material: MANGROVE_PROPAGULE, amount: 1, price: 50, name: '&f红树胎生苗'}
+      - {id: red_mushroom, material: RED_MUSHROOM, amount: 1, price: 30, name: '&f红色蘑菇'}
+      - {id: brown_mushroom, material: BROWN_MUSHROOM, amount: 1, price: 30, name: '&f棕色蘑菇'}
+      - {id: glow_berries, material: GLOW_BERRIES, amount: 1, price: 100, name: '&f发光浆果'}
+      - {id: nether_wart, material: NETHER_WART, amount: 1, price: 200, name: '&f地狱疣'}
+      - {id: chorus_flower, material: CHORUS_FLOWER, amount: 1, price: 500, name: '&f紫颂花'}
+  blocks:
+    name: '&6基础方块'
+    icon: GRASS_BLOCK
+    items:
+      - {id: dirt, material: DIRT, amount: 1, price: 1, name: '&f泥土'}
+      - {id: grass_block, material: GRASS_BLOCK, amount: 1, price: 2, name: '&f草方块'}
+      - {id: sand, material: SAND, amount: 1, price: 2, name: '&f沙子'}
+      - {id: red_sand, material: RED_SAND, amount: 1, price: 2, name: '&f红沙'}
+      - {id: gravel, material: GRAVEL, amount: 1, price: 2, name: '&f砂砾'}
+      - {id: clay, material: CLAY, amount: 1, price: 8, name: '&f黏土块'}
+      - {id: ice, material: ICE, amount: 1, price: 10, name: '&f冰'}
+      - {id: packed_ice, material: PACKED_ICE, amount: 1, price: 30, name: '&f浮冰'}
+      - {id: soul_sand, material: SOUL_SAND, amount: 1, price: 20, name: '&f灵魂沙'}
+      - {id: netherrack, material: NETHERRACK, amount: 64, price: 30, name: '&f下界岩'}
+      - {id: crimson_nylium, material: CRIMSON_NYLIUM, amount: 1, price: 50, name: '&f绯红菌岩'}
+      - {id: warped_nylium, material: WARPED_NYLIUM, amount: 1, price: 50, name: '&f诡异菌岩'}
+      - {id: mycelium, material: MYCELIUM, amount: 1, price: 100, name: '&f菌丝'}
+      - {id: podzol, material: PODZOL, amount: 1, price: 50, name: '&f灰化土'}
+      - {id: moss_block, material: MOSS_BLOCK, amount: 1, price: 30, name: '&f苔藓块'}
+      - {id: end_stone, material: END_STONE, amount: 64, price: 40, name: '&f末地石'}
+  tools:
+    name: '&b功能物品'
+    icon: LAVA_BUCKET
+    items:
+      - {id: lava_bucket, material: LAVA_BUCKET, amount: 1, price: 300, name: '&f熔岩桶', bulk: false}
+      - {id: obsidian, material: OBSIDIAN, amount: 1, price: 30, name: '&f黑曜石'}
+      - {id: ender_eye, material: ENDER_EYE, amount: 1, price: 200, name: '&f末影之眼'}
+      - {id: end_portal_frame, material: END_PORTAL_FRAME, amount: 1, price: 5000, name: '&f末地传送门框架', bulk: false}
+      - {id: name_tag, material: NAME_TAG, amount: 1, price: 300, name: '&f命名牌'}
+      - {id: saddle, material: SADDLE, amount: 1, price: 500, name: '&f鞍', bulk: false}
+      - {id: sponge, material: SPONGE, amount: 1, price: 500, name: '&f海绵'}
+  eggs:
+    name: '&e刷怪蛋'
+    icon: COW_SPAWN_EGG
+    items:
+      - {id: cow_egg, material: COW_SPAWN_EGG, amount: 1, price: 400, name: '&f牛', bulk: false}
+      - {id: pig_egg, material: PIG_SPAWN_EGG, amount: 1, price: 400, name: '&f猪', bulk: false}
+      - {id: sheep_egg, material: SHEEP_SPAWN_EGG, amount: 1, price: 400, name: '&f羊', bulk: false}
+      - {id: chicken_egg, material: CHICKEN_SPAWN_EGG, amount: 1, price: 400, name: '&f鸡', bulk: false}
+      - {id: rabbit_egg, material: RABBIT_SPAWN_EGG, amount: 1, price: 250, name: '&f兔子', bulk: false}
+      - {id: wolf_egg, material: WOLF_SPAWN_EGG, amount: 1, price: 500, name: '&f狼', bulk: false}
+      - {id: cat_egg, material: CAT_SPAWN_EGG, amount: 1, price: 500, name: '&f猫', bulk: false}
+      - {id: bee_egg, material: BEE_SPAWN_EGG, amount: 1, price: 750, name: '&f蜜蜂', bulk: false}
+      - {id: bee_nest, material: BEE_NEST, amount: 1, price: 1500, name: '&f蜂巢（空，自己放蜜蜂）', bulk: false}
+      - {id: horse_egg, material: HORSE_SPAWN_EGG, amount: 1, price: 1000, name: '&f马', bulk: false}
+      - {id: turtle_egg, material: TURTLE_SPAWN_EGG, amount: 1, price: 1000, name: '&f海龟', bulk: false}
+      - {id: villager_egg, material: VILLAGER_SPAWN_EGG, amount: 1, price: 3000, name: '&f村民', bulk: false}
+  spawners:
+    name: '&c刷怪笼'
+    icon: SPAWNER
+    items:
+      - {id: spawner_zombie, type: spawner, entity: ZOMBIE, price: 30000, open-day: 30, name: '&e僵尸刷怪笼', lore: ['&7每岛最多 10 个刷怪笼']}
+      - {id: spawner_skeleton, type: spawner, entity: SKELETON, price: 30000, open-day: 30, name: '&e骷髅刷怪笼', lore: ['&7每岛最多 10 个刷怪笼']}
+      - {id: spawner_spider, type: spawner, entity: SPIDER, price: 30000, open-day: 30, name: '&e蜘蛛刷怪笼', lore: ['&7每岛最多 10 个刷怪笼']}
+      - {id: spawner_cave_spider, type: spawner, entity: CAVE_SPIDER, price: 30000, open-day: 30, name: '&e洞穴蜘蛛刷怪笼', lore: ['&7每岛最多 10 个刷怪笼']}
+      - {id: spawner_creeper, type: spawner, entity: CREEPER, price: 40000, open-day: 30, name: '&e苦力怕刷怪笼', lore: ['&7每岛最多 10 个刷怪笼']}
+      - {id: spawner_blaze, type: spawner, entity: BLAZE, price: 50000, open-day: 30, name: '&e烈焰人刷怪笼', lore: ['&7每岛最多 10 个刷怪笼']}
+      - {id: spawner_magma, type: spawner, entity: MAGMA_CUBE, price: 50000, open-day: 30, name: '&e岩浆怪刷怪笼', lore: ['&7每岛最多 10 个刷怪笼']}
+      - {id: spawner_witch, type: spawner, entity: WITCH, price: 60000, open-day: 30, name: '&e女巫刷怪笼', lore: ['&7每岛最多 10 个刷怪笼']}
+  perks:
+    name: '&d限时增益'
+    icon: GOLDEN_PICKAXE
+    items:
+      - {id: haste, type: haste, minutes: 30, max-minutes: 180, price: 300, name: '&e急迫 II（30 分钟）', lore: ['&7挖得更快']}
+      - {id: xpboost, type: xpboost, minutes: 60, max-minutes: 300, price: 500, name: '&e经验加成 1.5 倍（1 小时）', lore: ['&7下线也照样计时']}

@@ -1,0 +1,48 @@
+name: SG-Shop
+version: '${version}'
+main: pw.mc1800.sg.shop.ShopPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 系统回收（递减价 + 全服动态价）、系统商店、岛上飞行与限时增益、新号门槛
+authors: [shengguang]
+softdepend: [Vault, VaultUnlocked, BentoBox]
+libraries:
+  - com.mysql:mysql-connector-j:${mysqlDriverVersion}
+commands:
+  huishou:
+    description: 系统回收（放进回收箱、关掉就卖）
+    usage: /huishou（打开回收箱）、/huishou list（回收价目表）
+    aliases: [hs, 回收]
+    permission: sg.shop.use
+  shangdian:
+    description: 系统商店
+    usage: /shangdian
+    aliases: [sd, 商店]
+    permission: sg.shop.use
+  feixing:
+    description: 在自己的岛上飞行（按分钟收费）
+    usage: /feixing
+    aliases: [飞行]
+    permission: sg.shop.fly
+  sgshop:
+    description: SG-Shop 管理
+    usage: /sgshop status | reload | factor <系数> | pause <组> | resume <组> | price <组>
+    permission: sg.shop.admin
+permissions:
+  sg.shop.use:
+    description: 回收和系统商店
+    default: true
+  sg.shop.fly:
+    description: 岛上付费飞行
+    default: true
+  sg.shop.admin:
+    description: 管理指令、接收自动暂停通知
+    default: op
+  sg.shop.gate.bypass:
+    description: 不受新号在线时长门槛限制
+    default: op
+  sg.shop.sameip.bypass:
+    description: 不受同 IP 转账拦截
+    default: op
+  sg.shop.spawner.bypass:
+    description: 可以用刷怪蛋改刷怪笼种类
+    default: op

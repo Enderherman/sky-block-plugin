@@ -1,0 +1,103 @@
+# SG-Shop 配置。数值依据：项目文件 设计/金融经济架构-v2.md
+# 改完用 /sgshop reload（database 段要重启）
+
+database:
+  host: 127.0.0.1
+  port: 3306
+  name: sg_sky1
+  user: shengguang
+  password: CHANGE_ME
+
+timezone: Asia/Shanghai
+
+recycle:
+  # 个人递减（v2 第 4.2 节，用户 2026-12-02 定 100/60/40/20）：疲劳值在 N 的几倍以内按多少折
+  decay-tiers:
+    - {up-to: 1, factor: 1.0}
+    - {up-to: 3, factor: 0.6}
+    - {up-to: 8, factor: 0.4}
+    - {up-to: inf, factor: 0.2}
+  # 多少小时恢复一整个满价额度（线性恢复，不在半夜清零）
+  recover-hours: 24
+  # 全局系数：整体调价的旋钮，也可用 /sgshop factor 0.9
+  global-factor: 1.0
+  # 不在这些世界用 /huishou 算远程回收，收手续费
+  free-worlds: [zhucheng]
+  remote-fee: 0.05
+  stats-refresh-minutes: 10
+  dynamic:
+    enabled: true
+    # 有回收记录满几天后才开始按全服量调价
+    start-after-days: 7
+    # 基准量 = 近 7 天活跃人数 × 满价额度 × baseline-factor
+    baseline-factor: 0.5
+    min: 0.5
+    max: 1.5
+  anomaly:
+    enabled: true
+    # 当天全服回收量 ≥ 近 7 天日均的几倍就自动暂停该组
+    ratio: 3
+    # 且当天量至少是满价额度的几倍（防止小量误报）
+    min-quota-multiple: 2
+
+shop:
+  # 开服日期（第 1 天），刷怪笼等「开服第 N 天开放」的商品按这个算。没填 = 这类商品不开放
+  open-date: ""
+
+fly:
+  enabled: true
+  cost-per-minute: 2
+  # 只能在这些世界飞（还要站在自己的岛上）
+  worlds: [daoyu, daoyu_nether, daoyu_the_end]
+
+perks:
+  xp-multiplier: 1.5
+
+newbie-gate:
+  enabled: true
+  hours: 5
+  # 累计在线不满 hours 小时不能用的指令（前缀匹配，不分大小写）
+  commands: [pay, pm sell, ah sell, zauctionhouse sell]
+
+same-ip-block:
+  # 这些指令的第一个参数是在线玩家且和自己同 IP 时拦截
+  commands: [pay]
+
+block-spawn-egg-on-spawner: true
+
+gui:
+  sell-title: "&8回收箱 &7(放入后关闭即出售)"
+  sell-title-remote: "&8回收箱 &c(远程，手续费 {fee}%)"
+  price-title: "&8回收价目表"
+  shop-title: "&8系统商店"
+
+messages:
+  loading: "&c数据还在加载，请稍后再试"
+  no-permission: "&c没有权限"
+  sell-header: "&a[回收] &f共得 &e{money} &f金币"
+  sell-line: " &7- {name} ×{qty}{unit}：&e{value} &7（现价 {now}/{unit}{left}）"
+  left-full: "，满价还剩 {left}{unit}"
+  left-none: "，已过满价额度"
+  sell-fee: " &7远程手续费 {fee} 金币（在主城卖免手续费）"
+  sell-nothing: "&7[回收] 这些东西系统不收，已退回"
+  sell-returned: "&7[回收] 不收或暂停回收的物品已退回背包"
+  sell-error-loading: "&c[回收] 数据还在加载，物品已退回"
+  sell-error-economy: "&c[回收] 经济插件不可用，物品已退回"
+  sell-error-deposit: "&c[回收] 入账失败，物品已退回"
+  no-money: "&c金币不够，需要 {cost}"
+  inventory-full: "&c背包放不下"
+  pay-failed: "&c扣款失败"
+  bought: "&a[商店] 购买成功，花费 {cost} 金币"
+  shop-locked: "&c这个商品还没开放"
+  perk-max: "&c已经叠到上限了，过一会再买"
+  fly-disabled: "&c飞行功能已关闭"
+  fly-on: "&a[飞行] 已开启，每分钟 {cost} 金币，离开自己的岛自动关闭。再输一次 /feixing 关闭"
+  fly-off: "&7[飞行] 已关闭"
+  fly-no-money: "&c[飞行] 金币不够，飞行已关闭"
+  fly-not-island: "&c[飞行] 只能在自己的岛上飞"
+  fly-left-island: "&c[飞行] 离开了自己的岛，飞行已关闭（给了 10 秒缓降）"
+  fly-gamemode: "&c[飞行] 只有生存/冒险模式能用"
+  fly-no-bentobox: "&c[飞行] 本区没有空岛插件，不能用"
+  gate: "&c新玩家累计在线满 {hours} 小时后才能用这个功能（你已在线 {played} 小时）"
+  same-ip: "&c不能给同一个 IP 的账号转账"
+  spawner-egg: "&c不能用刷怪蛋改刷怪笼"
