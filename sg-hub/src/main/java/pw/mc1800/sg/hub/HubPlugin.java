@@ -12,6 +12,7 @@ public final class HubPlugin extends JavaPlugin {
     private LobbyListener lobby;
     private BukkitTask tipsTask;
     private Portals portals;
+    private MenuItem menuItem;
 
     @Override
     public void onEnable() {
@@ -23,6 +24,9 @@ public final class HubPlugin extends JavaPlugin {
         pm.registerEvents(lobby, this);
         startTips();
         applyLobbyWorlds();
+        menuItem = new MenuItem(this);
+        menuItem.load(getConfig());
+        pm.registerEvents(menuItem, this);
         portals = new Portals(this);
         portals.load(getConfig());
         pm.registerEvents(portals, this);
@@ -34,7 +38,7 @@ public final class HubPlugin extends JavaPlugin {
         HubSettings s = settings;
         getLogger().info("已启用：Shift+F 菜单 " + onOff(s.shiftF()) + "，小贴士 " + onOff(s.tips())
                 + "，聊天格式 " + onOff(s.chat()) + "，大厅模式 " + onOff(s.lobby().enabled())
-                + "，" + portals.summary() + "，PlaceholderAPI " + (Text.papi() ? "已找到" : "未安装"));
+                + "，菜单物品 " + onOff(menuItem.enabled()) + "，" + portals.summary() + "，PlaceholderAPI " + (Text.papi() ? "已找到" : "未安装"));
     }
 
     @Override
@@ -87,10 +91,24 @@ public final class HubPlugin extends JavaPlugin {
             startTips();
             applyLobbyWorlds();
             portals.load(getConfig());
+            menuItem.load(getConfig());
             sender.sendMessage(Text.color("&a[SG-Hub] 配置已重载。大厅道具在玩家下次进服时更新。"));
             return true;
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase("menuitem")) {
+            // 给 zMenu 的 /cd 用：控制台执行，背包里没有菜单物品才发
+            org.bukkit.entity.Player p = getServer().getPlayerExact(args[1]);
+            if (p == null) {
+                sender.sendMessage(Text.color("&c玩家不在线：" + args[1]));
+            } else if (!menuItem.enabled()) {
+                sender.sendMessage(Text.color("&c本服没开 menu-item"));
+            } else if (menuItem.give(p)) {
+                p.sendMessage(Text.color("&a已发放菜单物品，右键打开菜单。"));
+            }
+            return true;
+        }
         sender.sendMessage(Text.color("&e/sghub reload &7- 重载配置"));
+        sender.sendMessage(Text.color("&e/sghub menuitem <玩家> &7- 补发菜单物品（背包有就不发）"));
         return true;
     }
 }

@@ -58,7 +58,8 @@ final class Portals implements Listener, PluginMessageListener {
         List<Portal> list = new ArrayList<>();
         enabled = c != null && c.getBoolean("enabled", false);
         if (c != null) {
-            cooldownMillis = Math.max(1, c.getInt("cooldown-seconds", 3)) * 1000L;
+            // 0 = 秒传；内部仍留 0.5 秒防止一步踩两格时重复发送
+            cooldownMillis = Math.max(500L, c.getInt("cooldown-seconds", 0) * 1000L);
             needLogin = c.getString("need-login-message", "&c请先登录：&a/l 密码");
             ConfigurationSection ls = c.getConfigurationSection("list");
             if (ls != null) {
