@@ -1,0 +1,72 @@
+# SG-Hub 配置
+# 大厅和各区装同一个 jar，用下面的开关决定启用哪些功能。
+# 文字用 & 颜色码；装了 PlaceholderAPI 时支持 %变量%，没装时只认 %player_name%。
+# 改完输入 /sghub reload 生效。
+
+# Shift+F（潜行时按“交换副手”键）打开菜单：以玩家身份执行下面的指令（不带 /）
+shift-f:
+  enabled: true
+  command: "caidan"
+
+# 进服
+join:
+  # 进服大标题；title 和 subtitle 都留空就不发
+  title: "&6&l圣光之城"
+  subtitle: "&f欢迎你，&e%player_name%"
+  fade-in: 10
+  stay: 60
+  fade-out: 20
+  # 进服后多少 tick 再发标题（20 tick = 1 秒）
+  delay-ticks: 20
+  # 进出服公屏提示。写 default 保留原版提示；留空 "" 不提示
+  join-message: "&8[&a+&8] &7%player_name% &8进入了游戏"
+  quit-message: "&8[&c-&8] &7%player_name% &8离开了游戏"
+
+# 屏幕下方（动作栏）轮播小贴士
+tips:
+  enabled: true
+  # 每隔多少秒换一条
+  interval-seconds: 40
+  # 每条显示多少秒
+  stay-seconds: 5
+  messages:
+    - "&e小贴士：&f按 &aShift+F &f打开菜单"
+
+# 聊天格式。{message} 是玩家说的话（玩家输入的内容不会被当成颜色码）
+chat:
+  enabled: false
+  format: "%luckperms_prefix%&f%player_name%&7: &f{message}"
+
+# 大厅模式：只在大厅开
+lobby:
+  enabled: false
+  # 进服时传送到世界出生点（用原版 /setworldspawn 设置）
+  teleport-on-join: true
+  # 低于这个高度自动传回出生点
+  void-y: -10
+  # 进服时设置的游戏模式（有 sg.hub.build 权限的人不改）
+  gamemode: ADVENTURE
+  no-damage: true
+  no-hunger: true
+  # 禁止破坏/放置方块（有 sg.hub.build 权限的人不受限）
+  protect-blocks: true
+  # 禁止丢弃、挪动物品（有 sg.hub.build 权限的人不受限）
+  lock-inventory: true
+  # 进服时清空背包再发下面的道具
+  clear-inventory-on-join: true
+  # 大厅道具：右键时以玩家身份执行 command（不带 /）
+  items:
+    xuanqu:
+      slot: 0
+      material: COMPASS
+      name: "&a&l选择区服 &7(右键)"
+      lore:
+        - "&7右键打开选区菜单"
+      command: "xuanqu"
+    zhanghao:
+      slot: 8
+      material: NAME_TAG
+      name: "&e&l账号管理 &7(右键)"
+      lore:
+        - "&7修改密码等"
+      command: "zhanghao"

@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.UnaryOperator;
 
 /** 军衔核心逻辑：缓存在线玩家数据、处理击杀、改经验、晋升。 */
@@ -207,6 +208,27 @@ public final class RankService {
 
     void clearTopCache() {
         topCache.clear();
+        boardAt = 0;
+    }
+
+    // ---------- 排行榜变量（悬浮字用） ----------
+
+    private volatile List<RankRepository.TopEntry> board = List.of();
+    private volatile long boardAt;
+    private final AtomicBoolean boardLoading = new AtomicBoolean();
+
+    /** 前 10 名快照，供 PlaceholderAPI 在主线程直接读；过期时后台刷新一次，不阻塞。 */
+    List<RankRepository.TopEntry> board() {
+        if (System.currentTimeMillis() - boardAt > settings().topCacheMillis() && boardLoading.compareAndSet(false, true)) {
+            repo.db().query(c -> repo.top(c, 0, 10)).whenComplete((list, err) -> {
+                if (list != null) {
+                    board = List.copyOf(list);
+                }
+                boardAt = System.currentTimeMillis();
+                boardLoading.set(false);
+            });
+        }
+        return board;
     }
 
     // ---------- 晋升 / 前缀 ----------

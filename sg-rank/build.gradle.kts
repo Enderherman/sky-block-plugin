@@ -3,7 +3,7 @@ plugins {
 }
 
 // 每个插件版本号独立，只发布改过的那个 jar
-version = "1.0.0"
+version = "1.0.1"
 
 dependencies {
     implementation(project(":sg-common"))

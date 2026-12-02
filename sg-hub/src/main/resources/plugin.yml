@@ -1,0 +1,19 @@
+name: SG-Hub
+version: '${version}'
+main: pw.mc1800.sg.hub.HubPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 大厅与游玩体验（Shift+F 菜单、大厅道具与保护、进服标题、小贴士、聊天格式）
+authors: [shengguang]
+softdepend: [PlaceholderAPI]
+commands:
+  sghub:
+    description: SG-Hub 管理（重载配置）
+    usage: /sghub reload
+    permission: sg.hub.admin
+permissions:
+  sg.hub.admin:
+    description: 重载 SG-Hub 配置
+    default: op
+  sg.hub.build:
+    description: 在大厅里可以破坏/放置方块、移动物品（管理员搭建用）
+    default: op

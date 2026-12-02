@@ -6,6 +6,7 @@ Paper 26.1.2（Java 25）插件，Gradle 多模块工程。每个功能一个独
 |---|---|---|---|
 | `SG-Rank` | 军衔：PVP 世界击杀攒经验，16 级（列兵→元帅），LuckPerms 前缀，全服晋升广播 | `sg_global`（全服共用） | 有 PVP 世界的区（空岛一区） |
 | `SG-Guild` | 公会 + 公会岛（只有指令，没有 GUI） | 本区库 `sg_sky1` | 每个区一份 |
+| `SG-Hub` | 大厅与游玩体验：Shift+F 菜单、大厅道具与保护、进服标题、动作栏小贴士、聊天格式 | 不用数据库 | 大厅 + 每个区（用配置开关功能） |
 | `SG-Artifact` | 神器 | — | **后续再做**（见文末待办） |
 
 设计稿：项目文件 `设计/自写插件设计-公会军衔神器.md`。
@@ -18,7 +19,9 @@ Paper 26.1.2（Java 25）插件，Gradle 多模块工程。每个功能一个独
 ./gradlew build          # Windows 用 gradlew.bat build
 ```
 
-产物：`sg-rank/build/libs/SG-Rank-1.0.0.jar`、`sg-guild/build/libs/SG-Guild-1.0.0.jar`。
+产物：`sg-rank/build/libs/SG-Rank-1.0.1.jar`、`sg-guild/build/libs/SG-Guild-1.0.1.jar`、`sg-hub/build/libs/SG-Hub-1.0.0.jar`。
+
+1.0.1 新增排行榜变量（悬浮字用）：`%sg_rank_top_name_N%` `%sg_rank_top_rank_N%` `%sg_rank_top_exp_N%`，`%sg_guild_top_name_N%` `%sg_guild_top_funds_N%` `%sg_guild_top_members_N%`（N=1~10），以及聊天用 `%sg_guild_chat_tag%`（没有公会时为空）。
 
 升级 MC 版本：只改 `gradle.properties` 里的 `paperVersion` / `paperApiVersion`，重新编译。
 
