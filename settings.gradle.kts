@@ -1,3 +1,5 @@
 rootProject.name = "shengguang-plugins"
 
-include("sg-common", "sg-rank", "sg-guild", "sg-artifact")
+include("sg-common", "sg-rank", "sg-guild")
+
+// SG-Artifact（神器）放到后续，草稿代码存档在项目文件 代码存档/ 里
