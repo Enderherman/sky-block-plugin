@@ -6,8 +6,8 @@ import org.bukkit.OfflinePlayer;
 import java.util.List;
 
 /**
- * %sg_rank_name% %sg_rank_prefix% %sg_rank_level% %sg_rank_exp% %sg_rank_next_exp% %sg_rank_kills% %sg_rank_deaths%
- * 排行榜（第 N 名，N=1~10）：%sg_rank_top_name_N% %sg_rank_top_rank_N% %sg_rank_top_exp_N%
+ * %sgrank_name% %sgrank_prefix% %sgrank_level% %sgrank_exp% %sgrank_next_exp% %sgrank_kills% %sgrank_deaths%
+ * 排行榜（第 N 名，N=1~10）：%sgrank_top_name_N% %sgrank_top_rank_N% %sgrank_top_exp_N%
  */
 final class RankExpansion extends PlaceholderExpansion {
 
@@ -19,7 +19,7 @@ final class RankExpansion extends PlaceholderExpansion {
 
     @Override
     public String getIdentifier() {
-        return "sg_rank";
+        return "sgrank";
     }
 
     @Override

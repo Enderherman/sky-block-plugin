@@ -10,9 +10,9 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * %sg_guild_name% %sg_guild_tag% %sg_guild_role% %sg_guild_level% %sg_guild_funds% %sg_guild_members%
- * %sg_guild_chat_tag%：有公会时为 "[标签] "，没有公会时为空（聊天格式用）
- * 排行榜（按累计资金，第 N 名，N=1~10）：%sg_guild_top_name_N% %sg_guild_top_funds_N% %sg_guild_top_members_N%
+ * %sgguild_name% %sgguild_tag% %sgguild_role% %sgguild_level% %sgguild_funds% %sgguild_members%
+ * %sgguild_chat_tag%：有公会时为 "[标签] "，没有公会时为空（聊天格式用）
+ * 排行榜（按累计资金，第 N 名，N=1~10）：%sgguild_top_name_N% %sgguild_top_funds_N% %sgguild_top_members_N%
  */
 final class GuildExpansion extends PlaceholderExpansion {
 
@@ -24,7 +24,7 @@ final class GuildExpansion extends PlaceholderExpansion {
 
     @Override
     public String getIdentifier() {
-        return "sg_guild";
+        return "sgguild";
     }
 
     @Override

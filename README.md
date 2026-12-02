@@ -19,9 +19,9 @@ Paper 26.1.2（Java 25）插件，Gradle 多模块工程。每个功能一个独
 ./gradlew build          # Windows 用 gradlew.bat build
 ```
 
-产物：`sg-rank/build/libs/SG-Rank-1.0.1.jar`、`sg-guild/build/libs/SG-Guild-1.0.1.jar`、`sg-hub/build/libs/SG-Hub-1.0.0.jar`。
+产物：`sg-rank/build/libs/SG-Rank-1.0.2.jar`、`sg-guild/build/libs/SG-Guild-1.0.2.jar`、`sg-hub/build/libs/SG-Hub-1.0.0.jar`。
 
-1.0.1 新增排行榜变量（悬浮字用）：`%sg_rank_top_name_N%` `%sg_rank_top_rank_N%` `%sg_rank_top_exp_N%`，`%sg_guild_top_name_N%` `%sg_guild_top_funds_N%` `%sg_guild_top_members_N%`（N=1~10），以及聊天用 `%sg_guild_chat_tag%`（没有公会时为空）。
+1.0.2：变量前缀改为 `sgrank_` / `sgguild_`（PlaceholderAPI 的标识符不能带下划线，原来的 `sg_rank_` 解析不了）。1.0.1 新增排行榜变量（悬浮字用）：`%sgrank_top_name_N%` `%sgrank_top_rank_N%` `%sgrank_top_exp_N%`，`%sgguild_top_name_N%` `%sgguild_top_funds_N%` `%sgguild_top_members_N%`（N=1~10），以及聊天用 `%sgguild_chat_tag%`（没有公会时为空）。
 
 升级 MC 版本：只改 `gradle.properties` 里的 `paperVersion` / `paperApiVersion`，重新编译。
 
@@ -45,7 +45,7 @@ FLUSH PRIVILEGES;
 |---|---|---|
 | VaultUnlocked（或 Vault）+ OpenEco | SG-Guild 必需 | 创建公会、捐献扣金币 |
 | LuckPerms | SG-Rank 建议 | 军衔前缀写进权限系统，TAB/聊天显示 |
-| PlaceholderAPI | 可选 | `%sg_rank_*%`、`%sg_guild_*%` 变量 |
+| PlaceholderAPI | 可选 | `%sgrank_*%`、`%sgguild_*%` 变量 |
 | Multiverse-Core + VoidGen | SG-Guild 必需 | 建 `pvp` 世界和虚空的 `gonghui` 公会世界（命令见 `配置/v1-空岛一区/sky1/worlds/命令.md`） |
 | WorldEdit / FAWE | 可选 | 用 schematic 做初始公会岛；没装就生成内置 15 格小圆岛 |
 
@@ -84,7 +84,7 @@ MySQL 驱动由 Paper 按 `plugin.yml` 的 `libraries` 自动从 Maven 中央仓
 - 被防刷规则拦下的击杀，被杀方照样扣经验、计死亡数。
 - 公会世界默认允许刷怪（和 `命令.md` 一致），要关就设 `land.block-monster-spawn: true`。
 - 签到给的公会资金不算进「累计捐献」排行。
-- 公会标签（tag）只在数据库留了字段，第一版没有设置指令，变量 `%sg_guild_tag%` 先显示公会名。
+- 公会标签（tag）只在数据库留了字段，第一版没有设置指令，变量 `%sgguild_tag%` 先显示公会名。
 
 ## 待办
 
