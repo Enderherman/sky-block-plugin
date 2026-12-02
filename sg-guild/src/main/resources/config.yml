@@ -1,0 +1,65 @@
+# SG-Guild 公会配置。改完用 /g admin reload 生效（数据库段要重启）。
+
+# 每区独立，连本区的库
+database:
+  host: 127.0.0.1
+  port: 3306
+  name: sg_sky1
+  user: shengguang
+  password: CHANGE_ME
+  pool-size: 6
+
+server-id: sky1
+
+# 创建公会花费（个人金币）
+create-cost: 20000
+name:
+  min-length: 2
+  max-length: 8
+  # 只允许中文、字母、数字、下划线
+  pattern: "^[\\u4e00-\\u9fa5A-Za-z0-9_]+$"
+invite-expire: 5m
+# 解散、转让、买地的二次确认有效时间
+confirm-expire: 30s
+# 公会签到：每人每天一次，公会资金 +这么多（系统产生）
+signin-funds: 200
+notice-max-length: 100
+
+# 公会等级：升到该级要花的公会资金、人数上限、公会地边长上限
+levels:
+  - { level: 1, cost: 0,      max-members: 10, max-side: 100 }
+  - { level: 2, cost: 30000,  max-members: 15, max-side: 150 }
+  - { level: 3, cost: 60000,  max-members: 20, max-side: 200 }
+  - { level: 4, cost: 120000, max-members: 25, max-side: 250 }
+  - { level: 5, cost: 200000, max-members: 30, max-side: 300 }
+
+land:
+  # 公会世界（Multiverse + VoidGen 建的虚空世界）
+  world: gonghui
+  # 格子中心 = 格子号 × spacing + offset。默认每块地正好一个 region 文件。开服后不要改！
+  grid-spacing: 512
+  grid-offset: 256
+  # 公会地边长分档（以岛中心为中心的正方形）
+  side-tiers: [50, 100, 150, 200, 250, 300]
+  # 每格价格（只算平面面积）
+  price-per-block: 2.5
+  # 初始岛：plugins/SG-Guild/islands/<schematic>（要装 WorldEdit/FAWE），没有就生成内置小圆岛
+  schematic: default.schem
+  island-y: 100
+  island-size: 15
+  # 解散后公会岛冻结多久再清空
+  freeze-after-disband: 7d
+  # 清空时每 tick 处理的方块数（太大会卡）
+  clear-blocks-per-tick: 20000
+  # 公会世界里能否 PVP
+  pvp: false
+  # true = 公会世界不自然刷怪物
+  block-monster-spawn: false
+  # true = 外人可以用公会地里的门/按钮/拉杆/压力板
+  outsider-use-doors: false
+  # 外人掉进虚空时传回这个世界的出生点
+  fallback-world: zhucheng
+
+home:
+  warmup: 3s
+  cooldown: 30s

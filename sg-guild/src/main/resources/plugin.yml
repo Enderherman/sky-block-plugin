@@ -1,0 +1,23 @@
+name: SG-Guild
+version: '${version}'
+main: pw.mc1800.sg.guild.GuildPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 公会与公会岛（每区独立）
+authors: [shengguang]
+# 公会世界由 Multiverse 建，要等它先加载
+softdepend: [Vault, VaultUnlocked, PlaceholderAPI, WorldEdit, FastAsyncWorldEdit, Multiverse-Core]
+libraries:
+  - com.mysql:mysql-connector-j:${mysqlDriverVersion}
+permissions:
+  sg.guild.use:
+    description: 使用公会指令
+    default: true
+  sg.guild.create:
+    description: 创建公会
+    default: true
+  sg.guild.admin:
+    description: 公会管理指令、传送无读条
+    default: op
+  sg.guild.bypass:
+    description: 在公会世界无视保护
+    default: op

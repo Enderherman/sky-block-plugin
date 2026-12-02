@@ -1,0 +1,174 @@
+# SG-Guild 提示文字（MiniMessage 格式）。<prefix> 引用下面的 prefix。
+prefix: "<aqua>[公会]</aqua> "
+player-only: "<prefix><red>只有玩家能用这个指令"
+player-offline: "<prefix><red><player> 不在线"
+db-busy: "<prefix><red>数据繁忙，请稍后再试"
+busy: "<prefix><red>公会正在处理上一笔操作，请稍后再试"
+no-guild: "<prefix><red>你还没有加入公会"
+already-in-guild: "<prefix><red>你已经在一个公会里了"
+guild-not-found: "<prefix><red>找不到公会 <name>"
+member-not-found: "<prefix><red>公会里没有 <player>"
+guild-full: "<prefix><red>公会人数已满，升级公会可以加人数上限"
+no-permission-role: "<prefix><red>需要 <role> 及以上职位"
+economy-unavailable: "<prefix><red>经济系统暂不可用"
+not-enough-money: "<prefix><red>金币不足，需要 <cost>"
+funds-not-enough: "<prefix><red>公会资金不足：需要 <cost>，当前 <funds>"
+
+role:
+  member: 成员
+  elite: 精英
+  vice: 副会长
+  leader: 会长
+
+word:
+  "on": "<green>开</green>"
+  "off": "<red>关</red>"
+
+placeholder:
+  none: "无"
+
+help: |-
+  <aqua>===== 公会指令 =====
+  <yellow>/g create <名字></yellow> <gray>创建公会（20000 金币）
+  <yellow>/g invite <玩家></yellow> <gray>邀请 · <yellow>/g accept</yellow> / <yellow>deny</yellow> <gray>接受/拒绝
+  <yellow>/g leave</yellow> <gray>退出 · <yellow>/g kick <玩家></yellow> <gray>踢人
+  <yellow>/g role <玩家> <副会长|精英|成员></yellow> <gray>改职位
+  <yellow>/g transfer <玩家></yellow> <gray>转让会长 · <yellow>/g disband</yellow> <gray>解散
+  <yellow>/g donate <金额></yellow> <gray>捐献 · <yellow>/g signin</yellow> <gray>签到 · <yellow>/g upgrade</yellow> <gray>升级
+  <yellow>/g land</yellow> <gray>公会岛信息 · <yellow>/g land buy</yellow> <gray>买地/扩地
+  <yellow>/g home</yellow> <gray>回公会岛 · <yellow>/g sethome</yellow> <gray>设传送点
+  <yellow>/g c [消息]</yellow> <gray>公会聊天（不带消息 = 切换聊天模式）
+  <yellow>/g info [公会]</yellow> · <yellow>/g list</yellow> · <yellow>/g top [funds|members|land]</yellow>
+  <yellow>/g notice <内容></yellow> <gray>公告 · <yellow>/g ff</yellow> <gray>友伤开关 · <yellow>/g build</yellow> <gray>成员建造开关
+
+confirm:
+  hint: "<gray><seconds> 秒内输入 <yellow>/g confirm</yellow> 确认"
+  nothing: "<prefix><red>没有需要确认的操作"
+  disband: "<prefix><red>确定要解散公会 <name> 吗？公会资金不退，公会岛冻结 7 天后清空！"
+  transfer: "<prefix><yellow>确定把会长转让给 <player> 吗？你会变成副会长。"
+  land-buy: "<prefix><yellow>买下 <side>×<side> 的公会岛，花费公会资金 <cost>？"
+  land-expand: "<prefix><yellow>把公会岛扩到 <side>×<side>，花费公会资金 <cost>？"
+
+create:
+  bad-name: "<prefix><red>公会名要 <min>~<max> 个字，只能用中文、字母、数字、下划线"
+  name-taken: "<prefix><red>公会名 <name> 已被使用"
+  success: "<prefix><green>成功创建公会 <white><name></white>，花费 <cost>"
+  broadcast: "<aqua>[公会]</aqua> <yellow><player></yellow> 创建了公会 <white><name></white>"
+
+disband:
+  notify: "<prefix><red>公会 <name> 已解散"
+  success: "<prefix><green>已解散公会 <name>"
+
+invite:
+  sent: "<prefix><green>已邀请 <player>"
+  received: "<prefix><yellow><player></yellow> 邀请你加入公会 <white><name></white>，<minutes> 分钟内输入 <green>/g accept</green> 接受，<red>/g deny</red> 拒绝"
+  none: "<prefix><red>没有待处理的邀请"
+  denied: "<prefix><gray>已拒绝邀请"
+  denied-notify: "<prefix><gray><player> 拒绝了你的邀请"
+  target-has-guild: "<prefix><red><player> 已经有公会了"
+
+join:
+  notify: "<prefix><green><player> 加入了公会 <name>"
+
+leave:
+  leader: "<prefix><red>会长不能退出，请先转让会长或解散公会"
+  success: "<prefix><gray>你已退出公会 <name>"
+  notify: "<prefix><gray><player> 退出了公会"
+
+kick:
+  higher: "<prefix><red>只能踢职位比你低的人"
+  notify: "<prefix><gray><player> 被 <by> 踢出了公会"
+  you: "<prefix><red>你被踢出了公会 <name>"
+
+setrole:
+  bad-role: "<prefix><red>职位只能是 副会长 / 精英 / 成员（转让会长用 /g transfer）"
+  cannot: "<prefix><red>你不能这样改职位（副会长只能在精英和成员之间调整）"
+  notify: "<prefix><green><player> 的职位变为 <role>"
+
+transfer:
+  notify: "<prefix><gold><player> 成为新的会长"
+
+donate:
+  bad-amount: "<prefix><red>金额要大于 0"
+  notify: "<prefix><green><player> 捐献了 <amount>，公会资金 <funds>"
+
+upgrade:
+  max: "<prefix><yellow>公会已是最高等级"
+  notify: "<prefix><gold>公会升到 <level> 级！人数上限 <members>，公会岛边长上限 <side>"
+
+signin:
+  already: "<prefix><gray>今天已经签到过了"
+  success: "<prefix><green>签到成功，公会资金 +<amount>（当前 <funds>）"
+
+notice:
+  too-long: "<prefix><red>公告最多 <max> 个字"
+  notify: "<prefix><yellow>公会公告：<white><notice>"
+
+ff:
+  "on": "<prefix><red>友伤已开启"
+  "off": "<prefix><green>友伤已关闭"
+
+build:
+  "on": "<prefix><green>普通成员可以在公会岛建造"
+  "off": "<prefix><yellow>普通成员不能在公会岛建造（精英及以上可以）"
+
+chat:
+  mode-on: "<prefix><green>已切换到公会聊天，再输入 /g c 切回公共聊天"
+  mode-off: "<prefix><gray>已切回公共聊天"
+  format: "<aqua>[公会·<name>]</aqua> <gray>[<role>]</gray> <white><player></white>: <message>"
+
+info:
+  header: "<aqua>===== 公会 <name> ====="
+  leader: "<gray>会长：<white><player>"
+  level: "<gray>等级：<white><level></white>  人数：<white><members>/<max>"
+  funds: "<gray>公会资金：<gold><funds></gold>  累计捐献：<white><total>"
+  land: "<gray>公会岛边长：<white><side></white>（上限 <max>）"
+  settings: "<gray>友伤：<ff>  <gray>成员建造：<build>"
+  notice: "<aqua>[公会公告]</aqua> <white><notice>"
+  members: "<gray>成员：<white><list>"
+
+list:
+  header: "<aqua>===== 公会列表 <page>/<pages> ====="
+  line: "<white><name> <gray>Lv<level> · <members> 人"
+  empty: "<gray>没有公会"
+
+top:
+  header:
+    funds: "<aqua>===== 公会排行：累计捐献 ====="
+    members: "<aqua>===== 公会排行：人数 ====="
+    land: "<aqua>===== 公会排行：公会岛面积 ====="
+  line: "<yellow><pos>. <white><name> <gray>- <value>"
+
+land:
+  info-none: "<prefix><gray>公会还没有公会岛。第一块 <side>×<side>，价格 <cost>，用 <yellow>/g land buy</yellow> 购买"
+  info: "<prefix><gray>公会岛边长 <white><side></white>，中心 (<x>, <z>)，等级上限 <max>"
+  info-next: "<prefix><gray>扩到 <side>×<side> 需要 <cost>，用 <yellow>/g land buy</yellow>"
+  max: "<prefix><yellow>公会岛已经是最大"
+  need-upgrade: "<prefix><red>扩到 <side> 需要先升级公会（当前等级上限 <max>）"
+  no-world: "<prefix><red>公会世界 <world> 还没建好，请联系管理员"
+  none: "<prefix><red>公会还没有公会岛"
+  bought: "<prefix><gold>公会买下了 <side>×<side> 的公会岛（花费 <cost>），输入 /g home 前往"
+  expanded: "<prefix><gold>公会岛扩到了 <side>×<side>（花费 <cost>）"
+  enter: "<aqua>进入 <white><name></white> 公会领地"
+  enter-frozen: "<gray>已解散的公会领地（冻结中）"
+  leave: "<gray>离开公会领地"
+
+protect:
+  denied: "<red>这里是别的公会的领地"
+  outside: "<red>公会领地外不能建造"
+
+home:
+  cooldown: "<prefix><red>传送冷却中，还要 <seconds> 秒"
+  warmup: "<prefix><yellow><seconds> 秒后传送，不要移动"
+  countdown: "<yellow>传送倒计时 <seconds>"
+  moved: "<prefix><red>你移动了，传送取消"
+  done: "<prefix><green>已回到公会岛"
+  set: "<prefix><green>公会传送点已设置"
+  not-in-land: "<prefix><red>只能在自己的公会岛上设置传送点"
+
+admin:
+  funds-done: "<prefix><green><name> 的公会资金改为 <funds>"
+  land-done: "<prefix><green><name> 的公会岛边长改为 <side>"
+  bad-side: "<prefix><red>边长要在 1~<max> 之间"
+  reloaded: "<prefix><green>配置已重载"
+  reload-failed: "<prefix><red>重载失败：<error>"
