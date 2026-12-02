@@ -20,7 +20,7 @@ record HubSettings(
         Lobby lobby) {
 
     record Lobby(boolean enabled, boolean teleportOnJoin, double voidY, GameMode gamemode,
-                 boolean noDamage, boolean noHunger, boolean protectBlocks, boolean lockInventory,
+                 boolean noDamage, boolean noHunger, boolean protectBlocks, boolean protectInteract, boolean lockInventory,
                  boolean clearOnJoin, List<HubItem> items) {
     }
 
@@ -31,7 +31,7 @@ record HubSettings(
         ConfigurationSection l = c.getConfigurationSection("lobby");
         Lobby lobby;
         if (l == null) {
-            lobby = new Lobby(false, false, -10, null, false, false, false, false, false, List.of());
+            lobby = new Lobby(false, false, -10, null, false, false, false, false, false, false, List.of());
         } else {
             GameMode gm = null;
             String gms = l.getString("gamemode", "");
@@ -66,7 +66,7 @@ record HubSettings(
             }
             lobby = new Lobby(l.getBoolean("enabled", false), l.getBoolean("teleport-on-join", true),
                     l.getDouble("void-y", -10), gm, l.getBoolean("no-damage", true), l.getBoolean("no-hunger", true),
-                    l.getBoolean("protect-blocks", true), l.getBoolean("lock-inventory", true),
+                    l.getBoolean("protect-blocks", true), l.getBoolean("protect-interact", true), l.getBoolean("lock-inventory", true),
                     l.getBoolean("clear-inventory-on-join", true), List.copyOf(items));
         }
         return new HubSettings(

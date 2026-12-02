@@ -158,6 +158,47 @@ final class LobbyListener implements Listener {
 
     // ---------- 保护 ----------
 
+    /** 不让普通玩家和方块交互（门、按钮、箱子、压力板等）；手里的道具照样能用。 */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onUseBlock(PlayerInteractEvent e) {
+        if (!lobby().enabled() || !lobby().protectInteract() || builder(e.getPlayer()) || e.getClickedBlock() == null) {
+            return;
+        }
+        if (e.getAction() == Action.PHYSICAL) {
+            e.setCancelled(true);
+        } else {
+            e.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onUseEntity(org.bukkit.event.player.PlayerInteractEntityEvent e) {
+        if (lobby().enabled() && lobby().protectInteract() && !builder(e.getPlayer())) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onArmorStand(org.bukkit.event.player.PlayerArmorStandManipulateEvent e) {
+        if (lobby().enabled() && lobby().protectInteract() && !builder(e.getPlayer())) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHangingBreak(org.bukkit.event.hanging.HangingBreakByEntityEvent e) {
+        if (lobby().enabled() && lobby().protectBlocks() && e.getRemover() instanceof Player p && !builder(p)) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHitEntity(org.bukkit.event.entity.EntityDamageByEntityEvent e) {
+        if (lobby().enabled() && lobby().protectBlocks() && e.getDamager() instanceof Player p && !builder(p)) {
+            e.setCancelled(true);
+        }
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent e) {
         if (lobby().enabled() && lobby().noDamage() && e.getEntity() instanceof Player) {
