@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Guild {
 
     private final int id;
-    private final String name;
+    private String name;
     private String tag;
     private UUID leader;
     private int level;
@@ -38,6 +38,7 @@ public final class Guild {
 
     public int id() { return id; }
     public String name() { return name; }
+    public void name(String name) { this.name = name; }
     public String tag() { return tag; }
     public void tag(String tag) { this.tag = tag; }
     public UUID leader() { return leader; }

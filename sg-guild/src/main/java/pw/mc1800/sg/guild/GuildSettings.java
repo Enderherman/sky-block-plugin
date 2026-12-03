@@ -38,7 +38,9 @@ public record GuildSettings(
         long homeWarmupMillis,
         long homeCooldownMillis,
         int clearBlocksPerTick,
-        int freeInitialSide) {
+        int freeInitialSide,
+        double renameCost,
+        boolean renameFromGuildFunds) {
 
     /** 公会等级表的一行。 */
     public record LevelInfo(int level, double cost, int maxMembers, int maxSide) {
@@ -88,7 +90,9 @@ public record GuildSettings(
                 Durations.toMillis(c.getString("home.warmup", "3s"), 3000),
                 Durations.toMillis(c.getString("home.cooldown", "30s"), 30_000),
                 c.getInt("land.clear-blocks-per-tick", 20000),
-                c.getInt("land.free-initial-side", 50));
+                c.getInt("land.free-initial-side", 50),
+                c.getDouble("rename.cost", 100000),
+                !"player".equalsIgnoreCase(c.getString("rename.pay-from", "guild")));
     }
 
     public LevelInfo level(int level) {

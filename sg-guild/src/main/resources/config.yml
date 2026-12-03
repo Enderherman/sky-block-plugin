@@ -18,6 +18,11 @@ name:
   max-length: 8
   # 只允许中文、字母、数字、下划线
   pattern: "^[\\u4e00-\\u9fa5A-Za-z0-9_]+$"
+# 公会改名（只有会长能改，二次确认）
+rename:
+  cost: 100000
+  # guild = 从公会资金扣；player = 从会长个人金币扣
+  pay-from: guild
 invite-expire: 5m
 # 解散、转让、买地的二次确认有效时间
 confirm-expire: 30s

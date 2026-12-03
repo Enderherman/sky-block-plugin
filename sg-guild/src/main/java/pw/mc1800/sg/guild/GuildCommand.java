@@ -68,6 +68,9 @@ final class GuildCommand {
         root.then(Commands.literal("create").requires(Cmd.perm("sg.guild.create"))
                 .then(Commands.argument("name", NameArgument.name(null))
                         .executes(ctx -> asPlayer(ctx, p -> svc().create(p, str(ctx, "name"))))));
+        root.then(Commands.literal("rename")
+                .then(Commands.argument("name", NameArgument.name(null))
+                        .executes(ctx -> asPlayer(ctx, p -> svc().rename(p, str(ctx, "name"))))));
         root.then(Commands.literal("disband").executes(ctx -> asPlayer(ctx, svc()::disband)));
         root.then(Commands.literal("confirm").executes(ctx -> asPlayer(ctx, svc()::confirm)));
         root.then(Commands.literal("invite")

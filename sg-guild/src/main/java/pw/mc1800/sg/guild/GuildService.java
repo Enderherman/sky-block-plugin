@@ -133,13 +133,7 @@ public final class GuildService {
             return;
         }
         GuildSettings s = s();
-        int len = name.codePointCount(0, name.length());
-        if (len < s.nameMin() || len > s.nameMax() || !s.namePattern().matcher(name).matches()) {
-            msg().send(p, "create.bad-name", Messages.text("min", s.nameMin()), Messages.text("max", s.nameMax()));
-            return;
-        }
-        if (gm.nameTaken(name)) {
-            msg().send(p, "create.name-taken", Messages.text("name", name));
+        if (!checkName(p, name)) {
             return;
         }
         double cost = s.createCost();
@@ -179,6 +173,112 @@ public final class GuildService {
             }
             boolean dup = t.getCause() != null && t.getCause().getCause() instanceof SQLIntegrityConstraintViolationException;
             msg().send(p, dup ? "create.name-taken" : "db-busy", Messages.text("name", name));
+        });
+    }
+
+    /** 名字长度、字符、是否重名；不合格时提示并返回 false。 */
+    private boolean checkName(Player p, String name) {
+        GuildSettings s = s();
+        int len = name.codePointCount(0, name.length());
+        if (len < s.nameMin() || len > s.nameMax() || !s.namePattern().matcher(name).matches()) {
+            msg().send(p, "create.bad-name", Messages.text("min", s.nameMin()), Messages.text("max", s.nameMax()));
+            return false;
+        }
+        if (gm.nameTaken(name)) {
+            msg().send(p, "create.name-taken", Messages.text("name", name));
+            return false;
+        }
+        return true;
+    }
+
+    // ================= 改名 =================
+
+    /** 会长改公会名：默认从公会资金扣 rename.cost（rename.pay-from: player 时扣会长个人金币），二次确认。 */
+    public void rename(Player p, String newName) {
+        Member m = requireMember(p);
+        if (m == null || !requireRole(p, m, Role.LEADER)) {
+            return;
+        }
+        Guild g = gm.guild(m.guildId());
+        if (g.name().equals(newName)) {
+            msg().send(p, "rename.same");
+            return;
+        }
+        if (!checkName(p, newName)) {
+            return;
+        }
+        double cost = s().renameCost();
+        boolean fromGuild = s().renameFromGuildFunds();
+        if (fromGuild ? g.funds() < cost : !eco().has(p, cost)) {
+            sendNotEnough(p, g, cost, fromGuild);
+            return;
+        }
+        askConfirm(p, fromGuild ? "rename-guild" : "rename-player", () -> doRename(p, g, newName),
+                Messages.text("old", g.name()), Messages.text("name", newName), Messages.text("cost", money(cost)));
+    }
+
+    private void sendNotEnough(Player p, Guild g, double cost, boolean fromGuild) {
+        if (fromGuild) {
+            msg().send(p, "funds-not-enough", Messages.text("cost", money(cost)), Messages.text("funds", money(g.funds())));
+        } else {
+            msg().send(p, "not-enough-money", Messages.text("cost", money(cost)));
+        }
+    }
+
+    private void doRename(Player p, Guild g, String newName) {
+        Member m = gm.member(p.getUniqueId());
+        if (gm.guild(g.id()) == null || m == null || m.guildId() != g.id() || m.role() != Role.LEADER) {
+            return;
+        }
+        if (gm.nameTaken(newName)) {
+            msg().send(p, "create.name-taken", Messages.text("name", newName));
+            return;
+        }
+        double cost = s().renameCost();
+        boolean fromGuild = s().renameFromGuildFunds();
+        if (!lock(p, g)) {
+            return;
+        }
+        if (!gm.reserveName(newName)) {
+            gm.unlock(g.id());
+            msg().send(p, "create.name-taken", Messages.text("name", newName));
+            return;
+        }
+        if (!fromGuild && !eco().withdraw(p, cost)) {
+            gm.releaseName(newName);
+            gm.unlock(g.id());
+            sendNotEnough(p, g, cost, false);
+            return;
+        }
+        String oldName = g.name();
+        UUID actor = p.getUniqueId();
+        gm.call("公会改名", c -> {
+            if (fromGuild && !gm.repo().addFunds(c, g.id(), -cost, false)) {
+                return false;
+            }
+            gm.repo().rename(c, g.id(), newName);
+            gm.repo().log(c, g.id(), actor, "rename", cost, oldName + " -> " + newName);
+            return true;
+        }, ok -> {
+            gm.releaseName(newName);
+            gm.unlock(g.id());
+            if (!ok) {
+                sendNotEnough(p, g, cost, true);
+                return;
+            }
+            if (fromGuild) {
+                g.funds(g.funds() - cost);
+            }
+            g.name(newName);
+            Bukkit.broadcast(msg().get("rename.broadcast", Messages.text("old", oldName), Messages.text("name", newName)));
+        }, t -> {
+            gm.releaseName(newName);
+            gm.unlock(g.id());
+            if (!fromGuild && !eco().deposit(p, cost)) {
+                plugin.getLogger().severe("改名失败后退款也失败！玩家 " + p.getName() + " 应退 " + cost);
+            }
+            boolean dup = t.getCause() != null && t.getCause().getCause() instanceof SQLIntegrityConstraintViolationException;
+            msg().send(p, dup ? "create.name-taken" : "db-busy", Messages.text("name", newName));
         });
     }
 

@@ -141,6 +141,15 @@ final class GuildRepository {
         }
     }
 
+    /** 改名；新名字已被占用时抛 SQLIntegrityConstraintViolationException。 */
+    void rename(Connection c, int guildId, String name) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE sg_guild SET name = ? WHERE id = ?")) {
+            ps.setString(1, name);
+            ps.setInt(2, guildId);
+            ps.executeUpdate();
+        }
+    }
+
     void updateGuild(Connection c, Guild g) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
                 "UPDATE sg_guild SET tag = ?, leader = ?, level = ?, notice = ?, friendly_fire = ?, member_build = ? WHERE id = ?")) {

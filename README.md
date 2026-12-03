@@ -74,7 +74,7 @@ MySQL 驱动由 Paper 按 `plugin.yml` 的 `libraries` 自动从 Maven 中央仓
 
 **军衔** `/rank`、`/rank info <玩家>`、`/rank top [页]`、`/rank admin set|add <玩家> <经验>`、`/rank admin reload`
 
-**公会**（`/g` 或 `/公会`）`create` `invite` `accept` `deny` `leave` `kick` `role` `transfer` `disband` `confirm` `donate` `upgrade` `signin` `land [buy]` `home` `sethome` `c [消息]` `info` `list` `top [funds|members|land]` `notice` `ff` `build`，管理员 `/g admin disband|funds|land|tp|reload`
+**公会**（`/g` 或 `/公会`）`create` `invite` `accept` `deny` `leave` `kick` `role` `transfer` `disband` `rename` `confirm` `donate` `upgrade` `signin` `land [buy]` `home` `sethome` `c [消息]` `info` `list` `top [funds|members|land]` `notice` `ff` `build`，管理员 `/g admin disband|funds|land|tp|reload`
 
 权限：`sg.rank.use`、`sg.rank.admin`、`sg.guild.use`、`sg.guild.create`、`sg.guild.admin`、`sg.guild.bypass`（公会世界无视保护）。
 

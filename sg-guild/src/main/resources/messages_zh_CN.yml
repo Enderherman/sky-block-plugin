@@ -33,7 +33,7 @@ help: |-
   <yellow>/g invite <玩家></yellow> <gray>邀请 · <yellow>/g accept</yellow> / <yellow>deny</yellow> <gray>接受/拒绝
   <yellow>/g leave</yellow> <gray>退出 · <yellow>/g kick <玩家></yellow> <gray>踢人
   <yellow>/g role <玩家> <副会长|精英|成员></yellow> <gray>改职位
-  <yellow>/g transfer <玩家></yellow> <gray>转让会长 · <yellow>/g disband</yellow> <gray>解散
+  <yellow>/g transfer <玩家></yellow> <gray>转让会长 · <yellow>/g disband</yellow> <gray>解散 · <yellow>/g rename <新名字></yellow> <gray>改名
   <yellow>/g donate <金额></yellow> <gray>捐献 · <yellow>/g signin</yellow> <gray>签到 · <yellow>/g upgrade</yellow> <gray>升级
   <yellow>/g land</yellow> <gray>公会岛信息 · <yellow>/g land buy</yellow> <gray>买地/扩地
   <yellow>/g home</yellow> <gray>回公会岛 · <yellow>/g sethome</yellow> <gray>设传送点
@@ -46,6 +46,8 @@ confirm:
   nothing: "<prefix><red>没有需要确认的操作"
   disband: "<prefix><red>确定要解散公会 <name> 吗？公会资金不退，公会岛冻结 7 天后清空！"
   transfer: "<prefix><yellow>确定把会长转让给 <player> 吗？你会变成副会长。"
+  rename-guild: "<prefix><yellow>把公会 <old> 改名为 <white><name></white>，花费公会资金 <cost>？"
+  rename-player: "<prefix><yellow>把公会 <old> 改名为 <white><name></white>，花费你的 <cost> 金币？"
   land-buy: "<prefix><yellow>买下 <side>×<side> 的公会岛，花费公会资金 <cost>？"
   land-expand: "<prefix><yellow>把公会岛扩到 <side>×<side>，花费公会资金 <cost>？"
 
@@ -54,6 +56,10 @@ create:
   name-taken: "<prefix><red>公会名 <name> 已被使用"
   success: "<prefix><green>成功创建公会 <white><name></white>，花费 <cost>"
   broadcast: "<aqua>[公会]</aqua> <yellow><player></yellow> 创建了公会 <white><name></white>"
+
+rename:
+  same: "<prefix><red>新名字和现在一样"
+  broadcast: "<aqua>[公会]</aqua> 公会 <white><old></white> 改名为 <white><name></white>"
 
 disband:
   notify: "<prefix><red>公会 <name> 已解散"
