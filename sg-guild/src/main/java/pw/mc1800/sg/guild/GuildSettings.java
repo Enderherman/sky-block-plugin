@@ -37,7 +37,8 @@ public record GuildSettings(
         String fallbackWorld,
         long homeWarmupMillis,
         long homeCooldownMillis,
-        int clearBlocksPerTick) {
+        int clearBlocksPerTick,
+        int freeInitialSide) {
 
     /** 公会等级表的一行。 */
     public record LevelInfo(int level, double cost, int maxMembers, int maxSide) {
@@ -86,7 +87,8 @@ public record GuildSettings(
                 c.getString("land.fallback-world", "zhucheng"),
                 Durations.toMillis(c.getString("home.warmup", "3s"), 3000),
                 Durations.toMillis(c.getString("home.cooldown", "30s"), 30_000),
-                c.getInt("land.clear-blocks-per-tick", 20000));
+                c.getInt("land.clear-blocks-per-tick", 20000),
+                c.getInt("land.free-initial-side", 50));
     }
 
     public LevelInfo level(int level) {

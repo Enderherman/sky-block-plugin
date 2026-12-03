@@ -29,7 +29,7 @@ placeholder:
 
 help: |-
   <aqua>===== 公会指令 =====
-  <yellow>/g create <名字></yellow> <gray>创建公会（20000 金币）
+  <yellow>/g create <名字></yellow> <gray>创建公会（20000 金币，送 50×50 公会岛）
   <yellow>/g invite <玩家></yellow> <gray>邀请 · <yellow>/g accept</yellow> / <yellow>deny</yellow> <gray>接受/拒绝
   <yellow>/g leave</yellow> <gray>退出 · <yellow>/g kick <玩家></yellow> <gray>踢人
   <yellow>/g role <玩家> <副会长|精英|成员></yellow> <gray>改职位
@@ -147,6 +147,7 @@ land:
   need-upgrade: "<prefix><red>扩到 <side> 需要先升级公会（当前等级上限 <max>）"
   no-world: "<prefix><red>公会世界 <world> 还没建好，请联系管理员"
   none: "<prefix><red>公会还没有公会岛"
+  free: "<prefix><gold>公会获得了免费的 <side>×<side> 初始公会岛，输入 <yellow>/g home</yellow> 前往"
   bought: "<prefix><gold>公会买下了 <side>×<side> 的公会岛（花费 <cost>），输入 /g home 前往"
   expanded: "<prefix><gold>公会岛扩到了 <side>×<side>（花费 <cost>）"
   enter: "<aqua>进入 <white><name></white> 公会领地"
@@ -169,6 +170,8 @@ home:
 admin:
   funds-done: "<prefix><green><name> 的公会资金改为 <funds>"
   land-done: "<prefix><green><name> 的公会岛边长改为 <side>"
+  has-land: "<prefix><red><name> 已经有公会岛了"
+  giveland-done: "<prefix><green>已给 <name> 发放免费初始公会岛"
   bad-side: "<prefix><red>边长要在 1~<max> 之间"
   reloaded: "<prefix><green>配置已重载"
   reload-failed: "<prefix><red>重载失败：<error>"

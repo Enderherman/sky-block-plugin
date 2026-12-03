@@ -41,6 +41,8 @@ land:
   grid-offset: 256
   # 公会地边长分档（以岛中心为中心的正方形）
   side-tiers: [50, 100, 150, 200, 250, 300]
+  # 创建公会时免费送的初始公会岛边长（0 = 不送，要自己 /g land buy）。没地的老公会开服时自动补发
+  free-initial-side: 50
   # 每格价格（只算平面面积）
   price-per-block: 2.5
   # 初始岛：plugins/SG-Guild/islands/<schematic>（要装 WorldEdit/FAWE），没有就生成内置小圆岛

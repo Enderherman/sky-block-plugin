@@ -57,6 +57,8 @@ public final class GuildPlugin extends JavaPlugin {
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new GuildExpansion(this).register();
         }
+        // 等所有世界加载完，给没有公会岛的老公会补发免费初始岛
+        getServer().getScheduler().runTaskLater(this, service::backfillFreeLands, 40L);
         // 每 10 分钟检查一次冻结期满的公会岛
         getServer().getScheduler().runTaskTimer(this, service::tickFrozenLands, 20L * 60, 20L * 600);
         if (getServer().getWorld(settings.worldName()) == null) {

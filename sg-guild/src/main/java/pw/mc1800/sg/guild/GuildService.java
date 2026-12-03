@@ -171,6 +171,7 @@ public final class GuildService {
             gm.putMember(g, new Member(uuid, id, pname, Role.LEADER, 0, null));
             msg().send(p, "create.success", Messages.text("name", name), Messages.text("cost", money(cost)));
             Bukkit.broadcast(msg().get("create.broadcast", Messages.text("player", pname), Messages.text("name", name)));
+            giveFreeLand(g, p);
         }, t -> {
             gm.releaseName(name);
             if (!eco().deposit(p, cost)) {
@@ -639,8 +640,8 @@ public final class GuildService {
                 Messages.text("max", lv.maxMembers()));
         msg().send(to, "info.funds", Messages.text("funds", money(g.funds())), Messages.text("total", money(g.fundsTotal())));
         msg().send(to, "info.land", Messages.text("side", land == null ? 0 : land.side()), Messages.text("max", lv.maxSide()));
-        msg().send(to, "info.settings", Messages.text("ff", msg().raw(g.friendlyFire() ? "word.on" : "word.off")),
-                Messages.text("build", msg().raw(g.memberBuild() ? "word.on" : "word.off")));
+        msg().send(to, "info.settings", Messages.parsed("ff", msg().raw(g.friendlyFire() ? "word.on" : "word.off")),
+                Messages.parsed("build", msg().raw(g.memberBuild() ? "word.on" : "word.off")));
         if (g.notice() != null && !g.notice().isEmpty()) {
             msg().send(to, "info.notice", Messages.text("notice", g.notice()));
         }
@@ -934,6 +935,72 @@ public final class GuildService {
         here.home(l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch());
         gm.saveLand(here);
         msg().send(p, "home.set");
+    }
+
+    // ================= 免费初始公会岛 =================
+
+    /**
+     * 送一块免费的初始公会岛（边长 land.free-initial-side，默认 50）。已有地或公会世界没加载时什么都不做。
+     * 写库成功后才生成岛；who 不为 null 时把他传送上去。
+     *
+     * @return 是否开始发放
+     */
+    boolean giveFreeLand(Guild g, Player who) {
+        GuildSettings s = s();
+        int side = s.freeInitialSide();
+        if (side <= 0 || gm.land(g.id()) != null) {
+            return false;
+        }
+        World world = Bukkit.getWorld(s.worldName());
+        if (world == null) {
+            plugin.getLogger().warning("公会世界 " + s.worldName() + " 没加载，公会 " + g.name() + " 的免费公会岛等下次启动再补");
+            return false;
+        }
+        int[] cell = s.grid().nextFree(gm::cellUsed);
+        Land land = new Land(g.id(), s.worldName(), cell[0], cell[1], side);
+        gm.putLand(land); // 先占格子
+        gm.call("发放免费公会岛", c -> {
+            gm.repo().upsertLand(c, land);
+            gm.repo().log(c, g.id(), null, "free_land", 0.0, String.valueOf(side));
+            return null;
+        }, v -> {
+            createIsland(land, world);
+            notifyGuild(g, "land.free", Messages.text("side", side));
+            if (who != null && who.isOnline()) {
+                who.teleportAsync(homeOf(land, world));
+            }
+        }, t -> gm.removeLand(land));
+        return true;
+    }
+
+    /** 开服时调用：给还没有公会岛的公会补发免费初始岛。 */
+    void backfillFreeLands() {
+        int n = 0;
+        for (Guild g : List.copyOf(gm.guilds())) {
+            if (gm.land(g.id()) == null && giveFreeLand(g, null)) {
+                n++;
+            }
+        }
+        if (n > 0) {
+            plugin.getLogger().info("已给 " + n + " 个没有公会岛的公会补发免费初始岛");
+        }
+    }
+
+    public void adminGiveLand(CommandSender sender, String name) {
+        Guild g = gm.guildByName(name);
+        if (g == null) {
+            msg().send(sender, "guild-not-found", Messages.text("name", name));
+            return;
+        }
+        if (gm.land(g.id()) != null) {
+            msg().send(sender, "admin.has-land", Messages.text("name", g.name()));
+            return;
+        }
+        if (!giveFreeLand(g, null)) {
+            msg().send(sender, "land.no-world", Messages.text("world", s().worldName()));
+            return;
+        }
+        msg().send(sender, "admin.giveland-done", Messages.text("name", g.name()));
     }
 
     // ================= 冻结到期清理 =================

@@ -183,6 +183,12 @@ final class GuildCommand {
                                                     IntegerArgumentType.getInteger(ctx, "side"));
                                             return Cmd.OK;
                                         }))))
+                .then(Commands.literal("giveland")
+                        .then(Commands.argument("guild", guildName())
+                                .executes(ctx -> {
+                                    svc().adminGiveLand(Cmd.sender(ctx), str(ctx, "guild"));
+                                    return Cmd.OK;
+                                })))
                 .then(Commands.literal("tp")
                         .then(Commands.argument("guild", guildName())
                                 .executes(ctx -> asPlayer(ctx, p -> svc().adminTp(p, str(ctx, "guild"))))))
