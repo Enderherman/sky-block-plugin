@@ -31,6 +31,21 @@ class LandGridTest {
     }
 
     @Test
+    void maxSide500On1024Grid() {
+        LandGrid g = new LandGrid(1024, 256);
+        // 格子 (0,0) 中心不变，旧公会岛不用搬
+        assertEquals(256, g.centerX(0));
+        // 500×500 仍在 region 0（0..511）里；格子 1 在 region 2（1024..1535）里
+        assertTrue(g.min(256, 500) >= 0 && g.max(256, 500) <= 511);
+        assertTrue(g.min(g.centerX(1), 500) >= 1024 && g.max(g.centerX(1), 500) <= 1535);
+        assertEquals(0, g.cellOf(g.max(256, 500)));
+        assertEquals(1, g.cellOf(g.min(g.centerX(1), 500)));
+        // 满级总价：500² × 2.5
+        assertEquals(625_000, LandGrid.price(0, 500, 2.5));
+        assertEquals(618_750, LandGrid.price(50, 500, 2.5));
+    }
+
+    @Test
     void cellCenterAndRegionAlignment() {
         assertEquals(256, grid.centerX(0));
         assertEquals(-256, grid.centerX(-1));

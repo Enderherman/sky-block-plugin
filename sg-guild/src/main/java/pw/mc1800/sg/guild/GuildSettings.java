@@ -74,7 +74,7 @@ public record GuildSettings(
                 c.getInt("notice-max-length", 100),
                 levels,
                 c.getString("land.world", "gonghui"),
-                new LandGrid(c.getInt("land.grid-spacing", 512), c.getInt("land.grid-offset", 256)),
+                new LandGrid(c.getInt("land.grid-spacing", 1024), c.getInt("land.grid-offset", 256)),
                 tiers,
                 c.getDouble("land.price-per-block", 2.5),
                 c.getInt("land.island-y", 100),

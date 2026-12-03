@@ -28,19 +28,21 @@ notice-max-length: 100
 # 公会等级：升到该级要花的公会资金、人数上限、公会地边长上限
 levels:
   - { level: 1, cost: 0,      max-members: 10, max-side: 100 }
-  - { level: 2, cost: 30000,  max-members: 15, max-side: 150 }
-  - { level: 3, cost: 60000,  max-members: 20, max-side: 200 }
-  - { level: 4, cost: 120000, max-members: 25, max-side: 250 }
-  - { level: 5, cost: 200000, max-members: 30, max-side: 300 }
+  - { level: 2, cost: 30000,  max-members: 15, max-side: 200 }
+  - { level: 3, cost: 60000,  max-members: 20, max-side: 300 }
+  - { level: 4, cost: 120000, max-members: 25, max-side: 400 }
+  - { level: 5, cost: 200000, max-members: 30, max-side: 500 }
 
 land:
   # 公会世界（Multiverse + VoidGen 建的虚空世界）
   world: gonghui
-  # 格子中心 = 格子号 × spacing + offset。默认每块地正好一个 region 文件。开服后不要改！
-  grid-spacing: 512
+  # 格子中心 = 格子号 × spacing + offset。spacing 1024 + offset 256：满级 500×500 的岛之间至少隔 500 多格，
+  # 每座岛仍然只在一个 region 文件里；格子 (0,0) 的中心 (256, 256) 和旧版 512 间距时一样。
+  # 有了第二座公会岛之后不要再改！
+  grid-spacing: 1024
   grid-offset: 256
   # 公会地边长分档（以岛中心为中心的正方形）
-  side-tiers: [50, 100, 150, 200, 250, 300]
+  side-tiers: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500]
   # 创建公会时免费送的初始公会岛边长（0 = 不送，要自己 /g land buy）。没地的老公会开服时自动补发
   free-initial-side: 50
   # 每格价格（只算平面面积）
