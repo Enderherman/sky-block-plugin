@@ -149,7 +149,10 @@ public final class SignPlugin extends JavaPlugin implements Listener {
             return false;
         }
         int ipLimit = getConfig().getInt("ip-limit-per-day", 2);
-        String ip = p.getAddress() == null ? "" : p.getAddress().getAddress().getHostAddress();
+        // 本机/局域网地址不算（内网穿透、frp 等会让所有人都显示成 127.0.0.1，按它限会误伤）
+        java.net.InetAddress addr = p.getAddress() == null ? null : p.getAddress().getAddress();
+        String ip = addr == null || addr.isLoopbackAddress() || addr.isSiteLocalAddress() || addr.isLinkLocalAddress()
+                || addr.isAnyLocalAddress() ? "" : addr.getHostAddress();
         if (ipLimit > 0 && !ip.isEmpty() && !p.hasPermission("sg.sign.bypass-ip")
                 && data.ipCount(today, ip) >= ipLimit) {
             send(p, "ip-limit", "{limit}", String.valueOf(ipLimit));

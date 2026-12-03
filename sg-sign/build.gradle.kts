@@ -1,5 +1,5 @@
 // SG-Sign：个人每日签到，数据存插件目录 data.yml，不连数据库，不依赖 sg-common
-version = "1.0.0"
+version = "1.0.1"
 
 dependencies {
     compileOnly("com.github.MilkBowl:VaultAPI:${property("vaultApiVersion")}") {
