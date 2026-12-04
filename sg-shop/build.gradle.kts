@@ -3,7 +3,7 @@ plugins {
 }
 
 // SG-Shop：系统回收（递减价 + 全服动态价）、系统商店、飞行/增益计费、新号门槛。存本区库 sg_sky1
-version = "1.2.1"
+version = "1.2.2"
 
 repositories {
     maven("https://repo.codemc.org/repository/bentoboxworld/")

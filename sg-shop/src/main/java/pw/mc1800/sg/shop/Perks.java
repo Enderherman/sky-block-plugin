@@ -6,7 +6,10 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -108,6 +111,8 @@ final class Perks implements Listener {
                 plugin.msg(p, why.equals("fly-gamemode") ? "fly-off" : "fly-left-island");
                 continue;
             }
+            // 换世界/重生/传送后服务器会把 allowFlight 重置为 false：还在扣费就必须能飞
+            restoreAllowFlight(p);
             if (now >= e.getValue()) {
                 if (flyPassLeftMs(p) > 0) {
                     e.setValue(now + 60_000);
@@ -170,6 +175,47 @@ final class Perks implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         stopFly(e.getPlayer(), null);
+    }
+
+    private void restoreAllowFlight(Player p) {
+        if (!p.getAllowFlight()) {
+            p.setAllowFlight(true);
+            plugin.send(p, plugin.getConfig().getString("messages.fly-restored",
+                    "&a[飞行] 切换了维度，飞行模式仍在开启（仍按分钟扣费，/feixing 关闭）"));
+        }
+    }
+
+    /** 换世界、传送、重生后下一 tick 重新判断：能飞就恢复飞行，不能飞就停止扣费并提示。 */
+    private void recheckLater(Player p) {
+        if (!isFlying(p)) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline() || !isFlying(p)) {
+                return;
+            }
+            String why = flyBlocked(p);
+            if (why != null) {
+                stopFly(p, why.equals("fly-gamemode") ? "fly-off" : "fly-left-island");
+            } else {
+                restoreAllowFlight(p);
+            }
+        }, 2L);
+    }
+
+    @EventHandler
+    public void onChangedWorld(PlayerChangedWorldEvent e) {
+        recheckLater(e.getPlayer());
+    }
+
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent e) {
+        recheckLater(e.getPlayer());
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent e) {
+        recheckLater(e.getPlayer());
     }
 
     // ---------- 限时增益 ----------

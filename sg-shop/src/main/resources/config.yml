@@ -123,6 +123,7 @@ messages:
   fly-no-money: "&c[飞行] 金币不够，飞行已关闭"
   fly-not-island: "&c[飞行] 只能在自己的岛上飞"
   fly-left-island: "&c[飞行] 离开了自己的岛，飞行已关闭（给了 10 秒缓降）"
+  fly-restored: "&a[飞行] 切换了维度，飞行模式仍在开启（仍按分钟扣费，/feixing 关闭）"
   fly-gamemode: "&c[飞行] 只有生存/冒险模式能用"
   fly-no-bentobox: "&c[飞行] 本区没有空岛插件，不能用"
   gate: "&c新玩家累计在线满 {hours} 小时后才能用这个功能（你已在线 {played} 小时）"
