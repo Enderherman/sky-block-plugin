@@ -68,7 +68,7 @@ block-spawn-egg-on-spawner: true
 gui:
   sell-title: "&8回收箱 &7(放入后关闭即出售)"
   sell-title-remote: "&8回收箱 &c(远程，手续费 {fee}%)"
-  price-title: "&8回收价目表"
+  price-title: "&8回收价目表 &7» &0{category}"
   shop-title: "&8系统商店 &7» &0{category}"
   confirm-title: "&8确认购买"
 

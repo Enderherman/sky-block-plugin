@@ -124,6 +124,10 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
         return shopMenu;
     }
 
+    ChatPrompt prompt() {
+        return prompt;
+    }
+
     RecycleGui recycleGui() {
         return recycleGui;
     }

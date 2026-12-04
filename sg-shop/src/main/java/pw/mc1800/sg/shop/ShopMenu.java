@@ -212,6 +212,7 @@ final class ShopMenu implements Listener {
         h.inv.setItem(49, RecycleGui.icon(Material.GOLD_INGOT, "&6你的余额",
                 List.of("&e" + Catalog.fmt(Math.floor(plugin.economy().balance(p))) + " &7金币", "",
                         "&7点商品选择数量，确认后才扣钱", "&7回收物品请用 &f/hs")));
+        h.inv.setItem(51, RecycleGui.icon(Material.HOPPER, "&a&l回收价目表", List.of("&7看看什么东西能卖给系统", "", "&e▶ 点击打开 &7(/hs list)")));
         p.openInventory(h.inv);
     }
 
@@ -366,6 +367,10 @@ final class ShopMenu implements Listener {
             if (c != null && !c.equals(h.category)) {
                 Bukkit.getScheduler().runTask(plugin, () -> open(p, c, 0));
             }
+            return;
+        }
+        if (s == 51) {
+            Bukkit.getScheduler().runTask(plugin, () -> plugin.recycleGui().openPrices(p, null));
             return;
         }
         if (s == 45 || s == 53) {
