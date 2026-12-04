@@ -1,0 +1,50 @@
+# SG-RPG：PvE 联动配置。改完 /sgrpg reload 生效。
+# 军衔从 PlaceholderAPI 读（SG-Rank 的 %sgrank_level%，1=列兵 … 16=元帅），读不到按 1 算。
+rank-placeholder: "%sgrank_level%"
+
+# ---------- 军衔限制 AuraSkills 技能等级上限 ----------
+skill-cap:
+  enabled: true
+  # 军衔等级: 技能等级上限（所有技能共用）。到上限后该技能不再涨经验，晋升后自动恢复。
+  # 没写到的军衔用比它低的最近一档。
+  by-rank:
+    1: 10     # 列兵
+    2: 15     # 上等兵
+    3: 20     # 下士
+    4: 25     # 中士
+    5: 30     # 上士
+    6: 35     # 少尉
+    7: 40     # 中尉
+    8: 45     # 上尉
+    9: 50     # 少校
+    10: 55    # 中校
+    11: 60    # 上校
+    12: 65    # 大校
+    13: 70    # 少将
+    14: 80    # 中将
+    15: 90    # 上将
+    16: 100   # 元帅
+  # 同一个玩家多久最多提示一次
+  message-cooldown-seconds: 120
+  message: "<gold>[技能]</gold> <yellow><skill></yellow> 已到你当前军衔的上限 <white>Lv.<cap></white>，晋升 <aqua><next></aqua> 后可继续升到 <white>Lv.<next_cap></white>"
+  message-max: "<gold>[技能]</gold> <yellow><skill></yellow> 已到满级 <white>Lv.<cap></white>"
+
+# ---------- 击杀 MythicMobs 怪物的奖励 ----------
+mob-rewards:
+  enabled: true
+  # 对这只怪造成的伤害占总伤害的比例 ≥ 这个数，才算参与（0.1 = 10%）
+  share-threshold: 0.10
+  # 给军衔经验用的控制台指令，{player} {exp}
+  rank-command: "rank admin add {player} {exp}"
+  # 哪些世界里算（空 = 所有世界）
+  worlds: [shuaguai]
+  # 公屏播报（只对 broadcast: true 的怪）
+  broadcast: "<gold>[刷怪区]</gold> <red><mob></red> 被击败！参与者：<white><players></white>"
+  message: "<gold>[PvE]</gold> 击败 <red><mob></red>：军衔经验 <green>+<rank_exp></green>，战斗经验 <aqua>+<fighting_xp></aqua>"
+  # MythicMobs 内部名: 奖励。rank-exp 军衔经验，fighting-xp AuraSkills 战斗经验（在原版击杀经验之外另给）
+  mobs:
+    SG_Boss_ShiWang:     { name: 腐化尸王,       rank-exp: 15, fighting-xp: 300, broadcast: true }
+    SG_JiangShi_JY:      { name: 精英·僵尸统领,  rank-exp: 2,  fighting-xp: 40 }
+    SG_KuLou_JY:         { name: 精英·骷髅神射手, rank-exp: 2,  fighting-xp: 40 }
+    SG_ZhiZhu_JY:        { name: 精英·剧毒蛛后,  rank-exp: 2,  fighting-xp: 40 }
+    SG_KuLiPa_JY:        { name: 精英·闪电苦力怕, rank-exp: 2,  fighting-xp: 40 }

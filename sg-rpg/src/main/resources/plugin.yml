@@ -1,0 +1,19 @@
+name: SG-RPG
+version: '${version}'
+main: pw.mc1800.sg.rpg.RpgPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · PvE 联动（打 BOSS/精英给军衔经验和战斗经验，军衔限制技能等级上限）
+authors: [shengguang]
+depend: [AuraSkills, PlaceholderAPI]
+softdepend: [MythicMobs, SG-Rank]
+commands:
+  sgrpg:
+    description: PvE 联动
+    usage: /sgrpg（查看自己的技能上限）、/sgrpg reload
+    aliases: [jineng]
+    permission: sg.rpg.use
+permissions:
+  sg.rpg.use:
+    default: true
+  sg.rpg.admin:
+    default: op
