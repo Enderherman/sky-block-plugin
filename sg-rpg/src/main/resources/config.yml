@@ -43,7 +43,7 @@ mob-rewards:
   message: "<gold>[PvE]</gold> 击败 <red><mob></red>：军衔经验 <green>+<rank_exp></green>，战斗经验 <aqua>+<fighting_xp></aqua>"
   # MythicMobs 内部名: 奖励。rank-exp 军衔经验，fighting-xp AuraSkills 战斗经验（在原版击杀经验之外另给）
   mobs:
-    SG_Boss_ShiWang:     { name: 腐化尸王,       rank-exp: 15, fighting-xp: 300, broadcast: true }
+    SG_Boss_ShiWang:     { name: 腐化尸王,       rank-exp: 30, fighting-xp: 300, broadcast: true }
     SG_JiangShi_JY:      { name: 精英·僵尸统领,  rank-exp: 2,  fighting-xp: 40 }
     SG_KuLou_JY:         { name: 精英·骷髅神射手, rank-exp: 2,  fighting-xp: 40 }
     SG_ZhiZhu_JY:        { name: 精英·剧毒蛛后,  rank-exp: 2,  fighting-xp: 40 }
