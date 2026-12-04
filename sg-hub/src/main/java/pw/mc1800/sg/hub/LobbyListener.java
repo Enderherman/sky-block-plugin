@@ -165,6 +165,11 @@ final class LobbyListener implements Listener {
             return;
         }
         if (e.getAction() == Action.PHYSICAL) {
+            // 压力板放行（大厅地上的金质压力板，普通玩家跑过也能踩响），其它踩踏（耕地、绊线等）照样拦
+            if (plugin.getConfig().getBoolean("lobby.allow-pressure-plates", true)
+                    && e.getClickedBlock().getType().name().endsWith("_PRESSURE_PLATE")) {
+                return;
+            }
             e.setCancelled(true);
         } else {
             e.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
