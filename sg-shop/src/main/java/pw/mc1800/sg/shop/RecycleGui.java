@@ -83,7 +83,11 @@ final class RecycleGui implements Listener {
         if (items.isEmpty()) {
             return;
         }
-        Recycler.Sale s = plugin.recycler().sell(p, items, h.remote);
+        report(p, plugin.recycler().sell(p, items, h.remote));
+    }
+
+    /** 退回不收的东西并在聊天框列出卖了多少。 */
+    void report(Player p, Recycler.Sale s) {
         giveBack(p, s.rejected());
         if (s.error() != null) {
             plugin.msg(p, "sell-error-" + s.error());

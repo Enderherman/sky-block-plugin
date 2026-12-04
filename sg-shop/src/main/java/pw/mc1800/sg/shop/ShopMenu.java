@@ -9,7 +9,6 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
@@ -29,7 +28,11 @@ import java.util.logging.Logger;
 /** 系统商店（shop.yml）：普通物品、刷怪笼、限时增益。 */
 final class ShopMenu implements Listener {
 
-    enum Kind { ITEM, SPAWNER, HASTE, XPBOOST }
+    enum Kind { ITEM, SPAWNER, HASTE, XPBOOST, FLY }
+
+    static boolean timed(Kind k) {
+        return k == Kind.HASTE || k == Kind.XPBOOST || k == Kind.FLY;
+    }
 
     record Offer(String id, Kind kind, Material material, int amount, double price, String name, List<String> lore,
                  EntityType entity, int minutes, int maxMinutes, int openDay, boolean bulk) {
@@ -78,7 +81,7 @@ final class ShopMenu implements Listener {
         }
         Kind kind = Kind.valueOf(str(m, "type", "item").toUpperCase(Locale.ROOT));
         String matName = str(m, "material", kind == Kind.SPAWNER ? "SPAWNER" : kind == Kind.HASTE ? "GOLDEN_PICKAXE"
-                : kind == Kind.XPBOOST ? "EXPERIENCE_BOTTLE" : null);
+                : kind == Kind.XPBOOST ? "EXPERIENCE_BOTTLE" : kind == Kind.FLY ? "FEATHER" : null);
         Material mat = matName == null ? null : Material.matchMaterial(matName);
         if (mat == null) {
             throw new IllegalArgumentException("material 不认识：" + matName);
@@ -115,10 +118,15 @@ final class ShopMenu implements Listener {
     }
 
     // ---------- 界面 ----------
+    // 主界面 54 格：第 1 行分类，第 2 行指示条（当前分类下方亮绿），第 3~5 行商品（每页 27 个），第 6 行翻页和余额。
+    // 点商品进确认界面：加减份数，点「确认购买」才扣钱。
+
+    private static final int PAGE = 27;
 
     private static final class Holder implements InventoryHolder {
         Inventory inv;
         String category;
+        int page;
         final List<String> catSlots = new ArrayList<>();
         final Map<Integer, Offer> offers = new LinkedHashMap<>();
 
@@ -128,57 +136,145 @@ final class ShopMenu implements Listener {
         }
     }
 
+    private static final class ConfirmHolder implements InventoryHolder {
+        Inventory inv;
+        Offer offer;
+        String category;
+        int page;
+        int times = 1;
+
+        @Override
+        public Inventory getInventory() {
+            return inv;
+        }
+    }
+
     void open(Player p, String category) {
+        open(p, category, 0);
+    }
+
+    void open(Player p, String category, int page) {
         Holder h = new Holder();
-        if (category == null && !categories.isEmpty()) {
+        if ((category == null || !categories.containsKey(category)) && !categories.isEmpty()) {
             category = categories.keySet().iterator().next();
         }
         h.category = category;
-        h.inv = Bukkit.createInventory(h, 54, Text.color(plugin.getConfig().getString("gui.shop-title", "&8系统商店")));
-        int slot = 0;
-        for (Category c : categories.values()) {
-            if (slot >= 9) {
+        Category cur = categories.get(category);
+        String catName = cur == null ? "" : plain(cur.name());
+        h.inv = Bukkit.createInventory(h, 54, Text.color(Text.fill(
+                plugin.getConfig().getString("gui.shop-title", "&8系统商店 &7» &0{category}"), "{category}", catName)));
+        // 第 1 行分类，居中排列
+        List<Category> cats = new ArrayList<>(categories.values());
+        int n = Math.min(9, cats.size());
+        int start = (9 - n) / 2;
+        for (int i = 0; i < 9; i++) {
+            h.catSlots.add(null);
+        }
+        for (int i = 0; i < n; i++) {
+            Category c = cats.get(i);
+            boolean sel = c.id().equals(category);
+            ItemStack it = RecycleGui.icon(c.icon(), (sel ? "&e&l» " : "&f") + plain(c.name()) + (sel ? " &e&l«" : ""),
+                    List.of("&7共 " + c.offers().size() + " 件商品", sel ? "&a▶ 正在查看" : "&e▶ 点击切换"));
+            if (sel) {
+                glow(it);
+            }
+            h.inv.setItem(start + i, it);
+            h.catSlots.set(start + i, c.id());
+            h.inv.setItem(9 + start + i, pane(sel ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE,
+                    sel ? "&a▲ " + plain(c.name()) : " "));
+        }
+        for (int i = 9; i < 18; i++) {
+            if (h.inv.getItem(i) == null) {
+                h.inv.setItem(i, pane(Material.GRAY_STAINED_GLASS_PANE, " "));
+            }
+        }
+        List<Offer> list = cur == null ? List.of() : cur.offers();
+        int pages = Math.max(1, (list.size() + PAGE - 1) / PAGE);
+        h.page = Math.max(0, Math.min(page, pages - 1));
+        for (int i = 0; i < PAGE; i++) {
+            int idx = h.page * PAGE + i;
+            if (idx >= list.size()) {
                 break;
             }
-            boolean sel = c.id().equals(category);
-            h.inv.setItem(slot, RecycleGui.icon(c.icon(), (sel ? "&e&l" : "&f") + c.name().replaceAll("&.", ""),
-                    List.of(sel ? "&a正在查看" : "&7点击查看")));
-            h.catSlots.add(c.id());
-            slot++;
+            Offer o = list.get(idx);
+            h.inv.setItem(18 + i, display(o, catName));
+            h.offers.put(18 + i, o);
         }
-        Category c = categories.get(category);
-        if (c != null) {
-            int i = 9;
-            for (Offer o : c.offers()) {
-                if (i >= 54) {
-                    break;
-                }
-                h.inv.setItem(i, display(o));
-                h.offers.put(i, o);
-                i++;
-            }
+        for (int i = 45; i < 54; i++) {
+            h.inv.setItem(i, pane(Material.BLACK_STAINED_GLASS_PANE, " "));
         }
+        if (h.page > 0) {
+            h.inv.setItem(45, RecycleGui.icon(Material.ARROW, "&e◀ 上一页", List.of("&7第 " + h.page + "/" + pages + " 页")));
+        }
+        if (h.page < pages - 1) {
+            h.inv.setItem(53, RecycleGui.icon(Material.ARROW, "&e下一页 ▶", List.of("&7第 " + (h.page + 2) + "/" + pages + " 页")));
+        }
+        h.inv.setItem(49, RecycleGui.icon(Material.GOLD_INGOT, "&6你的余额",
+                List.of("&e" + Catalog.fmt(Math.floor(plugin.economy().balance(p))) + " &7金币", "",
+                        "&7点商品选择数量，确认后才扣钱", "&7回收物品请用 &f/hs")));
         p.openInventory(h.inv);
     }
 
-    private ItemStack display(Offer o) {
-        List<String> lore = new ArrayList<>(o.lore());
-        lore.add("&7价格：&e" + Catalog.fmt(o.price()) + " &7金币" + (o.kind() == Kind.ITEM && o.amount() > 1 ? "（" + o.amount() + " 个）" : ""));
+    private static String plain(String s) {
+        return s == null ? "" : s.replaceAll("&[0-9a-fk-orA-FK-OR]", "");
+    }
+
+    private static ItemStack pane(Material m, String name) {
+        return RecycleGui.icon(m, name, List.of());
+    }
+
+    private static void glow(ItemStack it) {
+        ItemMeta meta = it.getItemMeta();
+        meta.setEnchantmentGlintOverride(true);
+        it.setItemMeta(meta);
+    }
+
+    String nameOf(Offer o) {
+        return o.name() != null ? o.name() : "&f" + o.material().name().toLowerCase(Locale.ROOT);
+    }
+
+    /** 「 · 16 个 20 金币/份」这样的单价说明。 */
+    String perUnit(Offer o) {
+        String each = o.kind() == Kind.ITEM && o.amount() > 1 ? o.amount() + " 个 " : "";
+        String suffix = timed(o.kind()) ? "（+" + o.minutes() + " 分钟）" : "";
+        return " &7· " + (each.isEmpty() ? "" : "每份 " + each) + "&e" + Catalog.fmt(o.price()) + " &7金币" + suffix;
+    }
+
+    /** 一次最多买几份。 */
+    int maxTimes(Offer o) {
+        return o.bulk() ? Math.max(1, plugin.getConfig().getInt("prompt.max-times", 64)) : 1;
+    }
+
+    /** null = 可以买；否则是不能买的原因。 */
+    String lockedReason(Offer o) {
+        long left = daysUntilOpen(o);
+        if (left > 0) {
+            return "开服第 " + o.openDay() + " 天开放（还有 " + left + " 天）";
+        }
+        if (left < 0) {
+            return "开服日期未设置，暂不开放";
+        }
+        return null;
+    }
+
+    private ItemStack display(Offer o, String catName) {
+        List<String> lore = new ArrayList<>();
+        lore.add("&8" + catName);
+        lore.addAll(o.lore());
+        lore.add("");
+        if (o.kind() == Kind.ITEM && o.amount() > 1) {
+            lore.add("&7每份：&f" + o.amount() + " 个");
+        }
+        lore.add("&7价格：&e" + Catalog.fmt(o.price()) + " &7金币" + (o.kind() == Kind.ITEM && o.amount() > 1 ? "/份" : ""));
         switch (o.kind()) {
-            case HASTE, XPBOOST -> lore.add("&7每次 +" + o.minutes() + " 分钟，最多叠到 " + o.maxMinutes() + " 分钟");
+            case HASTE, XPBOOST, FLY -> lore.add("&7每次 +" + o.minutes() + " 分钟，最多叠到 " + o.maxMinutes() + " 分钟");
             default -> {
             }
         }
-        long left = daysUntilOpen(o);
-        if (left > 0) {
-            lore.add("&c开服第 " + o.openDay() + " 天开放（还有 " + left + " 天）");
-        } else if (left < 0) {
-            lore.add("&c开服日期未设置，暂不开放");
-        } else {
-            lore.add(o.bulk() ? "&a左键买 1 份，Shift+左键买 8 份" : "&a左键购买");
-        }
-        String name = o.name() != null ? o.name() : "&f" + o.material().name();
-        ItemStack it = RecycleGui.icon(o.material(), name, lore);
+        lore.add("");
+        String why = lockedReason(o);
+        lore.add(why != null ? "&c✖ " + why : "&a▶ 点击选择数量购买");
+        ItemStack it = RecycleGui.icon(o.material(), nameOf(o), lore);
         it.setAmount(Math.max(1, Math.min(64, o.kind() == Kind.ITEM ? o.amount() : 1)));
         return it;
     }
@@ -195,38 +291,141 @@ final class ShopMenu implements Listener {
         return Math.max(0, o.openDay() - day);
     }
 
+    private void openConfirm(Player p, Offer o, String category, int page, int times) {
+        ConfirmHolder h = new ConfirmHolder();
+        h.offer = o;
+        h.category = category;
+        h.page = page;
+        h.times = Math.max(1, Math.min(maxTimes(o), times));
+        h.inv = Bukkit.createInventory(h, 27, Text.color(plugin.getConfig().getString("gui.confirm-title", "&8确认购买")));
+        for (int i = 0; i < 27; i++) {
+            h.inv.setItem(i, pane(Material.GRAY_STAINED_GLASS_PANE, " "));
+        }
+        double cost = o.price() * h.times;
+        double bal = plugin.economy().balance(p);
+        List<String> lore = new ArrayList<>();
+        lore.add("&7购买：&f" + h.times + " 份" + (o.kind() == Kind.ITEM && o.amount() > 1 ? "（共 " + o.amount() * h.times + " 个）" : ""));
+        lore.add("&7合计：&e" + Catalog.fmt(cost) + " &7金币");
+        lore.add("&7余额：" + (bal >= cost ? "&a" : "&c") + Catalog.fmt(Math.floor(bal)) + " &7金币");
+        ItemStack show = RecycleGui.icon(o.material(), nameOf(o), lore);
+        show.setAmount(Math.max(1, Math.min(64, h.times)));
+        h.inv.setItem(4, show);
+        if (maxTimes(o) > 1) {
+            int[] deltas = {-16, -8, -1, 1, 8, 16};
+            int[] slots = {10, 11, 12, 14, 15, 16};
+            for (int i = 0; i < deltas.length; i++) {
+                int d = deltas[i];
+                ItemStack b = RecycleGui.icon(d < 0 ? Material.RED_STAINED_GLASS_PANE : Material.LIME_STAINED_GLASS_PANE,
+                        (d < 0 ? "&c" : "&a+") + d + " 份", List.of("&7当前 " + h.times + " 份，最多 " + maxTimes(o) + " 份"));
+                b.setAmount(Math.abs(d));
+                h.inv.setItem(slots[i], b);
+            }
+        }
+        h.inv.setItem(13, RecycleGui.icon(Material.PAPER, "&f数量：&e" + h.times + " 份",
+                List.of("&7合计 &e" + Catalog.fmt(cost) + " &7金币")));
+        h.inv.setItem(21, RecycleGui.icon(Material.LIME_CONCRETE, "&a&l✔ 确认购买",
+                List.of("&7" + h.times + " 份，共 &e" + Catalog.fmt(cost) + " &7金币")));
+        h.inv.setItem(23, RecycleGui.icon(Material.RED_CONCRETE, "&c&l✖ 返回", List.of("&7不买了，回到商品列表")));
+        p.openInventory(h.inv);
+    }
+
     @EventHandler
     public void onClick(InventoryClickEvent e) {
-        if (!(e.getInventory().getHolder() instanceof Holder h) || !(e.getWhoClicked() instanceof Player p)) {
+        if (!(e.getWhoClicked() instanceof Player p)) {
+            return;
+        }
+        if (e.getInventory().getHolder() instanceof ConfirmHolder c) {
+            e.setCancelled(true);
+            int s = e.getRawSlot();
+            int[] deltas = {-16, -8, -1, 1, 8, 16};
+            int[] slots = {10, 11, 12, 14, 15, 16};
+            for (int i = 0; i < slots.length; i++) {
+                if (s == slots[i] && maxTimes(c.offer) > 1) {
+                    int t = c.times + deltas[i];
+                    Bukkit.getScheduler().runTask(plugin, () -> openConfirm(p, c.offer, c.category, c.page, t));
+                    return;
+                }
+            }
+            if (s == 21) {
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    p.closeInventory();
+                    buy(p, c.offer, c.times);
+                });
+            } else if (s == 23) {
+                Bukkit.getScheduler().runTask(plugin, () -> open(p, c.category, c.page));
+            }
+            return;
+        }
+        if (!(e.getInventory().getHolder() instanceof Holder h)) {
             return;
         }
         e.setCancelled(true);
         int s = e.getRawSlot();
-        if (s >= 0 && s < h.catSlots.size()) {
+        if (s >= 0 && s < 9) {
             String c = h.catSlots.get(s);
-            if (!c.equals(h.category)) {
-                Bukkit.getScheduler().runTask(plugin, () -> open(p, c));
+            if (c != null && !c.equals(h.category)) {
+                Bukkit.getScheduler().runTask(plugin, () -> open(p, c, 0));
             }
             return;
         }
-        Offer o = h.offers.get(s);
-        if (o == null || (e.getClick() != ClickType.LEFT && e.getClick() != ClickType.SHIFT_LEFT)) {
+        if (s == 45 || s == 53) {
+            int np = h.page + (s == 45 ? -1 : 1);
+            Bukkit.getScheduler().runTask(plugin, () -> open(p, h.category, np));
             return;
         }
-        int times = e.getClick() == ClickType.SHIFT_LEFT && o.bulk() ? 8 : 1;
-        buy(p, o, times);
+        Offer o = h.offers.get(s);
+        if (o == null) {
+            return;
+        }
+        String why = lockedReason(o);
+        if (why != null) {
+            plugin.send(p, "&c[商店] " + why);
+            return;
+        }
+        Bukkit.getScheduler().runTask(plugin, () -> openConfirm(p, o, h.category, h.page, 1));
     }
 
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
-        if (e.getInventory().getHolder() instanceof Holder) {
+        if (e.getInventory().getHolder() instanceof Holder || e.getInventory().getHolder() instanceof ConfirmHolder) {
             e.setCancelled(true);
         }
     }
 
-    private void buy(Player p, Offer o, int times) {
-        if (daysUntilOpen(o) != 0) {
-            plugin.msg(p, "shop-locked");
+    Offer find(String id) {
+        for (Category c : categories.values()) {
+            for (Offer o : c.offers()) {
+                if (o.id().equalsIgnoreCase(id)) {
+                    return o;
+                }
+            }
+        }
+        return null;
+    }
+
+    List<String> offerIds() {
+        List<String> out = new ArrayList<>();
+        for (Category c : categories.values()) {
+            for (Offer o : c.offers()) {
+                out.add(o.id());
+            }
+        }
+        return out;
+    }
+
+    /** 指令里直接带份数时直接买（不问）。 */
+    void buyDirect(Player p, String id, int times) {
+        Offer o = find(id);
+        if (o == null) {
+            plugin.send(p, "&c[商店] 没有这个商品：" + id);
+            return;
+        }
+        buy(p, o, Math.max(1, Math.min(maxTimes(o), times)));
+    }
+
+    void buy(Player p, Offer o, int times) {
+        if (lockedReason(o) != null) {
+            plugin.send(p, "&c[商店] " + lockedReason(o));
             return;
         }
         double cost = o.price() * times;
@@ -239,7 +438,7 @@ final class ShopMenu implements Listener {
             plugin.msg(p, "inventory-full");
             return;
         }
-        if ((o.kind() == Kind.HASTE || o.kind() == Kind.XPBOOST) && !plugin.perks().canAdd(p, o)) {
+        if (timed(o.kind()) && !plugin.perks().canAdd(p, o)) {
             plugin.msg(p, "perk-max");
             return;
         }
@@ -254,7 +453,7 @@ final class ShopMenu implements Listener {
                 }
             }
             case SPAWNER -> give(p, spawner(o));
-            case HASTE, XPBOOST -> plugin.perks().add(p, o);
+            case HASTE, XPBOOST, FLY -> plugin.perks().add(p, o);
         }
         plugin.send(p, Text.fill(plugin.getConfig().getString("messages.bought", "&a[商店] 购买成功，花费 {cost} 金币"),
                 "{cost}", Catalog.fmt(cost)));
@@ -287,7 +486,7 @@ final class ShopMenu implements Listener {
         }
     }
 
-    private static ItemStack spawner(Offer o) {
+    static ItemStack spawner(Offer o) {
         ItemStack it = new ItemStack(Material.SPAWNER);
         ItemMeta meta = it.getItemMeta();
         meta.displayName(Text.item(o.name() != null ? o.name() : "&e" + o.entity().name() + " 刷怪笼"));

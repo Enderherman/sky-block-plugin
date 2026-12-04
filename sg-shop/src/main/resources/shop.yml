@@ -1,5 +1,5 @@
 # 系统商店（设计/金融经济架构-v2.md 第 6 节，含用户 2026-12-02 改价）。改完 /sgshop reload。
-# type: item（默认，给 amount 个 material）| spawner（刷怪笼，entity 写生物）| haste（限时急迫 II）| xpboost（经验加成）
+# type: item（默认，给 amount 个 material）| spawner（刷怪笼，entity 写生物）| haste（限时急迫 II）| xpboost（经验加成）| fly（飞行卡：时长内在自己岛上 /feixing 不扣费）
 # price：每份价格；open-day：开服第几天开放（要在 config.yml 填 shop.open-date）；bulk：能否 Shift 一次买 8 份
 # 原则：只卖空岛拿不到/很难拿到但发育必需的东西；铁、金、钻石等可回收矿物不卖
 categories:
@@ -97,3 +97,4 @@ categories:
     items:
       - {id: haste, type: haste, minutes: 30, max-minutes: 180, price: 300, name: '&e急迫 II（30 分钟）', lore: ['&7挖得更快']}
       - {id: xpboost, type: xpboost, minutes: 60, max-minutes: 300, price: 500, name: '&e经验加成 1.5 倍（1 小时）', lore: ['&7下线也照样计时']}
+      - {id: fly_1h, type: fly, minutes: 60, max-minutes: 300, price: 120, name: '&e岛上飞行卡（1 小时）', lore: ['&7时长内在自己的岛上 /feixing 飞行不扣费', '&7按分钟付费是 2 金币/分钟，价格相同、更省事', '&7现实时间计时，下线也照样计时']}

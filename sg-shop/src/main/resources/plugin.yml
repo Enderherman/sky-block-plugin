@@ -10,12 +10,12 @@ libraries:
 commands:
   huishou:
     description: 系统回收（放进回收箱、关掉就卖）
-    usage: /huishou（打开回收箱）、/huishou list（回收价目表）
+    usage: /huishou（打开回收箱）、/huishou list（回收价目表）、/huishou sell <回收项>（聊天框输入数量卖）
     aliases: [hs, 回收]
     permission: sg.shop.use
   shangdian:
     description: 系统商店
-    usage: /shangdian
+    usage: /shangdian [分类]、/shangdian buy <商品id>（聊天框输入份数）
     aliases: [sd, 商店]
     permission: sg.shop.use
   feixing:

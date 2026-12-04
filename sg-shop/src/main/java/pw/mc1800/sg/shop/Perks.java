@@ -22,6 +22,7 @@ import java.util.concurrent.ThreadLocalRandom;
 final class Perks implements Listener {
 
     private static final NamespacedKey XP_UNTIL = new NamespacedKey("sgshop", "xp_until");
+    private static final NamespacedKey FLY_UNTIL = new NamespacedKey("sgshop", "fly_until");
 
     private final ShopPlugin plugin;
     /** 正在飞的玩家 → 下次扣费时间。 */
@@ -50,6 +51,15 @@ final class Perks implements Listener {
         String why = flyBlocked(p);
         if (why != null) {
             plugin.msg(p, why);
+            return;
+        }
+        long pass = flyPassLeftMs(p);
+        if (pass > 0) {
+            flying.put(p.getUniqueId(), System.currentTimeMillis() + 60_000);
+            p.setAllowFlight(true);
+            plugin.send(p, Text.fill(plugin.getConfig().getString("messages.fly-on-pass",
+                    "&a[飞行] 已开启（飞行卡还剩 {min} 分钟，期间不扣费），离开自己的岛自动关闭。再输一次 /feixing 关闭"),
+                    "{min}", String.valueOf((pass + 59_999) / 60_000)));
             return;
         }
         if (!plugin.economy().withdraw(p, s.flyCostPerMinute)) {
@@ -99,6 +109,17 @@ final class Perks implements Listener {
                 continue;
             }
             if (now >= e.getValue()) {
+                if (flyPassLeftMs(p) > 0) {
+                    e.setValue(now + 60_000);
+                    continue;
+                }
+                Long until = p.getPersistentDataContainer().get(FLY_UNTIL, PersistentDataType.LONG);
+                if (until != null) {
+                    // 飞行卡刚用完：提示一次，之后按分钟扣费
+                    p.getPersistentDataContainer().remove(FLY_UNTIL);
+                    plugin.send(p, Text.fill(plugin.getConfig().getString("messages.fly-pass-ended",
+                            "&e[飞行] 飞行卡已用完，继续飞每分钟 {cost} 金币（/feixing 关闭）"), "{cost}", Catalog.fmt(cost)));
+                }
                 if (!plugin.economy().withdraw(p, cost)) {
                     it.remove();
                     disable(p);
@@ -169,8 +190,18 @@ final class Perks implements Listener {
         return (int) Math.max(0, (until - System.currentTimeMillis()) / 60_000);
     }
 
+    /** 飞行卡剩余毫秒（现实时间，下线也计时）。 */
+    private static long flyPassLeftMs(Player p) {
+        Long until = p.getPersistentDataContainer().get(FLY_UNTIL, PersistentDataType.LONG);
+        return until == null ? 0 : Math.max(0, until - System.currentTimeMillis());
+    }
+
     boolean canAdd(Player p, ShopMenu.Offer o) {
-        int left = o.kind() == ShopMenu.Kind.HASTE ? hasteMinutesLeft(p) : xpMinutesLeft(p);
+        int left = switch (o.kind()) {
+            case HASTE -> hasteMinutesLeft(p);
+            case FLY -> (int) (flyPassLeftMs(p) / 60_000);
+            default -> xpMinutesLeft(p);
+        };
         return left + o.minutes() <= o.maxMinutes();
     }
 
@@ -184,10 +215,15 @@ final class Perks implements Listener {
             p.removePotionEffect(PotionEffectType.HASTE);
             p.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, ticks, 1, true, false, true));
         } else {
+            NamespacedKey key = o.kind() == ShopMenu.Kind.FLY ? FLY_UNTIL : XP_UNTIL;
             long now = System.currentTimeMillis();
-            Long until = p.getPersistentDataContainer().get(XP_UNTIL, PersistentDataType.LONG);
+            Long until = p.getPersistentDataContainer().get(key, PersistentDataType.LONG);
             long base = until == null || until < now ? now : until;
-            p.getPersistentDataContainer().set(XP_UNTIL, PersistentDataType.LONG, base + o.minutes() * 60_000L);
+            p.getPersistentDataContainer().set(key, PersistentDataType.LONG, base + o.minutes() * 60_000L);
+            if (o.kind() == ShopMenu.Kind.FLY) {
+                plugin.send(p, plugin.getConfig().getString("messages.fly-pass-bought",
+                        "&a[飞行] 飞行卡已生效，在自己的岛上输入 /feixing 开启飞行，期间不扣费（现实时间计时，下线也计时）"));
+            }
         }
     }
 
