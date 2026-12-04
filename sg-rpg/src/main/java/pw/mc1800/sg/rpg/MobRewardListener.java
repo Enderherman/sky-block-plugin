@@ -46,11 +46,15 @@ final class MobRewardListener implements Listener {
             return;
         }
         RpgSettings s = plugin.settings();
-        if (!s.rewardsEnabled() || !worldOk(s, target)) {
+        if (!s.rewardsEnabled()) {
             return;
         }
         Optional<ActiveMob> am = MythicBukkit.inst().getMobManager().getActiveMob(target.getUniqueId());
-        if (am.isEmpty() || !s.mobs().containsKey(am.get().getMobType())) {
+        if (am.isEmpty()) {
+            return;
+        }
+        boolean worldBoss = plugin.worldBoss().isCurrent(target.getUniqueId());
+        if (!worldBoss && !s.mobs().containsKey(am.get().getMobType())) {
             return;
         }
         // 只算真正扣掉的血，避免一刀溢出伤害把比例拉歪
@@ -65,7 +69,14 @@ final class MobRewardListener implements Listener {
     @EventHandler
     public void onDeath(MythicMobDeathEvent e) {
         Map<UUID, Double> byPlayer = damage.remove(e.getEntity().getUniqueId());
+        if (plugin.worldBoss().isCurrent(e.getEntity().getUniqueId())) {
+            plugin.worldBoss().onDeath(byPlayer);
+            return;
+        }
         RpgSettings s = plugin.settings();
+        if (!worldOk(s, e.getEntity())) {
+            return;
+        }
         if (!s.rewardsEnabled() || byPlayer == null || byPlayer.isEmpty()) {
             return;
         }
@@ -110,6 +121,10 @@ final class MobRewardListener implements Listener {
         }
         plugin.send(p, s.rewardMessage(), RpgPlugin.text("mob", r.name()),
                 RpgPlugin.text("rank_exp", r.rankExp()), RpgPlugin.text("fighting_xp", Math.round(r.fightingXp())));
+    }
+
+    void forget(UUID entity) {
+        damage.remove(entity);
     }
 
     /** 每分钟清掉已经不存在的怪（被清怪、卸载区块等没触发死亡的情况）。 */

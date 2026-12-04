@@ -18,20 +18,45 @@ public final class RpgPlugin extends JavaPlugin {
 
     private RpgSettings settings;
     private MobRewardListener mobRewards;
+    private ZoneGate zoneGate;
+    private WorldBoss worldBoss;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         settings = RpgSettings.load(getConfig(), getLogger());
         getServer().getPluginManager().registerEvents(new SkillCapListener(this), this);
+        zoneGate = new ZoneGate(this);
+        zoneGate.load(getConfig().getConfigurationSection("zones"), getLogger());
+        getServer().getPluginManager().registerEvents(zoneGate, this);
+        worldBoss = new WorldBoss(this);
         boolean mythic = getServer().getPluginManager().getPlugin("MythicMobs") != null;
         if (mythic) {
+            worldBoss.load(getConfig().getConfigurationSection("world-boss"));
             mobRewards = new MobRewardListener(this);
             getServer().getPluginManager().registerEvents(mobRewards, this);
             getServer().getScheduler().runTaskTimer(this, mobRewards::cleanup, 20L * 60, 20L * 60);
+            getServer().getScheduler().runTaskTimer(this, worldBoss::tick, 20L * 10, 20L * 10);
         }
         getLogger().info("已启用：技能上限 " + (settings.capEnabled() ? "开" : "关")
-                + "，MythicMobs " + (mythic ? "已找到，" + settings.mobs().size() + " 种怪有奖励" : "未安装（击杀奖励不生效）"));
+                + "，区域门槛 " + zoneGate.size() + " 个"
+                + "，MythicMobs " + (mythic ? "已找到，" + settings.mobs().size() + " 种怪有奖励，世界 BOSS "
+                + (worldBoss.enabled() ? "开 " + worldBoss.times() : "关") : "未安装（击杀奖励和世界 BOSS 不生效）"));
+    }
+
+    @Override
+    public void onDisable() {
+        if (worldBoss != null) {
+            worldBoss.shutdown();
+        }
+    }
+
+    MobRewardListener mobRewards() {
+        return mobRewards;
+    }
+
+    WorldBoss worldBoss() {
+        return worldBoss;
     }
 
     RpgSettings settings() {
@@ -74,11 +99,33 @@ public final class RpgPlugin extends JavaPlugin {
             }
             reloadConfig();
             settings = RpgSettings.load(getConfig(), getLogger());
+            zoneGate.load(getConfig().getConfigurationSection("zones"), getLogger());
+            if (mobRewards != null) {
+                worldBoss.load(getConfig().getConfigurationSection("world-boss"));
+            }
             send(sender, "<green>SG-RPG 配置已重载");
             return true;
         }
+        if (args.length > 0 && args[0].equalsIgnoreCase("worldboss")) {
+            if (!sender.hasPermission("sg.rpg.admin")) {
+                send(sender, "<red>没有权限");
+                return true;
+            }
+            if (mobRewards == null || !worldBoss.enabled()) {
+                send(sender, "<red>世界 BOSS 没开（需要 MythicMobs，且 world-boss.enabled: true）");
+                return true;
+            }
+            send(sender, worldBoss.spawn() ? "<green>世界 BOSS 已刷出" : "<red>没刷出来：已经有一只活着，或者看控制台警告");
+            return true;
+        }
         if (!(sender instanceof Player p)) {
-            send(sender, "<yellow>/sgrpg reload");
+            send(sender, "<yellow>/sgrpg reload | /sgrpg worldboss");
+            return true;
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase("go")) {
+            if (mobRewards != null && worldBoss.enabled()) {
+                worldBoss.teleport(p);
+            }
             return true;
         }
         int rank = rankLevel(p);
@@ -93,6 +140,9 @@ public final class RpgPlugin extends JavaPlugin {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        return args.length == 1 && sender.hasPermission("sg.rpg.admin") ? List.of("reload") : List.of();
+        if (args.length != 1) {
+            return List.of();
+        }
+        return sender.hasPermission("sg.rpg.admin") ? List.of("go", "reload", "worldboss") : List.of("go");
     }
 }

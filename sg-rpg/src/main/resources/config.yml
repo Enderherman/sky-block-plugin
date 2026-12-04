@@ -37,14 +37,69 @@ mob-rewards:
   # 给军衔经验用的控制台指令，{player} {exp}
   rank-command: "rank admin add {player} {exp}"
   # 哪些世界里算（空 = 所有世界）
-  worlds: [shuaguai]
+  worlds: []
   # 公屏播报（只对 broadcast: true 的怪）
   broadcast: "<gold>[刷怪区]</gold> <red><mob></red> 被击败！参与者：<white><players></white>"
   message: "<gold>[PvE]</gold> 击败 <red><mob></red>：军衔经验 <green>+<rank_exp></green>，战斗经验 <aqua>+<fighting_xp></aqua>"
   # MythicMobs 内部名: 奖励。rank-exp 军衔经验，fighting-xp AuraSkills 战斗经验（在原版击杀经验之外另给）
   mobs:
+    # 新手区 BOSS 房轮换 BOSS（三只奖励一样）
     SG_Boss_ShiWang:     { name: 腐化尸王,       rank-exp: 30, fighting-xp: 300, broadcast: true }
+    SG_Boss_JunZhu:      { name: 骸骨君主,       rank-exp: 30, fighting-xp: 300, broadcast: true }
+    SG_Boss_MuChao:      { name: 剧毒母巢,       rank-exp: 30, fighting-xp: 300, broadcast: true }
+    # 暗影地窟（进阶区）
+    SG_Boss_ShenYuan:    { name: 深渊领主,       rank-exp: 40, fighting-xp: 600, broadcast: true }
+    SG_AnYing_JY:        { name: 暗影督军,       rank-exp: 4,  fighting-xp: 80 }
+    SG_RongHuo_JY:       { name: 熔火之心,       rank-exp: 4,  fighting-xp: 80 }
+    SG_WenYi_JY:         { name: 瘟疫大祭司,     rank-exp: 4,  fighting-xp: 80 }
+    SG_LueDuo_JY:        { name: 掠夺头目,       rank-exp: 4,  fighting-xp: 80 }
+    # 新手区精英
     SG_JiangShi_JY:      { name: 精英·僵尸统领,  rank-exp: 2,  fighting-xp: 40 }
     SG_KuLou_JY:         { name: 精英·骷髅神射手, rank-exp: 2,  fighting-xp: 40 }
     SG_ZhiZhu_JY:        { name: 精英·剧毒蛛后,  rank-exp: 2,  fighting-xp: 40 }
     SG_KuLiPa_JY:        { name: 精英·闪电苦力怕, rank-exp: 2,  fighting-xp: 40 }
+
+# ---------- 区域门槛：满足任一条件才能进；不满足的人走进去会被推回 push-back（x, y, z, 朝向） ----------
+zones:
+  anying-dikku:
+    enabled: true
+    world: shuaguai
+    # 暗影地窟整块（从蜘蛛房南墙外的走廊开始）
+    min: [-60, 55, 52]
+    max: [60, 100, 170]
+    require:
+      rank: 3        # 军衔等级 ≥ 3（下士）
+      fighting: 15   # 或 AuraSkills 战斗 ≥ 15
+    push-back: [0.5, 64, 47.5, 180]
+    message: "<dark_purple>[暗影地窟]</dark_purple> 需要 <yellow>军衔 下士</yellow> 或 <yellow>战斗 Lv.15</yellow> 才能进入。输入 <aqua>/rank</aqua> 和 <aqua>/skills</aqua> 查看自己的进度"
+
+# ---------- 世界 BOSS（2026-12-04 用户定：每天三波；伤害前三还要 >5%；金币减半） ----------
+world-boss:
+  enabled: true
+  mob: SG_World_DuoLuo
+  world: shuaguai
+  location: [100.5, 64, 0.5]
+  # /sgrpg go 和公告里「点击前往」传送到竞技场入口
+  go-location: [78.5, 64, 0.5, -90]
+  timezone: Asia/Shanghai
+  times: ["13:00", "20:00", "22:00"]
+  announce-before-minutes: [5, 1]
+  # 打不死多久后消失
+  lifetime-minutes: 15
+  # 伤害排名前 3：同时要求伤害占比 > 5%
+  top-min-share: 0.05
+  top:
+    - { gold: 10000, rank-exp: 60 }
+    - { gold: 6000,  rank-exp: 45 }
+    - { gold: 4000,  rank-exp: 30 }
+  # 其他人伤害占比 ≥ 2% 给参与奖
+  join-min-share: 0.02
+  join:
+    gold: 1000
+    rank-exp: 15
+  messages:
+    announce: "<gold><bold>[世界BOSS]</bold></gold> <yellow>堕落圣骑士</yellow> 将在 <white><minutes></white> 分钟后降临刷怪区竞技场！<click:run_command:'/sgrpg go'><hover:show_text:'传送到世界 BOSS 竞技场'><green>[点击前往]</green></hover></click>"
+    spawned: "<gold><bold>[世界BOSS]</bold></gold> <yellow>堕落圣骑士</yellow> 已经降临！20000 血，15 分钟内击败它，按伤害排名发奖。<click:run_command:'/sgrpg go'><hover:show_text:'传送到世界 BOSS 竞技场'><green>[点击前往]</green></hover></click>"
+    killed: "<gold><bold>[世界BOSS]</bold></gold> <yellow>堕落圣骑士</yellow> 被击败了！<white><top></white>"
+    escaped: "<gold><bold>[世界BOSS]</bold></gold> <yellow>堕落圣骑士</yellow> 没能被击败，已经离开了……"
+    reward: "<gold>[世界BOSS]</gold> 你的伤害占 <white><share>%</white>：金币 <yellow>+<gold></yellow>，军衔经验 <green>+<rank_exp></green>"
