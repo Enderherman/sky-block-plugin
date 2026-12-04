@@ -1,0 +1,7 @@
+name: SG-Island
+version: '${version}'
+main: pw.mc1800.sg.island.IslandPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 空岛自定义岛屿设置（/is settings 里的「幻翼生成」开关）
+authors: [shengguang]
+depend: [BentoBox]
