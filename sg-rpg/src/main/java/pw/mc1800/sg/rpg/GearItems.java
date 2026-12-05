@@ -53,7 +53,14 @@ final class GearItems {
         GearCatalog.Tier t = cat.tier(piece.tier());
         List<String> lore = new ArrayList<>();
         lore.add("&7档位：" + t.color() + t.name());
-        if (piece.slot().armor()) {
+        if (piece.slot() == GearCatalog.Slot.PICKAXE) {
+            for (Map.Entry<String, Integer> en : piece.enchants().entrySet()) {
+                lore.add("&7自带 &b" + enchantName(en.getKey()) + " " + roman(en.getValue()));
+            }
+            for (Map.Entry<String, Integer> ef : piece.heldEffects().entrySet()) {
+                lore.add("&7手持时 &b" + effectName(ef.getKey()) + " " + roman(ef.getValue()));
+            }
+        } else if (piece.slot().armor()) {
             lore.add("&7受到刷怪区怪物伤害 &a-" + pct(t.reduction()));
             lore.add("&7套装（4 件甲都是" + t.name() + "或更高）：");
             lore.addAll(setEffects(cat, t.level()));
@@ -65,8 +72,52 @@ final class GearItems {
         }
         lore.add("&7不可损坏");
         lore.add(ownerName == null ? "&e兑换后绑定，不能丢弃、上架" : "&e绑定：" + ownerName);
-        lore.add("&cPvP 中无额外加成");
+        if (piece.slot() != GearCatalog.Slot.PICKAXE) {
+            lore.add("&cPvP 中无额外加成");
+        }
         return lore;
+    }
+
+    static String roman(int n) {
+        String[] r = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+        return n >= 0 && n < r.length ? r[n] : String.valueOf(n);
+    }
+
+    static String enchantName(String key) {
+        return switch (key.toLowerCase(java.util.Locale.ROOT)) {
+            case "efficiency" -> "效率";
+            case "fortune" -> "时运";
+            case "silk_touch" -> "精准采集";
+            case "unbreaking" -> "耐久";
+            default -> key;
+        };
+    }
+
+    static String effectName(String key) {
+        return switch (key.toLowerCase(java.util.Locale.ROOT)) {
+            case "haste" -> "急迫";
+            case "speed" -> "速度";
+            case "night_vision" -> "夜视";
+            default -> key;
+        };
+    }
+
+    static org.bukkit.enchantments.Enchantment enchant(String key) {
+        return io.papermc.paper.registry.RegistryAccess.registryAccess().getRegistry(io.papermc.paper.registry.RegistryKey.ENCHANTMENT).get(NamespacedKey.minecraft(key.toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    static org.bukkit.potion.PotionEffectType effect(String key) {
+        return org.bukkit.Registry.EFFECT.get(NamespacedKey.minecraft(key.toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    /** 给装备加上配置里的自带附魔（已有更高等级的保留高的）。 */
+    static void applyEnchants(ItemMeta meta, GearCatalog.Piece piece) {
+        for (Map.Entry<String, Integer> en : piece.enchants().entrySet()) {
+            org.bukkit.enchantments.Enchantment e = enchant(en.getKey());
+            if (e != null && meta.getEnchantLevel(e) < en.getValue()) {
+                meta.addEnchant(e, en.getValue(), true);
+            }
+        }
     }
 
     static List<String> setEffects(GearCatalog cat, int level) {
@@ -134,6 +185,7 @@ final class GearItems {
         meta.lore(lines(describe(cat, piece, owner.getName())));
         meta.setUnbreakable(true);
         meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
+        applyEnchants(meta, piece);
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(PIECE, PersistentDataType.STRING, piece.id());
         pdc.set(TIER, PersistentDataType.INTEGER, piece.tier());
@@ -188,10 +240,21 @@ final class GearItems {
         }
     }
 
+    /** 这一格是不是这种材料：MythicMobs 物品按内部名；原版物品要求不是兑换装备、不是 MythicMobs 物品。 */
+    static boolean matches(ItemStack it, String key) {
+        if (it == null || it.getType().isAir()) {
+            return false;
+        }
+        if (GearCatalog.vanilla(key)) {
+            return it.getType() == GearCatalog.vanillaMaterial(key) && !isGear(it) && mythicType(it) == null;
+        }
+        return key.equals(mythicType(it));
+    }
+
     static int count(Player p, String mythicId) {
         int n = 0;
         for (ItemStack it : p.getInventory().getStorageContents()) {
-            if (mythicId.equals(mythicType(it))) {
+            if (matches(it, mythicId)) {
                 n += it.getAmount();
             }
         }
@@ -202,7 +265,7 @@ final class GearItems {
         ItemStack[] st = p.getInventory().getStorageContents();
         for (int i = 0; i < st.length && amount > 0; i++) {
             ItemStack it = st[i];
-            if (!mythicId.equals(mythicType(it))) {
+            if (!matches(it, mythicId)) {
                 continue;
             }
             int use = Math.min(amount, it.getAmount());
@@ -249,6 +312,9 @@ final class GearItems {
     static Map<String, Integer> salvage(GearCatalog cat, GearCatalog.Piece piece) {
         Map<String, Integer> out = new java.util.LinkedHashMap<>();
         for (Map.Entry<String, Integer> e : piece.cost().entrySet()) {
+            if (GearCatalog.vanilla(e.getKey())) {
+                continue;   // 原版物品（如钻石镐）不返
+            }
             int n = (int) Math.floor(e.getValue() * cat.salvageRatio());
             if (n > 0) {
                 out.put(e.getKey(), n);

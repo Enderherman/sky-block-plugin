@@ -25,6 +25,7 @@ materials:
   SG_HuiZhang: "&f掠夺者徽章"
   SG_HuiJi_JJ: "&d进阶徽记"
   SG_ShenYuanHe: "&5深渊之核"
+  "minecraft:diamond_pickaxe": "&b钻石镐（普通的）"
 
 # 档位。require：军衔等级（1 列兵 … 5 上士 … 9 少校 … 16 元帅）或 战斗等级，满足一个就行；都写 0 = 无门槛。
 # damage-bonus：武器对刷怪区怪物伤害加成（0.5 = +50%）；reduction：每件甲减少受到刷怪区怪物伤害（0.05 = 5%）。
@@ -67,28 +68,37 @@ tiers:
     world-boss-bonus: 0.10
 
 # 装备。slot：SWORD / BOW / HELMET / CHESTPLATE / LEGGINGS / BOOTS。
-# upgrade-from：要交上来的上一档装备 id（附魔保留）。cost：材料内部名: 数量。
+# upgrade-from：要交上来的上一档装备 id（附魔保留）。cost：材料内部名: 数量（minecraft:xxx 表示原版物品，分解不返）。
+# gold：另外要扣的金币（分解不返）。enchants：自带附魔（可超原版上限）。held-effects：拿在主手时的药水效果和等级。
 pieces:
-  lm_sword:   { tier: 1, slot: SWORD,      material: IRON_SWORD,       name: 猎魔之刃, cost: { SG_YaChi: 60, SG_HuoYaoHe: 30, SG_HuiJi: 6 } }
-  lm_bow:     { tier: 1, slot: BOW,        material: BOW,              name: 猎魔长弓, cost: { SG_GuPian: 40, SG_XianNang: 20, SG_HuiJi: 6 } }
-  lm_helmet:  { tier: 1, slot: HELMET,     material: IRON_HELMET,      name: 猎魔头盔, cost: { SG_GuPian: 30, SG_YaChi: 40, SG_HuiJi: 4 } }
-  lm_chest:   { tier: 1, slot: CHESTPLATE, material: IRON_CHESTPLATE,  name: 猎魔胸甲, cost: { SG_YaChi: 50, SG_XianNang: 50, SG_HuiJi: 6, SG_WangGuan: 4 } }
-  lm_legs:    { tier: 1, slot: LEGGINGS,   material: IRON_LEGGINGS,    name: 猎魔护腿, cost: { SG_XianNang: 40, SG_HuoYaoHe: 30, SG_HuiJi: 5, SG_WangGuan: 3 } }
-  lm_boots:   { tier: 1, slot: BOOTS,      material: IRON_BOOTS,       name: 猎魔战靴, cost: { SG_HuoYaoHe: 40, SG_GuPian: 20, SG_HuiJi: 5 } }
+  lm_sword:   { tier: 1, slot: SWORD,      material: IRON_SWORD,       name: 猎魔之刃, gold: 5000, cost: { SG_YaChi: 60, SG_HuoYaoHe: 30, SG_HuiJi: 6 } }
+  lm_bow:     { tier: 1, slot: BOW,        material: BOW,              name: 猎魔长弓, gold: 5000, cost: { SG_GuPian: 40, SG_XianNang: 20, SG_HuiJi: 6 } }
+  lm_helmet:  { tier: 1, slot: HELMET,     material: IRON_HELMET,      name: 猎魔头盔, gold: 2500, cost: { SG_GuPian: 30, SG_YaChi: 40, SG_HuiJi: 4 } }
+  lm_chest:   { tier: 1, slot: CHESTPLATE, material: IRON_CHESTPLATE,  name: 猎魔胸甲, gold: 2500, cost: { SG_YaChi: 50, SG_XianNang: 50, SG_HuiJi: 6, SG_WangGuan: 4 } }
+  lm_legs:    { tier: 1, slot: LEGGINGS,   material: IRON_LEGGINGS,    name: 猎魔护腿, gold: 2500, cost: { SG_XianNang: 40, SG_HuoYaoHe: 30, SG_HuiJi: 5, SG_WangGuan: 3 } }
+  lm_boots:   { tier: 1, slot: BOOTS,      material: IRON_BOOTS,       name: 猎魔战靴, gold: 2500, cost: { SG_HuoYaoHe: 40, SG_GuPian: 20, SG_HuiJi: 5 } }
 
-  ay_sword:   { tier: 2, slot: SWORD,      material: DIAMOND_SWORD,      name: 暗影之刃, upgrade-from: lm_sword,  cost: { SG_CanRen: 80, SG_HuiZhang: 50, SG_HuiJi_JJ: 10 } }
-  ay_bow:     { tier: 2, slot: BOW,        material: BOW,                name: 暗影长弓, upgrade-from: lm_bow,    cost: { SG_YuJin: 40, SG_YaoZha: 30, SG_HuiJi_JJ: 10 } }
-  ay_helmet:  { tier: 2, slot: HELMET,     material: DIAMOND_HELMET,     name: 暗影头盔, upgrade-from: lm_helmet, cost: { SG_YaoZha: 40, SG_CanRen: 40, SG_HuiJi_JJ: 5 } }
-  ay_chest:   { tier: 2, slot: CHESTPLATE, material: DIAMOND_CHESTPLATE, name: 暗影胸甲, upgrade-from: lm_chest,  cost: { SG_HuiZhang: 80, SG_YuJin: 40, SG_HuiJi_JJ: 10, SG_ShenYuanHe: 2 } }
-  ay_legs:    { tier: 2, slot: LEGGINGS,   material: DIAMOND_LEGGINGS,   name: 暗影护腿, upgrade-from: lm_legs,   cost: { SG_CanRen: 60, SG_YaoZha: 40, SG_HuiJi_JJ: 10, SG_ShenYuanHe: 1 } }
-  ay_boots:   { tier: 2, slot: BOOTS,      material: DIAMOND_BOOTS,      name: 暗影战靴, upgrade-from: lm_boots,  cost: { SG_YuJin: 40, SG_HuiZhang: 20, SG_HuiJi_JJ: 5 } }
+  ay_sword:   { tier: 2, slot: SWORD,      material: DIAMOND_SWORD,      name: 暗影之刃, upgrade-from: lm_sword,  gold: 20000, cost: { SG_CanRen: 80, SG_HuiZhang: 50, SG_HuiJi_JJ: 10 } }
+  ay_bow:     { tier: 2, slot: BOW,        material: BOW,                name: 暗影长弓, upgrade-from: lm_bow,    gold: 20000, cost: { SG_YuJin: 40, SG_YaoZha: 30, SG_HuiJi_JJ: 10 } }
+  ay_helmet:  { tier: 2, slot: HELMET,     material: DIAMOND_HELMET,     name: 暗影头盔, upgrade-from: lm_helmet, gold: 15000, cost: { SG_YaoZha: 40, SG_CanRen: 40, SG_HuiJi_JJ: 5 } }
+  ay_chest:   { tier: 2, slot: CHESTPLATE, material: DIAMOND_CHESTPLATE, name: 暗影胸甲, upgrade-from: lm_chest,  gold: 15000, cost: { SG_HuiZhang: 80, SG_YuJin: 40, SG_HuiJi_JJ: 10, SG_ShenYuanHe: 2 } }
+  ay_legs:    { tier: 2, slot: LEGGINGS,   material: DIAMOND_LEGGINGS,   name: 暗影护腿, upgrade-from: lm_legs,   gold: 15000, cost: { SG_CanRen: 60, SG_YaoZha: 40, SG_HuiJi_JJ: 10, SG_ShenYuanHe: 1 } }
+  ay_boots:   { tier: 2, slot: BOOTS,      material: DIAMOND_BOOTS,      name: 暗影战靴, upgrade-from: lm_boots,  gold: 15000, cost: { SG_YuJin: 40, SG_HuiZhang: 20, SG_HuiJi_JJ: 5 } }
 
-  wz_sword:   { tier: 3, slot: SWORD,      material: NETHERITE_SWORD,      name: 轩辕,     upgrade-from: ay_sword,  cost: { SG_ShenYuanHe: 20, SG_HuiJi_JJ: 10 } }
-  wz_bow:     { tier: 3, slot: BOW,        material: BOW,                  name: 王者长弓, upgrade-from: ay_bow,    cost: { SG_ShenYuanHe: 15, SG_HuiJi_JJ: 10, SG_YuJin: 100 } }
-  wz_helmet:  { tier: 3, slot: HELMET,     material: NETHERITE_HELMET,     name: 王者头盔, upgrade-from: ay_helmet, cost: { SG_ShenYuanHe: 12, SG_HuiJi_JJ: 8, SG_YaoZha: 80 } }
-  wz_chest:   { tier: 3, slot: CHESTPLATE, material: NETHERITE_CHESTPLATE, name: 王者胸甲, upgrade-from: ay_chest,  cost: { SG_ShenYuanHe: 20, SG_HuiJi_JJ: 12, SG_HuiZhang: 100 } }
-  wz_legs:    { tier: 3, slot: LEGGINGS,   material: NETHERITE_LEGGINGS,   name: 王者护腿, upgrade-from: ay_legs,   cost: { SG_ShenYuanHe: 18, SG_HuiJi_JJ: 10, SG_CanRen: 120 } }
-  wz_boots:   { tier: 3, slot: BOOTS,      material: NETHERITE_BOOTS,      name: 王者战靴, upgrade-from: ay_boots,  cost: { SG_ShenYuanHe: 12, SG_HuiJi_JJ: 8, SG_YuJin: 60 } }
+  wz_sword:   { tier: 3, slot: SWORD,      material: NETHERITE_SWORD,      name: 轩辕,     upgrade-from: ay_sword,  gold: 40000, cost: { SG_ShenYuanHe: 20, SG_HuiJi_JJ: 10 } }
+  wz_bow:     { tier: 3, slot: BOW,        material: BOW,                  name: 王者长弓, upgrade-from: ay_bow,    gold: 40000, cost: { SG_ShenYuanHe: 15, SG_HuiJi_JJ: 10, SG_YuJin: 100 } }
+  wz_helmet:  { tier: 3, slot: HELMET,     material: NETHERITE_HELMET,     name: 王者头盔, upgrade-from: ay_helmet, gold: 30000, cost: { SG_ShenYuanHe: 12, SG_HuiJi_JJ: 8, SG_YaoZha: 80 } }
+  wz_chest:   { tier: 3, slot: CHESTPLATE, material: NETHERITE_CHESTPLATE, name: 王者胸甲, upgrade-from: ay_chest,  gold: 30000, cost: { SG_ShenYuanHe: 20, SG_HuiJi_JJ: 12, SG_HuiZhang: 100 } }
+  wz_legs:    { tier: 3, slot: LEGGINGS,   material: NETHERITE_LEGGINGS,   name: 王者护腿, upgrade-from: ay_legs,   gold: 30000, cost: { SG_ShenYuanHe: 18, SG_HuiJi_JJ: 10, SG_CanRen: 120 } }
+  wz_boots:   { tier: 3, slot: BOOTS,      material: NETHERITE_BOOTS,      name: 王者战靴, upgrade-from: ay_boots,  gold: 30000, cost: { SG_ShenYuanHe: 12, SG_HuiJi_JJ: 8, SG_YuJin: 60 } }
+
+  # 不可损坏工具（先只做镐，猎魔档不做）。暗影镐的「4F/5F 材料」先用残刃/药渣占位，等刷怪塔 4F/5F 新战利品定了再换。
+  ay_pickaxe: { tier: 2, slot: PICKAXE, material: DIAMOND_PICKAXE,   name: 暗影之镐, gold: 50000,
+                cost: { SG_HuiJi_JJ: 6, SG_CanRen: 20, SG_YaoZha: 20, "minecraft:diamond_pickaxe": 1 },
+                enchants: { efficiency: 5 } }
+  wz_pickaxe: { tier: 3, slot: PICKAXE, material: NETHERITE_PICKAXE, name: 王者之镐, gold: 300000, upgrade-from: ay_pickaxe,
+                cost: { SG_ShenYuanHe: 10, SG_HuiJi_JJ: 12 },
+                enchants: { efficiency: 6 }, held-effects: { haste: 2 } }
 
 # 拦截拍卖上架的指令（第一个词），后面跟这些子指令时如果手上是兑换装备就拦下
 auction-commands: [ah, zah, zauctionhouse, hdv, pm, auction, auctionhouse]

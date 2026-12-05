@@ -270,6 +270,18 @@ final class GearListener implements Listener {
 
     void tick() {
         for (Player p : plugin.getServer().getOnlinePlayers()) {
+            ItemStack hand = p.getInventory().getItemInMainHand();
+            if (GearItems.ownTier(hand, p.getUniqueId()) > 0) {
+                GearCatalog.Piece piece = cat().pieces().get(GearItems.pieceId(hand));
+                if (piece != null) {
+                    for (Map.Entry<String, Integer> ef : piece.heldEffects().entrySet()) {
+                        PotionEffectType type = GearItems.effect(ef.getKey());
+                        if (type != null && ef.getValue() > 0) {
+                            p.addPotionEffect(new org.bukkit.potion.PotionEffect(type, 50, ef.getValue() - 1, true, false, true));
+                        }
+                    }
+                }
+            }
             double want = pve(p) ? setValue(p, GearCatalog.Tier::setHealth, 0, false) : 0;
             AttributeInstance a = p.getAttribute(Attribute.MAX_HEALTH);
             if (a == null) {

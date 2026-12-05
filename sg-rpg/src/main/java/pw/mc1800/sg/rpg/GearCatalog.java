@@ -19,10 +19,10 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                    Set<String> auctionCommands, Set<String> auctionSubcommands) {
 
     enum Slot {
-        SWORD, BOW, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
+        SWORD, BOW, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE;
 
         boolean armor() {
-            return this != SWORD && this != BOW;
+            return this == HELMET || this == CHESTPLATE || this == LEGGINGS || this == BOOTS;
         }
     }
 
@@ -31,8 +31,27 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                 double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus) {
     }
 
+    /** cost 的键：MythicMobs 物品内部名，或 minecraft:xxx 表示原版物品（如 minecraft:diamond_pickaxe）。 */
     record Piece(String id, int tier, Slot slot, Material material, String name, String upgradeFrom,
-                 Map<String, Integer> cost) {
+                 Map<String, Integer> cost, double gold, Map<String, Integer> enchants, Map<String, Integer> heldEffects) {
+    }
+
+    static boolean vanilla(String key) {
+        return key.toLowerCase(Locale.ROOT).startsWith("minecraft:");
+    }
+
+    static Material vanillaMaterial(String key) {
+        return Material.matchMaterial(key.substring("minecraft:".length()));
+    }
+
+    private static Map<String, Integer> intMap(ConfigurationSection cs) {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        if (cs != null) {
+            for (String k : cs.getKeys(false)) {
+                m.put(k, cs.getInt(k));
+            }
+        }
+        return java.util.Collections.unmodifiableMap(m);
     }
 
     static GearCatalog load(YamlConfiguration y, Logger log) {
@@ -91,14 +110,19 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                     ConfigurationSection cs = p.getConfigurationSection("cost");
                     if (cs != null) {
                         for (String mk : cs.getKeys(false)) {
-                            if (!mats.containsKey(mk)) {
+                            if (vanilla(mk) && vanillaMaterial(mk) == null) {
+                                throw new IllegalArgumentException("原版物品不认识：" + mk);
+                            }
+                            if (!mats.containsKey(mk) && !vanilla(mk)) {
                                 log.warning("gear.yml pieces." + id + " 用了没在 materials 里的材料 " + mk);
                             }
                             cost.put(mk, cs.getInt(mk));
                         }
                     }
                     pieces.put(id, new Piece(id, tier, Slot.valueOf(p.getString("slot", "SWORD").toUpperCase(Locale.ROOT)),
-                            m, p.getString("name", id), p.getString("upgrade-from", null), Map.copyOf(cost)));
+                            m, p.getString("name", id), p.getString("upgrade-from", null), java.util.Collections.unmodifiableMap(cost),
+                            p.getDouble("gold", 0), intMap(p.getConfigurationSection("enchants")),
+                            intMap(p.getConfigurationSection("held-effects"))));
                 } catch (RuntimeException e) {
                     log.warning("gear.yml pieces." + id + " 写错了（" + e.getMessage() + "），已跳过");
                 }
@@ -139,6 +163,9 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
     }
 
     String materialName(String id) {
-        return materials.getOrDefault(id, id);
+        if (materials.containsKey(id)) {
+            return materials.get(id);
+        }
+        return vanilla(id) ? "&f" + id.substring("minecraft:".length()) : id;
     }
 }

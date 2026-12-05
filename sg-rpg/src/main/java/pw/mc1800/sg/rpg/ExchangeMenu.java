@@ -24,7 +24,7 @@ import java.util.Map;
 /** /dh 战利品兑换界面（样子照 /sd）：上面一排选档位，中间 6 件装备，点了进确认页。 */
 final class ExchangeMenu implements Listener {
 
-    private static final int[] PIECE_SLOTS = {19, 20, 22, 23, 24, 25};
+    private static final int[] PIECE_SLOTS = {19, 20, 22, 23, 24, 25, 31, 30, 32};
     private static final int SALVAGE_SLOT = 8;
     private static final int INFO_SLOT = 40;
 
@@ -161,6 +161,13 @@ final class ExchangeMenu implements Listener {
             enough &= has;
             lore.add((has ? "&a✔ " : "&c✘ ") + cat.materialName(e.getKey()) + " &7×" + e.getValue()
                     + " &8(背包 " + have + ")");
+        }
+        if (piece.gold() > 0) {
+            net.milkbowl.vault.economy.Economy eco = plugin.economy();
+            boolean has = eco != null && eco.has(p, piece.gold());
+            enough &= has;
+            lore.add((has ? "&a✔ " : "&c✘ ") + "&6金币 &7×" + money(piece.gold())
+                    + (eco == null ? " &8(经济插件没找到)" : " &8(余额 " + money(eco.getBalance(p)) + ")"));
         }
         lore.add("");
         if (!gateOk) {
@@ -313,6 +320,16 @@ final class ExchangeMenu implements Listener {
                 return false;
             }
         }
+        if (piece.gold() > 0) {
+            net.milkbowl.vault.economy.Economy eco = plugin.economy();
+            if (eco == null || !eco.has(p, piece.gold())) {
+                if (tell) {
+                    plugin.send(p, eco == null ? "<red>经济插件没找到，暂时不能兑换要金币的装备"
+                            : "<red>金币不够：需要 " + money(piece.gold()) + "，你有 " + money(eco.getBalance(p)));
+                }
+                return false;
+            }
+        }
         if (piece.upgradeFrom() == null && p.getInventory().firstEmpty() < 0) {
             if (tell) {
                 plugin.send(p, "<red>背包满了，先空出一格");
@@ -336,11 +353,19 @@ final class ExchangeMenu implements Listener {
             if (prev != null && prev.hasItemMeta()) {
                 ItemMeta m = made.getItemMeta();
                 for (Map.Entry<Enchantment, Integer> en : prev.getItemMeta().getEnchants().entrySet()) {
-                    if (en.getKey().canEnchantItem(made) || m.hasEnchant(en.getKey())) {
+                    if ((en.getKey().canEnchantItem(made) || m.hasEnchant(en.getKey()))
+                            && m.getEnchantLevel(en.getKey()) < en.getValue()) {
                         m.addEnchant(en.getKey(), en.getValue(), true);
                     }
                 }
                 made.setItemMeta(m);
+            }
+        }
+        if (piece.gold() > 0) {
+            net.milkbowl.vault.economy.Economy eco = plugin.economy();
+            if (eco == null || !eco.withdrawPlayer(p, piece.gold()).transactionSuccess()) {
+                plugin.send(p, "<red>扣金币失败，没有兑换");
+                return;
             }
         }
         for (Map.Entry<String, Integer> e : piece.cost().entrySet()) {
@@ -394,6 +419,10 @@ final class ExchangeMenu implements Listener {
             }
         }
         return -1;
+    }
+
+    static String money(double v) {
+        return String.format("%,d", Math.round(v));
     }
 
     private static String strip(String legacy) {

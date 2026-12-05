@@ -77,10 +77,20 @@ public final class RpgPlugin extends JavaPlugin {
         gear = GearCatalog.load(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f), getLogger());
         if (getServer().getPluginManager().getPlugin("MythicMobs") != null) {
             for (String id : gear.materials().keySet()) {
-                if (!GearItems.mythicExists(id)) {
+                if (!GearCatalog.vanilla(id) && !GearItems.mythicExists(id)) {
                     getLogger().warning("gear.yml 的材料 " + id + " 在 MythicMobs 物品里找不到（分解会失败）");
                 }
             }
+        }
+    }
+
+    net.milkbowl.vault.economy.Economy economy() {
+        try {
+            org.bukkit.plugin.RegisteredServiceProvider<net.milkbowl.vault.economy.Economy> rsp =
+                    getServer().getServicesManager().getRegistration(net.milkbowl.vault.economy.Economy.class);
+            return rsp == null ? null : rsp.getProvider();
+        } catch (NoClassDefFoundError e) {
+            return null;
         }
     }
 
