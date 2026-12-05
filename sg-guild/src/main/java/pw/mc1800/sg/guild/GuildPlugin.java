@@ -15,6 +15,8 @@ import java.util.List;
 /** SG-Guild 公会插件入口（每区一份，连本区的库）。 */
 public final class GuildPlugin extends JavaPlugin {
 
+    private GuildTopGui topGui;
+
     private volatile GuildSettings settings;
     private Messages messages;
     private Database database;
@@ -51,6 +53,8 @@ public final class GuildPlugin extends JavaPlugin {
             return;
         }
         getServer().getPluginManager().registerEvents(new GuildListener(this), this);
+        topGui = new GuildTopGui(this);
+        getServer().getPluginManager().registerEvents(topGui, this);
         GuildCommand command = new GuildCommand(this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(command.build(), "公会", List.of("g", "公会")));
@@ -89,6 +93,10 @@ public final class GuildPlugin extends JavaPlugin {
 
     Database database() {
         return database;
+    }
+
+    GuildTopGui topGui() {
+        return topGui;
     }
 
     EconomyHook economy() {

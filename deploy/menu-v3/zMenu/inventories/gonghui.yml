@@ -1,0 +1,363 @@
+# 公会菜单（主菜单「公会」进入）。改完游戏里 /zm reload 生效
+name: "&8公会"
+size: 45
+items:
+  background:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8, 39, 41, 42, 43]
+    item:
+      material: GRAY_STAINED_GLASS_PANE
+      name: "&r"
+  label_richang:
+    slots: [9,17]
+    item:
+      material: LIGHT_BLUE_STAINED_GLASS_PANE
+      name: "&b&l日常"
+  label_guanli:
+    slots: [18,26]
+    item:
+      material: LIME_STAINED_GLASS_PANE
+      name: "&a&l成员与管理"
+  label_qita:
+    slots: [27,35]
+    item:
+      material: ORANGE_STAINED_GLASS_PANE
+      name: "&6&l创建 · 查看"
+  info:
+    slot: 4
+    item:
+      material: WHITE_BANNER
+      name: "&b&l%sgguild_name%"
+      lore:
+        - ""
+        - "&f职位：&e%sgguild_role%"
+        - "&f等级：&a%sgguild_level% 级"
+        - "&f资金：&6%sgguild_funds%"
+        - "&f人数：&a%sgguild_members%"
+        - ""
+        - "&e点击在聊天栏查看详细信息"
+      components:
+        tooltip-display:
+          hidden-components:
+            - banner_patterns
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild info"
+  home:
+    slot: 10
+    item:
+      material: ENDER_PEARL
+      name: "&a&l回公会岛"
+      lore:
+        - "&f传送到公会岛的传送点"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild home"
+  signin:
+    slot: 11
+    item:
+      material: BELL
+      name: "&e&l公会签到"
+      lore:
+        - "&f每人每天一次，公会资金 &6+1000"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild signin"
+  donate:
+    slot: 12
+    item:
+      material: GOLD_INGOT
+      name: "&6&l捐献金币"
+      lore:
+        - "&f把个人金币捐给公会，用来升级和买地"
+        - ""
+        - "&e点击后在聊天栏输入金额"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<aqua>[公会]</aqua> <click:suggest_command:'/g donate '><green><u>点我在聊天栏填好指令</u></green></click><white>，在后面输入金额回车</white>"
+  chat:
+    slot: 13
+    item:
+      material: PAPER
+      name: "&f&l公会聊天"
+      lore:
+        - "&f切换聊天模式：之后说的话只有公会成员能看到"
+        - "&f再点一次切回公共聊天"
+        - "&f也可以 /g c 消息 只发一句"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild c"
+  land:
+    slot: 14
+    item:
+      material: FILLED_MAP
+      name: "&a&l公会岛信息"
+      lore:
+        - "&f查看公会岛范围、位置"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild land"
+  landbuy:
+    slot: 15
+    item:
+      material: GRASS_BLOCK
+      name: "&2&l买地 / 扩地"
+      lore:
+        - "&f花公会资金扩大公会岛"
+        - "&f边长上限看公会等级"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild land buy"
+  sethome:
+    slot: 16
+    item:
+      material: RED_BED
+      name: "&c&l设置传送点"
+      lore:
+        - "&f把你站的位置设为回公会岛的落点"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild sethome"
+  invite:
+    slot: 19
+    item:
+      material: PLAYER_HEAD
+      name: "&e&l邀请成员"
+      lore:
+        - "&f邀请玩家加入公会"
+        - ""
+        - "&e点击后在聊天栏输入玩家名"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<aqua>[公会]</aqua> <click:suggest_command:'/g invite '><green><u>点我在聊天栏填好指令</u></green></click><white>，在后面输入玩家名回车</white>"
+  accept:
+    slot: 20
+    item:
+      material: LIME_DYE
+      name: "&a&l接受邀请"
+      lore:
+        - "&f收到别人的公会邀请时点这里"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild accept"
+  deny:
+    slot: 21
+    item:
+      material: RED_DYE
+      name: "&c&l拒绝邀请"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild deny"
+  upgrade:
+    slot: 22
+    item:
+      material: BEACON
+      name: "&d&l升级公会"
+      lore:
+        - "&f花公会资金升级：人数上限、公会岛边长上限提高"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild upgrade"
+  notice:
+    slot: 23
+    item:
+      material: OAK_SIGN
+      name: "&f&l修改公告"
+      lore:
+        - "&e点击后在聊天栏输入公告内容"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<aqua>[公会]</aqua> <click:suggest_command:'/g notice '><green><u>点我在聊天栏填好指令</u></green></click><white>，在后面输入公告内容回车</white>"
+  ff:
+    slot: 24
+    item:
+      material: IRON_SWORD
+      name: "&c&l友伤开关"
+      lore:
+        - "&f公会成员之间能不能互相伤害"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild ff"
+  build:
+    slot: 25
+    item:
+      material: BRICKS
+      name: "&6&l成员建造开关"
+      lore:
+        - "&f普通成员能不能在公会岛上建造"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild build"
+  create:
+    slot: 28
+    item:
+      material: WRITABLE_BOOK
+      name: "&a&l创建公会"
+      lore:
+        - "&f花费 &6200000 &f金币，免费送 50×50 公会岛"
+        - "&f名字 2~8 个字"
+        - ""
+        - "&e点击后在聊天栏输入公会名"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<aqua>[公会]</aqua> <click:suggest_command:'/g create '><green><u>点我在聊天栏填好指令</u></green></click><white>，在后面输入公会名回车</white>"
+  list:
+    slot: 29
+    item:
+      material: BOOKSHELF
+      name: "&f&l公会列表"
+      lore:
+        - "&f看看本区都有哪些公会"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild list"
+  top:
+    slot: 30
+    item:
+      material: EMERALD
+      name: "&b&l公会排行"
+      lore:
+        - "&f开放了传送点的公会，点击就能传送过去"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild top"
+  role:
+    slot: 31
+    item:
+      material: GOLDEN_HELMET
+      name: "&e&l调整职位"
+      lore:
+        - "&f副会长 / 精英 / 成员"
+        - ""
+        - "&e点击后在聊天栏填写"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<aqua>[公会]</aqua> <click:suggest_command:'/g role '><green><u>点我在聊天栏填好指令</u></green></click><white>，在后面输入「玩家名 职位」回车</white>"
+  kick:
+    slot: 32
+    item:
+      material: LEATHER_BOOTS
+      name: "&c&l踢出成员"
+      lore:
+        - "&e点击后在聊天栏输入玩家名"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<aqua>[公会]</aqua> <click:suggest_command:'/g kick '><green><u>点我在聊天栏填好指令</u></green></click><white>，在后面输入玩家名回车</white>"
+  rename:
+    slot: 33
+    item:
+      material: NAME_TAG
+      name: "&e&l公会改名"
+      lore:
+        - "&f会长才能改，花费 &610 万&f（从公会资金扣）"
+        - ""
+        - "&e点击后在聊天栏输入新名字"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<aqua>[公会]</aqua> <click:suggest_command:'/g rename '><green><u>点我在聊天栏填好指令</u></green></click><white>，在后面输入新名字回车</white>"
+  leave:
+    slot: 34
+    item:
+      material: OAK_DOOR
+      name: "&c&l退出公会"
+      lore:
+        - "&f点击后在聊天栏确认，不会直接退出"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<aqua>[公会]</aqua> <white>确定要退出公会吗？</white> <click:suggest_command:'/g leave'><red><u>点我填好退出指令</u></red></click><white>，回车即退出</white>"
+  help:
+    slot: 36
+    item:
+      material: BOOK
+      name: "&f&l全部指令"
+      lore:
+        - "&f解散、转让会长等指令都在这里"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild help"
+  warp:
+    slot: 37
+    item:
+      material: LODESTONE
+      name: "&a&l开放 / 关闭传送点"
+      lore:
+        - "&f开放后，别人能在公会排行里点击你们公会"
+        - "&f直接传送到公会岛的传送点参观"
+        - "&f会长、副会长可以操作，再点一次关闭"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild warp"
+  visit:
+    slot: 38
+    item:
+      material: SPYGLASS
+      name: "&b&l去别的公会参观"
+      lore:
+        - "&f打开公会排行，点开放了传送点的公会就能过去"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild top"
+  back:
+    slot: 40
+    item:
+      material: ARROW
+      name: "&f返回菜单"
+    actions:
+      - type: inventory
+        inventory: "caidan"
+  close:
+    slot: 44
+    item:
+      material: BARRIER
+      name: "&c&l关闭"
+    actions:
+      - type: close

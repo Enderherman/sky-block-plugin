@@ -70,7 +70,9 @@ final class GuildRepository {
               detail     VARCHAR(255) NULL,
               created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
               KEY idx_guild_time (guild_id, created_at)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"""));
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"""),
+            // 版本 2（1.0.7）：公会传送点对外开放开关
+            List.of("ALTER TABLE sg_guild ADD COLUMN warp_open TINYINT(1) NOT NULL DEFAULT 0"));
 
     // ---------- 启动时全量加载 ----------
 
@@ -80,11 +82,13 @@ final class GuildRepository {
              ResultSet rs = st.executeQuery("SELECT * FROM sg_guild WHERE disbanded_at IS NULL")) {
             while (rs.next()) {
                 Timestamp created = rs.getTimestamp("created_at");
-                list.add(new Guild(rs.getInt("id"), rs.getString("name"), rs.getString("tag"),
+                Guild g = new Guild(rs.getInt("id"), rs.getString("name"), rs.getString("tag"),
                         UUID.fromString(rs.getString("leader")), rs.getInt("level"),
                         rs.getBigDecimal("funds").doubleValue(), rs.getBigDecimal("funds_total").doubleValue(),
                         rs.getString("notice"), rs.getBoolean("friendly_fire"), rs.getBoolean("member_build"),
-                        created == null ? LocalDateTime.now() : created.toLocalDateTime()));
+                        created == null ? LocalDateTime.now() : created.toLocalDateTime());
+                g.warpOpen(rs.getBoolean("warp_open"));
+                list.add(g);
             }
         }
         return list;
@@ -152,14 +156,15 @@ final class GuildRepository {
 
     void updateGuild(Connection c, Guild g) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
-                "UPDATE sg_guild SET tag = ?, leader = ?, level = ?, notice = ?, friendly_fire = ?, member_build = ? WHERE id = ?")) {
+                "UPDATE sg_guild SET tag = ?, leader = ?, level = ?, notice = ?, friendly_fire = ?, member_build = ?, warp_open = ? WHERE id = ?")) {
             ps.setString(1, g.tag());
             ps.setString(2, g.leader().toString());
             ps.setInt(3, g.level());
             ps.setString(4, g.notice());
             ps.setBoolean(5, g.friendlyFire());
             ps.setBoolean(6, g.memberBuild());
-            ps.setInt(7, g.id());
+            ps.setBoolean(7, g.warpOpen());
+            ps.setInt(8, g.id());
             ps.executeUpdate();
         }
     }

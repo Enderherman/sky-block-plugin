@@ -100,6 +100,10 @@ final class GuildCommand {
                 .then(Commands.literal("buy").executes(ctx -> asPlayer(ctx, svc()::landBuy))));
         root.then(Commands.literal("home").executes(ctx -> asPlayer(ctx, svc()::home)));
         root.then(Commands.literal("sethome").executes(ctx -> asPlayer(ctx, svc()::setHome)));
+        root.then(Commands.literal("warp").executes(ctx -> asPlayer(ctx, svc()::toggleWarp)));
+        root.then(Commands.literal("visit")
+                .then(Commands.argument("guild", guildName())
+                        .executes(ctx -> asPlayer(ctx, p -> svc().visit(p, str(ctx, "guild"))))));
         root.then(Commands.literal("c")
                 .executes(ctx -> asPlayer(ctx, svc()::toggleChat))
                 .then(Commands.argument("message", StringArgumentType.greedyString())
@@ -126,7 +130,12 @@ final class GuildCommand {
                         })));
         root.then(Commands.literal("top")
                 .executes(ctx -> {
-                    svc().top(Cmd.sender(ctx), "funds");
+                    // 玩家不带参数：打开排行界面（可点击传送）；控制台照旧打印
+                    if (Cmd.player(ctx) instanceof Player p) {
+                        plugin.topGui().open(p);
+                    } else {
+                        svc().top(Cmd.sender(ctx), "funds");
+                    }
                     return Cmd.OK;
                 })
                 .then(Commands.argument("type", NameArgument.name(() -> List.of("funds", "members", "land")))
