@@ -83,7 +83,7 @@ if STEP == "build":
         if acts:
             t += ["  actions:", "    RIGHT:"] + ["    - " + yq(a) for a in acts] + ["    LEFT:"] + ["    - " + yq(a) for a in acts]
         open(os.path.join(hd, name + ".yml"), "w", encoding="utf-8").write("\n".join(t) + "\n")
-    print(rc("dh reload"))
+    print(rc("decentholograms reload"))
     print("build 完成")
 
 elif STEP == "swap":
