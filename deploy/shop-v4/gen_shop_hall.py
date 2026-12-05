@@ -298,11 +298,11 @@ for (x, z) in sorted(GARDEN):
 for k in [k for k, v in W.items() if v == "air_slot"]: del W[k]
 
 # 门口大悬浮字（替换旧的 zc_shop_door）
-HOLO["zc_shop_door"] = (27.5, 69.6, 0.5, [
+HOLO["zc_shop_door"] = (27.5, 68.6, 0.5, [
     "&d&l✿ 系 统 商 店 · 花 园 市 集 ✿",
     "&a北边&f：农业种子 · 基础方块 · 建筑石材 · 彩色方块 · 木头树叶",
     "&b南边&f：稀缺材料 · 矿物 · 导购台 · 功能与增益 · 生物",
-    "&e东边尽头&f：回收站（主城卖免手续费）",
+    "&e直走尽头&f：回收站（主城卖免手续费）",
     "&f找不到？输入 &e/sd 名字 &f搜索"], None)
 OLD_HOLO = ["zc_buy_1", "zc_buy_2", "zc_buy_3", "zc_buy_4", "zc_sell_1", "zc_sell_2", "zc_sell_3", "zc_sell_4"]
 
