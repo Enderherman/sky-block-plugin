@@ -5,9 +5,13 @@ root = pathlib.Path(sys.argv[1])
 p = root / "plugins" / "TAB" / "config.yml"
 s = p.read_bytes().decode("utf-8")
 nl = "\r\n" if "\r\n" in s else "\n"
+old_rank = "- '&8· &e军衔: &f%sgrank_name%'"
+line = next((l for l in s.split(nl) if l.strip() == old_rank), None)
+if line is None:
+    sys.exit("找不到军衔那一行")
+indent = line[: len(line) - len(line.lstrip())]
 rep = [
-    ("- '&8· &e军衔: &f%sgrank_name%'",
-     "- '&8· &e军衔: &d%sgrank-name%'" + nl + "          - '&8· &e经验: &a%sgrank-jindu%'"),
+    (old_rank, "- '&8· &e军衔: &d%sgrank-name%'" + nl + indent + "- '&8· &e经验: &a%sgrank-jindu%'"),
     ("- '&8· &e金币: &6%openeco_balance_formatted%'", "- '&8· &e金币: &6%sgrank-jinbi%'"),
 ]
 for old, new in rep:
