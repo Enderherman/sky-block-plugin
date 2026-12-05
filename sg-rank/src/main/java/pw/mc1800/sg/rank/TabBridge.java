@@ -5,7 +5,6 @@ import me.neznamy.tab.api.TabPlayer;
 import me.neznamy.tab.api.event.EventHandler;
 import me.neznamy.tab.api.event.player.PlayerLoadEvent;
 import me.neznamy.tab.api.event.plugin.TabLoadEvent;
-import me.neznamy.tab.api.placeholder.Placeholder;
 import me.neznamy.tab.api.placeholder.PlaceholderManager;
 import me.neznamy.tab.api.placeholder.PlayerPlaceholder;
 
@@ -51,14 +50,8 @@ final class TabBridge {
     }
 
     private void reg(PlaceholderManager pm, String id, java.util.function.Function<TabPlayer, String> f) {
-        Placeholder old = pm.getPlaceholder(id);
-        if (old != null) {
-            try {
-                pm.unregisterPlaceholder(old);
-            } catch (RuntimeException ignored) {
-                // 旧实例已失效
-            }
-        }
+        // 不能先 unregister：TAB 重载后侧边栏已经按名字引用了这个变量，
+        // 直接 register 会把新实现换进原来的引用里（PlaceholderReference.setHandle），侧边栏照常刷新
         placeholders.put(id, pm.registerPlayerPlaceholder(id, -1, f));
     }
 
