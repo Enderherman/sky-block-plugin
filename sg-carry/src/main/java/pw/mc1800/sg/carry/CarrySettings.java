@@ -1,0 +1,36 @@
+package pw.mc1800.sg.carry;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.util.HashSet;
+import java.util.Set;
+
+record CarrySettings(Set<String> allowedWorlds, boolean chineseNames, String worldDenied, String placeDenied,
+                     String mythicDenied, String pickedUp) {
+
+    private static final MiniMessage MM = MiniMessage.miniMessage();
+
+    CarrySettings(FileConfiguration c) {
+        this(new HashSet<>(c.getStringList("allowed-worlds")),
+                c.getBoolean("chinese-names", true),
+                c.getString("messages.world-denied", "<red>这里不能抱生物</red>"),
+                c.getString("messages.place-denied", "<red>这里不能放下生物</red>"),
+                c.getString("messages.mythic-denied", "<red>这只生物抱不起来</red>"),
+                c.getString("messages.picked-up", "<green>你抱起了</green> <yellow><mob></yellow>"));
+    }
+
+    boolean worldAllowed(String world) {
+        return allowedWorlds.contains(world);
+    }
+
+    static Component msg(String s) {
+        return MM.deserialize(s);
+    }
+
+    static Component msg(String s, Component mob) {
+        return MM.deserialize(s, Placeholder.component("mob", mob));
+    }
+}
