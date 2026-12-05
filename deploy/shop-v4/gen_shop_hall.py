@@ -192,7 +192,7 @@ def stall(x0, north, spec):
     for i, it in enumerate(items):
         frame(x0 + 1 + 2 * i, FLOOR + 2, zb + s * -1, inward, it)
     # 悬浮字（点击打开）
-    HOLO[f"sd_{cid}"] = (xc + 0.5, FLOOR + 7.4, zf + 0.5,
+    HOLO[f"sd_{cid}"] = (xc + 0.5, FLOOR + 3.9, zf + 0.5,
                          [f"#ICON: {ICON[cid]}", f"{TCOL[color]}&l✿ {title} ✿", f"&f{sub}", "&e▶ 点我打开"], [f"COMMAND:/sd {cid}"])
 
 for x0, spec in zip(STALL_X, STALLS_N): stall(x0, True, spec)
@@ -253,7 +253,7 @@ wall_sign(71, FLOOR + 1, -2, "west", [("【回收价目表】", "gold", True), (
 wall_sign(71, FLOOR + 1, 2, "west", [("【回收价目表】", "gold", True), ("右键打开", "black"), ("点物品输入数量卖", "dark_gray"), ("", "white")], "/hs list")
 for i, it in enumerate(("cobblestone", "cactus", "wheat", "rotten_flesh", "iron_ingot")):
     frame(75, FLOOR + 2, -4 + 2 * i, "west", it)
-HOLO["hs_huishou"] = (71.5, FLOOR + 7.6, 0.5, [
+HOLO["hs_huishou"] = (71.5, FLOOR + 4.1, 0.5, [
     "#ICON: HOPPER", "&a&l♻ 回 收 站 ♻", "&f把东西卖给系统 · &a主城免手续费", "&e▶ 点我打开回收箱"], ["COMMAND:/hs"])
 HOLO["hs_jiage"] = (71.5, FLOOR + 3.4, -5.5, ["&6&l回收价目表", "&f卖得越多越便宜，24 小时慢慢恢复", "&e▶ 点我查看"], ["COMMAND:/hs list"])
 
