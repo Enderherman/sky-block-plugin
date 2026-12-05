@@ -100,11 +100,11 @@ pieces:
   wz_legs:    { tier: 3, slot: LEGGINGS,   material: NETHERITE_LEGGINGS,   name: 王者护腿, upgrade-from: ay_legs,   gold: 30000, cost: { SG_ShenYuanHe: 18, SG_HuiJi_JJ: 10, SG_CanRen: 120 } }
   wz_boots:   { tier: 3, slot: BOOTS,      material: NETHERITE_BOOTS,      name: 王者战靴, upgrade-from: ay_boots,  gold: 30000, cost: { SG_ShenYuanHe: 12, SG_HuiJi_JJ: 8, SG_YuJin: 60 } }
 
-  # 不可损坏工具（先只做镐，猎魔档不做）。暗影镐的「4F/5F 材料」先用残刃/药渣占位，等刷怪塔 4F/5F 新战利品定了再换。
-  ay_pickaxe: { tier: 2, slot: PICKAXE, material: DIAMOND_PICKAXE,   name: 暗影之镐, gold: 50000,
+  # 不可损坏工具（先只做镐）。2026-12-05 用户要求放进「特殊」档、不要等级门槛。暗影镐的「4F/5F 材料」先用残刃/药渣占位，等刷怪塔 4F/5F 新战利品定了再换。
+  ay_pickaxe: { tier: 4, slot: PICKAXE, material: DIAMOND_PICKAXE,   name: 暗影之镐, gold: 50000,
                 cost: { SG_HuiJi_JJ: 6, SG_CanRen: 20, SG_YaoZha: 20, "minecraft:diamond_pickaxe": 1 },
                 enchants: { efficiency: 5 } }
-  wz_pickaxe: { tier: 3, slot: PICKAXE, material: NETHERITE_PICKAXE, name: 王者之镐, gold: 300000, upgrade-from: ay_pickaxe,
+  wz_pickaxe: { tier: 4, slot: PICKAXE, material: NETHERITE_PICKAXE, name: 王者之镐, gold: 300000, upgrade-from: ay_pickaxe,
                 cost: { SG_ShenYuanHe: 10, SG_HuiJi_JJ: 12 },
                 enchants: { efficiency: 6 }, held-effects: { haste: 2 } }
 
@@ -112,12 +112,14 @@ pieces:
   latiao:     { tier: 4, slot: TRINKET, material: BLAZE_ROD, name: 辣条, gold: 50000, cost: {},
                 right-click-heal: 14, cooldown-seconds: 45, description: ["&6够辣才带劲！"] }
 
-# 钓鱼小概率额外钓到刷怪战利品（每次上钩最多一样，从上往下掷骰）。0.03 = 3%。现在不吃海之眷顾。
+# 钓鱼小概率额外钓到刷怪战利品（每次上钩最多一样，从上往下掷骰）。0.03 = 3%。吃海之眷顾（见 luck-of-the-sea-bonus）。
 # 按每小时上钩约 150~300 次算，每小时多 5~9 个普通材料（约 150~250 金币），远低于刷怪。
 fishing:
   enabled: true
   worlds: []          # 空 = 所有世界
   message: "<aqua>[钓鱼]</aqua> 钓到了 <gold><item></gold>！"
+  # 鱼竿上海之眷顾每级让上面的概率多这么多（0.3 = +30%，III 级 ×1.9）
+  luck-of-the-sea-bonus: 0.3
   drops:
     SG_HuiJi: 0.005     # 精英徽记 0.5%
     SG_YaChi: 0.008     # 僵尸獠牙 0.8%

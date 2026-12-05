@@ -121,7 +121,7 @@ final class ExchangeMenu implements Listener {
         info.add("&7门槛：&f" + t.requireText() + (ok ? " &a✔" : " &c✘"));
         boolean special = t.damageBonus() <= 0 && t.reduction() <= 0;
         if (special) {
-            info.add("&7这里的东西直接用金币买，不用材料");
+            info.add("&7不分档位、没有等级门槛的特殊物品和工具");
             info.add("&7不可损坏、绑定、不能回收");
             h.inv.setItem(INFO_SLOT, icon(Material.BOOK, t.color() + "&l" + t.name() + "说明", info));
         } else {

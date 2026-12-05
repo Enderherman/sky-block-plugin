@@ -25,6 +25,7 @@ final class FishingLoot implements Listener {
     private Set<String> worlds = Set.of();
     private List<Entry> entries = List.of();
     private String message = "";
+    private double luckBonus;
 
     FishingLoot(RpgPlugin plugin) {
         this.plugin = plugin;
@@ -39,6 +40,7 @@ final class FishingLoot implements Listener {
         }
         worlds = new HashSet<>(s.getStringList("worlds"));
         message = s.getString("message", "");
+        luckBonus = s.getDouble("luck-of-the-sea-bonus", 0);
         List<Entry> list = new ArrayList<>();
         ConfigurationSection d = s.getConfigurationSection("drops");
         if (d != null) {
@@ -62,10 +64,18 @@ final class FishingLoot implements Listener {
         if (!worlds.isEmpty() && !worlds.contains(p.getWorld().getName())) {
             return;
         }
+        // 海之眷顾：每级概率 ×(1 + luckBonus)
+        org.bukkit.inventory.ItemStack rod = p.getInventory().getItemInMainHand();
+        if (rod.getType() != org.bukkit.Material.FISHING_ROD) {
+            rod = p.getInventory().getItemInOffHand();
+        }
+        int luck = rod.getType() == org.bukkit.Material.FISHING_ROD
+                ? rod.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.LUCK_OF_THE_SEA) : 0;
+        double mult = 1 + luckBonus * luck;
         // 每次上钩最多额外给一样：按表依次掷骰
         ThreadLocalRandom r = ThreadLocalRandom.current();
         for (Entry en : entries) {
-            if (r.nextDouble() < en.chance()) {
+            if (r.nextDouble() < en.chance() * mult) {
                 if (GearItems.giveMythic(p, en.id(), 1)) {
                     plugin.sendActionBar(p, message.replace("<item>",
                             plugin.gear().materialName(en.id()).replaceAll("&[0-9a-fk-orA-FK-OR]", "")));
