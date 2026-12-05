@@ -58,7 +58,7 @@ final class ExchangeMenu implements Listener {
     // ---------- 主界面 ----------
 
     /** 档位按钮放在第一排 2/4/6 格，选中的发光并在下面一格放同色指示条。 */
-    private static final int[] TIER_SLOTS = {2, 4, 6};
+    private static final int[] TIER_SLOTS = {1, 3, 5, 7};
 
     private static Material pane(String color) {
         return switch (color.replace("&", "").toLowerCase(java.util.Locale.ROOT)) {
@@ -119,6 +119,12 @@ final class ExchangeMenu implements Listener {
         }
         List<String> info = new ArrayList<>();
         info.add("&7门槛：&f" + t.requireText() + (ok ? " &a✔" : " &c✘"));
+        boolean special = t.damageBonus() <= 0 && t.reduction() <= 0;
+        if (special) {
+            info.add("&7这里的东西直接用金币买，不用材料");
+            info.add("&7不可损坏、绑定、不能回收");
+            h.inv.setItem(INFO_SLOT, icon(Material.BOOK, t.color() + "&l" + t.name() + "说明", info));
+        } else {
         info.add("&7武器对刷怪区怪物伤害 &c+" + GearItems.pct(t.damageBonus()));
         if (t.swordLifesteal() > 0) {
             info.add("&7剑吸血 &c" + GearItems.pct(t.swordLifesteal()));
@@ -128,6 +134,7 @@ final class ExchangeMenu implements Listener {
         info.addAll(GearItems.setEffects(cat, tier));
         info.add("&7装备不可损坏、绑定、不能回收，PvP 中无额外加成");
         h.inv.setItem(INFO_SLOT, icon(Material.BOOK, t.color() + "&l" + t.name() + "装备说明", info));
+        }
         // 边框用当前档位颜色，其余空格灰色
         ItemStack border = icon(pane(t.color()), " ", List.of());
         ItemStack gray = icon(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
@@ -213,6 +220,10 @@ final class ExchangeMenu implements Listener {
         GearCatalog.Piece piece = cat.pieces().get(GearItems.pieceId(hand));
         if (piece == null) {
             plugin.send(p, "<red>这件装备已经不在兑换表里，不能分解");
+            return;
+        }
+        if (GearItems.salvage(cat, piece).isEmpty()) {
+            plugin.send(p, "<red>这件不能分解（没有可返还的材料）");
             return;
         }
         Holder h = new Holder();
@@ -379,7 +390,7 @@ final class ExchangeMenu implements Listener {
         p.playSound(p.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8f, 1.2f);
         plugin.send(p, "<green>[兑换]</green> 兑换成功：" + strip(GearItems.displayName(cat, piece)));
         plugin.getLogger().info(p.getName() + " 兑换了 " + piece.id());
-        if (cat.broadcastTier() > 0 && piece.tier() >= cat.broadcastTier()) {
+        if (cat.broadcastTier() > 0 && piece.tier() >= cat.broadcastTier() && cat.tier(piece.tier()).damageBonus() > 0) {
             plugin.broadcast(cat.broadcast(), RpgPlugin.text("player", p.getName()),
                     net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.component("item",
                             GearItems.c(GearItems.displayName(cat, piece))));

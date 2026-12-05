@@ -192,6 +192,48 @@ final class GearListener implements Listener {
         }
     }
 
+    private final Map<UUID, Long> healCooldown = new HashMap<>();
+
+    /** 右键回血类装备（如「辣条」）。 */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onUse(org.bukkit.event.player.PlayerInteractEvent e) {
+        if (e.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+                || (e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_AIR
+                && e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK)) {
+            return;
+        }
+        Player p = e.getPlayer();
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (!GearItems.isGear(hand)) {
+            return;
+        }
+        GearCatalog.Piece piece = cat().pieces().get(GearItems.pieceId(hand));
+        if (piece == null || piece.rightClickHeal() <= 0) {
+            return;
+        }
+        e.setCancelled(true);
+        if (!GearItems.ownedBy(hand, p.getUniqueId())) {
+            plugin.sendActionBar(p, "<red>这不是你的，用不了");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Long until = healCooldown.get(p.getUniqueId());
+        if (until != null && until > now) {
+            plugin.sendActionBar(p, "<red>冷却中，还要 " + ((until - now + 999) / 1000) + " 秒");
+            return;
+        }
+        AttributeInstance max = p.getAttribute(Attribute.MAX_HEALTH);
+        double cap = max == null ? 20 : max.getValue();
+        p.setHealth(Math.min(cap, p.getHealth() + piece.rightClickHeal()));
+        healCooldown.put(p.getUniqueId(), now + piece.cooldownSeconds() * 1000L);
+        if (piece.cooldownSeconds() > 0) {
+            p.setCooldown(hand, piece.cooldownSeconds() * 20);
+        }
+        p.getWorld().playSound(p.getLocation(), org.bukkit.Sound.ENTITY_GENERIC_EAT, 1f, 1f);
+        p.getWorld().spawnParticle(org.bukkit.Particle.FLAME, p.getLocation().add(0, 1, 0), 15, 0.3, 0.4, 0.3, 0.02);
+        plugin.sendActionBar(p, "<gold>够辣！<red>+" + GearItems.fmt(piece.rightClickHeal()) + " ❤");
+    }
+
     @EventHandler
     public void onJoin(org.bukkit.event.player.PlayerJoinEvent e) {
         GearItems.refresh(cat(), e.getPlayer());

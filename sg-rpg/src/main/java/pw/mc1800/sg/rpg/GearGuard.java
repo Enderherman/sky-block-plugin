@@ -103,6 +103,14 @@ final class GearGuard implements Listener {
         return n.contains("maxlego08") || n.contains("auction");
     }
 
+    /** 兑换装备（比如烈焰棒做的「辣条」）不能被熔炉当燃料烧掉。 */
+    @EventHandler(ignoreCancelled = true)
+    public void onBurn(org.bukkit.event.inventory.FurnaceBurnEvent e) {
+        if (GearItems.isGear(e.getFuel())) {
+            e.setCancelled(true);
+        }
+    }
+
     @EventHandler
     public void onSmith(PrepareSmithingEvent e) {
         for (ItemStack it : e.getInventory().getContents()) {

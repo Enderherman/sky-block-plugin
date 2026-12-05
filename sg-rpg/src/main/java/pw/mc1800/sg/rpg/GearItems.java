@@ -52,6 +52,20 @@ final class GearItems {
     static List<String> describe(GearCatalog cat, GearCatalog.Piece piece, String ownerName) {
         GearCatalog.Tier t = cat.tier(piece.tier());
         List<String> lore = new ArrayList<>();
+        if (piece.slot() == GearCatalog.Slot.TRINKET) {
+            for (String d : piece.description()) {
+                lore.add(d);
+            }
+            if (piece.rightClickHeal() > 0) {
+                lore.add("&7右键回复 &c" + fmt(piece.rightClickHeal()) + " &7点生命（" + fmt(piece.rightClickHeal() / 2) + " 颗心）");
+            }
+            if (piece.cooldownSeconds() > 0) {
+                lore.add("&7冷却 &f" + piece.cooldownSeconds() + " &7秒");
+            }
+            lore.add("&7不可损坏");
+            lore.add(ownerName == null ? "&e买下后绑定，不能丢弃、上架" : "&e绑定：" + ownerName);
+            return lore;
+        }
         lore.add("&7档位：" + t.color() + t.name());
         if (piece.slot() == GearCatalog.Slot.PICKAXE) {
             for (Map.Entry<String, Integer> en : piece.enchants().entrySet()) {

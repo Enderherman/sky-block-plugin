@@ -38,7 +38,7 @@ tiers:
     require: { rank: 0, fighting: 0 }
     require-text: "无门槛"
     damage-bonus: 0.5
-    sword-lifesteal: 0.05   # 剑打刷怪区怪物时，按造成伤害的 5% 回血（弓没有）
+    sword-lifesteal: 0      # 剑打刷怪区怪物时按伤害回血的比例（0 = 没有；2026-12-05 用户去掉了吸血）
     reduction: 0.05
     set-health: 10          # 刷怪区里 +10 点生命（5 颗心）
   2:
@@ -48,7 +48,7 @@ tiers:
     require: { rank: 5, fighting: 15 }
     require-text: "上士 或 战斗 Lv.15"
     damage-bonus: 1.0
-    sword-lifesteal: 0.10
+    sword-lifesteal: 0
     reduction: 0.10
     # 免疫凋零、中毒伤害减半、着火时间减半
     wither-immune: true
@@ -61,22 +61,30 @@ tiers:
     require: { rank: 9, fighting: 30 }
     require-text: "少校 或 战斗 Lv.30"
     damage-bonus: 2.0
-    sword-lifesteal: 0.20
+    sword-lifesteal: 0
     reduction: 0.20
     # 不会被怪击飞；对世界 BOSS 伤害再 +10%
     no-knockback: true
     world-boss-bonus: 0.10
+  4:
+    name: 特殊
+    color: "&6"
+    icon: BLAZE_ROD
+    require: { rank: 0, fighting: 0 }
+    require-text: "无门槛"
+    damage-bonus: 0
+    reduction: 0
 
 # 装备。slot：SWORD / BOW / HELMET / CHESTPLATE / LEGGINGS / BOOTS。
 # upgrade-from：要交上来的上一档装备 id（附魔保留）。cost：材料内部名: 数量（minecraft:xxx 表示原版物品，分解不返）。
 # gold：另外要扣的金币（分解不返）。enchants：自带附魔（可超原版上限）。held-effects：拿在主手时的药水效果和等级。
 pieces:
-  lm_sword:   { tier: 1, slot: SWORD,      material: IRON_SWORD,       name: 猎魔之刃, gold: 5000, cost: { SG_YaChi: 60, SG_HuoYaoHe: 30, SG_HuiJi: 6 } }
-  lm_bow:     { tier: 1, slot: BOW,        material: BOW,              name: 猎魔长弓, gold: 5000, cost: { SG_GuPian: 40, SG_XianNang: 20, SG_HuiJi: 6 } }
-  lm_helmet:  { tier: 1, slot: HELMET,     material: IRON_HELMET,      name: 猎魔头盔, gold: 2500, cost: { SG_GuPian: 30, SG_YaChi: 40, SG_HuiJi: 4 } }
-  lm_chest:   { tier: 1, slot: CHESTPLATE, material: IRON_CHESTPLATE,  name: 猎魔胸甲, gold: 2500, cost: { SG_YaChi: 50, SG_XianNang: 50, SG_HuiJi: 6, SG_WangGuan: 4 } }
-  lm_legs:    { tier: 1, slot: LEGGINGS,   material: IRON_LEGGINGS,    name: 猎魔护腿, gold: 2500, cost: { SG_XianNang: 40, SG_HuoYaoHe: 30, SG_HuiJi: 5, SG_WangGuan: 3 } }
-  lm_boots:   { tier: 1, slot: BOOTS,      material: IRON_BOOTS,       name: 猎魔战靴, gold: 2500, cost: { SG_HuoYaoHe: 40, SG_GuPian: 20, SG_HuiJi: 5 } }
+  lm_sword:   { tier: 1, slot: SWORD,      material: IRON_SWORD,       name: 猎魔之刃, gold: 10000, cost: { SG_YaChi: 60, SG_HuoYaoHe: 30, SG_HuiJi: 6 } }
+  lm_bow:     { tier: 1, slot: BOW,        material: BOW,              name: 猎魔长弓, gold: 10000, cost: { SG_GuPian: 40, SG_XianNang: 20, SG_HuiJi: 6 } }
+  lm_helmet:  { tier: 1, slot: HELMET,     material: IRON_HELMET,      name: 猎魔头盔, gold: 5500, cost: { SG_GuPian: 30, SG_YaChi: 40, SG_HuiJi: 4 } }
+  lm_chest:   { tier: 1, slot: CHESTPLATE, material: IRON_CHESTPLATE,  name: 猎魔胸甲, gold: 5500, cost: { SG_YaChi: 50, SG_XianNang: 50, SG_HuiJi: 6, SG_WangGuan: 4 } }
+  lm_legs:    { tier: 1, slot: LEGGINGS,   material: IRON_LEGGINGS,    name: 猎魔护腿, gold: 5500, cost: { SG_XianNang: 40, SG_HuoYaoHe: 30, SG_HuiJi: 5, SG_WangGuan: 3 } }
+  lm_boots:   { tier: 1, slot: BOOTS,      material: IRON_BOOTS,       name: 猎魔战靴, gold: 5500, cost: { SG_HuoYaoHe: 40, SG_GuPian: 20, SG_HuiJi: 5 } }
 
   ay_sword:   { tier: 2, slot: SWORD,      material: DIAMOND_SWORD,      name: 暗影之刃, upgrade-from: lm_sword,  gold: 20000, cost: { SG_CanRen: 80, SG_HuiZhang: 50, SG_HuiJi_JJ: 10 } }
   ay_bow:     { tier: 2, slot: BOW,        material: BOW,                name: 暗影长弓, upgrade-from: lm_bow,    gold: 20000, cost: { SG_YuJin: 40, SG_YaoZha: 30, SG_HuiJi_JJ: 10 } }
@@ -99,6 +107,10 @@ pieces:
   wz_pickaxe: { tier: 3, slot: PICKAXE, material: NETHERITE_PICKAXE, name: 王者之镐, gold: 300000, upgrade-from: ay_pickaxe,
                 cost: { SG_ShenYuanHe: 10, SG_HuiJi_JJ: 12 },
                 enchants: { efficiency: 6 }, held-effects: { haste: 2 } }
+
+  # 特殊物品：直接用金币买，不用材料。right-click-heal 右键回复的生命点数（2 点 = 1 颗心），cooldown-seconds 冷却秒数。
+  latiao:     { tier: 4, slot: TRINKET, material: BLAZE_ROD, name: 辣条, gold: 50000, cost: {},
+                right-click-heal: 14, cooldown-seconds: 45, description: ["&6够辣才带劲！"] }
 
 # 拦截拍卖上架的指令（第一个词），后面跟这些子指令时如果手上是兑换装备就拦下
 auction-commands: [ah, zah, zauctionhouse, hdv, pm, auction, auctionhouse]

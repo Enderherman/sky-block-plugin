@@ -19,7 +19,7 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                    Set<String> auctionCommands, Set<String> auctionSubcommands) {
 
     enum Slot {
-        SWORD, BOW, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE;
+        SWORD, BOW, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
 
         boolean armor() {
             return this == HELMET || this == CHESTPLATE || this == LEGGINGS || this == BOOTS;
@@ -33,7 +33,8 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
 
     /** cost 的键：MythicMobs 物品内部名，或 minecraft:xxx 表示原版物品（如 minecraft:diamond_pickaxe）。 */
     record Piece(String id, int tier, Slot slot, Material material, String name, String upgradeFrom,
-                 Map<String, Integer> cost, double gold, Map<String, Integer> enchants, Map<String, Integer> heldEffects) {
+                 Map<String, Integer> cost, double gold, Map<String, Integer> enchants, Map<String, Integer> heldEffects,
+                 double rightClickHeal, int cooldownSeconds, List<String> description) {
     }
 
     static boolean vanilla(String key) {
@@ -82,7 +83,7 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                         icon == null ? Material.IRON_SWORD : icon,
                         t.getInt("require.rank", 0), t.getInt("require.fighting", 0), t.getString("require-text", ""),
                         t.getDouble("damage-bonus", 0),
-                        t.getDouble("sword-lifesteal", lv == 1 ? 0.05 : lv == 2 ? 0.10 : lv == 3 ? 0.20 : 0),
+                        t.getDouble("sword-lifesteal", 0),
                         t.getDouble("reduction", 0), t.getDouble("set-health", 0),
                         t.getBoolean("wither-immune", false), t.getDouble("poison-multiplier", 1),
                         t.getDouble("fire-multiplier", 1), t.getBoolean("no-knockback", false),
@@ -122,7 +123,9 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                     pieces.put(id, new Piece(id, tier, Slot.valueOf(p.getString("slot", "SWORD").toUpperCase(Locale.ROOT)),
                             m, p.getString("name", id), p.getString("upgrade-from", null), java.util.Collections.unmodifiableMap(cost),
                             p.getDouble("gold", 0), intMap(p.getConfigurationSection("enchants")),
-                            intMap(p.getConfigurationSection("held-effects"))));
+                            intMap(p.getConfigurationSection("held-effects")),
+                            p.getDouble("right-click-heal", 0), p.getInt("cooldown-seconds", 0),
+                            List.copyOf(p.getStringList("description"))));
                 } catch (RuntimeException e) {
                     log.warning("gear.yml pieces." + id + " 写错了（" + e.getMessage() + "），已跳过");
                 }
