@@ -3,7 +3,7 @@ plugins {
 }
 
 // 每个插件版本号独立，只发布改过的那个 jar
-version = "1.0.3"
+version = "1.0.4"
 
 dependencies {
     implementation(project(":sg-common"))
@@ -11,6 +11,7 @@ dependencies {
     compileOnly("com.github.MilkBowl:VaultAPI:${property("vaultApiVersion")}") {
         isTransitive = false
     }
+    compileOnly("com.github.NEZNAMY:TAB-API:6.1.2")
     compileOnly("me.clip:placeholderapi:${property("placeholderApiVersion")}") {
         isTransitive = false
     }

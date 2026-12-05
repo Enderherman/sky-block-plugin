@@ -67,3 +67,10 @@ broadcast:
 top:
   cache: 5m
   page-size: 10
+
+# 侧边栏实时刷新（需要 TAB）。在 TAB 的侧边栏里用这三个变量，数值一变立刻刷新，不靠定时轮询：
+#   %sgrank-name% 军衔名  %sgrank-jindu% 军衔经验进度（如 50/150）  %sgrank-jinbi% 金币
+sidebar:
+  enabled: true
+  # 兜底：每隔这么多秒检查一次金币（防止有插件改钱时不发事件）。正常靠经济插件的事件立刻刷新
+  money-fallback-seconds: 5

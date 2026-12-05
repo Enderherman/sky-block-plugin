@@ -1,0 +1,210 @@
+# 空岛设置（从总菜单的“空岛设置”进入，或 /daoyu）。按钮都调用 BentoBox 自带的指令/界面
+# 2026-12-05：魔法刷石机从主菜单挪到这里（槽 19），加右下角关闭
+name: "&8空岛设置"
+size: 45
+items:
+  background:
+    slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43]
+    item:
+      material: GRAY_STAINED_GLASS_PANE
+      name: "&r"
+  info:
+    slot: 10
+    item:
+      material: GRASS_BLOCK
+      name: "&a&l岛屿信息"
+      lore:
+        - "&f岛主、成员、保护范围等"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is info"
+  settings:
+    slot: 11
+    item:
+      material: IRON_DOOR
+      name: "&b&l岛屿权限"
+      lore:
+        - "&f设置访客、成员能做什么"
+        - "&f（开门、开箱子、破坏方块、PVP 等）"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is settings"
+  team:
+    slot: 12
+    item:
+      material: PLAYER_HEAD
+      name: "&e&l岛屿团队"
+      lore:
+        - "&f查看和管理岛屿成员"
+        - "&f邀请好友：&a/is team invite 名字"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is team"
+  upgrade:
+    slot: 13
+    item:
+      material: EXPERIENCE_BOTTLE
+      name: "&6&l扩展岛屿范围"
+      lore:
+        - "&f花金币扩大岛屿保护范围"
+        - "&f当前范围见“岛屿信息”"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is upgrade"
+  level:
+    slot: 14
+    item:
+      material: EMERALD
+      name: "&a&l岛屿等级"
+      lore:
+        - "&f按岛上的方块计算等级"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is level"
+  top:
+    slot: 15
+    item:
+      material: GOLD_BLOCK
+      name: "&6&l岛屿排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is top"
+  warps:
+    slot: 16
+    item:
+      material: OAK_SIGN
+      name: "&f&l岛屿传送点"
+      lore:
+        - "&f去别人开放的岛屿逛逛"
+        - "&f在岛上放 [WELCOME] 告示牌即可开放自己的"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is warps"
+  generator:
+    slot: 19
+    item:
+      material: COBBLESTONE
+      name: "&b&l魔法刷石机"
+      lore:
+        - "&f刷石机会随机刷出矿石"
+        - "&f等级越高的刷石机出矿越好"
+        - "&f用金币 + 岛屿等级解锁，最多同时启用 3 台"
+        - ""
+        - "&e点击打开刷石机界面"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is generator"
+  go:
+    slot: 20
+    item:
+      material: RED_BED
+      name: "&a&l回到岛屿"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is go"
+  sethome:
+    slot: 21
+    item:
+      material: COMPASS
+      name: "&a&l设置岛屿出生点"
+      lore:
+        - "&f把你站的位置设为回岛的落点"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is sethome"
+  setname:
+    slot: 22
+    item:
+      material: NAME_TAG
+      name: "&e&l修改岛屿名字"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<yellow>[空岛]</yellow> <click:suggest_command:'/is setname '><green><u>点我在聊天栏填好指令</u></green></click><white>，在后面输入新名字回车</white>"
+  ban:
+    slot: 23
+    item:
+      material: BARRIER
+      name: "&c&l封禁 / 踢出访客"
+      lore:
+        - "&f封禁：/is ban 名字"
+        - "&f踢出：/is expel 名字"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "<yellow>[空岛]</yellow> <click:suggest_command:'/is ban '><red><u>封禁访客</u></red></click>  <click:suggest_command:'/is expel '><gold><u>踢出访客</u></gold></click>  <click:suggest_command:'/is unban '><green><u>解除封禁</u></green></click>"
+  challenges:
+    slot: 24
+    item:
+      material: WRITABLE_BOOK
+      name: "&e&l空岛任务"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is challenges"
+  biomes:
+    slot: 25
+    item:
+      material: FLOWERING_AZALEA
+      name: "&d&l岛屿生物群系"
+      lore:
+        - "&f切换岛上的地形（沼泽、繁花森林、雪原等）"
+        - "&f不同群系用骨粉能催出不同的花，"
+        - "&f雪原会积雪、结冰"
+        - "&f可整岛切换，也可只换脚下几个区块"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is biomes"
+  reset:
+    slot: 31
+    item:
+      material: TNT
+      name: "&c&l重置岛屿"
+      lore:
+        - "&c会清空整座岛重新开始！"
+        - "&f点击后聊天栏会要求再次确认"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is reset"
+  back:
+    slot: 40
+    item:
+      material: ARROW
+      name: "&f返回菜单"
+    actions:
+      - type: inventory
+        inventory: "caidan"
+  close:
+    slot: 44
+    item:
+      material: BARRIER
+      name: "&c&l关闭"
+    actions:
+      - type: close

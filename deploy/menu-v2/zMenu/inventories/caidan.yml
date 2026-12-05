@@ -1,0 +1,372 @@
+# 空岛一区总菜单（2026-12-05 重排）。Shift+F、右键时钟或 /caidan（/cd）打开
+# 布局：第一行 签到 · 个人信息 · 回大厅；第二行「传送」；第三行「交易」(/sd /hs /dh 拍卖行)；第四行「功能 · 排行」；最后一行 左下角空岛任务、右下角关闭
+# 每行两头的彩色玻璃是分类标签。改完游戏里 /zm reload 生效
+name: "&8圣光之城 · 菜单"
+size: 45
+items:
+  background:
+    slots: [1,2,3,5,6,7,24,25,37,38,39,40,41,42,43]
+    item:
+      material: GRAY_STAINED_GLASS_PANE
+      name: "&r"
+
+  # ---------- 分类标签 ----------
+  label_chuansong:
+    slots: [9,17]
+    item:
+      material: LIGHT_BLUE_STAINED_GLASS_PANE
+      name: "&b&l传送"
+      lore:
+        - "&f这一行点了就走"
+  label_jiaoyi:
+    slots: [18,26]
+    item:
+      material: YELLOW_STAINED_GLASS_PANE
+      name: "&e&l交易"
+      lore:
+        - "&f买、卖、兑换、拍卖"
+  label_gongneng:
+    slots: [27,35]
+    item:
+      material: LIME_STAINED_GLASS_PANE
+      name: "&a&l功能 · 排行"
+      lore:
+        - "&f岛屿、公会、军衔、技能和排行榜"
+
+  # ---------- 第一行 ----------
+  qiandao:
+    slot: 0
+    item:
+      material: SUNFLOWER
+      name: "&e&l每日签到"
+      lore:
+        - "&f今天：%sgsign_signed% &f· 已连续 &a%sgsign_streak% &f天"
+        - "&f连续签到越久奖励越多（最多 30 天）"
+        - ""
+        - "&e点击打开签到日历"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "qd gui"
+  info:
+    slot: 4
+    item:
+      playerHead: "%player%"
+      name: "&e&l个人信息"
+      lore:
+        - ""
+        - "&f金币：&6%openeco_balance_formatted%"
+        - "&f军衔：&d%sgrank_name% &f（经验 &a%sgrank_exp%&f/&a%sgrank_next_exp%&f）"
+        - "&f公会：&b%sgguild_name%"
+  lobby:
+    slot: 8
+    item:
+      material: COMPASS
+      name: "&f&l返回大厅"
+      lore:
+        - "&f去大厅换区或改密码"
+    actions:
+      - type: close
+      - type: connect
+        server: "lobby"
+
+  # ---------- 第二行：传送 ----------
+  island:
+    slot: 10
+    item:
+      material: GRASS_BLOCK
+      name: "&a&l我的岛屿"
+      lore:
+        - "&f回到自己的岛；还没有岛会帮你建一座"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is"
+  spawn:
+    slot: 11
+    item:
+      material: BEACON
+      name: "&f&l回主城"
+      lore:
+        - "&f商店、回收、拍卖、免费附魔台都在主城"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "zhucheng"
+  shangdian:
+    slot: 12
+    item:
+      material: CHEST
+      name: "&6&l系统商店 · 传送"
+      lore:
+        - "&f左边买、右边卖，右键告示牌交易"
+        - "&f在这里回收免手续费"
+        - ""
+        - "&e点击传送到系统商店"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "warp shangdian"
+      - type: message
+        messages:
+          - "&e已到系统商店门口，左边买、右边卖。"
+  pvp:
+    slot: 13
+    item:
+      material: DIAMOND_SWORD
+      name: "&c&lPVP 区"
+      lore:
+        - "&f击杀玩家提升军衔"
+        - "&c开启 PVP &f· &a死亡不掉落"
+    actions:
+      - type: close
+      - type: console-command
+        commands:
+          - "mvtp %player% pvp"
+  shuaguai:
+    slot: 14
+    item:
+      material: IRON_SWORD
+      name: "&6&l刷怪区"
+      lore:
+        - "&f打怪拿掉落物，卖给系统换金币"
+        - "&f还能涨军衔经验"
+        - "&a死亡不掉落"
+    actions:
+      - type: close
+      - type: console-command
+        commands:
+          - "mvtp %player% shuaguai"
+  jingying:
+    slot: 15
+    item:
+      material: NETHERITE_SWORD
+      name: "&5&l精英刷怪区"
+      lore:
+        - "&f暗影地窟：怪更强，战利品更值钱"
+        - "&f四个精英怪房 + 深渊领主（30 分钟一只）"
+        - ""
+        - "&e进入条件（满足一个即可）："
+        - "&f· 军衔 &e下士 &f及以上（你现在：&d%sgrank_name%&f）"
+        - "&f· 战斗技能 &eLv.5 &f及以上（你现在：&aLv.%auraskills_fighting%&f）"
+        - ""
+        - "&a死亡不掉落 &f· 也可以从刷怪区蜘蛛房往南走进去"
+    actions:
+      - type: close
+      - type: console-command
+        commands:
+          - "minecraft:execute in minecraft:shuaguai run minecraft:tp %player% 0.5 64 96.5 0 0"
+  gonghui_home:
+    slot: 16
+    item:
+      material: WHITE_BANNER
+      name: "&b&l公会领地"
+      lore:
+        - "&f回到自己公会的岛"
+        - ""
+        - "&e点击传送"
+      components:
+        tooltip-display:
+          hidden-components:
+            - banner_patterns
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild home"
+
+  # ---------- 第三行：交易 ----------
+  sd:
+    slot: 19
+    item:
+      material: EMERALD
+      name: "&a&l系统商店"
+      lore:
+        - "&f在哪都能买：方块、种子、工具、飞行卡……"
+        - "&f也可以输入 /sd"
+        - ""
+        - "&e点击打开商店界面"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "sd"
+  huishou:
+    slot: 20
+    item:
+      material: HOPPER
+      name: "&6&l系统回收"
+      lore:
+        - "&f看看什么东西能卖多少钱，点物品直接卖"
+        - "&f在主城回收免手续费，在别处收 5%"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "hs"
+  duihuan:
+    slot: 21
+    item:
+      material: NETHERITE_CHESTPLATE
+      name: "&5&l兑换商店"
+      lore:
+        - "&f用刷怪战利品兑换猎魔 / 暗影 / 深渊装备"
+        - ""
+        - "&c即将开放，敬请期待！"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "&5[兑换商店] &f战利品兑换装备正在制作中，&e即将开放&f，先把刷怪掉落攒着吧！"
+  auction:
+    slot: 22
+    item:
+      material: GOLD_INGOT
+      name: "&e&l拍卖行"
+      lore:
+        - "&f买卖其他玩家上架的物品"
+        - "&f也可以输入 /pm"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "zauctionhouse"
+  jingji:
+    slot: 23
+    item:
+      material: BOOK
+      name: "&6&l经济指南"
+      lore:
+        - "&f货币：&e金币 &f（新人起步 666）"
+        - "&a赚钱：&f种田 · 养殖 · 挖矿 · 刷怪 → &e/hs &f卖给系统"
+        - "&f回收每天有满价额度，卖得越多越打折，隔天慢慢恢复"
+        - "&b花钱：&f系统商店 &e/sd &f· 拍卖行 &e/pm &f· 玩家箱子店"
+        - "&d转账：&e/pay 玩家 金额 &f（收 2% 手续费）"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "&f货币：&e金币 &f（新人起步 666）"
+          - "&a赚钱：&f种田 · 养殖 · 挖矿 · 刷怪 → &e/hs &f卖给系统"
+          - "&f回收每天有满价额度，卖得越多越打折，隔天慢慢恢复"
+          - "&b花钱：&f系统商店 &e/sd &f· 拍卖行 &e/pm &f· 玩家箱子店"
+          - "&d转账：&e/pay 玩家 金额 &f（收 2% 手续费）"
+          - "&f在主城回收免手续费，在别处用 /hs 收 5%"
+
+  # ---------- 第四行：功能 · 排行 ----------
+  island_settings:
+    slot: 28
+    item:
+      material: COMPARATOR
+      name: "&a&l空岛设置"
+      lore:
+        - "&f魔法刷石机、岛屿权限、团队、"
+        - "&f扩展范围、生物群系、重置岛屿等"
+        - ""
+        - "&e点击打开"
+    actions:
+      - type: inventory
+        inventory: "daoyu"
+  guild:
+    slot: 29
+    item:
+      material: SHIELD
+      name: "&b&l公会"
+      lore:
+        - "&f我的公会：&b%sgguild_name%"
+        - "&f签到、捐献、公会岛、邀请成员、升级……"
+        - ""
+        - "&e点击打开公会菜单"
+    actions:
+      - type: inventory
+        inventory: "gonghui"
+  rank:
+    slot: 30
+    item:
+      material: NETHERITE_HELMET
+      name: "&d&l我的军衔"
+      lore:
+        - "&f当前：&d%sgrank_name%"
+        - "&f经验：&a%sgrank_exp%&f/&a%sgrank_next_exp%"
+        - "&f击杀 &c%sgrank_kills% &f· 阵亡 &7%sgrank_deaths%"
+        - ""
+        - "&fPVP 击杀、刷怪都能涨军衔经验"
+        - "&f军衔越高，技能上限越高"
+        - ""
+        - "&e点击查看详情"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "rank"
+  skills:
+    slot: 31
+    item:
+      material: ENCHANTED_BOOK
+      name: "&3&l战斗技能"
+      lore:
+        - "&f查看各项技能等级和加成"
+        - "&f技能上限跟着军衔涨"
+        - ""
+        - "&e点击打开技能界面"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "skills"
+  baltop:
+    slot: 32
+    item:
+      material: GOLD_BLOCK
+      name: "&6&l金币排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "baltop"
+  ranktop:
+    slot: 33
+    item:
+      material: DIAMOND
+      name: "&d&l军衔排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "rank top"
+  guildtop:
+    slot: 34
+    item:
+      material: EMERALD
+      name: "&b&l公会排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild top"
+
+  # ---------- 最后一行 ----------
+  challenges:
+    slot: 36
+    item:
+      material: WRITABLE_BOOK
+      name: "&e&l空岛任务"
+      lore:
+        - "&f完成任务拿奖励"
+        - "&f也可以输入 /c"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is challenges"
+  close:
+    slot: 44
+    item:
+      material: BARRIER
+      name: "&c&l关闭"
+    actions:
+      - type: close

@@ -71,6 +71,7 @@ public final class RankService {
             }
             online.put(uuid, data);
             syncPrefix(uuid, lv);
+            plugin.rankChanged(uuid);
         }, Sync.main(plugin)).exceptionally(t -> {
             repo.db().logError("加载军衔 " + name, t);
             return null;
@@ -237,6 +238,7 @@ public final class RankService {
     private void applyLocal(RankData before, RankData after) {
         if (online.containsKey(after.uuid())) {
             online.put(after.uuid(), after);
+            plugin.rankChanged(after.uuid());
         }
         if (before.level() == after.level()) {
             return;
@@ -286,6 +288,7 @@ public final class RankService {
                 repo.db().update(c -> repo.save(c, fixed));
             }
             syncPrefix(d.uuid(), lv);
+            plugin.rankChanged(d.uuid());
         }
     }
 }
