@@ -92,7 +92,7 @@ final class SidebarSync implements Listener {
         }
         RankRules rules = plugin.settings().rules();
         RankLevel next = rules.next(rules.levelFor(d.exp()));
-        return next == null ? d.exp() + " (已满级)" : d.exp() + "/" + next.exp();
+        return next == null ? "已满级" : d.exp() + "/" + next.exp();
     }
 
     /** TAB 可能在它自己的线程来要值：只给缓存，缓存没有时排一次主线程检查。 */
