@@ -1,0 +1,20 @@
+name: SG-Carry
+version: '${version}'
+main: pw.mc1800.sg.carry.CarryPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 抱生物保护（配合 ClickMobs：只能在自己岛/公会地抱，禁 MythicMobs 怪，中文名）
+authors: [shengguang]
+depend: [ClickMobs]
+softdepend: [BentoBox, MythicMobs, SG-Guild]
+commands:
+  sgcarry:
+    description: SG-Carry 管理
+    usage: /sgcarry reload
+    permission: sg.carry.admin
+permissions:
+  sg.carry.bypass:
+    description: 无视抱生物的世界和岛屿限制
+    default: op
+  sg.carry.admin:
+    description: 重载配置
+    default: op
