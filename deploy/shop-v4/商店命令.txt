@@ -1,0 +1,1375 @@
+execute in minecraft:overworld run forceload add 16 -32 96 32
+execute in minecraft:overworld run minecraft:kill @e[type=minecraft:glow_item_frame,x=28,y=58,z=-18,dx=50,dy=30,dz=36]
+execute in minecraft:overworld run minecraft:kill @e[type=minecraft:item_frame,x=28,y=58,z=-18,dx=50,dy=30,dz=36]
+execute in minecraft:overworld run fill 29 63 -17 77 67 17 minecraft:air
+execute in minecraft:overworld run fill 29 68 -17 77 72 17 minecraft:air
+execute in minecraft:overworld run fill 29 73 -17 77 77 17 minecraft:air
+execute in minecraft:overworld run fill 29 78 -17 77 82 17 minecraft:air
+execute in minecraft:overworld run minecraft:kill @e[type=minecraft:item,x=28,y=58,z=-18,dx=50,dy=30,dz=36]
+execute in minecraft:overworld run fill 30 63 -16 76 63 1 minecraft:dirt
+execute in minecraft:overworld run fill 30 63 2 40 63 2 minecraft:dirt
+execute in minecraft:overworld run fill 44 63 2 76 63 2 minecraft:dirt
+execute in minecraft:overworld run fill 30 63 3 38 63 16 minecraft:dirt
+execute in minecraft:overworld run fill 46 63 3 76 63 16 minecraft:dirt
+execute in minecraft:overworld run fill 39 63 6 40 63 16 minecraft:dirt
+execute in minecraft:overworld run fill 44 63 6 45 63 16 minecraft:dirt
+execute in minecraft:overworld run fill 41 63 7 43 63 16 minecraft:dirt
+execute in minecraft:overworld run fill 41 63 2 43 63 6 minecraft:clay
+execute in minecraft:overworld run fill 39 63 3 40 63 5 minecraft:clay
+execute in minecraft:overworld run fill 44 63 3 45 63 5 minecraft:clay
+execute in minecraft:overworld run fill 30 64 -16 30 64 -2 minecraft:grass_block
+execute in minecraft:overworld run fill 38 64 -16 38 64 -11 minecraft:grass_block
+execute in minecraft:overworld run fill 46 64 -16 46 64 -11 minecraft:grass_block
+execute in minecraft:overworld run fill 54 64 -16 54 64 -11 minecraft:grass_block
+execute in minecraft:overworld run fill 62 64 -16 62 64 -11 minecraft:grass_block
+execute in minecraft:overworld run fill 70 64 -16 76 64 -8 minecraft:grass_block
+execute in minecraft:overworld run fill 31 64 -8 32 64 -2 minecraft:grass_block
+execute in minecraft:overworld run fill 36 64 -8 48 64 -2 minecraft:grass_block
+execute in minecraft:overworld run fill 52 64 -8 64 64 -2 minecraft:grass_block
+execute in minecraft:overworld run fill 68 64 -8 69 64 -2 minecraft:grass_block
+execute in minecraft:overworld run fill 30 64 2 32 64 8 minecraft:grass_block
+execute in minecraft:overworld run fill 36 64 2 40 64 2 minecraft:grass_block
+execute in minecraft:overworld run fill 44 64 2 48 64 2 minecraft:grass_block
+execute in minecraft:overworld run fill 52 64 2 64 64 8 minecraft:grass_block
+execute in minecraft:overworld run fill 68 64 2 69 64 8 minecraft:grass_block
+execute in minecraft:overworld run fill 36 64 3 38 64 8 minecraft:grass_block
+execute in minecraft:overworld run fill 46 64 3 48 64 8 minecraft:grass_block
+execute in minecraft:overworld run fill 39 64 6 40 64 8 minecraft:grass_block
+execute in minecraft:overworld run fill 44 64 6 45 64 8 minecraft:grass_block
+execute in minecraft:overworld run fill 41 64 7 43 64 8 minecraft:grass_block
+execute in minecraft:overworld run fill 70 64 8 76 64 16 minecraft:grass_block
+execute in minecraft:overworld run fill 30 64 9 30 64 16 minecraft:grass_block
+execute in minecraft:overworld run fill 38 64 11 38 64 16 minecraft:grass_block
+execute in minecraft:overworld run fill 46 64 11 46 64 16 minecraft:grass_block
+execute in minecraft:overworld run fill 54 64 11 54 64 16 minecraft:grass_block
+execute in minecraft:overworld run fill 62 64 11 62 64 16 minecraft:grass_block
+execute in minecraft:overworld run fill 30 64 -1 69 64 -1 minecraft:stripped_spruce_log[axis=x]
+execute in minecraft:overworld run fill 30 64 1 69 64 1 minecraft:stripped_spruce_log[axis=x]
+execute in minecraft:overworld run fill 31 64 -16 37 64 -11 minecraft:spruce_planks
+execute in minecraft:overworld run fill 39 64 -16 45 64 -11 minecraft:spruce_planks
+execute in minecraft:overworld run fill 47 64 -16 53 64 -11 minecraft:spruce_planks
+execute in minecraft:overworld run fill 55 64 -16 61 64 -11 minecraft:spruce_planks
+execute in minecraft:overworld run fill 63 64 -16 69 64 -11 minecraft:spruce_planks
+execute in minecraft:overworld run fill 70 64 -7 76 64 7 minecraft:spruce_planks
+execute in minecraft:overworld run fill 30 64 0 69 64 0 minecraft:spruce_planks
+execute in minecraft:overworld run fill 31 64 11 37 64 16 minecraft:spruce_planks
+execute in minecraft:overworld run fill 39 64 11 45 64 16 minecraft:spruce_planks
+execute in minecraft:overworld run fill 55 64 11 61 64 16 minecraft:spruce_planks
+execute in minecraft:overworld run fill 63 64 11 69 64 16 minecraft:spruce_planks
+execute in minecraft:overworld run setblock 31 64 -10 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 33 64 -10 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 61 64 -10 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 63 64 -10 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 69 64 -10 minecraft:coarse_dirt
+execute in minecraft:overworld run fill 36 64 -9 37 64 -9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 39 64 -9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 50 64 -9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 57 64 -9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 35 64 -7 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 67 64 -6 minecraft:coarse_dirt
+execute in minecraft:overworld run fill 49 64 -5 50 64 -5 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 67 64 -3 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 33 64 -2 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 35 64 -2 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 50 64 -2 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 51 64 3 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 50 64 4 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 33 64 5 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 66 64 6 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 51 64 7 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 50 64 8 minecraft:coarse_dirt
+execute in minecraft:overworld run fill 66 64 8 66 64 9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 39 64 9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 43 64 9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 45 64 9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 51 64 9 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 35 64 10 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 47 64 10 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 52 64 10 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 57 64 10 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 60 64 10 minecraft:coarse_dirt
+execute in minecraft:overworld run fill 32 64 -10 32 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run fill 34 64 -10 60 64 -10 minecraft:dirt_path
+execute in minecraft:overworld run fill 62 64 -10 62 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run fill 64 64 -10 68 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run setblock 31 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run fill 33 64 -9 35 64 -8 minecraft:dirt_path
+execute in minecraft:overworld run setblock 38 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run fill 40 64 -9 49 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run fill 51 64 -9 56 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run fill 58 64 -9 61 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run setblock 63 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run setblock 69 64 -9 minecraft:dirt_path
+execute in minecraft:overworld run fill 49 64 -8 51 64 -6 minecraft:dirt_path
+execute in minecraft:overworld run fill 65 64 -8 67 64 -7 minecraft:dirt_path
+execute in minecraft:overworld run fill 33 64 -7 34 64 -3 minecraft:dirt_path
+execute in minecraft:overworld run fill 35 64 -6 35 64 -3 minecraft:dirt_path
+execute in minecraft:overworld run fill 65 64 -6 66 64 -2 minecraft:dirt_path
+execute in minecraft:overworld run fill 51 64 -5 51 64 -2 minecraft:dirt_path
+execute in minecraft:overworld run fill 67 64 -5 67 64 -4 minecraft:dirt_path
+execute in minecraft:overworld run fill 49 64 -4 50 64 -3 minecraft:dirt_path
+execute in minecraft:overworld run setblock 34 64 -2 minecraft:dirt_path
+execute in minecraft:overworld run setblock 49 64 -2 minecraft:dirt_path
+execute in minecraft:overworld run setblock 67 64 -2 minecraft:dirt_path
+execute in minecraft:overworld run fill 33 64 2 35 64 4 minecraft:dirt_path
+execute in minecraft:overworld run fill 49 64 2 51 64 2 minecraft:dirt_path
+execute in minecraft:overworld run fill 65 64 2 67 64 5 minecraft:dirt_path
+execute in minecraft:overworld run fill 49 64 3 50 64 3 minecraft:dirt_path
+execute in minecraft:overworld run fill 49 64 4 49 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 51 64 4 51 64 6 minecraft:dirt_path
+execute in minecraft:overworld run fill 34 64 5 35 64 9 minecraft:dirt_path
+execute in minecraft:overworld run fill 50 64 5 50 64 7 minecraft:dirt_path
+execute in minecraft:overworld run fill 33 64 6 33 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 65 64 6 65 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 67 64 6 67 64 10 minecraft:dirt_path
+execute in minecraft:overworld run setblock 66 64 7 minecraft:dirt_path
+execute in minecraft:overworld run setblock 51 64 8 minecraft:dirt_path
+execute in minecraft:overworld run fill 31 64 9 32 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 36 64 9 38 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 40 64 9 42 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 44 64 9 44 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 46 64 9 48 64 9 minecraft:dirt_path
+execute in minecraft:overworld run fill 50 64 9 50 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 52 64 9 64 64 9 minecraft:dirt_path
+execute in minecraft:overworld run fill 68 64 9 69 64 10 minecraft:dirt_path
+execute in minecraft:overworld run setblock 34 64 10 minecraft:dirt_path
+execute in minecraft:overworld run setblock 39 64 10 minecraft:dirt_path
+execute in minecraft:overworld run setblock 43 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 45 64 10 46 64 10 minecraft:dirt_path
+execute in minecraft:overworld run setblock 48 64 10 minecraft:dirt_path
+execute in minecraft:overworld run setblock 51 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 53 64 10 56 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 58 64 10 59 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 61 64 10 64 64 10 minecraft:dirt_path
+execute in minecraft:overworld run setblock 66 64 10 minecraft:dirt_path
+execute in minecraft:overworld run fill 47 64 11 53 64 11 minecraft:stripped_birch_log[axis=x]
+execute in minecraft:overworld run fill 47 64 13 53 64 13 minecraft:stripped_birch_log[axis=x]
+execute in minecraft:overworld run fill 47 64 15 53 64 15 minecraft:stripped_birch_log[axis=x]
+execute in minecraft:overworld run fill 47 64 12 53 64 12 minecraft:birch_planks
+execute in minecraft:overworld run fill 47 64 14 53 64 14 minecraft:birch_planks
+execute in minecraft:overworld run fill 47 64 16 53 64 16 minecraft:birch_planks
+execute in minecraft:overworld run setblock 30 65 -3 minecraft:spruce_log[axis=y]
+execute in minecraft:overworld run setblock 30 65 3 minecraft:spruce_log[axis=y]
+execute in minecraft:overworld run setblock 30 65 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 46 65 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 71 65 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 73 65 -14 73 65 -13 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 -13 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 -11 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 72 65 -11 72 65 -10 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 75 65 -11 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 -9 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 30 65 -6 30 65 -5 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 37 65 -6 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 58 65 -6 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 53 65 4 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 5 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 57 65 5 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 73 65 8 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 10 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 73 65 10 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 75 65 11 76 65 11 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 46 65 12 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 71 65 13 72 65 13 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 30 65 14 30 65 15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 75 65 15 75 65 16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 72 65 -16 72 65 -15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 76 65 -15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 -14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 74 65 -14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 -10 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 72 65 -9 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 52 65 -8 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 -7 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 37 65 2 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 47 65 5 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 30 65 6 30 65 7 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 76 65 8 76 65 9 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 9 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 75 65 9 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 70 65 10 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 11 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 72 65 11 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 74 65 11 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 13 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 75 65 13 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 70 65 14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 71 65 15 71 65 16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 73 65 16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 31 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 47 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 53 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 65 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 47 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 53 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 65 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 65 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 65 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 65 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 65 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 65 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 65 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 65 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 65 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 65 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 65 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 65 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 65 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 65 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 65 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 65 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 65 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 33 65 -16 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 35 65 -16 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 65 -4 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 65 -1 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 65 2 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 65 5 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 40 65 -16 minecraft:packed_ice
+execute in minecraft:overworld run setblock 42 65 -16 minecraft:packed_ice
+execute in minecraft:overworld run setblock 44 65 -16 minecraft:packed_ice
+execute in minecraft:overworld run setblock 41 65 -16 minecraft:podzol
+execute in minecraft:overworld run setblock 43 65 -16 minecraft:podzol
+execute in minecraft:overworld run fill 40 65 -12 44 65 -12 minecraft:coarse_dirt
+execute in minecraft:overworld run setblock 48 65 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run setblock 50 65 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run setblock 52 65 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run setblock 49 65 -16 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 51 65 -16 minecraft:stone_bricks
+execute in minecraft:overworld run fill 48 65 -12 52 65 -12 minecraft:polished_andesite
+execute in minecraft:overworld run setblock 56 65 -16 minecraft:light_blue_glazed_terracotta
+execute in minecraft:overworld run setblock 58 65 -16 minecraft:light_blue_glazed_terracotta
+execute in minecraft:overworld run setblock 60 65 -16 minecraft:light_blue_glazed_terracotta
+execute in minecraft:overworld run setblock 57 65 -16 minecraft:magenta_glazed_terracotta
+execute in minecraft:overworld run setblock 59 65 -16 minecraft:magenta_glazed_terracotta
+execute in minecraft:overworld run fill 56 65 -12 60 65 -12 minecraft:white_concrete
+execute in minecraft:overworld run setblock 64 65 -16 minecraft:birch_log[axis=y]
+execute in minecraft:overworld run setblock 66 65 -16 minecraft:birch_log[axis=y]
+execute in minecraft:overworld run setblock 68 65 -16 minecraft:birch_log[axis=y]
+execute in minecraft:overworld run setblock 65 65 -16 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 67 65 -16 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 42 65 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 58 65 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run fill 64 65 -12 68 65 -12 minecraft:stripped_oak_log[axis=x]
+execute in minecraft:overworld run setblock 32 65 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 34 65 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 36 65 16 minecraft:bookshelf
+execute in minecraft:overworld run fill 48 65 16 52 65 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 57 65 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 59 65 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 40 65 16 minecraft:deepslate_emerald_ore
+execute in minecraft:overworld run setblock 42 65 16 minecraft:deepslate_emerald_ore
+execute in minecraft:overworld run setblock 44 65 16 minecraft:deepslate_emerald_ore
+execute in minecraft:overworld run setblock 41 65 16 minecraft:deepslate_diamond_ore
+execute in minecraft:overworld run setblock 43 65 16 minecraft:deepslate_diamond_ore
+execute in minecraft:overworld run fill 40 65 12 44 65 12 minecraft:polished_deepslate
+execute in minecraft:overworld run fill 56 65 12 60 65 12 minecraft:spruce_planks
+execute in minecraft:overworld run setblock 64 65 16 minecraft:nether_wart_block
+execute in minecraft:overworld run setblock 66 65 16 minecraft:nether_wart_block
+execute in minecraft:overworld run setblock 68 65 16 minecraft:nether_wart_block
+execute in minecraft:overworld run fill 64 65 12 68 65 12 minecraft:red_nether_bricks
+execute in minecraft:overworld run setblock 65 65 16 minecraft:red_nether_bricks
+execute in minecraft:overworld run setblock 67 65 16 minecraft:red_nether_bricks
+execute in minecraft:overworld run setblock 47 65 11 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 53 65 11 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 47 65 16 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 53 65 16 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 76 65 -7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 65 -2 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 65 2 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 76 65 7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 58 65 5 minecraft:oak_log[axis=y]
+execute in minecraft:overworld run fill 70 65 -13 71 65 -13 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run fill 75 65 -12 76 65 -12 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run fill 71 65 -11 71 65 -10 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 74 65 -10 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 70 65 -9 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run fill 75 65 -9 76 65 -9 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 54 65 -8 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 69 65 3 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 48 65 7 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 75 65 8 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 76 65 10 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 71 65 11 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 73 65 14 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 76 65 14 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 62 65 15 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 31 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 47 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 53 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 66 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 47 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 53 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 66 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 30 66 -3 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 30 66 3 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 66 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 66 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 66 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 66 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 66 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 66 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 66 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 66 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 66 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 66 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 66 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 66 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 66 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 66 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 66 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 66 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 32 66 -16 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 34 66 -16 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 36 66 -16 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 66 -5 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 66 -2 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 66 1 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 66 4 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 40 66 -16 minecraft:podzol
+execute in minecraft:overworld run setblock 42 66 -16 minecraft:podzol
+execute in minecraft:overworld run setblock 44 66 -16 minecraft:podzol
+execute in minecraft:overworld run setblock 41 66 -16 minecraft:packed_ice
+execute in minecraft:overworld run setblock 43 66 -16 minecraft:packed_ice
+execute in minecraft:overworld run setblock 48 66 -16 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 50 66 -16 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 52 66 -16 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 49 66 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run setblock 51 66 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run setblock 56 66 -16 minecraft:magenta_glazed_terracotta
+execute in minecraft:overworld run setblock 58 66 -16 minecraft:magenta_glazed_terracotta
+execute in minecraft:overworld run setblock 60 66 -16 minecraft:magenta_glazed_terracotta
+execute in minecraft:overworld run setblock 57 66 -16 minecraft:light_blue_glazed_terracotta
+execute in minecraft:overworld run setblock 59 66 -16 minecraft:light_blue_glazed_terracotta
+execute in minecraft:overworld run setblock 64 66 -16 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 66 66 -16 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 68 66 -16 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 42 66 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 58 66 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 65 66 -16 minecraft:birch_log[axis=y]
+execute in minecraft:overworld run setblock 67 66 -16 minecraft:birch_log[axis=y]
+execute in minecraft:overworld run setblock 33 66 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 35 66 16 minecraft:bookshelf
+execute in minecraft:overworld run fill 48 66 16 52 66 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 56 66 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 58 66 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 60 66 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 40 66 16 minecraft:deepslate_diamond_ore
+execute in minecraft:overworld run setblock 42 66 16 minecraft:deepslate_diamond_ore
+execute in minecraft:overworld run setblock 44 66 16 minecraft:deepslate_diamond_ore
+execute in minecraft:overworld run setblock 41 66 16 minecraft:deepslate_emerald_ore
+execute in minecraft:overworld run setblock 43 66 16 minecraft:deepslate_emerald_ore
+execute in minecraft:overworld run setblock 64 66 16 minecraft:red_nether_bricks
+execute in minecraft:overworld run setblock 66 66 16 minecraft:red_nether_bricks
+execute in minecraft:overworld run setblock 68 66 16 minecraft:red_nether_bricks
+execute in minecraft:overworld run setblock 65 66 16 minecraft:nether_wart_block
+execute in minecraft:overworld run setblock 67 66 16 minecraft:nether_wart_block
+execute in minecraft:overworld run setblock 47 66 11 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 53 66 11 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 47 66 16 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 53 66 16 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 70 66 -7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 76 66 -7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 66 -2 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 66 2 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 66 7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 76 66 7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 58 66 5 minecraft:oak_log[axis=y]
+execute in minecraft:overworld run setblock 31 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 47 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 53 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 67 -16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 47 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 53 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 67 -11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 30 67 -3 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 30 67 3 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 67 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 67 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 67 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 67 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 67 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 67 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 67 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 67 11 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 31 67 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 37 67 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 39 67 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 45 67 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 55 67 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 61 67 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 63 67 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 69 67 16 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 33 67 -16 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 35 67 -16 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 67 -6 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 67 -3 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 67 0 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 67 3 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 76 67 6 minecraft:hay_block[axis=y]
+execute in minecraft:overworld run setblock 33 67 -10 minecraft:lime_wool
+execute in minecraft:overworld run setblock 35 67 -10 minecraft:lime_wool
+execute in minecraft:overworld run setblock 40 67 -16 minecraft:packed_ice
+execute in minecraft:overworld run setblock 42 67 -16 minecraft:packed_ice
+execute in minecraft:overworld run setblock 44 67 -16 minecraft:packed_ice
+execute in minecraft:overworld run setblock 41 67 -16 minecraft:podzol
+execute in minecraft:overworld run setblock 43 67 -16 minecraft:podzol
+execute in minecraft:overworld run setblock 41 67 -10 minecraft:brown_wool
+execute in minecraft:overworld run setblock 43 67 -10 minecraft:brown_wool
+execute in minecraft:overworld run setblock 48 67 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run setblock 50 67 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run setblock 52 67 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run setblock 49 67 -16 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 51 67 -16 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 49 67 -10 minecraft:orange_wool
+execute in minecraft:overworld run setblock 51 67 -10 minecraft:orange_wool
+execute in minecraft:overworld run setblock 56 67 -16 minecraft:light_blue_glazed_terracotta
+execute in minecraft:overworld run setblock 58 67 -16 minecraft:light_blue_glazed_terracotta
+execute in minecraft:overworld run setblock 60 67 -16 minecraft:light_blue_glazed_terracotta
+execute in minecraft:overworld run setblock 57 67 -16 minecraft:magenta_glazed_terracotta
+execute in minecraft:overworld run setblock 59 67 -16 minecraft:magenta_glazed_terracotta
+execute in minecraft:overworld run setblock 57 67 -10 minecraft:magenta_wool
+execute in minecraft:overworld run setblock 59 67 -10 minecraft:magenta_wool
+execute in minecraft:overworld run setblock 64 67 -16 minecraft:birch_log[axis=y]
+execute in minecraft:overworld run setblock 66 67 -16 minecraft:birch_log[axis=y]
+execute in minecraft:overworld run setblock 68 67 -16 minecraft:birch_log[axis=y]
+execute in minecraft:overworld run setblock 65 67 -16 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 67 67 -16 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 42 67 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 58 67 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 65 67 -10 minecraft:green_wool
+execute in minecraft:overworld run setblock 67 67 -10 minecraft:green_wool
+execute in minecraft:overworld run setblock 32 67 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 34 67 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 36 67 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 57 67 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 59 67 16 minecraft:bookshelf
+execute in minecraft:overworld run setblock 33 67 10 minecraft:light_blue_wool
+execute in minecraft:overworld run setblock 35 67 10 minecraft:light_blue_wool
+execute in minecraft:overworld run setblock 40 67 16 minecraft:deepslate_emerald_ore
+execute in minecraft:overworld run setblock 42 67 16 minecraft:deepslate_emerald_ore
+execute in minecraft:overworld run setblock 44 67 16 minecraft:deepslate_emerald_ore
+execute in minecraft:overworld run setblock 41 67 16 minecraft:deepslate_diamond_ore
+execute in minecraft:overworld run setblock 43 67 16 minecraft:deepslate_diamond_ore
+execute in minecraft:overworld run setblock 41 67 10 minecraft:cyan_wool
+execute in minecraft:overworld run setblock 43 67 10 minecraft:cyan_wool
+execute in minecraft:overworld run setblock 57 67 10 minecraft:blue_wool
+execute in minecraft:overworld run setblock 59 67 10 minecraft:blue_wool
+execute in minecraft:overworld run setblock 64 67 16 minecraft:nether_wart_block
+execute in minecraft:overworld run setblock 66 67 16 minecraft:nether_wart_block
+execute in minecraft:overworld run setblock 68 67 16 minecraft:nether_wart_block
+execute in minecraft:overworld run setblock 65 67 16 minecraft:red_nether_bricks
+execute in minecraft:overworld run setblock 67 67 16 minecraft:red_nether_bricks
+execute in minecraft:overworld run setblock 65 67 10 minecraft:red_wool
+execute in minecraft:overworld run setblock 67 67 10 minecraft:red_wool
+execute in minecraft:overworld run setblock 47 67 11 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 53 67 11 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 47 67 16 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 53 67 16 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run fill 48 67 16 52 67 16 minecraft:birch_planks
+execute in minecraft:overworld run setblock 70 67 -7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 76 67 -7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 67 -2 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 67 2 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 67 7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 76 67 7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 42 67 -7 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 67 -5 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 58 67 5 minecraft:oak_log[axis=y]
+execute in minecraft:overworld run setblock 30 68 -3 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 30 68 3 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run fill 41 68 -7 42 68 -7 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 41 68 -6 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 68 -5 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 68 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 41 68 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 57 68 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 60 68 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 43 68 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 68 4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 31 68 -16 31 68 -10 minecraft:lime_wool
+execute in minecraft:overworld run fill 33 68 -16 33 68 -10 minecraft:lime_wool
+execute in minecraft:overworld run fill 35 68 -16 35 68 -10 minecraft:lime_wool
+execute in minecraft:overworld run fill 37 68 -16 37 68 -10 minecraft:lime_wool
+execute in minecraft:overworld run fill 32 68 -16 32 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 34 68 -16 34 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 36 68 -16 36 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 40 68 -16 40 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 42 68 -16 42 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 44 68 -16 44 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 48 68 -16 48 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 50 68 -16 50 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 52 68 -16 52 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 56 68 -16 56 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 58 68 -16 58 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 60 68 -16 60 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 64 68 -16 64 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 66 68 -16 66 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 68 68 -16 68 68 -10 minecraft:white_wool
+execute in minecraft:overworld run fill 32 68 10 32 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 34 68 10 34 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 36 68 10 36 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 40 68 10 40 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 42 68 10 42 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 44 68 10 44 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 56 68 10 56 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 58 68 10 58 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 60 68 10 60 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 64 68 10 64 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 66 68 10 66 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 68 68 10 68 68 16 minecraft:white_wool
+execute in minecraft:overworld run fill 39 68 -16 39 68 -10 minecraft:brown_wool
+execute in minecraft:overworld run fill 41 68 -16 41 68 -10 minecraft:brown_wool
+execute in minecraft:overworld run fill 43 68 -16 43 68 -10 minecraft:brown_wool
+execute in minecraft:overworld run fill 45 68 -16 45 68 -10 minecraft:brown_wool
+execute in minecraft:overworld run fill 47 68 -16 47 68 -10 minecraft:orange_wool
+execute in minecraft:overworld run fill 49 68 -16 49 68 -10 minecraft:orange_wool
+execute in minecraft:overworld run fill 51 68 -16 51 68 -10 minecraft:orange_wool
+execute in minecraft:overworld run fill 53 68 -16 53 68 -10 minecraft:orange_wool
+execute in minecraft:overworld run fill 55 68 -16 55 68 -10 minecraft:magenta_wool
+execute in minecraft:overworld run fill 57 68 -16 57 68 -10 minecraft:magenta_wool
+execute in minecraft:overworld run fill 59 68 -16 59 68 -10 minecraft:magenta_wool
+execute in minecraft:overworld run fill 61 68 -16 61 68 -10 minecraft:magenta_wool
+execute in minecraft:overworld run fill 63 68 -16 63 68 -10 minecraft:green_wool
+execute in minecraft:overworld run fill 65 68 -16 65 68 -10 minecraft:green_wool
+execute in minecraft:overworld run fill 67 68 -16 67 68 -10 minecraft:green_wool
+execute in minecraft:overworld run fill 69 68 -16 69 68 -10 minecraft:green_wool
+execute in minecraft:overworld run fill 31 68 10 31 68 16 minecraft:light_blue_wool
+execute in minecraft:overworld run fill 33 68 10 33 68 16 minecraft:light_blue_wool
+execute in minecraft:overworld run fill 35 68 10 35 68 16 minecraft:light_blue_wool
+execute in minecraft:overworld run fill 37 68 10 37 68 16 minecraft:light_blue_wool
+execute in minecraft:overworld run fill 39 68 10 39 68 16 minecraft:cyan_wool
+execute in minecraft:overworld run fill 41 68 10 41 68 16 minecraft:cyan_wool
+execute in minecraft:overworld run fill 43 68 10 43 68 16 minecraft:cyan_wool
+execute in minecraft:overworld run fill 45 68 10 45 68 16 minecraft:cyan_wool
+execute in minecraft:overworld run fill 55 68 10 55 68 16 minecraft:blue_wool
+execute in minecraft:overworld run fill 57 68 10 57 68 16 minecraft:blue_wool
+execute in minecraft:overworld run fill 59 68 10 59 68 16 minecraft:blue_wool
+execute in minecraft:overworld run fill 61 68 10 61 68 16 minecraft:blue_wool
+execute in minecraft:overworld run fill 63 68 10 63 68 16 minecraft:red_wool
+execute in minecraft:overworld run fill 65 68 10 65 68 16 minecraft:red_wool
+execute in minecraft:overworld run fill 67 68 10 67 68 16 minecraft:red_wool
+execute in minecraft:overworld run fill 69 68 10 69 68 16 minecraft:red_wool
+execute in minecraft:overworld run setblock 47 68 11 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 53 68 11 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 47 68 16 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 53 68 16 minecraft:stripped_birch_log[axis=y]
+execute in minecraft:overworld run setblock 70 68 -7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 76 68 -7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 68 -2 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 68 2 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 70 68 7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run setblock 76 68 7 minecraft:stripped_dark_oak_log[axis=y]
+execute in minecraft:overworld run fill 76 68 -6 76 68 6 minecraft:dark_oak_planks
+execute in minecraft:overworld run setblock 42 68 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 58 68 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 41 68 -5 minecraft:cherry_log[axis=x]
+execute in minecraft:overworld run setblock 43 68 -5 minecraft:cherry_log[axis=x]
+execute in minecraft:overworld run setblock 42 68 -6 minecraft:cherry_log[axis=z]
+execute in minecraft:overworld run setblock 42 68 -4 minecraft:cherry_log[axis=z]
+execute in minecraft:overworld run setblock 58 68 5 minecraft:oak_log[axis=y]
+execute in minecraft:overworld run fill 57 68 4 58 68 4 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 57 68 5 57 68 6 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 58 68 6 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 69 -3 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run setblock 30 69 3 minecraft:stripped_spruce_log[axis=y]
+execute in minecraft:overworld run fill 35 69 -16 36 69 -16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 40 69 -16 40 69 -15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 69 -16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 51 69 -16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 69 -16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 60 69 -16 61 69 -16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 65 69 -16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 31 69 -15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 33 69 -15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 52 69 -15 53 69 -15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 58 69 -15 59 69 -15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 64 69 -15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 66 69 -15 66 69 -14 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 45 69 -14 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 58 69 -8 58 69 -7 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 41 69 -7 43 69 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 56 69 -7 57 69 -7 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 59 69 -7 60 69 -6 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 40 69 -6 40 69 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 57 69 -6 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 44 69 -5 44 69 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 56 69 -5 56 69 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 60 69 -5 60 69 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 69 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 55 69 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 57 69 -4 57 69 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 59 69 -4 59 69 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 58 69 -3 58 69 -2 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 69 4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 31 69 14 31 69 15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 34 69 14 35 69 14 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 42 69 14 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 45 69 14 45 69 15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 60 69 14 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 37 69 15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 55 69 15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 59 69 15 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 33 69 16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 40 69 16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 63 69 16 64 69 16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 47 69 -16 49 69 -16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 55 69 -16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 57 69 -16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 67 69 -16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 32 69 -15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 69 -15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 48 69 -15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 68 69 -15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 34 69 -14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 43 69 -14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 53 69 -14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 55 69 -14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 67 69 -14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 69 69 -14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 57 69 3 59 69 7 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 56 69 4 56 69 6 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 60 69 4 60 69 6 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 37 69 14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 39 69 14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 55 69 14 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 67 69 14 67 69 15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 32 69 15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 36 69 15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 43 69 15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 65 69 15 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 34 69 16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 41 69 16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 69 16 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 33 69 -16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 42 69 -16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 45 69 -16 45 69 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 52 69 -16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 59 69 -16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 68 69 -16 69 69 -16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 35 69 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 43 69 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 49 69 -15 49 69 -14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 60 69 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 65 69 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 67 69 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 69 69 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 39 69 -14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 57 69 -14 58 69 -14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 63 69 -14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 69 3 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 60 69 3 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 43 69 14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 68 69 14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 40 69 15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 56 69 15 56 69 16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 58 69 15 58 69 16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 60 69 15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 63 69 15 64 69 15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 66 69 15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 32 69 16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 35 69 16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 42 69 16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 59 69 16 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 47 69 11 53 69 11 minecraft:birch_planks
+execute in minecraft:overworld run fill 47 69 12 47 69 16 minecraft:birch_planks
+execute in minecraft:overworld run fill 53 69 12 53 69 16 minecraft:birch_planks
+execute in minecraft:overworld run fill 48 69 16 52 69 16 minecraft:birch_planks
+execute in minecraft:overworld run fill 48 69 12 52 69 15 minecraft:glass
+execute in minecraft:overworld run fill 70 69 -7 76 69 7 minecraft:dark_oak_planks
+execute in minecraft:overworld run setblock 58 69 -5 minecraft:cherry_log[axis=y]
+execute in minecraft:overworld run setblock 57 69 -5 minecraft:cherry_log[axis=x]
+execute in minecraft:overworld run setblock 59 69 -5 minecraft:cherry_log[axis=x]
+execute in minecraft:overworld run setblock 58 69 -6 minecraft:cherry_log[axis=z]
+execute in minecraft:overworld run setblock 58 69 -4 minecraft:cherry_log[axis=z]
+execute in minecraft:overworld run fill 30 70 -4 30 70 4 minecraft:spruce_log[axis=z]
+execute in minecraft:overworld run fill 57 70 -8 58 70 -2 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 41 70 -7 43 70 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 56 70 -7 56 70 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 59 70 -7 60 70 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 40 70 -6 40 70 -5 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 44 70 -6 44 70 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 55 70 -6 55 70 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 61 70 -6 61 70 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 47 70 11 48 70 11 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 51 70 11 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 53 70 11 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 47 70 13 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 47 70 15 47 70 16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 53 70 15 53 70 16 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 70 70 -7 71 70 -7 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 73 70 -6 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 76 70 -6 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 71 70 -5 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 74 70 -5 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 75 70 -3 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 71 70 -2 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run fill 73 70 -1 74 70 -1 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 73 70 0 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 70 70 1 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 75 70 1 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 72 70 3 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run fill 76 70 3 76 70 4 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run fill 71 70 5 71 70 6 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run fill 73 70 5 75 70 5 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 72 70 6 minecraft:oak_leaves[persistent=true]
+execute in minecraft:overworld run setblock 74 70 -7 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 71 70 -6 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 76 70 -5 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 70 70 -4 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 70 70 -2 70 70 0 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 72 70 -2 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 75 70 -1 75 70 0 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 72 70 0 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 71 70 2 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 57 70 3 59 70 7 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 70 70 3 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 56 70 4 56 70 6 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 60 70 4 60 70 6 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 75 70 4 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 76 70 6 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 73 70 7 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 72 70 -6 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 75 70 -5 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 71 70 -4 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 73 70 -4 74 70 -3 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 76 70 -4 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 74 70 -2 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 72 70 -1 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 76 70 0 76 70 1 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 71 70 1 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 73 70 1 74 70 1 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 70 70 2 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 70 70 4 72 70 4 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 74 70 4 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 70 70 5 70 70 6 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 76 70 7 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 30 71 -4 30 71 4 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 58 71 5 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run fill 57 71 -8 59 71 -2 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 60 71 -7 60 71 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 42 71 -6 42 71 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 55 71 -6 56 71 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 61 71 -6 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 41 71 -5 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 43 71 -5 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 61 71 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 29 71 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 71 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 31 71 -2 31 71 2 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 29 71 2 29 71 3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 57 72 -7 59 72 -6 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 56 72 -6 56 72 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 60 72 -6 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 57 72 -5 58 72 -5 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 57 72 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 59 72 -4 60 72 -4 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run fill 58 72 -3 59 72 -3 minecraft:cherry_leaves[persistent=true]
+execute in minecraft:overworld run setblock 30 65 -16 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 32 65 -16 minecraft:composter
+execute in minecraft:overworld run setblock 34 65 -16 minecraft:composter
+execute in minecraft:overworld run setblock 36 65 -16 minecraft:composter
+execute in minecraft:overworld run setblock 38 65 -16 minecraft:short_grass
+execute in minecraft:overworld run setblock 62 65 -16 minecraft:short_grass
+execute in minecraft:overworld run setblock 70 65 -16 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 76 65 -16 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 31 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 37 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 39 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 47 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 53 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 55 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 63 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 65 -15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 70 65 -15 minecraft:short_grass
+execute in minecraft:overworld run setblock 31 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 37 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 38 65 -14 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 39 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 46 65 -14 minecraft:poppy
+execute in minecraft:overworld run setblock 47 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 53 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 54 65 -14 minecraft:white_tulip
+execute in minecraft:overworld run setblock 55 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 62 65 -14 minecraft:short_grass
+execute in minecraft:overworld run setblock 63 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 65 -14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 72 65 -14 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 31 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 37 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 38 65 -13 minecraft:short_grass
+execute in minecraft:overworld run setblock 39 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 47 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 53 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 55 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 62 65 -13 minecraft:short_grass
+execute in minecraft:overworld run setblock 63 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 65 -13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 72 65 -13 minecraft:wildflowers[flower_amount=1]
+execute in minecraft:overworld run setblock 75 65 -13 minecraft:short_grass
+execute in minecraft:overworld run setblock 30 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 31 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 32 65 -12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 33 65 -12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 34 65 -12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 35 65 -12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 36 65 -12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 37 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 38 65 -12 minecraft:blue_orchid
+execute in minecraft:overworld run setblock 39 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 47 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 53 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 55 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 63 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 65 -12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 73 65 -11 minecraft:cornflower
+execute in minecraft:overworld run setblock 75 65 -10 minecraft:short_grass
+execute in minecraft:overworld run setblock 73 65 -9 minecraft:short_grass
+execute in minecraft:overworld run setblock 30 65 -8 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 31 65 -8 minecraft:short_grass
+execute in minecraft:overworld run setblock 42 65 -8 minecraft:short_grass
+execute in minecraft:overworld run setblock 43 65 -8 minecraft:pink_tulip
+execute in minecraft:overworld run setblock 46 65 -8 minecraft:pink_tulip
+execute in minecraft:overworld run setblock 48 65 -8 minecraft:wildflowers[flower_amount=1]
+execute in minecraft:overworld run setblock 55 65 -8 minecraft:short_grass
+execute in minecraft:overworld run setblock 58 65 -8 minecraft:short_grass
+execute in minecraft:overworld run setblock 59 65 -8 minecraft:pink_petals[flower_amount=4]
+execute in minecraft:overworld run setblock 60 65 -8 minecraft:blue_orchid
+execute in minecraft:overworld run setblock 62 65 -8 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 63 65 -8 minecraft:short_grass
+execute in minecraft:overworld run setblock 68 65 -8 minecraft:white_tulip
+execute in minecraft:overworld run setblock 71 65 -8 minecraft:cornflower
+execute in minecraft:overworld run setblock 72 65 -8 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 76 65 -8 minecraft:orange_tulip
+execute in minecraft:overworld run setblock 38 65 -7 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 41 65 -7 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 42 65 -7 minecraft:short_grass
+execute in minecraft:overworld run setblock 45 65 -7 minecraft:wildflowers[flower_amount=3]
+execute in minecraft:overworld run setblock 46 65 -7 minecraft:short_grass
+execute in minecraft:overworld run setblock 52 65 -7 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 58 65 -7 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 68 65 -7 minecraft:short_grass
+execute in minecraft:overworld run setblock 70 65 -7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 71 65 -7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 72 65 -7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 73 65 -7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 74 65 -7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 75 65 -7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 36 65 -6 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 38 65 -6 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 39 65 -6 minecraft:short_grass
+execute in minecraft:overworld run setblock 44 65 -6 minecraft:short_grass
+execute in minecraft:overworld run setblock 45 65 -6 minecraft:short_grass
+execute in minecraft:overworld run setblock 46 65 -6 minecraft:wildflowers[flower_amount=4]
+execute in minecraft:overworld run setblock 47 65 -6 minecraft:dandelion
+execute in minecraft:overworld run setblock 52 65 -6 minecraft:pink_tulip
+execute in minecraft:overworld run setblock 53 65 -6 minecraft:pink_petals[flower_amount=3]
+execute in minecraft:overworld run setblock 56 65 -6 minecraft:short_grass
+execute in minecraft:overworld run setblock 59 65 -6 minecraft:short_grass
+execute in minecraft:overworld run setblock 63 65 -6 minecraft:short_grass
+execute in minecraft:overworld run setblock 68 65 -6 minecraft:short_grass
+execute in minecraft:overworld run setblock 76 65 -6 minecraft:composter
+execute in minecraft:overworld run setblock 31 65 -5 minecraft:wildflowers[flower_amount=2]
+execute in minecraft:overworld run setblock 39 65 -5 minecraft:short_grass
+execute in minecraft:overworld run setblock 43 65 -5 minecraft:short_grass
+execute in minecraft:overworld run setblock 47 65 -5 minecraft:blue_orchid
+execute in minecraft:overworld run setblock 59 65 -5 minecraft:short_grass
+execute in minecraft:overworld run setblock 60 65 -5 minecraft:short_grass
+execute in minecraft:overworld run setblock 63 65 -5 minecraft:short_grass
+execute in minecraft:overworld run setblock 76 65 -5 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 30 65 -4 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 32 65 -4 minecraft:short_grass
+execute in minecraft:overworld run setblock 38 65 -4 minecraft:poppy
+execute in minecraft:overworld run setblock 41 65 -4 minecraft:wildflowers[flower_amount=3]
+execute in minecraft:overworld run setblock 42 65 -4 minecraft:pink_petals[flower_amount=4]
+execute in minecraft:overworld run setblock 44 65 -4 minecraft:short_grass
+execute in minecraft:overworld run setblock 54 65 -4 minecraft:short_grass
+execute in minecraft:overworld run setblock 55 65 -4 minecraft:short_grass
+execute in minecraft:overworld run setblock 57 65 -4 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 60 65 -4 minecraft:short_grass
+execute in minecraft:overworld run setblock 61 65 -4 minecraft:short_grass
+execute in minecraft:overworld run setblock 69 65 -4 minecraft:short_grass
+execute in minecraft:overworld run setblock 72 65 -4 minecraft:hopper[facing=down]
+execute in minecraft:overworld run setblock 31 65 -3 minecraft:wildflowers[flower_amount=4]
+execute in minecraft:overworld run setblock 38 65 -3 minecraft:short_grass
+execute in minecraft:overworld run setblock 39 65 -3 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 42 65 -3 minecraft:pink_petals[flower_amount=3]
+execute in minecraft:overworld run setblock 46 65 -3 minecraft:spruce_stairs[facing=south]
+execute in minecraft:overworld run setblock 47 65 -3 minecraft:spruce_stairs[facing=south]
+execute in minecraft:overworld run setblock 48 65 -3 minecraft:allium
+execute in minecraft:overworld run setblock 52 65 -3 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 55 65 -3 minecraft:lily_of_the_valley
+execute in minecraft:overworld run setblock 56 65 -3 minecraft:short_grass
+execute in minecraft:overworld run setblock 57 65 -3 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 58 65 -3 minecraft:short_grass
+execute in minecraft:overworld run setblock 59 65 -3 minecraft:short_grass
+execute in minecraft:overworld run setblock 62 65 -3 minecraft:spruce_stairs[facing=south]
+execute in minecraft:overworld run setblock 63 65 -3 minecraft:spruce_stairs[facing=south]
+execute in minecraft:overworld run setblock 69 65 -3 minecraft:short_grass
+execute in minecraft:overworld run setblock 72 65 -3 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 76 65 -3 minecraft:composter
+execute in minecraft:overworld run setblock 31 65 -2 minecraft:short_grass
+execute in minecraft:overworld run setblock 32 65 -2 minecraft:wildflowers[flower_amount=2]
+execute in minecraft:overworld run setblock 36 65 -2 minecraft:lily_of_the_valley
+execute in minecraft:overworld run setblock 39 65 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 41 65 -2 minecraft:short_grass
+execute in minecraft:overworld run setblock 45 65 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 47 65 -2 minecraft:short_grass
+execute in minecraft:overworld run setblock 53 65 -2 minecraft:lily_of_the_valley
+execute in minecraft:overworld run setblock 54 65 -2 minecraft:short_grass
+execute in minecraft:overworld run setblock 55 65 -2 minecraft:short_grass
+execute in minecraft:overworld run setblock 57 65 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 63 65 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 64 65 -2 minecraft:pink_petals[flower_amount=3]
+execute in minecraft:overworld run setblock 69 65 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 72 65 -2 minecraft:hopper[facing=down]
+execute in minecraft:overworld run setblock 76 65 -2 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 72 65 -1 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 72 65 0 minecraft:hopper[facing=down]
+execute in minecraft:overworld run setblock 76 65 0 minecraft:composter
+execute in minecraft:overworld run setblock 72 65 1 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 76 65 1 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 30 65 2 minecraft:short_grass
+execute in minecraft:overworld run setblock 32 65 2 minecraft:short_grass
+execute in minecraft:overworld run setblock 45 65 2 minecraft:fern
+execute in minecraft:overworld run setblock 46 65 2 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 47 65 2 minecraft:short_grass
+execute in minecraft:overworld run setblock 48 65 2 minecraft:short_grass
+execute in minecraft:overworld run setblock 53 65 2 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 54 65 2 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 57 65 2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 2 minecraft:pink_petals[flower_amount=4]
+execute in minecraft:overworld run setblock 63 65 2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 68 65 2 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 69 65 2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 72 65 2 minecraft:hopper[facing=down]
+execute in minecraft:overworld run setblock 46 65 3 minecraft:short_grass
+execute in minecraft:overworld run setblock 52 65 3 minecraft:poppy
+execute in minecraft:overworld run setblock 54 65 3 minecraft:spruce_stairs[facing=north]
+execute in minecraft:overworld run setblock 55 65 3 minecraft:spruce_stairs[facing=north]
+execute in minecraft:overworld run setblock 61 65 3 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 72 65 3 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 76 65 3 minecraft:composter
+execute in minecraft:overworld run setblock 30 65 4 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 32 65 4 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 38 65 4 minecraft:short_grass
+execute in minecraft:overworld run setblock 48 65 4 minecraft:short_grass
+execute in minecraft:overworld run setblock 52 65 4 minecraft:poppy
+execute in minecraft:overworld run setblock 58 65 4 minecraft:short_grass
+execute in minecraft:overworld run setblock 59 65 4 minecraft:short_grass
+execute in minecraft:overworld run setblock 63 65 4 minecraft:pink_petals[flower_amount=3]
+execute in minecraft:overworld run setblock 64 65 4 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 69 65 4 minecraft:white_tulip
+execute in minecraft:overworld run setblock 72 65 4 minecraft:hopper[facing=down]
+execute in minecraft:overworld run setblock 76 65 4 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 31 65 5 minecraft:short_grass
+execute in minecraft:overworld run setblock 38 65 5 minecraft:sugar_cane
+execute in minecraft:overworld run setblock 55 65 5 minecraft:wildflowers[flower_amount=3]
+execute in minecraft:overworld run setblock 63 65 5 minecraft:short_grass
+execute in minecraft:overworld run setblock 64 65 5 minecraft:wildflowers[flower_amount=2]
+execute in minecraft:overworld run setblock 68 65 5 minecraft:short_grass
+execute in minecraft:overworld run setblock 69 65 5 minecraft:short_grass
+execute in minecraft:overworld run setblock 31 65 6 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 45 65 6 minecraft:short_grass
+execute in minecraft:overworld run setblock 47 65 6 minecraft:poppy
+execute in minecraft:overworld run setblock 52 65 6 minecraft:wildflowers[flower_amount=1]
+execute in minecraft:overworld run setblock 53 65 6 minecraft:wildflowers[flower_amount=4]
+execute in minecraft:overworld run setblock 57 65 6 minecraft:short_grass
+execute in minecraft:overworld run setblock 58 65 6 minecraft:blue_orchid
+execute in minecraft:overworld run setblock 62 65 6 minecraft:allium
+execute in minecraft:overworld run setblock 63 65 6 minecraft:lily_of_the_valley
+execute in minecraft:overworld run setblock 64 65 6 minecraft:short_grass
+execute in minecraft:overworld run setblock 68 65 6 minecraft:pink_petals[flower_amount=3]
+execute in minecraft:overworld run setblock 76 65 6 minecraft:composter
+execute in minecraft:overworld run setblock 36 65 7 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 37 65 7 minecraft:pink_petals[flower_amount=4]
+execute in minecraft:overworld run setblock 38 65 7 minecraft:dandelion
+execute in minecraft:overworld run setblock 40 65 7 minecraft:blue_orchid
+execute in minecraft:overworld run setblock 41 65 7 minecraft:sugar_cane
+execute in minecraft:overworld run setblock 42 65 7 minecraft:short_grass
+execute in minecraft:overworld run setblock 45 65 7 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 46 65 7 minecraft:wildflowers[flower_amount=4]
+execute in minecraft:overworld run setblock 52 65 7 minecraft:allium
+execute in minecraft:overworld run setblock 59 65 7 minecraft:wildflowers[flower_amount=4]
+execute in minecraft:overworld run setblock 60 65 7 minecraft:short_grass
+execute in minecraft:overworld run setblock 62 65 7 minecraft:short_grass
+execute in minecraft:overworld run setblock 63 65 7 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 64 65 7 minecraft:lily_of_the_valley
+execute in minecraft:overworld run setblock 70 65 7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 71 65 7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 72 65 7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 73 65 7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 74 65 7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 75 65 7 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 30 65 8 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 31 65 8 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 32 65 8 minecraft:white_tulip
+execute in minecraft:overworld run setblock 45 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 46 65 8 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 48 65 8 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 53 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 55 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 60 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 61 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 63 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 64 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 71 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 72 65 8 minecraft:short_grass
+execute in minecraft:overworld run setblock 74 65 8 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 54 65 11 minecraft:short_grass
+execute in minecraft:overworld run setblock 62 65 11 minecraft:short_grass
+execute in minecraft:overworld run setblock 70 65 11 minecraft:short_grass
+execute in minecraft:overworld run setblock 30 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 31 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 32 65 12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 33 65 12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 34 65 12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 35 65 12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 36 65 12 minecraft:barrel[facing=up]
+execute in minecraft:overworld run setblock 37 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 38 65 12 minecraft:short_grass
+execute in minecraft:overworld run setblock 39 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 48 65 12 minecraft:potted_cherry_sapling
+execute in minecraft:overworld run setblock 52 65 12 minecraft:potted_cherry_sapling
+execute in minecraft:overworld run setblock 54 65 12 minecraft:pink_petals[flower_amount=3]
+execute in minecraft:overworld run setblock 55 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 62 65 12 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 63 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 65 12 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 71 65 12 minecraft:poppy
+execute in minecraft:overworld run setblock 73 65 12 minecraft:short_grass
+execute in minecraft:overworld run setblock 76 65 12 minecraft:short_grass
+execute in minecraft:overworld run setblock 31 65 13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 37 65 13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 38 65 13 minecraft:firefly_bush
+execute in minecraft:overworld run setblock 39 65 13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 65 13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 55 65 13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 63 65 13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 65 13 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 73 65 13 minecraft:pink_petals[flower_amount=4]
+execute in minecraft:overworld run setblock 74 65 13 minecraft:short_grass
+execute in minecraft:overworld run setblock 31 65 14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 37 65 14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 38 65 14 minecraft:short_grass
+execute in minecraft:overworld run setblock 39 65 14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 65 14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 46 65 14 minecraft:short_grass
+execute in minecraft:overworld run setblock 50 65 14 minecraft:lectern[facing=north]
+execute in minecraft:overworld run setblock 55 65 14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 62 65 14 minecraft:white_tulip
+execute in minecraft:overworld run setblock 63 65 14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 65 14 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 71 65 14 minecraft:pink_petals[flower_amount=2]
+execute in minecraft:overworld run setblock 72 65 14 minecraft:wildflowers[flower_amount=3]
+execute in minecraft:overworld run setblock 75 65 14 minecraft:short_grass
+execute in minecraft:overworld run setblock 31 65 15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 37 65 15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 39 65 15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 65 15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 55 65 15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 61 65 15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 63 65 15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 65 15 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 70 65 15 minecraft:short_grass
+execute in minecraft:overworld run setblock 73 65 15 minecraft:short_grass
+execute in minecraft:overworld run setblock 74 65 15 minecraft:pink_tulip
+execute in minecraft:overworld run setblock 76 65 15 minecraft:wildflowers[flower_amount=1]
+execute in minecraft:overworld run setblock 30 65 16 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 33 65 16 minecraft:barrel[facing=north]
+execute in minecraft:overworld run setblock 35 65 16 minecraft:barrel[facing=north]
+execute in minecraft:overworld run setblock 38 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 54 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 56 65 16 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 58 65 16 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 60 65 16 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 62 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 72 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 74 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 30 66 -16 minecraft:lantern
+execute in minecraft:overworld run setblock 33 66 -16 minecraft:composter
+execute in minecraft:overworld run setblock 35 66 -16 minecraft:composter
+execute in minecraft:overworld run setblock 30 66 -12 minecraft:lantern
+execute in minecraft:overworld run setblock 32 66 -12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 34 66 -12 minecraft:lantern
+execute in minecraft:overworld run setblock 36 66 -12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 40 66 -12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 42 66 -12 minecraft:lantern
+execute in minecraft:overworld run setblock 44 66 -12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 48 66 -12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 50 66 -12 minecraft:lantern
+execute in minecraft:overworld run setblock 52 66 -12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 56 66 -12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 58 66 -12 minecraft:lantern
+execute in minecraft:overworld run setblock 60 66 -12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 64 66 -12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 66 66 -12 minecraft:lantern
+execute in minecraft:overworld run setblock 68 66 -12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 30 66 -8 minecraft:lantern
+execute in minecraft:overworld run setblock 76 66 -6 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 30 66 -4 minecraft:lantern
+execute in minecraft:overworld run setblock 76 66 -4 minecraft:composter
+execute in minecraft:overworld run setblock 76 66 -3 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 39 66 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 45 66 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 57 66 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 63 66 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 66 -2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 76 66 -1 minecraft:composter
+execute in minecraft:overworld run setblock 76 66 0 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 57 66 2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 63 66 2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 69 66 2 minecraft:spruce_fence
+execute in minecraft:overworld run setblock 76 66 2 minecraft:composter
+execute in minecraft:overworld run setblock 76 66 3 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 30 66 4 minecraft:lantern
+execute in minecraft:overworld run setblock 76 66 5 minecraft:composter
+execute in minecraft:overworld run setblock 76 66 6 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 30 66 8 minecraft:lantern
+execute in minecraft:overworld run setblock 30 66 12 minecraft:lantern
+execute in minecraft:overworld run setblock 32 66 12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 34 66 12 minecraft:lantern
+execute in minecraft:overworld run setblock 36 66 12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 40 66 12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 42 66 12 minecraft:lantern
+execute in minecraft:overworld run setblock 44 66 12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 56 66 12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 58 66 12 minecraft:lantern
+execute in minecraft:overworld run setblock 60 66 12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 64 66 12 minecraft:potted_azalea_bush
+execute in minecraft:overworld run setblock 66 66 12 minecraft:lantern
+execute in minecraft:overworld run setblock 68 66 12 minecraft:potted_flowering_azalea_bush
+execute in minecraft:overworld run setblock 30 66 16 minecraft:lantern
+execute in minecraft:overworld run setblock 32 66 16 minecraft:barrel[facing=north]
+execute in minecraft:overworld run setblock 34 66 16 minecraft:barrel[facing=north]
+execute in minecraft:overworld run setblock 36 66 16 minecraft:barrel[facing=north]
+execute in minecraft:overworld run setblock 57 66 16 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 59 66 16 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 32 67 -16 minecraft:composter
+execute in minecraft:overworld run setblock 34 67 -16 minecraft:composter
+execute in minecraft:overworld run setblock 36 67 -16 minecraft:composter
+execute in minecraft:overworld run setblock 76 67 -5 minecraft:composter
+execute in minecraft:overworld run setblock 76 67 -4 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 39 67 -2 minecraft:lantern
+execute in minecraft:overworld run setblock 45 67 -2 minecraft:lantern
+execute in minecraft:overworld run setblock 57 67 -2 minecraft:lantern
+execute in minecraft:overworld run setblock 63 67 -2 minecraft:lantern
+execute in minecraft:overworld run setblock 69 67 -2 minecraft:lantern
+execute in minecraft:overworld run setblock 76 67 -2 minecraft:composter
+execute in minecraft:overworld run setblock 76 67 -1 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 76 67 1 minecraft:composter
+execute in minecraft:overworld run setblock 57 67 2 minecraft:lantern
+execute in minecraft:overworld run setblock 63 67 2 minecraft:lantern
+execute in minecraft:overworld run setblock 69 67 2 minecraft:lantern
+execute in minecraft:overworld run setblock 76 67 2 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 76 67 4 minecraft:composter
+execute in minecraft:overworld run setblock 76 67 5 minecraft:barrel[facing=west]
+execute in minecraft:overworld run setblock 33 67 16 minecraft:barrel[facing=north]
+execute in minecraft:overworld run setblock 35 67 16 minecraft:barrel[facing=north]
+execute in minecraft:overworld run setblock 56 67 16 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 58 67 16 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 60 67 16 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 69 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 70 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 71 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 72 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 73 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 74 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 75 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 76 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 -8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 -7 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 -7 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 -6 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 -6 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 -5 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 -5 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 -4 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 -4 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 -3 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 -3 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 -2 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 -2 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 -1 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 -1 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 0 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 0 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 1 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 1 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 2 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 2 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 3 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 3 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 4 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 4 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 5 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 5 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 6 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 6 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 7 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 7 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 69 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 70 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 71 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 72 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 73 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 74 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 75 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 76 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 77 69 8 minecraft:dark_oak_slab[type=bottom]
+execute in minecraft:overworld run setblock 47 69 10 minecraft:birch_slab[type=bottom]
+execute in minecraft:overworld run setblock 48 69 10 minecraft:birch_slab[type=bottom]
+execute in minecraft:overworld run setblock 49 69 10 minecraft:birch_slab[type=bottom]
+execute in minecraft:overworld run setblock 50 69 10 minecraft:birch_slab[type=bottom]
+execute in minecraft:overworld run setblock 51 69 10 minecraft:birch_slab[type=bottom]
+execute in minecraft:overworld run setblock 52 69 10 minecraft:birch_slab[type=bottom]
+execute in minecraft:overworld run setblock 53 69 10 minecraft:birch_slab[type=bottom]
+execute in minecraft:overworld run setblock 33 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 35 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 41 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 43 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 49 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 51 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 57 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 59 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 65 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 67 67 -14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 33 67 14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 35 67 14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 41 67 14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 43 67 14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 57 67 14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 59 67 14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 65 67 14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 67 67 14 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 73 68 -4 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 73 68 0 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 73 68 4 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 49 68 13 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 51 68 13 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 30 69 -1 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 30 69 1 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 41 64 2 minecraft:water
+execute in minecraft:overworld run setblock 42 64 2 minecraft:water
+execute in minecraft:overworld run setblock 43 64 2 minecraft:water
+execute in minecraft:overworld run setblock 39 64 3 minecraft:water
+execute in minecraft:overworld run setblock 40 64 3 minecraft:water
+execute in minecraft:overworld run setblock 41 64 3 minecraft:water
+execute in minecraft:overworld run setblock 42 64 3 minecraft:water
+execute in minecraft:overworld run setblock 43 64 3 minecraft:water
+execute in minecraft:overworld run setblock 44 64 3 minecraft:water
+execute in minecraft:overworld run setblock 45 64 3 minecraft:water
+execute in minecraft:overworld run setblock 39 64 4 minecraft:water
+execute in minecraft:overworld run setblock 40 64 4 minecraft:water
+execute in minecraft:overworld run setblock 41 64 4 minecraft:water
+execute in minecraft:overworld run setblock 42 64 4 minecraft:water
+execute in minecraft:overworld run setblock 43 64 4 minecraft:water
+execute in minecraft:overworld run setblock 44 64 4 minecraft:water
+execute in minecraft:overworld run setblock 45 64 4 minecraft:water
+execute in minecraft:overworld run setblock 39 64 5 minecraft:water
+execute in minecraft:overworld run setblock 40 64 5 minecraft:water
+execute in minecraft:overworld run setblock 41 64 5 minecraft:water
+execute in minecraft:overworld run setblock 42 64 5 minecraft:water
+execute in minecraft:overworld run setblock 43 64 5 minecraft:water
+execute in minecraft:overworld run setblock 44 64 5 minecraft:water
+execute in minecraft:overworld run setblock 45 64 5 minecraft:water
+execute in minecraft:overworld run setblock 41 64 6 minecraft:water
+execute in minecraft:overworld run setblock 42 64 6 minecraft:water
+execute in minecraft:overworld run setblock 43 64 6 minecraft:water
+execute in minecraft:overworld run setblock 30 69 0 minecraft:cherry_hanging_sign[rotation=4]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"✿ 系统商店 ✿",color:"dark_purple",bold:true,click_event:{action:"run_command",command:"/sd"}},{text:"花园市集",color:"dark_green"},{text:"右键打开商店",color:"dark_aqua"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"✿ 系统商店 ✿",color:"dark_purple",bold:true,click_event:{action:"run_command",command:"/sd"}},{text:"花园市集",color:"dark_green"},{text:"右键打开商店",color:"dark_aqua"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 34 65 -11 minecraft:spruce_wall_sign[facing=south]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【农业种子】",color:"dark_green",bold:true,click_event:{action:"run_command",command:"/sd farm"}},{text:"右键打开",color:"black"},{text:"种子 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【农业种子】",color:"dark_green",bold:true,click_event:{action:"run_command",command:"/sd farm"}},{text:"右键打开",color:"black"},{text:"种子 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 42 65 -11 minecraft:spruce_wall_sign[facing=south]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【基础方块】",color:"gold",bold:true,click_event:{action:"run_command",command:"/sd blocks"}},{text:"右键打开",color:"black"},{text:"泥土 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【基础方块】",color:"gold",bold:true,click_event:{action:"run_command",command:"/sd blocks"}},{text:"右键打开",color:"black"},{text:"泥土 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 50 65 -11 minecraft:spruce_wall_sign[facing=south]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【建筑石材】",color:"gold",bold:true,click_event:{action:"run_command",command:"/sd build"}},{text:"右键打开",color:"black"},{text:"石砖 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【建筑石材】",color:"gold",bold:true,click_event:{action:"run_command",command:"/sd build"}},{text:"右键打开",color:"black"},{text:"石砖 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 58 65 -11 minecraft:spruce_wall_sign[facing=south]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【彩色方块】",color:"dark_purple",bold:true,click_event:{action:"run_command",command:"/sd color"}},{text:"右键打开",color:"black"},{text:"羊毛 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【彩色方块】",color:"dark_purple",bold:true,click_event:{action:"run_command",command:"/sd color"}},{text:"右键打开",color:"black"},{text:"羊毛 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 66 65 -11 minecraft:spruce_wall_sign[facing=south]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【木头树叶】",color:"dark_green",bold:true,click_event:{action:"run_command",command:"/sd wood"}},{text:"右键打开",color:"black"},{text:"原木 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【木头树叶】",color:"dark_green",bold:true,click_event:{action:"run_command",command:"/sd wood"}},{text:"右键打开",color:"black"},{text:"原木 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 34 65 11 minecraft:spruce_wall_sign[facing=north]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【稀缺材料】",color:"dark_aqua",bold:true,click_event:{action:"run_command",command:"/sd material"}},{text:"右键打开",color:"black"},{text:"皮革 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【稀缺材料】",color:"dark_aqua",bold:true,click_event:{action:"run_command",command:"/sd material"}},{text:"右键打开",color:"black"},{text:"皮革 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 42 65 11 minecraft:spruce_wall_sign[facing=north]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【矿物】",color:"dark_aqua",bold:true,click_event:{action:"run_command",command:"/sd minerals"}},{text:"右键打开",color:"black"},{text:"煤 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【矿物】",color:"dark_aqua",bold:true,click_event:{action:"run_command",command:"/sd minerals"}},{text:"右键打开",color:"black"},{text:"煤 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 58 65 11 minecraft:spruce_wall_sign[facing=north]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【功能与增益】",color:"blue",bold:true,click_event:{action:"run_command",command:"/sd tools"}},{text:"右键打开",color:"black"},{text:"熔岩桶 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【功能与增益】",color:"blue",bold:true,click_event:{action:"run_command",command:"/sd tools"}},{text:"右键打开",color:"black"},{text:"熔岩桶 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 66 65 11 minecraft:spruce_wall_sign[facing=north]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【生物】",color:"dark_red",bold:true,click_event:{action:"run_command",command:"/sd mobs"}},{text:"右键打开",color:"black"},{text:"刷怪蛋 等",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【生物】",color:"dark_red",bold:true,click_event:{action:"run_command",command:"/sd mobs"}},{text:"右键打开",color:"black"},{text:"刷怪蛋 等",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 71 65 0 minecraft:spruce_wall_sign[facing=west]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【回收箱】",color:"dark_green",bold:true,click_event:{action:"run_command",command:"/hs"}},{text:"右键打开",color:"black"},{text:"放进去关掉就卖",color:"dark_gray"},{text:"主城免手续费",color:"dark_aqua"}]},back_text:{has_glowing_text:1b,messages:[{text:"【回收箱】",color:"dark_green",bold:true,click_event:{action:"run_command",command:"/hs"}},{text:"右键打开",color:"black"},{text:"放进去关掉就卖",color:"dark_gray"},{text:"主城免手续费",color:"dark_aqua"}]}}
+execute in minecraft:overworld run setblock 71 65 -2 minecraft:spruce_wall_sign[facing=west]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【回收价目表】",color:"gold",bold:true,click_event:{action:"run_command",command:"/hs list"}},{text:"右键打开",color:"black"},{text:"点物品输入数量卖",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【回收价目表】",color:"gold",bold:true,click_event:{action:"run_command",command:"/hs list"}},{text:"右键打开",color:"black"},{text:"点物品输入数量卖",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run setblock 71 65 2 minecraft:spruce_wall_sign[facing=west]{is_waxed:1b,front_text:{has_glowing_text:1b,messages:[{text:"【回收价目表】",color:"gold",bold:true,click_event:{action:"run_command",command:"/hs list"}},{text:"右键打开",color:"black"},{text:"点物品输入数量卖",color:"dark_gray"},{text:"",color:"white"}]},back_text:{has_glowing_text:1b,messages:[{text:"【回收价目表】",color:"gold",bold:true,click_event:{action:"run_command",command:"/hs list"}},{text:"右键打开",color:"black"},{text:"点物品输入数量卖",color:"dark_gray"},{text:"",color:"white"}]}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 32 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:wheat",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 34 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:carrot",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 36 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:cherry_sapling",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 40 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:grass_block",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 42 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:blue_ice",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 44 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:soul_soil",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 48 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:deepslate_bricks",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 50 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:quartz_block",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 52 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:prismarine_bricks",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 56 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:pink_wool",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 58 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:lime_concrete",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 60 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:orange_glazed_terracotta",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 64 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:oak_log",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 66 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:bamboo_block",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 68 66 -15 {Facing:3b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:azalea_leaves",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 32 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:leather",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 34 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:gunpowder",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 36 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:blaze_rod",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 40 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:diamond",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 42 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:iron_ingot",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 44 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:emerald",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 56 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:lava_bucket",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 58 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:name_tag",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 60 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:beacon",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 64 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:cow_spawn_egg",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 66 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:villager_spawn_egg",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 68 66 15 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:sniffer_spawn_egg",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 75 66 -4 {Facing:4b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:cobblestone",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 75 66 -2 {Facing:4b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:cactus",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 75 66 0 {Facing:4b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:wheat",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 75 66 2 {Facing:4b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:rotten_flesh",count:1}}
+execute in minecraft:overworld run summon minecraft:glow_item_frame 75 66 4 {Facing:4b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:iron_ingot",count:1}}
+execute in minecraft:overworld run forceload remove 16 -32 96 32

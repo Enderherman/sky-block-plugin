@@ -211,8 +211,16 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
                     } else {
                         prompt.askBuy(p, args[1]);
                     }
+                } else if (args.length >= 1 && List.of("搜", "搜索", "search", "s", "find").contains(args[0].toLowerCase(Locale.ROOT))) {
+                    if (args.length < 2) {
+                        prompt.askSearch(p);
+                    } else {
+                        shopMenu.openSearch(p, String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)), 0);
+                    }
+                } else if (args.length >= 1 && shopMenu.category(args[0]) == null) {
+                    shopMenu.openSearch(p, String.join(" ", args), 0);
                 } else {
-                    shopMenu.open(p, args.length > 0 ? args[0] : null);
+                    shopMenu.open(p, args.length > 0 ? args[0] : null, args.length > 1 ? args[1] : null, 0);
                 }
             }
             case "feixing" -> perks.toggleFly(p);
@@ -302,6 +310,12 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
             }
         } else if (name.equals("shangdian") && args.length == 1) {
             out.add("buy");
+            out.add("搜");
+            out.addAll(shopMenu.categoryIds());
+        } else if (name.equals("shangdian") && args.length == 2 && shopMenu.category(args[0]) != null) {
+            for (ShopMenu.Sub sb : shopMenu.category(args[0]).subs()) {
+                out.add(sb.id());
+            }
         } else if (name.equals("shangdian") && args.length == 2 && args[0].equalsIgnoreCase("buy")) {
             out.addAll(shopMenu.offerIds());
         } else if (name.equals("sgshop") && sender.hasPermission("sg.shop.admin")) {

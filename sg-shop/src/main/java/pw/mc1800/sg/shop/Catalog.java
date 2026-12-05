@@ -1,6 +1,5 @@
 package pw.mc1800.sg.shop;
 
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
@@ -21,8 +20,44 @@ import java.util.logging.Logger;
 /** 回收价目表（recycle.yml）。疲劳值和额度都按「基础物品个数」记。 */
 final class Catalog {
 
-    /** MythicMobs 物品在 PDC 里记的内部名。[未核实] 如果键不对，会退回按「材质 + 名字」匹配。 */
+    /** MythicMobs 物品在 PDC 里记的内部名（MythicMobs API 不可用时的后备）。 */
     static final NamespacedKey MYTHIC_TYPE = new NamespacedKey("mythicmobs", "type");
+
+    /** MythicMobs 的 ItemManager 和 getMythicTypeFromItem（反射拿，SG-Shop 不依赖 MythicMobs）。 */
+    private static Object mythicItems;
+    private static java.lang.reflect.Method mythicTypeOf;
+    private static boolean mythicTried;
+
+    /** 物品的 MythicMobs 内部名；不是 MythicMobs 物品返回 null。只认 MythicMobs 写进物品的数据，不认名字（防铁砧改名冒充）。 */
+    static String mythicId(ItemStack it, ItemMeta meta) {
+        if (!mythicTried) {
+            mythicTried = true;
+            try {
+                Class<?> mb = Class.forName("io.lumine.mythic.bukkit.MythicBukkit");
+                Object inst = mb.getMethod("inst").invoke(null);
+                mythicItems = inst.getClass().getMethod("getItemManager").invoke(inst);
+                mythicTypeOf = mythicItems.getClass().getMethod("getMythicTypeFromItem", ItemStack.class);
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                mythicItems = null;
+                mythicTypeOf = null;
+            }
+        }
+        if (mythicTypeOf != null) {
+            try {
+                Object r = mythicTypeOf.invoke(mythicItems, it);
+                if (r != null && !r.toString().isBlank()) {
+                    return r.toString();
+                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // 落到 PDC
+            }
+        }
+        if (meta == null) {
+            return null;
+        }
+        String id = meta.getPersistentDataContainer().get(MYTHIC_TYPE, PersistentDataType.STRING);
+        return id == null || id.isBlank() ? null : id;
+    }
 
     record Category(String id, String name, Material icon) {
     }
@@ -200,27 +235,15 @@ final class Catalog {
             return null;
         }
         ItemMeta meta = it.getItemMeta();
-        String mythicId = null;
-        String plainName = null;
-        if (meta != null) {
-            mythicId = meta.getPersistentDataContainer().get(MYTHIC_TYPE, PersistentDataType.STRING);
-            if (meta.hasCustomName()) {
-                plainName = PlainTextComponentSerializer.plainText().serialize(meta.customName());
-            } else if (meta.hasItemName()) {
-                plainName = PlainTextComponentSerializer.plainText().serialize(meta.itemName());
-            }
-        }
-        for (Group g : mythicGroups) {
-            for (Mythic m : g.mythic) {
-                boolean idHit = mythicId != null && !m.id().isEmpty() && m.id().equalsIgnoreCase(mythicId);
-                boolean nameHit = plainName != null && it.getType() == m.material() && !m.name().isEmpty()
-                        && m.name().equals(plainName.trim());
-                if (idHit || nameHit) {
-                    return new Match(g, 1, 1);
+        String mythicId = mythicId(it, meta);
+        if (mythicId != null) {
+            for (Group g : mythicGroups) {
+                for (Mythic m : g.mythic) {
+                    if (!m.id().isEmpty() && m.id().equalsIgnoreCase(mythicId)) {
+                        return new Match(g, 1, 1);
+                    }
                 }
             }
-        }
-        if (mythicId != null) {
             return null;
         }
         if (meta != null && (meta.hasCustomName() || meta.hasItemName() || meta.hasLore() || meta.hasEnchants())) {
@@ -232,6 +255,11 @@ final class Catalog {
         }
         Entry e = g.materials.get(it.getType());
         return new Match(g, e.count(), e.priceMult());
+    }
+
+    /** 这个材质（原版、没改名）能不能回收：返回回收项，不收返回 null。给商店界面显示「系统回收价」用。 */
+    Group groupOf(Material m) {
+        return byMaterial.get(m);
     }
 
     static String fmt(double v) {

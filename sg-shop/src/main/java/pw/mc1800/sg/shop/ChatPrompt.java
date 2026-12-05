@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class ChatPrompt implements Listener {
 
-    private enum Kind { BUY, SELL }
+    private enum Kind { BUY, SELL, SEARCH }
 
     private record Pending(Kind kind, String id, long expiresMs) {
     }
@@ -128,6 +128,17 @@ final class ChatPrompt implements Listener {
         plugin.send(p, Text.fill(t("buy-hint", "&a在聊天中输入您想要&b购买&a的数量。您可以购买&e{max}&a{unit}，输入&eall&a以购买全部"),
                 "{max}", String.valueOf(max), "{unit}", unit));
         pending.put(p.getUniqueId(), new Pending(Kind.BUY, o.id(), System.currentTimeMillis() + timeoutSeconds() * 1000L));
+    }
+
+    // ---------- 搜索 ----------
+
+    void askSearch(Player p) {
+        border(p);
+        row(p, "&b&l搜索系统商店");
+        row(p, "&f输入物品名字的一部分，比如：&e陶瓦&f、&e皮革&f、&e刷怪笼&f、&e蛋");
+        border(p);
+        plugin.send(p, "&a在聊天中输入要找的东西，输入 &e0 &a取消");
+        pending.put(p.getUniqueId(), new Pending(Kind.SEARCH, "", System.currentTimeMillis() + timeoutSeconds() * 1000L));
     }
 
     // ---------- 卖 ----------
@@ -262,6 +273,11 @@ final class ChatPrompt implements Listener {
         if (text.equals("0") || text.equals("取消") || text.equals("cancel") || text.equals("q")) {
             pending.remove(p.getUniqueId());
             plugin.send(p, "&7已取消");
+            return;
+        }
+        if (pd.kind() == Kind.SEARCH) {
+            pending.remove(p.getUniqueId());
+            plugin.shopMenu().openSearch(p, text, 0);
             return;
         }
         int n;

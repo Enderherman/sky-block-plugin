@@ -71,6 +71,8 @@ gui:
   price-title: "&8回收价目表 &7» &0{category}"
   shop-title: "&8系统商店 &7» &0{category}"
   confirm-title: "&8确认购买"
+  # 「返回主菜单」按钮执行的指令（玩家身份）
+  menu-command: caidan
 
 # 主城告示牌柜台：右键后在聊天框输入数量
 prompt:

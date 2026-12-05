@@ -102,7 +102,7 @@ final class RecycleGui implements Listener {
         plugin.send(p, Text.fill(plugin.getConfig().getString("messages.sell-header", "&a[回收] &f共得 &e{money} &f金币"),
                 "{money}", String.valueOf(s.payout())));
         String line = plugin.getConfig().getString("messages.sell-line",
-                " &7- {name} ×{qty}{unit}：&e{value} &7（现价 {now}/{unit}{left}）");
+                " &f- {name} ×{qty}{unit}：&e{value} &f（现价 {now}/{unit}{left}）");
         for (Recycler.Line l : s.lines()) {
             Catalog.Group g = l.group();
             double left = plugin.recycler().fullLeftUnits(p.getUniqueId(), g);
@@ -115,7 +115,7 @@ final class RecycleGui implements Listener {
                     "{left}", leftText));
         }
         if (s.fee() > 0) {
-            plugin.send(p, Text.fill(plugin.getConfig().getString("messages.sell-fee", " &7远程手续费 {fee} 金币（在主城卖免手续费）"),
+            plugin.send(p, Text.fill(plugin.getConfig().getString("messages.sell-fee", " &f远程手续费 {fee} 金币（在主城卖免手续费）"),
                     "{fee}", Catalog.fmt(Math.round(s.fee() * 10) / 10.0)));
         }
         if (!s.rejected().isEmpty()) {
@@ -170,7 +170,7 @@ final class RecycleGui implements Listener {
             boolean sel = c.id().equals(category);
             int count = cat.groupsIn(c.id()).size();
             ItemStack it = icon(c.icon(), (sel ? "&e&l» " : "&f") + plain(c.name()) + (sel ? " &e&l«" : ""),
-                    List.of("&7共 " + count + " 种回收物", sel ? "&a▶ 正在查看" : "&e▶ 点击切换"));
+                    List.of("&f共 " + count + " 种回收物", sel ? "&a▶ 正在查看" : "&e▶ 点击切换"));
             if (sel) {
                 glow(it);
             }
@@ -200,19 +200,19 @@ final class RecycleGui implements Listener {
             h.inv.setItem(i, icon(Material.BLACK_STAINED_GLASS_PANE, " ", List.of()));
         }
         if (h.page > 0) {
-            h.inv.setItem(45, icon(Material.ARROW, "&e◀ 上一页", List.of("&7第 " + h.page + "/" + pages + " 页")));
+            h.inv.setItem(45, icon(Material.ARROW, "&e◀ 上一页", List.of("&f第 " + h.page + "/" + pages + " 页")));
         }
         if (h.page < pages - 1) {
-            h.inv.setItem(53, icon(Material.ARROW, "&e下一页 ▶", List.of("&7第 " + (h.page + 2) + "/" + pages + " 页")));
+            h.inv.setItem(53, icon(Material.ARROW, "&e下一页 ▶", List.of("&f第 " + (h.page + 2) + "/" + pages + " 页")));
         }
         boolean remote = isRemote(p);
-        h.inv.setItem(47, icon(Material.HOPPER, "&a&l打开回收箱", List.of("&7把东西放进去，关掉就一起卖掉",
+        h.inv.setItem(47, icon(Material.HOPPER, "&a&l打开回收箱", List.of("&f把东西放进去，关掉就一起卖掉",
                 remote ? "&c不在主城：远程手续费 " + Catalog.fmt(plugin.recycler().remoteFee() * 100) + "%" : "&a在主城卖免手续费",
                 "", "&e▶ 点击打开")));
         h.inv.setItem(49, icon(Material.GOLD_INGOT, "&6你的余额",
-                List.of("&e" + Catalog.fmt(Math.floor(plugin.economy().balance(p))) + " &7金币", "",
-                        "&7点回收物，在聊天框输入数量出售", "&7同一种卖得越多价格越低，24 小时恢复")));
-        h.inv.setItem(51, icon(Material.EMERALD, "&b&l系统商店", List.of("&7买东西去这里", "", "&e▶ 点击打开 &7(/sd)")));
+                List.of("&e" + Catalog.fmt(Math.floor(plugin.economy().balance(p))) + " &f金币", "",
+                        "&f点回收物，在聊天框输入数量出售", "&f同一种卖得越多价格越低，24 小时恢复")));
+        h.inv.setItem(51, icon(Material.EMERALD, "&b&l系统商店", List.of("&f买东西去这里", "", "&e▶ 点击打开 &f(/sd)")));
         p.openInventory(h.inv);
     }
 
@@ -229,17 +229,17 @@ final class RecycleGui implements Listener {
     private ItemStack groupIcon(Player p, Catalog.Group g, String catName) {
         Recycler r = plugin.recycler();
         List<String> lore = new ArrayList<>();
-        lore.add("&8" + catName);
+        lore.add("&3" + catName);
         lore.add("");
         String u = g.unitName();
-        lore.add("&7基础价：&f" + Catalog.fmt(g.price) + " &7/" + u);
+        lore.add("&f基础价：&f" + Catalog.fmt(g.price) + " &f/" + u);
         double now = r.unitPriceNow(p.getUniqueId(), g);
-        lore.add("&7你现在卖：&e" + Catalog.fmt(Math.round(now * 100) / 100.0) + " &7/" + u);
+        lore.add("&f你现在卖：&e" + Catalog.fmt(Math.round(now * 100) / 100.0) + " &f/" + u);
         double left = r.fullLeftUnits(p.getUniqueId(), g);
         if (left < 0) {
-            lore.add("&7不递减");
+            lore.add("&f不递减");
         } else {
-            lore.add("&7满价额度：&f" + Catalog.fmt(g.quotaUnits) + u + " &7/天，还剩 &f" + Catalog.fmt(Math.floor(left * 10) / 10) + u);
+            lore.add("&f满价额度：&f" + Catalog.fmt(g.quotaUnits) + u + " &f/天，还剩 &f" + Catalog.fmt(Math.floor(left * 10) / 10) + u);
         }
         double dyn = r.dynamicOf(g);
         if (Math.abs(dyn - 1) > 0.005) {
