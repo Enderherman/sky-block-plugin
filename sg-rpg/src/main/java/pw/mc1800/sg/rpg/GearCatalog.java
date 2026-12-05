@@ -27,7 +27,7 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
     }
 
     record Tier(int level, String name, String color, Material icon, int minRank, int minFighting, String requireText,
-                double damageBonus, double reduction, double setHealth, boolean witherImmune,
+                double damageBonus, double swordLifesteal, double reduction, double setHealth, boolean witherImmune,
                 double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus) {
     }
 
@@ -62,7 +62,9 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                 tiers.put(lv, new Tier(lv, t.getString("name", "T" + lv), t.getString("color", "&f"),
                         icon == null ? Material.IRON_SWORD : icon,
                         t.getInt("require.rank", 0), t.getInt("require.fighting", 0), t.getString("require-text", ""),
-                        t.getDouble("damage-bonus", 0), t.getDouble("reduction", 0), t.getDouble("set-health", 0),
+                        t.getDouble("damage-bonus", 0),
+                        t.getDouble("sword-lifesteal", lv == 1 ? 0.05 : lv == 2 ? 0.10 : lv == 3 ? 0.20 : 0),
+                        t.getDouble("reduction", 0), t.getDouble("set-health", 0),
                         t.getBoolean("wither-immune", false), t.getDouble("poison-multiplier", 1),
                         t.getDouble("fire-multiplier", 1), t.getBoolean("no-knockback", false),
                         t.getDouble("world-boss-bonus", 0)));

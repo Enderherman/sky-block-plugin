@@ -28,7 +28,7 @@ materials:
 
 # 档位。require：军衔等级（1 列兵 … 5 上士 … 9 少校 … 16 元帅）或 战斗等级，满足一个就行；都写 0 = 无门槛。
 # damage-bonus：武器对刷怪区怪物伤害加成（0.5 = +50%）；reduction：每件甲减少受到刷怪区怪物伤害（0.05 = 5%）。
-# 套装（4 件甲都是这一档或更高）效果是累加的：高档有低档的全部效果。
+# 套装（4 件甲都是这一档或更高，武器不算）效果是累加的：高档有低档的全部效果。
 tiers:
   1:
     name: 猎魔
@@ -37,6 +37,7 @@ tiers:
     require: { rank: 0, fighting: 0 }
     require-text: "无门槛"
     damage-bonus: 0.5
+    sword-lifesteal: 0.05   # 剑打刷怪区怪物时，按造成伤害的 5% 回血（弓没有）
     reduction: 0.05
     set-health: 10          # 刷怪区里 +10 点生命（5 颗心）
   2:
@@ -46,6 +47,7 @@ tiers:
     require: { rank: 5, fighting: 15 }
     require-text: "上士 或 战斗 Lv.15"
     damage-bonus: 1.0
+    sword-lifesteal: 0.10
     reduction: 0.10
     # 免疫凋零、中毒伤害减半、着火时间减半
     wither-immune: true
@@ -58,6 +60,7 @@ tiers:
     require: { rank: 9, fighting: 30 }
     require-text: "少校 或 战斗 Lv.30"
     damage-bonus: 2.0
+    sword-lifesteal: 0.20
     reduction: 0.20
     # 不会被怪击飞；对世界 BOSS 伤害再 +10%
     no-knockback: true

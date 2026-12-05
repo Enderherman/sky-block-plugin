@@ -171,6 +171,32 @@ final class GearListener implements Listener {
         }
     }
 
+    /** 剑吸血：伤害结算后按最终伤害回血。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLifesteal(EntityDamageByEntityEvent e) {
+        if (!(e.getDamager() instanceof Player p) || e.getEntity() instanceof Player
+                || !pve(p) || !mythic(e.getEntity())) {
+            return;
+        }
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        int t = GearItems.ownTier(hand, p.getUniqueId());
+        GearCatalog.Piece piece = t > 0 ? cat().pieces().get(GearItems.pieceId(hand)) : null;
+        GearCatalog.Tier tier = t > 0 ? cat().tier(t) : null;
+        if (piece == null || tier == null || piece.slot() != GearCatalog.Slot.SWORD || tier.swordLifesteal() <= 0) {
+            return;
+        }
+        double heal = e.getFinalDamage() * tier.swordLifesteal();
+        AttributeInstance max = p.getAttribute(Attribute.MAX_HEALTH);
+        if (heal > 0 && max != null && !p.isDead()) {
+            p.setHealth(Math.min(max.getValue(), p.getHealth() + heal));
+        }
+    }
+
+    @EventHandler
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent e) {
+        GearItems.refresh(cat(), e.getPlayer());
+    }
+
     private boolean isWorldBoss(Entity victim) {
         WorldBoss wb = plugin.worldBoss();
         if (wb != null && wb.isCurrent(victim.getUniqueId())) {

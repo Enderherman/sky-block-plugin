@@ -57,6 +57,22 @@ final class ExchangeMenu implements Listener {
 
     // ---------- 主界面 ----------
 
+    /** 档位按钮放在第一排 2/4/6 格，选中的发光并在下面一格放同色指示条。 */
+    private static final int[] TIER_SLOTS = {2, 4, 6};
+
+    private static Material pane(String color) {
+        return switch (color.replace("&", "").toLowerCase(java.util.Locale.ROOT)) {
+            case "a" -> Material.LIME_STAINED_GLASS_PANE;
+            case "2" -> Material.GREEN_STAINED_GLASS_PANE;
+            case "5", "d" -> Material.PURPLE_STAINED_GLASS_PANE;
+            case "9", "1" -> Material.BLUE_STAINED_GLASS_PANE;
+            case "b", "3" -> Material.LIGHT_BLUE_STAINED_GLASS_PANE;
+            case "6", "e" -> Material.ORANGE_STAINED_GLASS_PANE;
+            case "c", "4" -> Material.RED_STAINED_GLASS_PANE;
+            default -> Material.WHITE_STAINED_GLASS_PANE;
+        };
+    }
+
     void open(Player p, int tier) {
         GearCatalog cat = cat();
         if (cat.tiers().isEmpty()) {
@@ -66,40 +82,63 @@ final class ExchangeMenu implements Listener {
         if (!cat.tiers().containsKey(tier)) {
             tier = cat.tiers().keySet().iterator().next();
         }
+        GearItems.refresh(cat, p);
         Holder h = new Holder();
         h.tier = tier;
-        h.inv = Bukkit.createInventory(h, 54, GearItems.c("&8战利品兑换"));
-        int slot = 0;
-        for (GearCatalog.Tier t : cat.tiers().values()) {
-            if (slot >= 7) {
+        GearCatalog.Tier t = cat.tier(tier);
+        h.inv = Bukkit.createInventory(h, 54, GearItems.c("&8战利品兑换 · " + t.color() + t.name()));
+        int i = 0;
+        for (GearCatalog.Tier tt : cat.tiers().values()) {
+            if (i >= TIER_SLOTS.length) {
                 break;
             }
-            boolean sel = t.level() == tier;
-            h.inv.setItem(slot, icon(t.icon(), (sel ? "&e&l" : t.color()) + t.name() + " &7(T" + t.level() + ")",
-                    List.of("&7门槛：&f" + t.requireText(), sel ? "&a正在查看" : "&7点击查看")));
-            h.tierSlots.put(slot, t.level());
-            slot++;
+            int slot = TIER_SLOTS[i++];
+            boolean sel = tt.level() == tier;
+            boolean ok = plugin.meets(p, tt.minRank(), tt.minFighting());
+            ItemStack tab = icon(tt.icon(), sel ? tt.color() + "&l▶ " + tt.name() + " ◀" : tt.color() + tt.name(),
+                    List.of("&7门槛：&f" + tt.requireText() + (ok ? " &a✔" : " &c✘"),
+                            sel ? "&a▲ 正在查看" : "&e点击切换"));
+            if (sel) {
+                ItemMeta m = tab.getItemMeta();
+                m.setEnchantmentGlintOverride(true);
+                tab.setItemMeta(m);
+                h.inv.setItem(slot + 9, icon(pane(tt.color()), tt.color() + "&l▲ 当前：" + tt.name(), List.of()));
+            }
+            h.inv.setItem(slot, tab);
+            h.tierSlots.put(slot, tt.level());
         }
         h.inv.setItem(SALVAGE_SLOT, icon(Material.GRINDSTONE, "&6&l分解装备",
                 List.of("&7把要分解的兑换装备&f拿在主手&7，点这里",
                         "&7返还 &f" + GearItems.pct(cat.salvageRatio()) + " &7材料（不返金币）",
                         "&7升级时交上来的上一档装备不返")));
-        GearCatalog.Tier t = cat.tier(tier);
         boolean ok = plugin.meets(p, t.minRank(), t.minFighting());
         List<GearCatalog.Piece> list = cat.piecesOf(tier);
-        for (int i = 0; i < list.size() && i < PIECE_SLOTS.length; i++) {
-            h.inv.setItem(PIECE_SLOTS[i], display(p, list.get(i), ok));
-            h.pieces.put(PIECE_SLOTS[i], list.get(i));
+        for (int k = 0; k < list.size() && k < PIECE_SLOTS.length; k++) {
+            h.inv.setItem(PIECE_SLOTS[k], display(p, list.get(k), ok));
+            h.pieces.put(PIECE_SLOTS[k], list.get(k));
         }
         List<String> info = new ArrayList<>();
         info.add("&7门槛：&f" + t.requireText() + (ok ? " &a✔" : " &c✘"));
         info.add("&7武器对刷怪区怪物伤害 &c+" + GearItems.pct(t.damageBonus()));
+        if (t.swordLifesteal() > 0) {
+            info.add("&7剑吸血 &c" + GearItems.pct(t.swordLifesteal()));
+        }
         info.add("&7每件甲减少刷怪区怪物伤害 &a" + GearItems.pct(t.reduction()));
-        info.add("&74 件甲套装：");
+        info.add("&74 件甲套装（武器不算）：");
         info.addAll(GearItems.setEffects(cat, tier));
         info.add("&7装备不可损坏、绑定、不能回收，PvP 中无额外加成");
-        h.inv.setItem(INFO_SLOT, icon(Material.BOOK, t.color() + "&l" + t.name() + "套", info));
-        fill(h.inv);
+        h.inv.setItem(INFO_SLOT, icon(Material.BOOK, t.color() + "&l" + t.name() + "装备说明", info));
+        // 边框用当前档位颜色，其余空格灰色
+        ItemStack border = icon(pane(t.color()), " ", List.of());
+        ItemStack gray = icon(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
+        for (int s2 = 0; s2 < 54; s2++) {
+            if (h.inv.getItem(s2) != null) {
+                continue;
+            }
+            int row = s2 / 9, col = s2 % 9;
+            boolean edge = row == 0 || row == 5 || col == 0 || col == 8;
+            h.inv.setItem(s2, edge && row != 0 ? border : gray);
+        }
         p.openInventory(h.inv);
     }
 

@@ -52,14 +52,17 @@ final class GearItems {
     static List<String> describe(GearCatalog cat, GearCatalog.Piece piece, String ownerName) {
         GearCatalog.Tier t = cat.tier(piece.tier());
         List<String> lore = new ArrayList<>();
-        lore.add("&7档位：" + t.color() + t.name() + " &7(T" + t.level() + ")");
+        lore.add("&7档位：" + t.color() + t.name());
         if (piece.slot().armor()) {
             lore.add("&7受到刷怪区怪物伤害 &a-" + pct(t.reduction()));
+            lore.add("&7套装（4 件甲都是" + t.name() + "或更高）：");
+            lore.addAll(setEffects(cat, t.level()));
         } else {
             lore.add("&7对刷怪区怪物伤害 &c+" + pct(t.damageBonus()));
+            if (piece.slot() == GearCatalog.Slot.SWORD && t.swordLifesteal() > 0) {
+                lore.add("&7吸血 &c" + pct(t.swordLifesteal()) + " &7（打刷怪区怪物时按伤害回血）");
+            }
         }
-        lore.add("&7套装（4 件甲都是" + t.name() + "或更高）：");
-        lore.addAll(setEffects(cat, t.level()));
         lore.add("&7不可损坏");
         lore.add(ownerName == null ? "&e兑换后绑定，不能丢弃、上架" : "&e绑定：" + ownerName);
         lore.add("&cPvP 中无额外加成");
@@ -100,6 +103,28 @@ final class GearItems {
 
     static String displayName(GearCatalog cat, GearCatalog.Piece piece) {
         return cat.tier(piece.tier()).color() + "&l" + piece.name();
+    }
+
+    /** 按当前 gear.yml 刷新自己装备的名字和说明（改了配置后老装备也跟着变）。 */
+    static void refresh(GearCatalog cat, Player p) {
+        org.bukkit.inventory.PlayerInventory inv = p.getInventory();
+        ItemStack[] all = inv.getContents();
+        for (int i = 0; i < all.length; i++) {
+            ItemStack it = all[i];
+            if (!isGear(it)) {
+                continue;
+            }
+            GearCatalog.Piece piece = cat.pieces().get(pieceId(it));
+            if (piece == null) {
+                continue;
+            }
+            ItemMeta meta = it.getItemMeta();
+            String on = meta.getPersistentDataContainer().get(OWNER_NAME, PersistentDataType.STRING);
+            meta.displayName(c(displayName(cat, piece)));
+            meta.lore(lines(describe(cat, piece, on == null ? "?" : on)));
+            it.setItemMeta(meta);
+            inv.setItem(i, it);
+        }
     }
 
     static ItemStack create(GearCatalog cat, GearCatalog.Piece piece, Player owner) {
