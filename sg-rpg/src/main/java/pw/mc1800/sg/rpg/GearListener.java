@@ -1,0 +1,278 @@
+package pw.mc1800.sg.rpg;
+
+import io.lumine.mythic.bukkit.MythicBukkit;
+import io.lumine.mythic.core.mobs.ActiveMob;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerVelocityEvent;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.projectiles.ProjectileSource;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/** 兑换装备的效果：只对 MythicMobs 怪、只在 pve-worlds 里生效。 */
+final class GearListener implements Listener {
+
+    private static final NamespacedKey HEALTH_KEY = new NamespacedKey("sgrpg", "gear_set_health");
+
+    private final RpgPlugin plugin;
+    /** 玩家最近一次被 MythicMobs 怪打的时间（毫秒），用来判断击飞。 */
+    private final Map<UUID, Long> lastMobHit = new HashMap<>();
+
+    GearListener(RpgPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    private GearCatalog cat() {
+        return plugin.gear();
+    }
+
+    private boolean pve(Entity e) {
+        return cat().pveWorlds().contains(e.getWorld().getName());
+    }
+
+    private static boolean mythic(Entity e) {
+        return e != null && MythicBukkit.inst().getMobManager().isMythicMob(e);
+    }
+
+    /** 伤害来源：本体或射出它的实体。 */
+    private static Entity source(Entity damager) {
+        if (damager instanceof Projectile pr) {
+            ProjectileSource s = pr.getShooter();
+            return s instanceof Entity en ? en : null;
+        }
+        return damager;
+    }
+
+    /** 4 件甲都是自己的兑换装备时取最低档，否则 0。 */
+    static int setTier(Player p) {
+        int min = Integer.MAX_VALUE;
+        for (ItemStack it : p.getInventory().getArmorContents()) {
+            int t = GearItems.ownTier(it, p.getUniqueId());
+            if (t <= 0) {
+                return 0;
+            }
+            min = Math.min(min, t);
+        }
+        return min == Integer.MAX_VALUE ? 0 : min;
+    }
+
+    private double reduction(Player p) {
+        double r = 0;
+        for (ItemStack it : p.getInventory().getArmorContents()) {
+            int t = GearItems.ownTier(it, p.getUniqueId());
+            GearCatalog.Tier tier = t > 0 ? cat().tier(t) : null;
+            if (tier != null) {
+                r += tier.reduction();
+            }
+        }
+        return Math.min(r, cat().maxReduction());
+    }
+
+    /** 套装里「到这一档为止」是否有某效果（高档包含低档效果）。 */
+    private boolean setHas(Player p, java.util.function.Predicate<GearCatalog.Tier> f) {
+        int st = setTier(p);
+        for (GearCatalog.Tier t : cat().tiers().values()) {
+            if (t.level() <= st && f.test(t)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private double setValue(Player p, java.util.function.ToDoubleFunction<GearCatalog.Tier> f, double none, boolean min) {
+        int st = setTier(p);
+        double v = none;
+        for (GearCatalog.Tier t : cat().tiers().values()) {
+            if (t.level() <= st) {
+                double x = f.applyAsDouble(t);
+                v = min ? Math.min(v, x) : Math.max(v, x);
+            }
+        }
+        return v;
+    }
+
+    // ---------- 弓：射出时把档位记在箭上 ----------
+
+    @EventHandler(ignoreCancelled = true)
+    public void onShoot(EntityShootBowEvent e) {
+        if (e.getEntity() instanceof Player p && e.getProjectile() != null) {
+            int t = GearItems.ownTier(e.getBow(), p.getUniqueId());
+            if (t > 0) {
+                e.getProjectile().getPersistentDataContainer().set(GearItems.ARROW_TIER, PersistentDataType.INTEGER, t);
+            }
+        }
+    }
+
+    // ---------- 伤害 ----------
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDamage(EntityDamageByEntityEvent e) {
+        Entity victim = e.getEntity();
+        if (!pve(victim)) {
+            return;
+        }
+        // 玩家打怪
+        Entity src = source(e.getDamager());
+        if (src instanceof Player p && !(victim instanceof Player) && mythic(victim)) {
+            int t;
+            if (e.getDamager() instanceof Projectile pr) {
+                Integer a = pr.getPersistentDataContainer().get(GearItems.ARROW_TIER, PersistentDataType.INTEGER);
+                t = a == null ? 0 : a;
+            } else {
+                ItemStack hand = p.getInventory().getItemInMainHand();
+                t = GearItems.ownTier(hand, p.getUniqueId());
+                if (t > 0 && cat().pieces().get(GearItems.pieceId(hand)) != null
+                        && cat().pieces().get(GearItems.pieceId(hand)).slot() != GearCatalog.Slot.SWORD) {
+                    t = 0;   // 拿弓近战不算
+                }
+            }
+            double mult = 1;
+            GearCatalog.Tier tier = t > 0 ? cat().tier(t) : null;
+            if (tier != null) {
+                mult += tier.damageBonus();
+            }
+            double wb = setValue(p, GearCatalog.Tier::worldBossBonus, 0, false);
+            if (wb > 0 && isWorldBoss(victim)) {
+                mult *= 1 + wb;
+            }
+            if (mult != 1) {
+                e.setDamage(e.getDamage() * mult);
+            }
+            return;
+        }
+        // 怪打玩家
+        if (victim instanceof Player p && mythic(src) && !(src instanceof Player)) {
+            lastMobHit.put(p.getUniqueId(), System.currentTimeMillis());
+            double r = reduction(p);
+            if (r > 0) {
+                e.setDamage(e.getDamage() * (1 - r));
+            }
+        }
+    }
+
+    private boolean isWorldBoss(Entity victim) {
+        WorldBoss wb = plugin.worldBoss();
+        if (wb != null && wb.isCurrent(victim.getUniqueId())) {
+            return true;
+        }
+        Optional<ActiveMob> am = MythicBukkit.inst().getMobManager().getActiveMob(victim.getUniqueId());
+        return wb != null && am.isPresent() && am.get().getMobType().equals(wb.mobId());
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEnvDamage(EntityDamageEvent e) {
+        if (!(e.getEntity() instanceof Player p) || !pve(p)) {
+            return;
+        }
+        switch (e.getCause()) {
+            case WITHER -> {
+                if (setHas(p, GearCatalog.Tier::witherImmune)) {
+                    e.setCancelled(true);
+                }
+            }
+            case POISON -> {
+                double m = setValue(p, GearCatalog.Tier::poisonMultiplier, 1, true);
+                if (m < 1) {
+                    e.setDamage(e.getDamage() * m);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPotion(EntityPotionEffectEvent e) {
+        if (e.getEntity() instanceof Player p && pve(p) && e.getNewEffect() != null
+                && e.getNewEffect().getType().equals(PotionEffectType.WITHER)
+                && setHas(p, GearCatalog.Tier::witherImmune)) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onCombust(EntityCombustEvent e) {
+        if (e.getEntity() instanceof Player p && pve(p)) {
+            double m = setValue(p, GearCatalog.Tier::fireMultiplier, 1, true);
+            if (m < 1) {
+                e.setDuration((float) (e.getDuration() * m));
+            }
+        }
+    }
+
+    /** 不会被怪击飞：刚被 MythicMobs 怪打中（含技能伤害）后的速度变化直接取消。 */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onVelocity(PlayerVelocityEvent e) {
+        Player p = e.getPlayer();
+        Long t = lastMobHit.get(p.getUniqueId());
+        if (t == null || System.currentTimeMillis() - t > 500 || !pve(p)) {
+            return;
+        }
+        if (setHas(p, GearCatalog.Tier::noKnockback)) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        lastMobHit.remove(e.getPlayer().getUniqueId());
+        removeHealth(e.getPlayer());
+    }
+
+    // ---------- 套装生命：每秒检查一次 ----------
+
+    void tick() {
+        for (Player p : plugin.getServer().getOnlinePlayers()) {
+            double want = pve(p) ? setValue(p, GearCatalog.Tier::setHealth, 0, false) : 0;
+            AttributeInstance a = p.getAttribute(Attribute.MAX_HEALTH);
+            if (a == null) {
+                continue;
+            }
+            AttributeModifier cur = a.getModifier(HEALTH_KEY);
+            double have = cur == null ? 0 : cur.getAmount();
+            if (have == want) {
+                continue;
+            }
+            if (cur != null) {
+                a.removeModifier(HEALTH_KEY);
+            }
+            if (want > 0) {
+                a.addModifier(new AttributeModifier(HEALTH_KEY, want, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ANY));
+            }
+            if (p.getHealth() > a.getValue()) {
+                p.setHealth(a.getValue());
+            }
+        }
+    }
+
+    void removeHealth(Player p) {
+        AttributeInstance a = p.getAttribute(Attribute.MAX_HEALTH);
+        if (a != null && a.getModifier(HEALTH_KEY) != null) {
+            a.removeModifier(HEALTH_KEY);
+            if (p.getHealth() > a.getValue()) {
+                p.setHealth(a.getValue());
+            }
+        }
+    }
+}

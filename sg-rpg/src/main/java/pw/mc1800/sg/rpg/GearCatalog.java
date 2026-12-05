@@ -1,0 +1,142 @@
+package pw.mc1800.sg.rpg;
+
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.logging.Logger;
+
+/** gear.yml 读出来的兑换装备目录（不可变）。 */
+record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReduction, int broadcastTier, String broadcast,
+                   Map<String, String> materials, Map<Integer, Tier> tiers, Map<String, Piece> pieces,
+                   Set<String> auctionCommands, Set<String> auctionSubcommands) {
+
+    enum Slot {
+        SWORD, BOW, HELMET, CHESTPLATE, LEGGINGS, BOOTS;
+
+        boolean armor() {
+            return this != SWORD && this != BOW;
+        }
+    }
+
+    record Tier(int level, String name, String color, Material icon, int minRank, int minFighting, String requireText,
+                double damageBonus, double reduction, double setHealth, boolean witherImmune,
+                double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus) {
+    }
+
+    record Piece(String id, int tier, Slot slot, Material material, String name, String upgradeFrom,
+                 Map<String, Integer> cost) {
+    }
+
+    static GearCatalog load(YamlConfiguration y, Logger log) {
+        Map<String, String> mats = new LinkedHashMap<>();
+        ConfigurationSection ms = y.getConfigurationSection("materials");
+        if (ms != null) {
+            for (String k : ms.getKeys(false)) {
+                mats.put(k, ms.getString(k, k));
+            }
+        }
+        Map<Integer, Tier> tiers = new TreeMap<>();
+        ConfigurationSection ts = y.getConfigurationSection("tiers");
+        if (ts != null) {
+            for (String k : ts.getKeys(false)) {
+                ConfigurationSection t = ts.getConfigurationSection(k);
+                int lv;
+                try {
+                    lv = Integer.parseInt(k);
+                } catch (NumberFormatException e) {
+                    log.warning("gear.yml tiers." + k + " 不是数字，已跳过");
+                    continue;
+                }
+                if (t == null) {
+                    continue;
+                }
+                Material icon = Material.matchMaterial(t.getString("icon", "IRON_SWORD"));
+                tiers.put(lv, new Tier(lv, t.getString("name", "T" + lv), t.getString("color", "&f"),
+                        icon == null ? Material.IRON_SWORD : icon,
+                        t.getInt("require.rank", 0), t.getInt("require.fighting", 0), t.getString("require-text", ""),
+                        t.getDouble("damage-bonus", 0), t.getDouble("reduction", 0), t.getDouble("set-health", 0),
+                        t.getBoolean("wither-immune", false), t.getDouble("poison-multiplier", 1),
+                        t.getDouble("fire-multiplier", 1), t.getBoolean("no-knockback", false),
+                        t.getDouble("world-boss-bonus", 0)));
+            }
+        }
+        Map<String, Piece> pieces = new LinkedHashMap<>();
+        ConfigurationSection ps = y.getConfigurationSection("pieces");
+        if (ps != null) {
+            for (String id : ps.getKeys(false)) {
+                ConfigurationSection p = ps.getConfigurationSection(id);
+                if (p == null) {
+                    continue;
+                }
+                try {
+                    Material m = Material.matchMaterial(p.getString("material", ""));
+                    if (m == null) {
+                        throw new IllegalArgumentException("material 不认识");
+                    }
+                    int tier = p.getInt("tier");
+                    if (!tiers.containsKey(tier)) {
+                        throw new IllegalArgumentException("tier " + tier + " 没定义");
+                    }
+                    Map<String, Integer> cost = new LinkedHashMap<>();
+                    ConfigurationSection cs = p.getConfigurationSection("cost");
+                    if (cs != null) {
+                        for (String mk : cs.getKeys(false)) {
+                            if (!mats.containsKey(mk)) {
+                                log.warning("gear.yml pieces." + id + " 用了没在 materials 里的材料 " + mk);
+                            }
+                            cost.put(mk, cs.getInt(mk));
+                        }
+                    }
+                    pieces.put(id, new Piece(id, tier, Slot.valueOf(p.getString("slot", "SWORD").toUpperCase(Locale.ROOT)),
+                            m, p.getString("name", id), p.getString("upgrade-from", null), Map.copyOf(cost)));
+                } catch (RuntimeException e) {
+                    log.warning("gear.yml pieces." + id + " 写错了（" + e.getMessage() + "），已跳过");
+                }
+            }
+        }
+        for (Piece p : pieces.values()) {
+            if (p.upgradeFrom() != null && !pieces.containsKey(p.upgradeFrom())) {
+                log.warning("gear.yml pieces." + p.id() + " 的 upgrade-from " + p.upgradeFrom() + " 不存在");
+            }
+        }
+        return new GearCatalog(Set.copyOf(lower(y.getStringList("pve-worlds"), false)), y.getDouble("salvage-ratio", 0.85),
+                y.getDouble("max-reduction", 0.8), y.getInt("broadcast-tier", 3), y.getString("broadcast", ""),
+                mats, tiers, pieces,
+                Set.copyOf(lower(y.getStringList("auction-commands"), true)),
+                Set.copyOf(lower(y.getStringList("auction-subcommands"), true)));
+    }
+
+    private static List<String> lower(List<String> in, boolean lower) {
+        List<String> out = new ArrayList<>();
+        for (String s : in) {
+            out.add(lower ? s.toLowerCase(Locale.ROOT) : s);
+        }
+        return out;
+    }
+
+    Tier tier(int level) {
+        return tiers.get(level);
+    }
+
+    List<Piece> piecesOf(int tier) {
+        List<Piece> l = new ArrayList<>();
+        for (Piece p : pieces.values()) {
+            if (p.tier() == tier) {
+                l.add(p);
+            }
+        }
+        return l;
+    }
+
+    String materialName(String id) {
+        return materials.getOrDefault(id, id);
+    }
+}
