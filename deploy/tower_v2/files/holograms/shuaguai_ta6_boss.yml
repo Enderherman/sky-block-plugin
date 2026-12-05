@@ -1,0 +1,12 @@
+location: shuaguai:12.6:187.9:270.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&4&l☠ 首领房 ▶'
+  - content: '&c深渊领主'
+  - content: '&f30 分钟一只 &8· &7掉落 &f深渊之核 3~5、进阶徽记'

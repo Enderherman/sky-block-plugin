@@ -1,0 +1,215 @@
+# SG-PvE 配置（gen_pve_config.py 生成）。改完 /sgpve reload。颜色用 & 代码。
+# 基础击杀奖励仍由 SG-RPG 发；这里的「额外经验」以 SG-RPG/config.yml 的 mob-rewards 为基数。
+world: shuaguai
+# 掉落加成只作用于这些刷怪战利品（MythicMobs 物品 ID）
+loot-items: [SG_YaChi, SG_GuPian, SG_XianNang, SG_HuoYaoHe, SG_HuiJi, SG_WangGuan, SG_CanRen, SG_YuJin, SG_YaoZha, SG_HuiZhang, SG_HuiJi_JJ, SG_ShenYuanHe]
+prefix: "&6&l[刷怪塔] &r"
+
+# 塔的范围（判断玩家在哪层、随机事件刷在哪）
+tower:
+  center: [0, 300]
+  radius: 60
+  rooms: {N: [0, 274], S: [0, 326], W: [-26, 300], E: [26, 300]}
+  floors:
+    1: { y: 64, name: 荒芜墓园, rank: 0, fighting: 0 }
+    2: { y: 88, name: 枯骨回廊, rank: 2, fighting: 3 }
+    3: { y: 112, name: 毒蛛巢穴, rank: 3, fighting: 6 }
+    4: { y: 136, name: 熔火炼狱, rank: 4, fighting: 10 }
+    5: { y: 160, name: 暗影圣所, rank: 5, fighting: 15 }
+    6: { y: 184, name: 深渊回廊, rank: 6, fighting: 20 }
+    7: { y: 208, name: 虚空裂隙, rank: 8, fighting: 25 }
+    8: { y: 232, name: 王者之座, rank: 9, fighting: 30 }
+
+# ---------- A 连杀 ----------
+streak:
+  enabled: true
+  timeout-seconds: 8
+  # 达到 min 连杀后：每个刷怪战利品有 loot-chance 的概率多掉 1 个
+  tiers:
+    - { min: 10, loot-chance: 0.05 }
+    - { min: 25, loot-chance: 0.10 }
+    - { min: 50, loot-chance: 0.20 }
+  broadcast-every: 50
+  actionbar: "&c&l🔥 连杀 ×{n}{bonus}"
+  broadcast: "&6&l[刷怪塔] &e{player} &f达成了 &c&l{n} 连杀&f！"
+
+# ---------- H 组队加成 ----------
+party:
+  enabled: true
+  radius: 20
+  # 身边 radius 格内有别的玩家时，击杀者额外 +20% 军衔经验和战斗经验
+  exp-bonus: 0.2
+  # 精英和首领：两人以上一起打时，伤害不到 SG-RPG 门槛（10%）的人也给参与奖
+  assist: true
+  assist-threshold: 0.10
+
+# ---------- B+ 怪物词缀（变异怪） ----------
+affix:
+  enabled: true
+  chance: 0.08
+  # 只对塔里普通怪生效（MythicMobs 内部名正则）
+  pattern: "^SG_T\\d_(?!JY)[A-Za-z]+_[NSWE]$"
+  loot-mult: 2
+  exp-bonus: 1.0
+  types:
+    xunjie: { prefix: "&b迅捷的", desc: "移速 +40%", weight: 1 }
+    jianren: { prefix: "&a坚韧的", desc: "血量 ×2", weight: 1 }
+    baolie: { prefix: "&c爆裂的", desc: "死亡时爆炸", weight: 1 }
+    xixue: { prefix: "&4吸血的", desc: "攻击回血", weight: 1 }
+    fenlie: { prefix: "&d分裂的", desc: "死后分裂成 2 只小的", weight: 1 }
+
+# ---------- C 随机事件 ----------
+events:
+  enabled: true
+  interval-min: 40
+  interval-max: 60
+  duration-minutes: 5
+  # 在线人数达到这个数才触发
+  min-online: 1
+  types:
+    xueyue: { name: "&c&l血月", desc: "怪物伤害 +30%，刷怪战利品掉率 ×2", weight: 1, damage-mult: 1.3, loot-mult: 2 }
+    gebulin: { name: "&6&l宝藏哥布林", desc: "{floor}F {room}房出现宝藏哥布林，30 秒内打死掉一大堆战利品", weight: 1, seconds: 30, health-per-floor: 40 }
+    ruqin: { name: "&5&l精英入侵", desc: "{floor}F {room}房同时出现 3 只精英", weight: 1, count: 3 }
+    kuangchao: { name: "&e&l狂潮", desc: "塔里所有刷怪点刷新快一倍", weight: 1, cooldown-mult: 0.5 }
+    jingyan: { name: "&a&l经验之夜", desc: "击杀的军衔经验、战斗经验 ×2", weight: 1, exp-bonus: 1.0 }
+  # 哥布林掉落：按所在层，每行「物品ID 最少-最多」
+  goblin-loot:
+    1: ["SG_YaChi 3-6", "SG_XianNang 3-6", "SG_HuiJi 1-2"]
+    2: ["SG_GuPian 3-6", "SG_HuoYaoHe 3-6", "SG_HuiJi 1-2"]
+    3: ["SG_YaChi 3-6", "SG_XianNang 3-6", "SG_GuPian 3-6", "SG_HuiJi 1-2"]
+    4: ["SG_YuJin 3-6", "SG_HuiZhang 3-6", "SG_HuiJi_JJ 1-2"]
+    5: ["SG_CanRen 3-6", "SG_YaoZha 3-6", "SG_HuiJi_JJ 1-2"]
+    6: ["SG_CanRen 3-6", "SG_HuiZhang 3-6", "SG_YuJin 3-6", "SG_YaoZha 3-6", "SG_HuiJi_JJ 1-2"]
+    7: ["SG_CanRen 3-6", "SG_YuJin 3-6", "SG_YaoZha 3-6", "SG_HuiZhang 3-6", "SG_HuiJi_JJ 1-2", "SG_ShenYuanHe 1"]
+    8: ["SG_ShenYuanHe 1-2", "SG_HuiJi_JJ 1-2", "SG_ShenYuanHe 1"]
+
+# ---------- B 悬赏板 /xs ----------
+# 每天 0 点（上海时间）每人随机 daily-count 个日常，每周一 1 个周常。
+# 任务的 floor = 难度层：只抽 floor 在「你能进的最高层 -2 ~ 最高层」之间的任务（floor 0 = 不限）。
+# type: kill 击杀 mobs 里任一前缀的怪（exclude 排除）；streak 一次连杀达到 amount
+bounty:
+  enabled: true
+  daily-count: 3
+  timezone: Asia/Shanghai
+  daily:
+    - { id: d1_a, floor: 1, type: kill, name: "击杀 60 只游荡僵尸（1F）", mobs: [SG_T1_JiangShi], amount: 60, reward: { gold: 1300, rank-exp: 15, items: ["SG_HuiJi 1"] } }
+    - { id: d1_b, floor: 1, type: kill, name: "击杀 60 只洞穴毒蛛（1F）", mobs: [SG_T1_ZhiZhu], amount: 60, reward: { gold: 1300, rank-exp: 15, items: ["SG_HuiJi 1"] } }
+    - { id: d1_jy, floor: 1, type: kill, name: "击杀 3 只墓园守墓人（1F 精英）", mobs: [SG_T1_JY], amount: 3, reward: { gold: 1900, rank-exp: 23, items: ["SG_HuiJi 1"] } }
+    - { id: d2_a, floor: 2, type: kill, name: "击杀 50 只枯骨射手（2F）", mobs: [SG_T2_KuLou], amount: 50, reward: { gold: 1800, rank-exp: 20, items: ["SG_HuiJi 1"] } }
+    - { id: d2_b, floor: 2, type: kill, name: "击杀 50 只躁动苦力怕（2F）", mobs: [SG_T2_KuLiPa], amount: 50, reward: { gold: 1800, rank-exp: 20, items: ["SG_HuiJi 1"] } }
+    - { id: d2_jy, floor: 2, type: kill, name: "击杀 3 只骸骨队长（2F 精英）", mobs: [SG_T2_JY], amount: 3, reward: { gold: 2600, rank-exp: 31, items: ["SG_HuiJi 1"] } }
+    - { id: d3_a, floor: 3, type: kill, name: "击杀 40 只尸壳（3F）", mobs: [SG_T3_ShiKe], amount: 40, reward: { gold: 2300, rank-exp: 25, items: ["SG_HuiJi 1"] } }
+    - { id: d3_b, floor: 3, type: kill, name: "击杀 40 只剧毒蛛群（3F）", mobs: [SG_T3_DuZhu], amount: 40, reward: { gold: 2300, rank-exp: 25, items: ["SG_HuiJi 1"] } }
+    - { id: d3_c, floor: 3, type: kill, name: "击杀 40 只毒蛛射手（3F）", mobs: [SG_T3_SheShou], amount: 40, reward: { gold: 2300, rank-exp: 25, items: ["SG_HuiJi 1"] } }
+    - { id: d3_jy, floor: 3, type: kill, name: "击杀 3 只毒巢女王（3F 精英）", mobs: [SG_T3_JY], amount: 3, reward: { gold: 3300, rank-exp: 39, items: ["SG_HuiJi 1"] } }
+    - { id: d4_a, floor: 4, type: kill, name: "击杀 35 只熔火术士（4F）", mobs: [SG_T4_RongHuo], amount: 35, reward: { gold: 2800, rank-exp: 30, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d4_b, floor: 4, type: kill, name: "击杀 35 只地窟掠夺者（4F）", mobs: [SG_T4_LueDuo], amount: 35, reward: { gold: 2800, rank-exp: 30, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d4_jy, floor: 4, type: kill, name: "击杀 3 只炼狱刽子手（4F 精英）", mobs: [SG_T4_JY], amount: 3, reward: { gold: 4000, rank-exp: 47, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d5_a, floor: 5, type: kill, name: "击杀 30 只暗影剑士（5F）", mobs: [SG_T5_AnYing], amount: 30, reward: { gold: 3300, rank-exp: 35, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d5_b, floor: 5, type: kill, name: "击杀 30 只瘟疫巫师（5F）", mobs: [SG_T5_WenYi], amount: 30, reward: { gold: 3300, rank-exp: 35, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d5_jy, floor: 5, type: kill, name: "击杀 3 只暗影大主教（5F 精英）", mobs: [SG_T5_JY], amount: 3, reward: { gold: 4700, rank-exp: 55, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d6_a, floor: 6, type: kill, name: "击杀 25 只深渊影卫（6F）", mobs: [SG_T6_YingWei], amount: 25, reward: { gold: 3800, rank-exp: 40, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d6_b, floor: 6, type: kill, name: "击杀 25 只深渊术士（6F）", mobs: [SG_T6_ShuShi], amount: 25, reward: { gold: 3800, rank-exp: 40, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d6_jy, floor: 6, type: kill, name: "击杀 3 只深渊守望者（6F 精英）", mobs: [SG_T6_JY], amount: 3, reward: { gold: 5400, rank-exp: 63, items: ["SG_HuiJi_JJ 1"] } }
+    - { id: d7_a, floor: 7, type: kill, name: "击杀 20 只虚空行者（7F）", mobs: [SG_T7_XingZhe], amount: 20, reward: { gold: 4300, rank-exp: 45, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: d7_b, floor: 7, type: kill, name: "击杀 20 只裂隙魔（7F）", mobs: [SG_T7_LieXi], amount: 20, reward: { gold: 4300, rank-exp: 45, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: d7_jy, floor: 7, type: kill, name: "击杀 3 只裂隙巨兽（7F 精英）", mobs: [SG_T7_JY], amount: 3, reward: { gold: 6100, rank-exp: 71, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: d8_a, floor: 8, type: kill, name: "击杀 18 只王座卫士（8F）", mobs: [SG_T8_WeiShi], amount: 18, reward: { gold: 4800, rank-exp: 50, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: d8_b, floor: 8, type: kill, name: "击杀 18 只虚空法师（8F）", mobs: [SG_T8_FaShi], amount: 18, reward: { gold: 4800, rank-exp: 50, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: d8_jy, floor: 8, type: kill, name: "击杀 3 只王座近卫长（8F 精英）", mobs: [SG_T8_JY], amount: 3, reward: { gold: 6800, rank-exp: 79, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: d_streak30, floor: 0, type: streak, name: "一次连杀达到 30", amount: 30, reward: { gold: 2000, rank-exp: 20, items: [] } }
+    - { id: d_streak50, floor: 0, type: streak, name: "一次连杀达到 50", amount: 50, reward: { gold: 4000, rank-exp: 40, items: [] } }
+  weekly:
+    - { id: w1_jy, floor: 1, type: kill, name: "击杀 20 只 1F 层精英", mobs: [SG_T1_JY], amount: 20, reward: { gold: 11500, rank-exp: 105, items: ["SG_HuiJi 5"] } }
+    - { id: w2_boss, floor: 2, type: kill, name: "击败 3 次 2F 首领（腐化尸王/骸骨君主/剧毒母巢）", mobs: [SG_T2_Boss_], exclude: [Summoner, Xiao], amount: 3, reward: { gold: 18000, rank-exp: 160, items: ["SG_HuiJi 5"] } }
+    - { id: w2_jy, floor: 2, type: kill, name: "击杀 20 只 2F 层精英", mobs: [SG_T2_JY], amount: 20, reward: { gold: 15000, rank-exp: 130, items: ["SG_HuiJi 5"] } }
+    - { id: w3_jy, floor: 3, type: kill, name: "击杀 20 只 3F 层精英", mobs: [SG_T3_JY], amount: 20, reward: { gold: 18500, rank-exp: 155, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: w4_boss, floor: 4, type: kill, name: "击败 3 次 4F 首领（熔狱之主）", mobs: [SG_T4_Boss_RongYu], exclude: [Summoner, Xiao], amount: 3, reward: { gold: 26000, rank-exp: 220, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: w4_jy, floor: 4, type: kill, name: "击杀 20 只 4F 层精英", mobs: [SG_T4_JY], amount: 20, reward: { gold: 22000, rank-exp: 180, items: ["SG_HuiJi_JJ 2"] } }
+    - { id: w5_jy, floor: 5, type: kill, name: "击杀 20 只 5F 层精英", mobs: [SG_T5_JY], amount: 20, reward: { gold: 25500, rank-exp: 205, items: ["SG_ShenYuanHe 1"] } }
+    - { id: w6_boss, floor: 6, type: kill, name: "击败 3 次 6F 首领（深渊领主）", mobs: [SG_T6_Boss_ShenYuan], exclude: [Summoner, Xiao], amount: 3, reward: { gold: 34000, rank-exp: 280, items: ["SG_ShenYuanHe 1"] } }
+    - { id: w6_jy, floor: 6, type: kill, name: "击杀 20 只 6F 层精英", mobs: [SG_T6_JY], amount: 20, reward: { gold: 29000, rank-exp: 230, items: ["SG_ShenYuanHe 1"] } }
+    - { id: w7_jy, floor: 7, type: kill, name: "击杀 20 只 7F 层精英", mobs: [SG_T7_JY], amount: 20, reward: { gold: 32500, rank-exp: 255, items: ["SG_ShenYuanHe 1"] } }
+    - { id: w8_boss, floor: 8, type: kill, name: "击败 3 次 8F 首领（王座之主）", mobs: [SG_T8_Boss_WangZuo], exclude: [Summoner, Xiao], amount: 3, reward: { gold: 42000, rank-exp: 340, items: ["SG_ShenYuanHe 1"] } }
+    - { id: w8_jy, floor: 8, type: kill, name: "击杀 20 只 8F 层精英", mobs: [SG_T8_JY], amount: 20, reward: { gold: 36000, rank-exp: 280, items: ["SG_ShenYuanHe 1"] } }
+
+# ---------- F 图鉴 /tujian ----------
+# 首次击杀解锁；集齐一组给一次奖励，并在刷怪塔里永久 +health 点生命上限（2 点 = 1 颗心）
+codex:
+  enabled: true
+  groups:
+    f1:
+      name: "&2&l1F 荒芜墓园"
+      reward: { gold: 2000, rank-exp: 30, health: 1 }
+      entries:
+        SG_T1_JiangShi: { name: "&2游荡僵尸", hp: 20, damage: 3, drops: "僵尸獠牙" }
+        SG_T1_ZhiZhu: { name: "&8洞穴毒蛛", hp: 20, damage: 3, drops: "毒蛛腺囊" }
+        SG_T1_JY: { name: "&6&l墓园守墓人", hp: 80, damage: 7, drops: "精英徽记 60%" }
+    f2:
+      name: "&f&l2F 枯骨回廊"
+      reward: { gold: 4000, rank-exp: 60, health: 1 }
+      entries:
+        SG_T2_KuLou: { name: "&7枯骨射手", hp: 28, damage: 5, drops: "风化骨片" }
+        SG_T2_KuLiPa: { name: "&a躁动苦力怕", hp: 28, damage: 0, drops: "不稳定火药核" }
+        SG_T2_JY: { name: "&6&l骸骨队长", hp: 110, damage: 9, drops: "精英徽记" }
+    f3:
+      name: "&5&l3F 毒蛛巢穴"
+      reward: { gold: 6000, rank-exp: 90, health: 1 }
+      entries:
+        SG_T3_ShiKe: { name: "&6尸壳", hp: 38, damage: 6, drops: "僵尸獠牙 ×2" }
+        SG_T3_DuZhu: { name: "&5剧毒蛛群", hp: 38, damage: 6, drops: "毒蛛腺囊 ×2" }
+        SG_T3_SheShou: { name: "&b毒蛛射手", hp: 38, damage: 6, drops: "风化骨片 ×2" }
+        SG_T3_JY: { name: "&6&l毒巢女王", hp: 150, damage: 11, drops: "精英徽记 ×2、进阶徽记 10%" }
+    f4:
+      name: "&6&l4F 熔火炼狱"
+      reward: { gold: 8000, rank-exp: 120, health: 1 }
+      entries:
+        SG_T4_RongHuo: { name: "&6熔火术士", hp: 52, damage: 8, drops: "熔火余烬" }
+        SG_T4_LueDuo: { name: "&7地窟掠夺者", hp: 52, damage: 8, drops: "掠夺者徽章" }
+        SG_T4_JY: { name: "&6&l炼狱刽子手", hp: 210, damage: 13, drops: "进阶徽记" }
+    f5:
+      name: "&8&l5F 暗影圣所"
+      reward: { gold: 10000, rank-exp: 150, health: 1 }
+      entries:
+        SG_T5_AnYing: { name: "&8暗影剑士", hp: 70, damage: 10, drops: "暗影残刃" }
+        SG_T5_WenYi: { name: "&2瘟疫巫师", hp: 70, damage: 0, drops: "瘟疫药渣" }
+        SG_T5_JY: { name: "&d&l暗影大主教", hp: 280, damage: 16, drops: "进阶徽记、深渊之核 10%" }
+    f6:
+      name: "&5&l6F 深渊回廊"
+      reward: { gold: 12000, rank-exp: 180, health: 1 }
+      entries:
+        SG_T6_YingWei: { name: "&5深渊影卫", hp: 95, damage: 12, drops: "暗影残刃/掠夺者徽章 任一 ×2" }
+        SG_T6_ShuShi: { name: "&d深渊术士", hp: 95, damage: 0, drops: "熔火余烬/瘟疫药渣 任一 ×2" }
+        SG_T6_JY: { name: "&d&l深渊守望者", hp: 380, damage: 19, drops: "进阶徽记 ×2、深渊之核 20%" }
+    f7:
+      name: "&d&l7F 虚空裂隙"
+      reward: { gold: 14000, rank-exp: 210, health: 1 }
+      entries:
+        SG_T7_XingZhe: { name: "&d虚空行者", hp: 130, damage: 15, drops: "暗影残刃/熔火余烬/瘟疫药渣/掠夺者徽章 任一 ×3" }
+        SG_T7_LieXi: { name: "&b裂隙魔", hp: 130, damage: 15, drops: "进阶徽记 15%" }
+        SG_T7_JY: { name: "&d&l裂隙巨兽", hp: 520, damage: 22, drops: "进阶徽记 ×2、深渊之核 50%" }
+    f8:
+      name: "&6&l8F 王者之座"
+      reward: { gold: 16000, rank-exp: 240, health: 1 }
+      entries:
+        SG_T8_WeiShi: { name: "&6王座卫士", hp: 175, damage: 18, drops: "深渊之核 8%" }
+        SG_T8_FaShi: { name: "&9虚空法师", hp: 175, damage: 18, drops: "进阶徽记 25%" }
+        SG_T8_JY: { name: "&6&l王座近卫长", hp: 700, damage: 26, drops: "深渊之核" }
+    boss:
+      name: "&4&l首领"
+      reward: { gold: 50000, rank-exp: 500, health: 2 }
+      entries:
+        SG_T2_Boss_ShiWang: { name: "&4&l腐化尸王", hp: 2000, damage: 25, drops: "尸王王冠碎片、精英徽记" }
+        SG_T2_Boss_JunZhu: { name: "&4&l骸骨君主", hp: 1000, damage: 10, drops: "尸王王冠碎片、精英徽记" }
+        SG_T2_Boss_MuChao: { name: "&4&l剧毒母巢", hp: 1500, damage: 8, drops: "尸王王冠碎片、精英徽记" }
+        SG_T4_Boss_RongYu: { name: "&6&l熔狱之主", hp: 3000, damage: 14, drops: "进阶徽记 ×4、熔火余烬、掠夺者徽章" }
+        SG_T6_Boss_ShenYuan: { name: "&5&l深渊领主", hp: 4000, damage: 16, drops: "深渊之核 3~5、进阶徽记" }
+        SG_T8_Boss_WangZuo: { name: "&6&l王座之主", hp: 6000, damage: 24, drops: "深渊之核 6~10、王者精华" }
+        SG_World_DuoLuo: { name: "&6&l堕落圣骑士（世界BOSS）", hp: 10000, damage: 15, drops: "按伤害排名发金币和深渊之核" }
+
+messages:
+  extra: "&7额外奖励：军衔经验 &a+{rank_exp} &7战斗经验 &b+{fxp} &8({why})"
+  codex-unlock: "&6[图鉴] &f解锁了 {mob}&f！输入 &e/tujian &f查看"
+  codex-group: "&6&l[图鉴] &e{player} &f集齐了 {group}&f！"
+  bounty-done: "&6[悬赏] &f任务完成：&e{task}&f，输入 &e/xs &f领奖"
+  bounty-claim: "&6[悬赏] &f领取了 &e{task} &f的奖励"

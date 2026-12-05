@@ -1,0 +1,12 @@
+location: shuaguai:0.5:115.9:308.6
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&5&l▼ 南房 ▼'
+  - content: '&5剧毒蛛群 &738 血'
+  - content: '&7掉落 &f毒蛛腺囊 ×2'

@@ -1,0 +1,12 @@
+location: shuaguai:0.5:67.9:292.4
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&2&l▲ 北房 ▲'
+  - content: '&2游荡僵尸 &720 血'
+  - content: '&7掉落 &f僵尸獠牙'

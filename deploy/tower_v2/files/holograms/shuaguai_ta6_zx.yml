@@ -1,0 +1,16 @@
+location: shuaguai:0.5:188.2:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&5&l✦ 6F · 深渊回廊 ✦'
+  - content: '&f推荐装备：&e暗影全套'
+  - content: '&f进入条件：&e军衔 少尉 或 战斗 Lv.20'
+  - content: '&6层精英 深渊守望者 &f每 5 分钟出现在随机一个房间'
+  - content: '&4首领 深渊领主 &f在北房东边的首领房'
+  - content: '&f精英掉落：&6进阶徽记 ×2、深渊之核 20%'
+  - content: '&b右键电梯 NPC 或 /ta 换层'

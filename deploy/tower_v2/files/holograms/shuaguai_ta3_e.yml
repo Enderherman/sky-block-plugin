@@ -1,0 +1,12 @@
+location: shuaguai:8.6:115.9:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&5&l▶ 东房 ▶'
+  - content: '&b毒蛛射手 &738 血'
+  - content: '&7掉落 &f风化骨片 ×2'

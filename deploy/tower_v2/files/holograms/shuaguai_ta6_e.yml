@@ -1,0 +1,12 @@
+location: shuaguai:8.6:187.9:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&5&l▶ 东房 ▶'
+  - content: '&d深渊术士 &795 血'
+  - content: '&7掉落 &f熔火余烬/瘟疫药渣 任一 ×2'

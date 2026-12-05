@@ -250,6 +250,21 @@ mobs.append('# 8F 王座之主（新）：王之审判（雷击）、震地、�
     ['skill{s=SG_T8_WangZuo_ShenPan} @self ~onTimer:300', 'skill{s=SG_T8_WangZuo_ZhenDi} @self ~onTimer:200', 'skill{s=SG_T8_WangZuo_ZhaoHuan} @self ~onDamaged 0.05'],
     'SG_T_Drop_Boss8', s, k + '下一只 45 分钟内出现。', {'KnockbackResistance': '1', 'MovementSpeed': '0.26'}))
 mobs.append(minion('SG_T8_Boss_ShiWei', 'WITHER_SKELETON', '&6王座侍卫', 80, 12, 'IRON_SWORD', ['GOLDEN_HELMET HEAD'], 8, 8))
+mobs.append('''# 随机事件「宝藏哥布林」（SG-PvE 刷出，血量按层设置，30 秒不打死就逃走；掉落由 SG-PvE 按层发）
+SG_T_GeBuLin:
+  Type: RABBIT
+  Display: '&6&l宝藏哥布林'
+  Health: 40
+  Options:
+    AlwaysShowName: true
+    PreventOtherDrops: true
+    MovementSpeed: 0.45
+    KnockbackResistance: 0.5
+  Skills:
+  - particles{p=wax_off;amount=10;hS=0.4;vS=0.4} @self ~onTimer:10
+  Drops:
+  - experience 30 1
+''')
 wfile('plugins/MythicMobs/Mobs/shengguang_ta.yml', '\n'.join(mobs))
 
 # ---------------- Skills ----------------
@@ -548,11 +563,14 @@ for n in range(1, 9):
     arrow = {'N': '▲', 'S': '▼', 'W': '◀', 'E': '▶'}
     for r, (hx, hz) in pos.items():
         m = f['mobs'][f['rooms'][r]]
-        holo(f'shuaguai_ta{n}_{r.lower()}', hx, y + 6.4, hz,
+        holo(f'shuaguai_ta{n}_{r.lower()}', hx, y + 3.9, hz,
              [f'{c}&l{arrow[r]} {ROOM_NAME[r]}房 {arrow[r]}', f'{mob_desc(m)}', f'&7掉落 &f{drop_desc(m[9])}'])
     if n in BOSS_TXT:
         b = BOSS_TXT[n]
-        holo(f'shuaguai_ta{n}_boss', 12.6, y + 6.4, 270.5, [f'&4&l☠ 首领房 ▶', f'&c{b[0]}', f'&f{b[1]}一只 &8· &7掉落 &f{b[2]}'])
+        holo(f'shuaguai_ta{n}_boss', 12.6, y + 3.9, 270.5, [f'&4&l☠ 首领房 ▶', f'&c{b[0]}', f'&f{b[1]}一只 &8· &7掉落 &f{b[2]}'])
+
+holo('shuaguai_ta_liansha', -4.5, FY(1) + 4.2, 296.5, ['&c&l🔥 今日连杀榜 🔥'] + [f'&6{i}. &f%sgpve_top_{i}_name% &c×%sgpve_top_{i}_value%' for i in range(1, 6)]
+     + ['&7悬赏 &e/xs &7· 图鉴 &e/tujian'])
 
 # ---------------- zMenu 电梯菜单 /ta ----------------
 MAT = {1: 'ROTTEN_FLESH', 2: 'BONE', 3: 'SPIDER_EYE', 4: 'BLAZE_POWDER', 5: 'WITHER_SKELETON_SKULL', 6: 'ECHO_SHARD', 7: 'ENDER_EYE', 8: 'GOLDEN_HELMET'}

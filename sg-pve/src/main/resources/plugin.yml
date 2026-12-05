@@ -1,0 +1,27 @@
+name: SG-PvE
+version: '${version}'
+main: pw.mc1800.sg.pve.PvePlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 刷怪塔玩法（连杀、悬赏板、随机事件、怪物词缀、图鉴、组队加成）
+authors: [shengguang]
+depend: [MythicMobs]
+softdepend: [AuraSkills, PlaceholderAPI, Vault, SG-RPG, SG-Rank]
+commands:
+  xs:
+    description: 刷怪悬赏板
+    aliases: [xuanshang, 悬赏]
+    permission: sg.pve.use
+  tujian:
+    description: 怪物图鉴
+    aliases: [图鉴]
+    permission: sg.pve.use
+  sgpve:
+    description: 刷怪塔玩法
+    usage: /sgpve top（今日连杀榜）、/sgpve event <xueyue|gebulin|ruqin|kuangchao|jingyan>、/sgpve reload
+    aliases: [liansha]
+    permission: sg.pve.use
+permissions:
+  sg.pve.use:
+    default: true
+  sg.pve.admin:
+    default: op
