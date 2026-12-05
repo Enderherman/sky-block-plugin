@@ -217,7 +217,7 @@ for x in range(gx0 + 1, gx1):
 put(50, FLOOR + 1, 14, "lectern[facing=north]")
 for x in (gx0 + 1, gx1 - 1): put(x, FLOOR + 1, 12, "potted_cherry_sapling")
 put(gx0 + 2, FLOOR + 4, 13, "lantern[hanging=true]"); put(gx1 - 2, FLOOR + 4, 13, "lantern[hanging=true]")
-HOLO["sd_daogou"] = (50.5, FLOOR + 4.6, 13.5, [
+HOLO["sd_daogou"] = (50.5, FLOOR + 3.6, 13.5, [
     "&b&l❀ 导 购 台 ❀",
     "&f点各个摊位的&e悬浮字&f或&e告示牌&f打开商店",
     "&f找不到东西？输入 &e/sd 名字 &f搜索，比如 &e/sd 陶瓦",
