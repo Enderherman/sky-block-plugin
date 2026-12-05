@@ -23,6 +23,7 @@ public final class RpgPlugin extends JavaPlugin {
     private GearCatalog gear;
     private ExchangeMenu exchange;
     private GearListener gearListener;
+    private FishingLoot fishing;
 
     @Override
     public void onEnable() {
@@ -40,7 +41,9 @@ public final class RpgPlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(mobRewards, this);
             getServer().getScheduler().runTaskTimer(this, mobRewards::cleanup, 20L * 60, 20L * 60);
             getServer().getScheduler().runTaskTimer(this, worldBoss::tick, 20L * 10, 20L * 10);
+            fishing = new FishingLoot(this);
             loadGear();
+            getServer().getPluginManager().registerEvents(fishing, this);
             exchange = new ExchangeMenu(this);
             gearListener = new GearListener(this);
             GearGuard guard = new GearGuard(this);
@@ -54,7 +57,7 @@ public final class RpgPlugin extends JavaPlugin {
                 + "，区域门槛 " + zoneGate.size() + " 个"
                 + "，MythicMobs " + (mythic ? "已找到，" + settings.mobs().size() + " 种怪有奖励，世界 BOSS "
                 + (worldBoss.enabled() ? "开 " + worldBoss.times() : "关")
-                + "，兑换装备 " + gear.pieces().size() + " 件" : "未安装（击杀奖励、世界 BOSS、兑换装备不生效）"));
+                + "，兑换装备 " + gear.pieces().size() + " 件，钓鱼掉落 " + fishing.size() + " 种" : "未安装（击杀奖励、世界 BOSS、兑换装备不生效）"));
     }
 
     @Override
@@ -74,7 +77,17 @@ public final class RpgPlugin extends JavaPlugin {
         if (!f.exists()) {
             saveResource("gear.yml", false);
         }
-        gear = GearCatalog.load(org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f), getLogger());
+        org.bukkit.configuration.file.YamlConfiguration gy = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);
+        gear = GearCatalog.load(gy, getLogger());
+        if (fishing != null) {
+            fishing.load(gy);
+            for (String id : gy.getConfigurationSection("fishing.drops") == null ? java.util.Set.<String>of()
+                    : gy.getConfigurationSection("fishing.drops").getKeys(false)) {
+                if (getServer().getPluginManager().getPlugin("MythicMobs") != null && !GearItems.mythicExists(id)) {
+                    getLogger().warning("gear.yml fishing.drops 的 " + id + " 在 MythicMobs 物品里找不到");
+                }
+            }
+        }
         if (getServer().getPluginManager().getPlugin("MythicMobs") != null) {
             for (String id : gear.materials().keySet()) {
                 if (!GearCatalog.vanilla(id) && !GearItems.mythicExists(id)) {
