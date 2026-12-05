@@ -27,7 +27,8 @@ record RpgSettings(
         String rewardMessage,
         Map<String, MobReward> mobs) {
 
-    record MobReward(String name, int rankExp, double fightingXp, boolean broadcast) {
+    /** notify：chat 聊天栏、actionbar 动作栏（适合小怪，不刷屏）、none 不提示。 */
+    record MobReward(String name, int rankExp, double fightingXp, boolean broadcast, String notice) {
     }
 
     static RpgSettings load(FileConfiguration c, Logger log) {
@@ -51,7 +52,8 @@ record RpgSettings(
                     continue;
                 }
                 mobs.put(id, new MobReward(m.getString("name", id), m.getInt("rank-exp", 0),
-                        m.getDouble("fighting-xp", 0), m.getBoolean("broadcast", false)));
+                        m.getDouble("fighting-xp", 0), m.getBoolean("broadcast", false),
+                        m.getString("notify", "chat").toLowerCase(java.util.Locale.ROOT)));
             }
         }
         List<String> worlds = c.getStringList("mob-rewards.worlds");

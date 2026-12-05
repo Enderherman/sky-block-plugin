@@ -1,6 +1,6 @@
 // SG-RPG：AuraSkills / MythicMobs 与军衔 SG-Rank 的联动（不依赖 sg-common，不连数据库）
 // 军衔只通过 PlaceholderAPI 读（%sgrank_level%）、通过控制台指令加经验，和 SG-Rank 互不依赖
-version = "1.1.0"
+version = "1.2.0"
 
 repositories {
     maven("https://mvn.lumine.io/repository/maven-public/")

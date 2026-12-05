@@ -80,6 +80,13 @@ public final class RpgPlugin extends JavaPlugin {
         to.sendMessage(MM.deserialize(template, tags));
     }
 
+    void sendActionBar(Player to, String template, TagResolver... tags) {
+        if (template == null || template.isEmpty()) {
+            return;
+        }
+        to.sendActionBar(MM.deserialize(template, tags));
+    }
+
     void broadcast(String template, TagResolver... tags) {
         if (template != null && !template.isEmpty()) {
             getServer().broadcast(MM.deserialize(template, tags));

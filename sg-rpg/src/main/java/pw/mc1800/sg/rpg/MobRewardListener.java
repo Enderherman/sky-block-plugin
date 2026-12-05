@@ -1,5 +1,6 @@
 package pw.mc1800.sg.rpg;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import dev.aurelium.auraskills.api.AuraSkillsApi;
 import dev.aurelium.auraskills.api.skill.Skills;
 import dev.aurelium.auraskills.api.user.SkillsUser;
@@ -119,8 +120,13 @@ final class MobRewardListener implements Listener {
                 user.addSkillXp(Skills.FIGHTING, r.fightingXp());
             }
         }
-        plugin.send(p, s.rewardMessage(), RpgPlugin.text("mob", r.name()),
-                RpgPlugin.text("rank_exp", r.rankExp()), RpgPlugin.text("fighting_xp", Math.round(r.fightingXp())));
+        TagResolver[] tags = {RpgPlugin.text("mob", r.name()),
+                RpgPlugin.text("rank_exp", r.rankExp()), RpgPlugin.text("fighting_xp", Math.round(r.fightingXp()))};
+        if ("actionbar".equals(r.notice())) {
+            plugin.sendActionBar(p, s.rewardMessage(), tags);
+        } else if (!"none".equals(r.notice())) {
+            plugin.send(p, s.rewardMessage(), tags);
+        }
     }
 
     void forget(UUID entity) {
