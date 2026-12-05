@@ -28,7 +28,7 @@ import java.util.UUID;
 /** 世界 BOSS：按时间表刷出，限时，死亡后按伤害排名发奖。伤害由 MobRewardListener 统计。 */
 final class WorldBoss {
 
-    record TopReward(double gold, int rankExp) {
+    record TopReward(double gold, int rankExp, List<String> commands) {
     }
 
     private final RpgPlugin plugin;
@@ -46,6 +46,7 @@ final class WorldBoss {
     private List<TopReward> top = List.of();
     private double joinGold;
     private int joinRankExp;
+    private List<String> joinCommands = List.of();
     private Map<String, String> msg = Map.of();
 
     private UUID current;
@@ -97,12 +98,19 @@ final class WorldBoss {
         for (Map<?, ?> m : c.getMapList("top")) {
             Object g = m.get("gold");
             Object r = m.get("rank-exp");
+            List<String> cmds = new ArrayList<>();
+            if (m.get("commands") instanceof List<?> l) {
+                for (Object o : l) {
+                    cmds.add(String.valueOf(o));
+                }
+            }
             tr.add(new TopReward(g instanceof Number n ? n.doubleValue() : 0,
-                    r instanceof Number n2 ? n2.intValue() : 0));
+                    r instanceof Number n2 ? n2.intValue() : 0, List.copyOf(cmds)));
         }
         top = List.copyOf(tr);
         joinGold = c.getDouble("join.gold", 0);
         joinRankExp = c.getInt("join.rank-exp", 0);
+        joinCommands = List.copyOf(c.getStringList("join.commands"));
         Map<String, String> ms = new LinkedHashMap<>();
         ConfigurationSection mc = c.getConfigurationSection("messages");
         if (mc != null) {
@@ -219,16 +227,19 @@ final class WorldBoss {
             String name = p != null ? p.getName() : Bukkit.getOfflinePlayer(en.getKey()).getName();
             double gold;
             int exp;
+            List<String> cmds;
             boolean isTop = place < top.size() && share > topMinShare;
             if (isTop) {
                 TopReward r = top.get(place);
                 gold = r.gold();
                 exp = r.rankExp();
+                cmds = r.commands();
                 place++;
                 lines.add("第" + place + "名 " + name + "（" + Math.round(share * 100) + "%）");
             } else if (share >= joinMinShare) {
                 gold = joinGold;
                 exp = joinRankExp;
+                cmds = joinCommands;
             } else {
                 continue;
             }
@@ -241,6 +252,13 @@ final class WorldBoss {
             if (exp > 0) {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                         plugin.settings().rankCommand().replace("{player}", p.getName()).replace("{exp}", String.valueOf(exp)));
+            }
+            for (String cmd : cmds) {
+                String line = cmd.replace("{player}", p.getName());
+                if (line.startsWith("/")) {
+                    line = line.substring(1);
+                }
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line);
             }
             plugin.send(p, msg.get("reward"), RpgPlugin.text("share", Math.round(share * 100)),
                     RpgPlugin.text("gold", Math.round(gold)), RpgPlugin.text("rank_exp", exp));
