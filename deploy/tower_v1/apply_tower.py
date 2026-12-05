@@ -120,7 +120,8 @@ else:
     print('!! gear.yml 被手改过，没换：请把改动合并进新版后再换（jar 照换，1.4.0 读旧 gear.yml 也能跑，只是没有金币价和镐）')
 if not CHECK:
     for j in jars:
-        if os.path.basename(j) != 'SG-RPG-1.4.0.jar': os.remove(j)
+        if os.path.basename(j) != 'SG-RPG-1.4.0.jar':
+            shutil.move(j, os.path.join(bak, os.path.basename(j) + '.old'))  # 设备上不让删文件，挪进备份目录
     shutil.copy2(newjar, os.path.join(pl, 'SG-RPG-1.4.0.jar'))
 print('jar 换成 SG-RPG-1.4.0.jar', hashlib.sha256(open(newjar, 'rb').read()).hexdigest())
 print('完成' if not CHECK else '检查完成（没改文件）')
