@@ -1,0 +1,4 @@
+npc create sg_dh_sg --location 2.5 64 -1.5 --world shuaguai
+npc type sg_dh_sg vindicator
+npc displayname sg_dh_sg <gold><b>军需官</b></gold> <white>战利品兑换</white>
+npc action sg_dh_sg ANY_CLICK add player_command dh

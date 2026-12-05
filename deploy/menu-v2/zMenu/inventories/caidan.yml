@@ -215,13 +215,14 @@ items:
       name: "&5&l兑换商店"
       lore:
         - "&f用刷怪战利品兑换猎魔 / 暗影 / 深渊装备"
+        - "&f也可以输入 /dh"
         - ""
-        - "&c即将开放，敬请期待！"
+        - "&e点击打开兑换界面"
     actions:
       - type: close
-      - type: message
-        messages:
-          - "&5[兑换商店] &f战利品兑换装备正在制作中，&e即将开放&f，先把刷怪掉落攒着吧！"
+      - type: player-command
+        commands:
+          - "dh"
   auction:
     slot: 22
     item:
