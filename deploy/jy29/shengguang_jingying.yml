@@ -1,0 +1,358 @@
+# 圣光之城 精英怪活动范围（2026-12-05 用户定）
+# 精英离房间中心超过 29 格就拉回中心并回复已损失血量约 50%；另外不许进传送大厅：
+#   新手区大厅（出生点 0,64,0 周围 14 格内）、暗影地窟长廊（x -10~10，z 62~118，用 7 个半径 11 的圆盖住）。
+# 普通怪仍用 shengguang.yml / shengguang_jinjie.yml 里的 SG_HuiFang_*。
+
+SG_JY_N_YuanLi:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=-35;d=>29} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,-34.5;world=shuaguai} @self
+SG_JY_N_DaTing:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=0;d=<14} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,-34.5;world=shuaguai} @self
+SG_HuiFang_N_JY:
+  Skills:
+  - skill{s=SG_JY_N_YuanLi} @self
+  - skill{s=SG_JY_N_DaTing} @self
+
+SG_JY_E_YuanLi:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=35;y=64;z=0;d=>29} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,0.5;world=shuaguai} @self
+SG_JY_E_DaTing:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=0;d=<14} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,0.5;world=shuaguai} @self
+SG_HuiFang_E_JY:
+  Skills:
+  - skill{s=SG_JY_E_YuanLi} @self
+  - skill{s=SG_JY_E_DaTing} @self
+
+SG_JY_S_YuanLi:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=35;d=>29} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_JY_S_DaTing:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=0;d=<14} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_JY_S_DiKu0:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=66;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_JY_S_DiKu1:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=74;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_JY_S_DiKu2:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=82;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_JY_S_DiKu3:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=90;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_JY_S_DiKu4:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=98;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_JY_S_DiKu5:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=106;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_JY_S_DiKu6:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=114;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,35.5;world=shuaguai} @self
+SG_HuiFang_S_JY:
+  Skills:
+  - skill{s=SG_JY_S_YuanLi} @self
+  - skill{s=SG_JY_S_DaTing} @self
+  - skill{s=SG_JY_S_DiKu0} @self
+  - skill{s=SG_JY_S_DiKu1} @self
+  - skill{s=SG_JY_S_DiKu2} @self
+  - skill{s=SG_JY_S_DiKu3} @self
+  - skill{s=SG_JY_S_DiKu4} @self
+  - skill{s=SG_JY_S_DiKu5} @self
+  - skill{s=SG_JY_S_DiKu6} @self
+
+SG_JY_W_YuanLi:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-35;y=64;z=0;d=>29} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,0.5;world=shuaguai} @self
+SG_JY_W_DaTing:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=0;d=<14} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,0.5;world=shuaguai} @self
+SG_HuiFang_W_JY:
+  Skills:
+  - skill{s=SG_JY_W_YuanLi} @self
+  - skill{s=SG_JY_W_DaTing} @self
+
+SG_JY_JW1_YuanLi:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-35;y=64;z=73;d=>29} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,73.5;world=shuaguai} @self
+SG_JY_JW1_DiKu0:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=66;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,73.5;world=shuaguai} @self
+SG_JY_JW1_DiKu1:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=74;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,73.5;world=shuaguai} @self
+SG_JY_JW1_DiKu2:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=82;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,73.5;world=shuaguai} @self
+SG_JY_JW1_DiKu3:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=90;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,73.5;world=shuaguai} @self
+SG_JY_JW1_DiKu4:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=98;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,73.5;world=shuaguai} @self
+SG_JY_JW1_DiKu5:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=106;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,73.5;world=shuaguai} @self
+SG_JY_JW1_DiKu6:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=114;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,73.5;world=shuaguai} @self
+SG_HuiFang_JW1_JY:
+  Skills:
+  - skill{s=SG_JY_JW1_YuanLi} @self
+  - skill{s=SG_JY_JW1_DiKu0} @self
+  - skill{s=SG_JY_JW1_DiKu1} @self
+  - skill{s=SG_JY_JW1_DiKu2} @self
+  - skill{s=SG_JY_JW1_DiKu3} @self
+  - skill{s=SG_JY_JW1_DiKu4} @self
+  - skill{s=SG_JY_JW1_DiKu5} @self
+  - skill{s=SG_JY_JW1_DiKu6} @self
+
+SG_JY_JE1_YuanLi:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=35;y=64;z=73;d=>29} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,73.5;world=shuaguai} @self
+SG_JY_JE1_DiKu0:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=66;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,73.5;world=shuaguai} @self
+SG_JY_JE1_DiKu1:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=74;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,73.5;world=shuaguai} @self
+SG_JY_JE1_DiKu2:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=82;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,73.5;world=shuaguai} @self
+SG_JY_JE1_DiKu3:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=90;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,73.5;world=shuaguai} @self
+SG_JY_JE1_DiKu4:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=98;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,73.5;world=shuaguai} @self
+SG_JY_JE1_DiKu5:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=106;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,73.5;world=shuaguai} @self
+SG_JY_JE1_DiKu6:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=114;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,73.5;world=shuaguai} @self
+SG_HuiFang_JE1_JY:
+  Skills:
+  - skill{s=SG_JY_JE1_YuanLi} @self
+  - skill{s=SG_JY_JE1_DiKu0} @self
+  - skill{s=SG_JY_JE1_DiKu1} @self
+  - skill{s=SG_JY_JE1_DiKu2} @self
+  - skill{s=SG_JY_JE1_DiKu3} @self
+  - skill{s=SG_JY_JE1_DiKu4} @self
+  - skill{s=SG_JY_JE1_DiKu5} @self
+  - skill{s=SG_JY_JE1_DiKu6} @self
+
+SG_JY_JW2_YuanLi:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-35;y=64;z=107;d=>29} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,107.5;world=shuaguai} @self
+SG_JY_JW2_DiKu0:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=66;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,107.5;world=shuaguai} @self
+SG_JY_JW2_DiKu1:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=74;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,107.5;world=shuaguai} @self
+SG_JY_JW2_DiKu2:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=82;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,107.5;world=shuaguai} @self
+SG_JY_JW2_DiKu3:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=90;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,107.5;world=shuaguai} @self
+SG_JY_JW2_DiKu4:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=98;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,107.5;world=shuaguai} @self
+SG_JY_JW2_DiKu5:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=106;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,107.5;world=shuaguai} @self
+SG_JY_JW2_DiKu6:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=114;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-34.5,64,107.5;world=shuaguai} @self
+SG_HuiFang_JW2_JY:
+  Skills:
+  - skill{s=SG_JY_JW2_YuanLi} @self
+  - skill{s=SG_JY_JW2_DiKu0} @self
+  - skill{s=SG_JY_JW2_DiKu1} @self
+  - skill{s=SG_JY_JW2_DiKu2} @self
+  - skill{s=SG_JY_JW2_DiKu3} @self
+  - skill{s=SG_JY_JW2_DiKu4} @self
+  - skill{s=SG_JY_JW2_DiKu5} @self
+  - skill{s=SG_JY_JW2_DiKu6} @self
+
+SG_JY_JE2_YuanLi:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=35;y=64;z=107;d=>29} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,107.5;world=shuaguai} @self
+SG_JY_JE2_DiKu0:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=66;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,107.5;world=shuaguai} @self
+SG_JY_JE2_DiKu1:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=74;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,107.5;world=shuaguai} @self
+SG_JY_JE2_DiKu2:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=82;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,107.5;world=shuaguai} @self
+SG_JY_JE2_DiKu3:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=90;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,107.5;world=shuaguai} @self
+SG_JY_JE2_DiKu4:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=98;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,107.5;world=shuaguai} @self
+SG_JY_JE2_DiKu5:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=106;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,107.5;world=shuaguai} @self
+SG_JY_JE2_DiKu6:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=114;d=<11} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=35.5,64,107.5;world=shuaguai} @self
+SG_HuiFang_JE2_JY:
+  Skills:
+  - skill{s=SG_JY_JE2_YuanLi} @self
+  - skill{s=SG_JY_JE2_DiKu0} @self
+  - skill{s=SG_JY_JE2_DiKu1} @self
+  - skill{s=SG_JY_JE2_DiKu2} @self
+  - skill{s=SG_JY_JE2_DiKu3} @self
+  - skill{s=SG_JY_JE2_DiKu4} @self
+  - skill{s=SG_JY_JE2_DiKu5} @self
+  - skill{s=SG_JY_JE2_DiKu6} @self
+
