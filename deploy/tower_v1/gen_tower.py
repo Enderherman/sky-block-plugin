@@ -104,7 +104,7 @@ LOOT_COND = ['hasenchantment{e=LOOTING} false', 'hasenchantment{e=LOOTING;l=1to1
 # 首领：层 -> (刷怪点刷的怪, 冷却秒, 显示名(提示用), 血, 描述)
 BOSS = {2: ('SG_T2_Boss_Summoner', 600, '轮换首领', 0, '尸王/君主/母巢 三选一'),
         4: ('SG_T4_Boss_RongYu', 900, '熔狱之主', 3000, ''),
-        6: ('SG_T6_Boss_ShenYuan', 1800, '深渊领主', 4000, ''),
+        6: ('SG_T6_Boss_ShenYuan', 900, '深渊领主', 4000, ''),
         8: ('SG_T8_Boss_WangZuo', 2700, '王座之主', 6000, '')}
 
 def q(s): return "'" + s.replace("'", "''") + "'"
@@ -240,7 +240,7 @@ mobs.append(minion('SG_T4_Boss_HuoLing', 'BLAZE', '&6熔狱火灵', 30, 6, None,
 
 s, k = bmsg(6, '深渊领主')
 mobs.append('# 6F 深渊领主（塔内版，比旧地窟那只强：4000 血、伤害 16；旧地窟那只不变）\nSG_T6_Boss_ShenYuan:\n' + boss_common(6, '&5&l深渊领主', 'PURPLE', 4000, 16, None, [], 'RAVAGER',
-    ['skill{s=SG_ShenYuan_ZhenDi} @self ~onTimer:200', 'skill{s=SG_T6_ShenYuan_ZhaoHuan} @self ~onDamaged 0.06'], 'SG_Drop_ShenYuan', s, k + '下一只 30 分钟内出现。',
+    ['skill{s=SG_ShenYuan_ZhenDi} @self ~onTimer:200', 'skill{s=SG_T6_ShenYuan_ZhaoHuan} @self ~onDamaged 0.06'], 'SG_Drop_ShenYuan', s, k + '下一只 15 分钟内出现。',
     {'KnockbackResistance': '1'}))
 mobs.append(minion('SG_T6_Boss_YingWei', 'WITHER_SKELETON', '&8深渊影卫', 60, 10, 'STONE_SWORD', [], 6, 5))
 
@@ -533,7 +533,7 @@ def drop_desc(drops):
         elif d[1] in ITEM_NAME: out.append(ITEM_NAME[d[1]] + (f' ×{d[2]}' if str(d[2]) != '1' else '') + (f' {int(d[3]*100)}%' if d[3] < 1 else ''))
     return '、'.join(out)
 BOSS_TXT = {2: ('腐化尸王/骸骨君主/剧毒母巢', '10 分钟', '尸王王冠碎片、精英徽记'), 4: ('熔狱之主', '15 分钟', '进阶徽记 ×4、熔火余烬、掠夺者徽章'),
-            6: ('深渊领主', '30 分钟', '深渊之核 3~5、进阶徽记'), 8: ('王座之主', '45 分钟', '深渊之核 6~10、王者精华')}
+            6: ('深渊领主', '15 分钟', '深渊之核 3~5、进阶徽记'), 8: ('王座之主', '45 分钟', '深渊之核 6~10、王者精华')}
 def gate_txt(n):
     if not F[n]['gate']: return '无门槛'
     rk, fg = F[n]['gate']; return f'军衔 {RANKS[rk]} 或 战斗 Lv.{fg}'
