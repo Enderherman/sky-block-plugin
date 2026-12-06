@@ -34,7 +34,8 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
     /** cost 的键：MythicMobs 物品内部名，或 minecraft:xxx 表示原版物品（如 minecraft:diamond_pickaxe）。 */
     record Piece(String id, int tier, Slot slot, Material material, String name, String upgradeFrom,
                  Map<String, Integer> cost, double gold, Map<String, Integer> enchants, Map<String, Integer> heldEffects,
-                 double rightClickHeal, int cooldownSeconds, List<String> description) {
+                 double rightClickHeal, int cooldownSeconds, List<String> description,
+                 double attackDamage, double attackSpeed, double blinkDistance) {
     }
 
     static boolean vanilla(String key) {
@@ -125,7 +126,9 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                             p.getDouble("gold", 0), intMap(p.getConfigurationSection("enchants")),
                             intMap(p.getConfigurationSection("held-effects")),
                             p.getDouble("right-click-heal", 0), p.getInt("cooldown-seconds", 0),
-                            List.copyOf(p.getStringList("description"))));
+                            List.copyOf(p.getStringList("description")),
+                            p.getDouble("attack-damage", 0), p.getDouble("attack-speed", 0),
+                            p.getDouble("right-click-blink", 0)));
                 } catch (RuntimeException e) {
                     log.warning("gear.yml pieces." + id + " 写错了（" + e.getMessage() + "），已跳过");
                 }

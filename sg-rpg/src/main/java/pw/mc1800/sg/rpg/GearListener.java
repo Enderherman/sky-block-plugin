@@ -208,7 +208,7 @@ final class GearListener implements Listener {
             return;
         }
         GearCatalog.Piece piece = cat().pieces().get(GearItems.pieceId(hand));
-        if (piece == null || piece.rightClickHeal() <= 0) {
+        if (piece == null || (piece.rightClickHeal() <= 0 && piece.blinkDistance() <= 0)) {
             return;
         }
         e.setCancelled(true);
@@ -217,21 +217,63 @@ final class GearListener implements Listener {
             return;
         }
         long now = System.currentTimeMillis();
-        Long until = healCooldown.get(p.getUniqueId());
+        UUID key = UUID.nameUUIDFromBytes((p.getUniqueId() + piece.id()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Long until = healCooldown.get(key);
         if (until != null && until > now) {
             plugin.sendActionBar(p, "<red>冷却中，还要 " + ((until - now + 999) / 1000) + " 秒");
             return;
         }
-        AttributeInstance max = p.getAttribute(Attribute.MAX_HEALTH);
-        double cap = max == null ? 20 : max.getValue();
-        p.setHealth(Math.min(cap, p.getHealth() + piece.rightClickHeal()));
-        healCooldown.put(p.getUniqueId(), now + piece.cooldownSeconds() * 1000L);
+        if (piece.blinkDistance() > 0) {
+            org.bukkit.Location to = blinkTarget(p, piece.blinkDistance());
+            if (to == null) {
+                plugin.sendActionBar(p, "<red>前面没有能落脚的地方");
+                return;
+            }
+            org.bukkit.Location from = p.getLocation();
+            if (!p.teleport(to, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+                return;   // 被区域门槛/保护插件拦下，不进冷却
+            }
+            p.setFallDistance(0);
+            from.getWorld().spawnParticle(org.bukkit.Particle.PORTAL, from.add(0, 1, 0), 40, 0.3, 0.6, 0.3, 0.3);
+            to.getWorld().spawnParticle(org.bukkit.Particle.REVERSE_PORTAL, to.clone().add(0, 1, 0), 40, 0.3, 0.6, 0.3, 0.05);
+            to.getWorld().playSound(to, org.bukkit.Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1.2f);
+        }
+        if (piece.rightClickHeal() > 0) {
+            AttributeInstance max = p.getAttribute(Attribute.MAX_HEALTH);
+            double cap = max == null ? 20 : max.getValue();
+            p.setHealth(Math.min(cap, p.getHealth() + piece.rightClickHeal()));
+            p.getWorld().playSound(p.getLocation(), org.bukkit.Sound.ENTITY_GENERIC_EAT, 1f, 1f);
+            p.getWorld().spawnParticle(org.bukkit.Particle.FLAME, p.getLocation().add(0, 1, 0), 15, 0.3, 0.4, 0.3, 0.02);
+            plugin.sendActionBar(p, "<gold>够辣！<red>+" + GearItems.fmt(piece.rightClickHeal()) + " ❤");
+        }
+        healCooldown.put(key, now + piece.cooldownSeconds() * 1000L);
         if (piece.cooldownSeconds() > 0) {
             p.setCooldown(hand, piece.cooldownSeconds() * 20);
         }
-        p.getWorld().playSound(p.getLocation(), org.bukkit.Sound.ENTITY_GENERIC_EAT, 1f, 1f);
-        p.getWorld().spawnParticle(org.bukkit.Particle.FLAME, p.getLocation().add(0, 1, 0), 15, 0.3, 0.4, 0.3, 0.02);
-        plugin.sendActionBar(p, "<gold>够辣！<red>+" + GearItems.fmt(piece.rightClickHeal()) + " ❤");
+    }
+
+    /** 沿视线找最远 dist 格、能站人的位置（脚和头两格都可穿过）；撞墙就停在墙前。 */
+    private static org.bukkit.Location blinkTarget(Player p, double dist) {
+        org.bukkit.Location eye = p.getEyeLocation();
+        org.bukkit.util.Vector dir = eye.getDirection().normalize();
+        org.bukkit.util.RayTraceResult hit = p.getWorld().rayTraceBlocks(eye, dir, dist,
+                org.bukkit.FluidCollisionMode.NEVER, true);
+        double max = hit == null ? dist : eye.toVector().distance(hit.getHitPosition()) - 0.6;
+        for (double d = max; d >= 1.0; d -= 0.5) {
+            org.bukkit.Location c = eye.clone().add(dir.clone().multiply(d));
+            org.bukkit.block.Block feet = c.getBlock();
+            // 优先站在落点所在格；不行就试下一格（视线往下看时落到地面上）
+            for (int dy = 0; dy >= -1; dy--) {
+                org.bukkit.block.Block f = feet.getRelative(0, dy, 0);
+                if (f.isPassable() && f.getRelative(0, 1, 0).isPassable() && !f.isLiquid()) {
+                    org.bukkit.Location to = f.getLocation().add(0.5, 0, 0.5);
+                    to.setYaw(p.getLocation().getYaw());
+                    to.setPitch(p.getLocation().getPitch());
+                    return to;
+                }
+            }
+        }
+        return null;
     }
 
     @EventHandler

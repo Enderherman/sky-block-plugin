@@ -111,6 +111,10 @@ pieces:
   # 特殊物品：直接用金币买，不用材料。right-click-heal 右键回复的生命点数（2 点 = 1 颗心），cooldown-seconds 冷却秒数。
   latiao:     { tier: 4, slot: TRINKET, material: BLAZE_ROD, name: 辣条, gold: 50000, cost: {},
                 right-click-heal: 14, cooldown-seconds: 45, description: ["&6够辣才带劲！"] }
+  # 剪刀神器：attack-damage 面板攻击力，attack-speed 面板攻速（1.6 = 和剑一样），right-click-blink 右键闪现最远格数
+  shenjian:   { tier: 4, slot: TRINKET, material: SHEARS, name: 影刃神剪, gold: 200000, cost: {},
+                attack-damage: 20, attack-speed: 1.6, right-click-blink: 20, cooldown-seconds: 30,
+                description: ["&d神器"] }
 
 # 钓鱼小概率额外钓到刷怪战利品（每次上钩最多一样，从上往下掷骰）。0.03 = 3%。吃海之眷顾（见 luck-of-the-sea-bonus）。
 # 按每小时上钩约 150~300 次算，每小时多 5~9 个普通材料（约 150~250 金币），远低于刷怪。

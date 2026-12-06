@@ -56,6 +56,12 @@ final class GearItems {
             for (String d : piece.description()) {
                 lore.add(d);
             }
+            if (piece.attackDamage() > 0) {
+                lore.add("&7攻击伤害 &c" + fmt(piece.attackDamage()));
+            }
+            if (piece.blinkDistance() > 0) {
+                lore.add("&7右键朝准星方向闪现，最远 &f" + fmt(piece.blinkDistance()) + " &7格");
+            }
             if (piece.rightClickHeal() > 0) {
                 lore.add("&7右键回复 &c" + fmt(piece.rightClickHeal()) + " &7点生命（" + fmt(piece.rightClickHeal() / 2) + " 颗心）");
             }
@@ -122,6 +128,25 @@ final class GearItems {
 
     static org.bukkit.potion.PotionEffectType effect(String key) {
         return org.bukkit.Registry.EFFECT.get(NamespacedKey.minecraft(key.toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    /** 攻击力/攻速：按「面板数值」写（玩家基础攻击 1、基础攻速 4，所以加的是差值）。 */
+    static void applyAttributes(ItemMeta meta, GearCatalog.Piece piece) {
+        if (piece.attackDamage() <= 0 && piece.attackSpeed() <= 0) {
+            return;
+        }
+        if (piece.attackDamage() > 0) {
+            meta.removeAttributeModifier(org.bukkit.attribute.Attribute.ATTACK_DAMAGE);
+            meta.addAttributeModifier(org.bukkit.attribute.Attribute.ATTACK_DAMAGE, new org.bukkit.attribute.AttributeModifier(
+                    new NamespacedKey("sgrpg", "gear_damage"), piece.attackDamage() - 1,
+                    org.bukkit.attribute.AttributeModifier.Operation.ADD_NUMBER, org.bukkit.inventory.EquipmentSlotGroup.MAINHAND));
+        }
+        if (piece.attackSpeed() > 0) {
+            meta.removeAttributeModifier(org.bukkit.attribute.Attribute.ATTACK_SPEED);
+            meta.addAttributeModifier(org.bukkit.attribute.Attribute.ATTACK_SPEED, new org.bukkit.attribute.AttributeModifier(
+                    new NamespacedKey("sgrpg", "gear_speed"), piece.attackSpeed() - 4,
+                    org.bukkit.attribute.AttributeModifier.Operation.ADD_NUMBER, org.bukkit.inventory.EquipmentSlotGroup.MAINHAND));
+        }
     }
 
     /** 给装备加上配置里的自带附魔（已有更高等级的保留高的）。 */
@@ -200,6 +225,7 @@ final class GearItems {
         meta.setUnbreakable(true);
         meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
         applyEnchants(meta, piece);
+        applyAttributes(meta, piece);
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(PIECE, PersistentDataType.STRING, piece.id());
         pdc.set(TIER, PersistentDataType.INTEGER, piece.tier());
