@@ -49,7 +49,7 @@ if not CHECK:
             shutil.move(j, os.path.join(bak, os.path.basename(j) + '.old'))
     shutil.copy2(os.path.join(mv3, 'SG-Guild-1.0.7.jar'), os.path.join(pl, 'SG-Guild-1.0.7.jar'))
 print('SG-Guild-1.0.7.jar', sha(os.path.join(mv3, 'SG-Guild-1.0.7.jar')))
-EXPECT = {'caidan.yml': ('cdedcd9b', '906f'), 'gonghui.yml': ('6f35adce', '9879')}
+EXPECT = {'caidan.yml': ('6daadbd03605cee79cb564833d7e4e22b3e26e67d05ed18884a22a1b6dc85f01', ''), 'gonghui.yml': ('6f35adce', '9879')}
 for f, (a, b) in EXPECT.items():
     live = os.path.join(pl, 'zMenu', 'inventories', f)
     h = sha(live)

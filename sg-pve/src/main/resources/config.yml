@@ -1,6 +1,8 @@
 # SG-PvE 配置（gen_pve_config.py 生成）。改完 /sgpve reload。颜色用 & 代码。
 # 基础击杀奖励仍由 SG-RPG 发；这里的「额外经验」以 SG-RPG/config.yml 的 mob-rewards 为基数。
 world: shuaguai
+# 刷怪世界里怪物之间不互相伤害、不互相仇恨（女巫药水误伤等）
+mob-peace: true
 # 掉落加成只作用于这些刷怪战利品（MythicMobs 物品 ID）
 loot-items: [SG_YaChi, SG_GuPian, SG_XianNang, SG_HuoYaoHe, SG_HuiJi, SG_WangGuan, SG_CanRen, SG_YuJin, SG_YaoZha, SG_HuiZhang, SG_HuiJi_JJ, SG_ShenYuanHe]
 prefix: "&6&l[刷怪塔] &r"

@@ -74,6 +74,13 @@ items:
       name: "&f&l返回大厅"
       lore:
         - "&f去大厅换区或改密码"
+      # 26.x 客户端会给普通指南针加「出生点在 x, y, z」提示：加一个不指向任何地方的磁石追踪并隐藏它
+      components:
+        lodestone-tracker:
+          tracked: false
+        tooltip-display:
+          hidden-components:
+            - lodestone_tracker
     actions:
       - type: close
       - type: connect
@@ -139,16 +146,17 @@ items:
     slot: 14
     item:
       material: IRON_SWORD
-      name: "&6&l刷怪区"
+      name: "&6&l分层刷怪塔"
       lore:
-        - "&f打怪拿掉落物，卖给系统换金币"
-        - "&f还能涨军衔经验"
-        - "&a死亡不掉落"
+        - "&f8 层，越往上怪越强、掉落越值钱"
+        - "&f战利品卖给系统换金币，或 /dh 兑换装备"
+        - "&f还能涨军衔经验和战斗技能"
+        - ""
+        - "&a死亡不掉落 &f· 也可以输入 &e/ta"
+        - "&e点击打开电梯，选择楼层"
     actions:
-      - type: close
-      - type: console-command
-        commands:
-          - "mvtp %player% shuaguai"
+      - type: inventory
+        inventory: "ta"
   gonghui_home:
     slot: 15
     item:
@@ -175,8 +183,8 @@ items:
       material: EMERALD
       name: "&a&l系统商店"
       lore:
-        - "&f在哪都能买：方块、种子、工具、飞行卡……"
-        - "&f也可以输入 /sd"
+        - "&f9 大类：种子、方块、石材、彩色、木头、材料……"
+        - "&f输入 &e/sd 名字 &f直接搜索，比如 &e/sd 陶瓦"
         - ""
         - "&e点击打开商店界面"
     actions:
@@ -196,7 +204,7 @@ items:
       - type: close
       - type: player-command
         commands:
-          - "hs"
+          - "hs list"
   duihuan:
     slot: 21
     item:

@@ -61,6 +61,7 @@ public final class PvePlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(bounty, this);
         Bukkit.getPluginManager().registerEvents(codex, this);
         Bukkit.getPluginManager().registerEvents(streak, this);
+        Bukkit.getPluginManager().registerEvents(new MobPeaceListener(this), this);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             streak.tick();
             events.tick();
