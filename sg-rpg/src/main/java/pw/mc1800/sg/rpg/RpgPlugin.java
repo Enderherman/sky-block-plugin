@@ -24,6 +24,7 @@ public final class RpgPlugin extends JavaPlugin {
     private ExchangeMenu exchange;
     private GearListener gearListener;
     private FishingLoot fishing;
+    private ChestSell chestSell;
 
     @Override
     public void onEnable() {
@@ -56,6 +57,8 @@ public final class RpgPlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(guard, this);
             getServer().getScheduler().runTaskTimer(this, gearListener::tick, 40L, 20L);
             getServer().getScheduler().runTask(this, guard::hookAuction);
+            chestSell = new ChestSell(this, new ShopBridge(getServer().getPluginManager().getPlugin("SG-Shop"), getLogger()));
+            getServer().getPluginManager().registerEvents(chestSell, this);
         }
         getLogger().info("已启用：技能上限 " + (settings.capEnabled() ? "开" : "关")
                 + "，区域门槛 " + zoneGate.size() + " 个"
@@ -248,6 +251,10 @@ public final class RpgPlugin extends JavaPlugin {
             }
             GearItems.give(t, GearItems.create(gear, piece, t));
             send(sender, "<green>已给 " + t.getName() + " " + piece.name());
+            return true;
+        }
+        if (args.length >= 2 && args[0].equalsIgnoreCase("sellchest") && sender instanceof Player sp) {
+            chestSell.confirm(sp, args[1]);
             return true;
         }
         if (!(sender instanceof Player p)) {

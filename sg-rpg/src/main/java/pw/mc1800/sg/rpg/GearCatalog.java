@@ -35,7 +35,8 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
     record Piece(String id, int tier, Slot slot, Material material, String name, String upgradeFrom,
                  Map<String, Integer> cost, double gold, Map<String, Integer> enchants, Map<String, Integer> heldEffects,
                  double rightClickHeal, int cooldownSeconds, List<String> description,
-                 double attackDamage, double attackSpeed, double blinkDistance) {
+                 double attackDamage, double attackSpeed, double blinkDistance,
+                 boolean chestSell, int menuSlot) {
     }
 
     static boolean vanilla(String key) {
@@ -128,7 +129,8 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                             p.getDouble("right-click-heal", 0), p.getInt("cooldown-seconds", 0),
                             List.copyOf(p.getStringList("description")),
                             p.getDouble("attack-damage", 0), p.getDouble("attack-speed", 0),
-                            p.getDouble("right-click-blink", 0)));
+                            p.getDouble("right-click-blink", 0),
+                            p.getBoolean("left-click-sell-chest", false), p.getInt("menu-slot", -1)));
                 } catch (RuntimeException e) {
                     log.warning("gear.yml pieces." + id + " 写错了（" + e.getMessage() + "），已跳过");
                 }

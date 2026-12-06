@@ -115,6 +115,10 @@ pieces:
   shenjian:   { tier: 4, slot: TRINKET, material: SHEARS, name: 闪烁, gold: 200000, cost: {},
                 attack-damage: 20, attack-speed: 1.6, right-click-blink: 20, cooldown-seconds: 30,
                 description: ["&d神器"] }
+  # 旋风棒：left-click-sell-chest 左键箱子/木桶/潜影盒，按 /hs 回收价卖出箱内可回收物品（聊天框点确认）；menu-slot 指定兑换界面格子（28 = 暗影之镐下方）
+  xuanfeng:   { tier: 4, slot: TRINKET, material: BREEZE_ROD, name: 旋风棒, gold: 100000, cost: {},
+                left-click-sell-chest: true, menu-slot: 28,
+                description: ["&d神器", "&b左键箱子：卖出箱内所有可回收物品", "&7按系统回收价，聊天框点确认后出售"] }
 
 # 钓鱼小概率额外钓到刷怪战利品（每次上钩最多一样，从上往下掷骰）。0.03 = 3%。吃海之眷顾（见 luck-of-the-sea-bonus）。
 # 按每小时上钩约 150~300 次算，每小时多 5~9 个普通材料（约 150~250 金币），远低于刷怪。

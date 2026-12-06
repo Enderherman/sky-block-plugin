@@ -113,9 +113,18 @@ final class ExchangeMenu implements Listener {
                         "&7升级时交上来的上一档装备不返")));
         boolean ok = plugin.meets(p, t.minRank(), t.minFighting());
         List<GearCatalog.Piece> list = cat.piecesOf(tier);
-        for (int k = 0; k < list.size() && k < PIECE_SLOTS.length; k++) {
-            h.inv.setItem(PIECE_SLOTS[k], display(p, list.get(k), ok));
-            h.pieces.put(PIECE_SLOTS[k], list.get(k));
+        int next = 0;
+        for (GearCatalog.Piece pc : list) {
+            int slot;
+            if (pc.menuSlot() >= 9 && pc.menuSlot() < 54 && !h.pieces.containsKey(pc.menuSlot())) {
+                slot = pc.menuSlot();   // gear.yml 指定了格子（如旋风棒放在暗影之镐下方）
+            } else {
+                while (next < PIECE_SLOTS.length && h.pieces.containsKey(PIECE_SLOTS[next])) next++;
+                if (next >= PIECE_SLOTS.length) break;
+                slot = PIECE_SLOTS[next++];
+            }
+            h.inv.setItem(slot, display(p, pc, ok));
+            h.pieces.put(slot, pc);
         }
         List<String> info = new ArrayList<>();
         info.add("&7门槛：&f" + t.requireText() + (ok ? " &a✔" : " &c✘"));
