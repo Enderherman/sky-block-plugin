@@ -112,7 +112,7 @@ pieces:
   latiao:     { tier: 4, slot: TRINKET, material: BLAZE_ROD, name: 辣条, gold: 50000, cost: {},
                 right-click-heal: 14, cooldown-seconds: 45, description: ["&6够辣才带劲！"] }
   # 剪刀神器：attack-damage 面板攻击力，attack-speed 面板攻速（1.6 = 和剑一样），right-click-blink 右键闪现最远格数
-  shenjian:   { tier: 4, slot: TRINKET, material: SHEARS, name: 影刃神剪, gold: 200000, cost: {},
+  shenjian:   { tier: 4, slot: TRINKET, material: SHEARS, name: 闪烁, gold: 200000, cost: {},
                 attack-damage: 20, attack-speed: 1.6, right-click-blink: 20, cooldown-seconds: 30,
                 description: ["&d神器"] }
 
