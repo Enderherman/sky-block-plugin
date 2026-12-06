@@ -83,7 +83,7 @@ events:
     5: ["SG_CanRen 3-6", "SG_YaoZha 3-6", "SG_HuiJi_JJ 1-2"]
     6: ["SG_CanRen 3-6", "SG_HuiZhang 3-6", "SG_YuJin 3-6", "SG_YaoZha 3-6", "SG_HuiJi_JJ 1-2"]
     7: ["SG_CanRen 3-6", "SG_YuJin 3-6", "SG_YaoZha 3-6", "SG_HuiZhang 3-6", "SG_HuiJi_JJ 1-2", "SG_ShenYuanHe 1"]
-    8: ["SG_ShenYuanHe 1-2", "SG_HuiJi_JJ 1-2", "SG_ShenYuanHe 1"]
+    8: ["SG_ShenYuanHe 1-2", "SG_HuiJi_JJ 1-2"]
 
 # ---------- B 悬赏板 /xs ----------
 # 每天 0 点（上海时间）每人随机 daily-count 个日常，每周一 1 个周常。

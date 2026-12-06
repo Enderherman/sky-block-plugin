@@ -185,7 +185,7 @@ A('')
 A('| 层 | 掉落 |')
 A('|---|---|')
 import yaml
-pv = yaml.safe_load(open('/mnt/user-data/uploads/shengguang/dev/sky1/plugins/SG-PvE/config.yml', encoding='utf-8'))
+pv = yaml.safe_load(open('/home/user/sky-block-plugin/sg-pve/src/main/resources/config.yml', encoding='utf-8'))
 for n, lst in pv['events']['goblin-loot'].items():
     A(f'| {n}F | ' + '、'.join(nm(x.split()[0]) + ' ×' + x.split()[1] for x in lst) + ' |')
 A('')
@@ -194,7 +194,6 @@ A('- **图鉴 /tujian**：首次击杀解锁。集齐一层送 2000×层数 金�
 A('')
 A('## 六、注意到的问题')
 A('')
-A('- 8F 哥布林的配置里「深渊之核」写了两行（1~2 个 和 1 个），实际会掉 2~3 个。要改成一行的话告诉我。')
 A('- 远程怪（射手、骸骨君主、虚空法师）的箭伤由原版弓决定，表里没有固定数字；虚空法师另有虚空弹 8 伤害。')
 open('/mnt/project-files/设计/分层刷怪塔-数值总表.md', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 print(len(out))

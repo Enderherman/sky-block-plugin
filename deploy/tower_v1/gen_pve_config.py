@@ -98,7 +98,8 @@ def floor_loot(n):
     for it in dict.fromkeys(items):
         lo, hi = (3, 6) if it not in ('SG_HuiJi', 'SG_HuiJi_JJ', 'SG_ShenYuanHe') else (1, 2)
         out.append(f'{it} {lo}-{hi}')
-    out.append('SG_HuiJi 1-2' if n <= 3 else ('SG_HuiJi_JJ 1-2' if n <= 6 else 'SG_ShenYuanHe 1'))
+    extra = 'SG_HuiJi 1-2' if n <= 3 else ('SG_HuiJi_JJ 1-2' if n <= 6 else 'SG_ShenYuanHe 1')
+    if not any(x.split()[0] == extra.split()[0] for x in out): out.append(extra)  # 已有就不重复加
     return out
 for n in range(1, 9):
     A(f'    {n}: [{", ".join(q(x) for x in floor_loot(n))}]')
