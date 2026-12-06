@@ -69,6 +69,23 @@ for n in range(1, 9):
     f = F[n]; g = f['gate']
     A(f'| {n}F | {f["name"]} | {f["gear"]} | {RANKS[g[0]] if g else "无"} | {("Lv." + str(g[1])) if g else "无"} |')
 A('')
+A('### 各层刷新一览')
+A('')
+A('普通怪：每个房间 4 个刷怪点，每个点每次刷 1 只，到「每点上限」就不再刷，打掉一只后等冷却再补。有玩家在刷怪点 22 格内才会刷。')
+A('')
+A('| 层 | 普通怪冷却（每点） | 每点上限 | 每房上限 | 整层普通怪上限 | 每房满速补怪 | 层精英 | 首领 |')
+A('|---|---|---|---|---|---|---|---|')
+BOSS_T = {2: '10 分钟', 4: '15 分钟', 6: '15 分钟', 8: '30 分钟'}
+for n in range(1, 9):
+    f = F[n]; mx = f['maxmobs']; cd = f['cd']
+    per_min = 4 * 60 / cd
+    A(f"| {n}F | {cd} 秒 | {mx} 只 | {4 * mx} 只 | {16 * mx} 只 | 约 {per_min:g} 只/分钟 | 每 5 分钟检查，没有就刷 1 只 | {BOSS_T.get(n, '无')} |")
+A('')
+A('- 「每房满速补怪」= 4 个点各自冷却好就补 1 只，杀得够快时每房每分钟最多补这么多只。')
+A('- 层精英：刷怪点每 5 分钟触发一次，本层（大厅 60 格内）还有精英活着就不刷；有玩家在大厅 45 格内才触发。')
+A('- 首领：被打死后开始倒计时，到点刷 1 只；首领房里同时只有 1 只。首领 48 格内连续 5 分钟没人会自动消失，之后重新倒计时。')
+A('- 狂潮事件期间，普通怪冷却减半（1~3F 约 7.5 秒、4~8F 10 秒），精英和首领不变。')
+A('')
 A('## 二、每层怪物')
 A('')
 A('「期望价值」= 无抢夺时每杀一只、按系统回收价算的战利品平均收入（不含原版物品、经验和军衔奖励）。')
@@ -79,8 +96,8 @@ for n in range(1, 9):
     A('')
     room_of = {}
     for r, k in f['rooms'].items(): room_of.setdefault(k, []).append({'N': '北', 'S': '南', 'W': '西', 'E': '东'}[r])
-    A('| 怪物 | 房间 | 原型 | 血量 | 伤害 | 军衔经验 / 战斗经验 | 原版经验 | 期望价值 |')
-    A('|---|---|---|---|---|---|---|---|')
+    A('| 怪物 | 房间 | 刷新间隔 | 同时最多 | 原型 | 血量 | 伤害 | 军衔经验 / 战斗经验 | 原版经验 | 期望价值 |')
+    A('|---|---|---|---|---|---|---|---|---|---|')
     allm = [(k, m) for k, m in f['mobs'].items()] + [('JY', f['elite'])]
     for k, m in allm:
         mid, typ, disp, hp, dmg, weap, equip, opts, skills, drops, xp = m
@@ -88,7 +105,12 @@ for n in range(1, 9):
         rw = f['ereward'] if k == 'JY' else f['reward']
         _, ev = loot_rows(drops)
         rooms = '随机一房（精英）' if k == 'JY' else '、'.join(room_of[k]) + '房'
-        A(f'| {strip(disp)} | {rooms} | {TYP.get(typ, typ)} | {hp} | {dmg_txt(typ, dmg, weap, eq)} | {rw[0]} / {rw[1]} | {xp} | {ev:.0f} 金 |')
+        if k == 'JY':
+            cdt, mx = '每 5 分钟检查', '整层 1 只'
+        else:
+            nr = len(room_of[k]); cdt = f"每点 {f['cd']} 秒"
+            mx = f"每房 {4 * f['maxmobs']} 只（共 {4 * f['maxmobs'] * nr} 只）"
+        A(f'| {strip(disp)} | {rooms} | {cdt} | {mx} | {TYP.get(typ, typ)} | {hp} | {dmg_txt(typ, dmg, weap, eq)} | {rw[0]} / {rw[1]} | {xp} | {ev:.0f} 金 |')
     A('')
     A('| 怪物 | 掉落 | 概率（无/I/II/III 抢夺） | 抢夺 |')
     A('|---|---|---|---|')
