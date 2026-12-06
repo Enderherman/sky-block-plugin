@@ -172,8 +172,6 @@ final class ChatPrompt implements Listener {
                 name, net.kyori.adventure.text.format.NamedTextColor.YELLOW);
         if (left >= 0) {
             row(p, Text.fill(t("full-left", "今日满价剩余：{left} {unit}"), "{left}", Catalog.fmt(Math.floor(left * 10) / 10), "{unit}", u));
-        } else {
-            row(p, t("full-left-unlimited", "今日满价剩余：不限"));
         }
         row(p, Text.fill(t("have", "背包数量：{have} 个"), "{have}", String.valueOf(have)));
         row(p, t("buying", "这个商店现在正在&d收购&r物品。"));

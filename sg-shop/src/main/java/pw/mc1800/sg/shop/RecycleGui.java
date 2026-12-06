@@ -232,13 +232,13 @@ final class RecycleGui implements Listener {
         lore.add("&3" + catName);
         lore.add("");
         String u = g.unitName();
-        lore.add("&f基础价：&f" + Catalog.fmt(g.price) + " &f/" + u);
+        lore.add("&f回收价：&e" + Catalog.fmt(g.price) + " &f/" + u);
         double now = r.unitPriceNow(p.getUniqueId(), g);
-        lore.add("&f你现在卖：&e" + Catalog.fmt(Math.round(now * 100) / 100.0) + " &f/" + u);
+        if (Math.abs(now - g.price) > 0.005) {
+            lore.add("&f你现在卖：&e" + Catalog.fmt(Math.round(now * 100) / 100.0) + " &f/" + u);
+        }
         double left = r.fullLeftUnits(p.getUniqueId(), g);
-        if (left < 0) {
-            lore.add("&f不递减");
-        } else {
+        if (left >= 0) {
             lore.add("&f满价额度：&f" + Catalog.fmt(g.quotaUnits) + u + " &f/天，还剩 &f" + Catalog.fmt(Math.floor(left * 10) / 10) + u);
         }
         double dyn = r.dynamicOf(g);
