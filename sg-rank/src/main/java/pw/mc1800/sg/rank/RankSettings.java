@@ -50,8 +50,8 @@ public record RankSettings(
             af = c.createSection("anti-farm");
         }
         RankRules rules = new RankRules(levels,
-                r.getInt("exp-per-kill", 10),
-                r.getInt("exp-lost-on-death", 3),
+                r.getInt("exp-per-kill", 200),
+                r.getInt("exp-lost-on-death", 15),
                 r.getBoolean("allow-demote", false),
                 af.getInt("daily-cap", 300),
                 af.getInt("level-gap-halve", 5));

@@ -15,8 +15,8 @@ server-id: sky1
 rank:
   # 只有这些世界里的击杀算军衔
   worlds: [pvp]
-  exp-per-kill: 10
-  exp-lost-on-death: 3
+  exp-per-kill: 200
+  exp-lost-on-death: 15
   # false = 被杀扣经验也不会掉到当前军衔门槛以下
   allow-demote: false
   # 累计经验门槛；prefix 是 MiniMessage 格式
