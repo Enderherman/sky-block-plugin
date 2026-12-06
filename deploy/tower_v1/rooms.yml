@@ -27,7 +27,7 @@ floors:
     elite:
       hp: 80
       damage: 7
-      check: 300
+      check: 150
       max: 1
   2:
     N:
@@ -35,13 +35,13 @@ floors:
       damage: 5
       cooldown: 15
       per-spawn: 1
-      max: 8
+      max: 4
     S:
       hp: 28
       damage: 5
       cooldown: 15
       per-spawn: 1
-      max: 8
+      max: 4
     W:
       hp: 28
       damage: 0
@@ -57,18 +57,18 @@ floors:
     elite:
       hp: 110
       damage: 9
-      check: 300
+      check: 150
       max: 1
     boss:
       cooldown: 600
       SG_T2_Boss_ShiWang:
-        hp: 2000
-        damage: 25
-      SG_T2_Boss_JunZhu:
         hp: 1000
+        damage: 18
+      SG_T2_Boss_JunZhu:
+        hp: 800
         damage: 10
       SG_T2_Boss_MuChao:
-        hp: 1500
+        hp: 1200
         damage: 8
   3:
     N:
@@ -88,17 +88,17 @@ floors:
       damage: 6
       cooldown: 15
       per-spawn: 1
-      max: 8
+      max: 4
     E:
       hp: 38
       damage: 6
       cooldown: 15
       per-spawn: 1
-      max: 8
+      max: 4
     elite:
       hp: 150
-      damage: 11
-      check: 300
+      damage: 12
+      check: 150
       max: 1
   4:
     N:
@@ -199,7 +199,7 @@ floors:
       cooldown: 900
       SG_T6_Boss_ShenYuan:
         hp: 4000
-        damage: 16
+        damage: 22
   7:
     N:
       hp: 130
@@ -227,7 +227,7 @@ floors:
       max: 4
     elite:
       hp: 520
-      damage: 22
+      damage: 26
       check: 300
       max: 1
   8:
@@ -257,11 +257,11 @@ floors:
       max: 4
     elite:
       hp: 700
-      damage: 26
+      damage: 32
       check: 300
       max: 1
     boss:
       cooldown: 1800
       SG_T8_Boss_WangZuo:
         hp: 6000
-        damage: 24
+        damage: 40
