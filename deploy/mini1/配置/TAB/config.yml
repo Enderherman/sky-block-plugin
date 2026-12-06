@@ -1,0 +1,193 @@
+# TAB 6.2.1 配置（圣光之城，小游戏 mini1）
+# 侧边栏只在两张跑酷图里显示（关数、本关耗时、累计耗时）；主城不显示
+# 由默认配置改出：侧边栏、Tab 列表、头顶前缀（军衔前缀来自 LuckPerms，SG-Rank 自动写入）
+# 改完在游戏里输入 /tab reload
+header-footer:
+  enabled: true
+  designs:
+    default:
+      header:
+      - ''
+      - '&6&l圣光之城 &7· &d小游戏'
+      - '&7欢迎你，&e%player%'
+      - ''
+      footer:
+      - ''
+      - '&7本区在线 &f%online% &7人  延迟 &f%ping%ms'
+      - '&8按 Shift+F 打开菜单 · 圣诞快乐'
+      - ''
+tablist-name-formatting:
+  enabled: true
+  disable-condition: '%world%=disabledworld'
+scoreboard-teams:
+  enabled: true
+  enable-collision: true
+  invisible-nametags: false
+  sorting-types:
+  - PLACEHOLDER_A_TO_Z:%player%
+  case-sensitive-sorting: true
+  can-see-friendly-invisibles: false
+  disable-condition: '%world%=disabledworld'
+playerlist-objective:
+  enabled: false
+  value: '%ping%'
+  fancy-value: '&7Ping: %ping%'
+  title: TAB
+  render-type: INTEGER
+  disable-condition: '%world%=disabledworld'
+belowname-objective:
+  enabled: false
+  value: '%health%'
+  fancy-value: '&c%health%'
+  fancy-value-default: NPC
+  title: '&cHealth'
+  disable-condition: '%world%=disabledworld'
+  view-distance: 10
+prevent-spectator-effect:
+  enabled: false
+bossbar:
+  enabled: false
+  toggle-command: /bossbar
+  remember-toggle-choice: false
+  hidden-by-default: false
+  bars:
+    ServerInfo:
+      style: PROGRESS
+      color: '%animation:barcolors%'
+      progress: '100'
+      text: '&fWebsite: &bwww.domain.com'
+scoreboard:
+  enabled: true
+  toggle-command: /sb
+  remember-toggle-choice: true
+  hidden-by-default: false
+  delay-on-join-milliseconds: 0
+  scoreboards:
+    paoku:
+      display-condition: '%world%=pk_spiral|%world%=pk_rooms'
+      title: '&d&l✦ &b&l%sgmini_course% &d&l✦'
+      lines:
+      - '&r'
+      - '&e关卡: &a第 %sgmini_level% &f/ %sgmini_levels% 关'
+      - '&e本关: &b%sgmini_leveltime%'
+      - '&e累计: &d%sgmini_total%'
+      - '&r&r'
+      - '&e最快通关: &6%sgmini_best%'
+      - '&r&r&r'
+      - '&f/pk 选关 &7· &f/pk cp 回记录点'
+      - '&f/pk restart 重来 &7· &f/zc 回主城'
+layout:
+  enabled: false
+  direction: COLUMNS
+  default-skin: mineskin:37e93c8e12cd426cb28fce31969e0674
+  enable-remaining-players-text: true
+  remaining-players-text: '... and %s more'
+  empty-slot-ping-value: 1000
+  layouts:
+    default:
+      slot-count: 80
+      fixed-slots:
+      - '1|&3Website&f:'
+      - 2|&bmyserver.net
+      - '3|&8&m                       '
+      - '4|&3Name&f:'
+      - 5|&b%player%
+      - '7|&3Rank&f:'
+      - '8|Rank: %group%'
+      - '10|&3World&f:'
+      - 11|&b%world%
+      - '13|&3Time&f:'
+      - 14|&b%time%
+      - '21|&3Teamspeak&f:'
+      - 22|&bts.myserver.net
+      - '23|&8&m                       '
+      - '41|&3Store&f:'
+      - 42|&bshop.myserver.net
+      - '43|&8&m                       '
+      groups:
+        staff:
+          display-condition: permission:tab.staff
+          slots:
+          - 24-40
+        players:
+          slots:
+          - 44-80
+ping-spoof:
+  enabled: false
+  value: 0
+global-playerlist:
+  enabled: false
+  display-others-as-spectators: false
+  display-vanished-players-as-spectators: true
+  isolate-unlisted-servers: false
+  update-latency: false
+  spy-servers:
+  - spyserver1
+  - spyserver2
+  server-groups:
+    lobbies:
+    - lobby1
+    - lobby2
+    group2:
+    - server1
+    - server2
+placeholders:
+  date-format: yyyy-MM-dd
+  time-format: HH:mm
+  time-offset: 0
+  register-tab-expansion: false
+  locale: zh-CN
+placeholder-output-replacements:
+  '%world%':
+    zhucheng: 主城
+conditions: {}
+placeholder-refresh-intervals:
+  default-refresh-interval: 1000
+  '%sgmini_leveltime%': 100
+  '%sgmini_total%': 100
+  '%sgmini_level%': 200
+assign-groups-by-permissions: false
+primary-group-finding-list:
+- admin
+- default
+permission-refresh-interval: 1000
+debug: false
+mysql:
+  enabled: false
+  host: 127.0.0.1
+  port: 3306
+  database: tab
+  username: user
+  password: password
+  useSSL: true
+proxy-support:
+  enabled: false
+  channel-name-suffix: custom
+  type: PLUGIN
+  plugin:
+    name: RedisBungee
+  redis:
+    url: redis://:password@localhost:6379/0
+  rabbitmq:
+    exchange: plugin
+    url: amqp://guest:guest@localhost:5672/%2F
+components:
+  minimessage-support: true
+  disable-shadow-for-heads: true
+config-version: 7
+per-world-playerlist:
+  enabled: false
+  allow-bypass-permission: false
+  ignore-effect-in-worlds:
+  - ignoredworld
+  - build
+  shared-playerlist-world-groups:
+    lobby:
+    - lobby1
+    - lobby2
+    minigames:
+    - paintball
+    - bedwars
+compensate-for-packetevents-bug: false
+use-bukkit-permissions-manager: false
+use-online-uuid-in-tablist: true

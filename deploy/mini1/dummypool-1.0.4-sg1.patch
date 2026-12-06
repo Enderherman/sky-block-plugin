@@ -1,0 +1,70 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index 8966c15..7bceb63 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -3,7 +3,7 @@ plugins {
+ }
+ 
+ group = "com.mrdummy"
+-version = "1.0.4"
++version = "1.0.4-sg1"
+ 
+ repositories {
+     mavenLocal()
+diff --git a/gradlew b/gradlew
+old mode 100644
+new mode 100755
+diff --git a/src/main/java/com/mrdummy/dummypool/manager/GameManager.java b/src/main/java/com/mrdummy/dummypool/manager/GameManager.java
+index 9855724..4c0a292 100644
+--- a/src/main/java/com/mrdummy/dummypool/manager/GameManager.java
++++ b/src/main/java/com/mrdummy/dummypool/manager/GameManager.java
+@@ -1807,9 +1807,22 @@ public class GameManager implements Listener {
+             }
+         }
+         plugin.getParticles().playScene("win", table.getCenter()); // config.yml 可自定义
++        reportResult(s.members, winner); // 圣光之城：胜场统计
+         finishMatch(table, null);
+     }
+ 
++    /** 圣光之城补丁：一局结束时通知 SG-Mini 记胜场（控制台指令，没装 SG-Mini 时无事发生） */
++    private void reportResult(java.util.List<UUID> members, String winner) {
++        if (members.size() != 2 || Bukkit.getPluginManager().getPlugin("SG-Mini") == null) return;
++        UUID w = null, l = null;
++        for (UUID id : members) {
++            if (w == null && name(id).equals(winner)) w = id; else l = id;
++        }
++        // 打 AI、或者有一方不在线：不记
++        if (w == null || l == null || w.equals(l) || Bukkit.getPlayer(w) == null || Bukkit.getPlayer(l) == null) return;
++        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "sgmini poolwin " + w + " " + l);
++    }
++
+     /** 清除所有玩家物品栏/副手里的对战球（自由球母球等） */
+     private void removeGameBallsFromPlayers() {
+         for (Player p : Bukkit.getOnlinePlayers()) {
+diff --git a/src/main/java/com/mrdummy/dummypool/manager/SnookerGameManager.java b/src/main/java/com/mrdummy/dummypool/manager/SnookerGameManager.java
+index 410e315..172eea2 100644
+--- a/src/main/java/com/mrdummy/dummypool/manager/SnookerGameManager.java
++++ b/src/main/java/com/mrdummy/dummypool/manager/SnookerGameManager.java
+@@ -923,9 +923,22 @@ public class SnookerGameManager {
+             }
+         }
+         plugin.getParticles().playScene("win", table.getCenter()); // config.yml 可自定义
++        reportResult(s.members, winner); // 圣光之城：胜场统计
+         finishMatch(table, null);
+     }
+ 
++    /** 圣光之城补丁：一局结束时通知 SG-Mini 记胜场（控制台指令，没装 SG-Mini 时无事发生） */
++    private void reportResult(java.util.List<UUID> members, String winner) {
++        if (members.size() != 2 || Bukkit.getPluginManager().getPlugin("SG-Mini") == null) return;
++        UUID w = null, l = null;
++        for (UUID id : members) {
++            if (w == null && name(id).equals(winner)) w = id; else l = id;
++        }
++        // 打 AI、或者有一方不在线：不记
++        if (w == null || l == null || w.equals(l) || Bukkit.getPlayer(w) == null || Bukkit.getPlayer(l) == null) return;
++        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "sgmini poolwin " + w + " " + l);
++    }
++
+     /** 彩球复位：原点位被占→低分彩球点位，全占→贴原点位找空位 */
+     private void respotColor(SnookerSession s, String color) {
+         ItemStack item = snookerBallItem(color);
