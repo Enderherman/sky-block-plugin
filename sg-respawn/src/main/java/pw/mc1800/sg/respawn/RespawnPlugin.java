@@ -21,8 +21,7 @@ import world.bentobox.bentobox.api.addons.GameModeAddon;
 import world.bentobox.bentobox.database.objects.Island;
 
 /**
- * 在主城等「不是岛屿」的世界死亡、又没有床/重生锚时，复活到自己岛上的家。
- * 岛屿世界（含下界/末地）里死亡由 BentoBox 的 ISLAND_RESPAWN 处理，这里不管。
+ * 在任何世界（主城、岛屿、下界、末地）死亡、又没有床/重生锚时，复活到自己岛上的家。
  */
 public final class RespawnPlugin extends JavaPlugin implements Listener {
 
@@ -66,10 +65,8 @@ public final class RespawnPlugin extends JavaPlugin implements Listener {
         if (gm == null) {
             return;
         }
-        World diedWorld = getServer().getWorld(died);
-        if (diedWorld != null && gm.inWorld(diedWorld)) {
-            return; // 岛屿世界交给 BentoBox
-        }
+        // 岛屿世界里死亡本该由 BentoBox 的 ISLAND_RESPAWN 处理，但它会被 EssentialsSpawn（HIGH）盖掉，
+        // 所以这里统一处理：任何世界死亡都回自己岛上
         if (!worlds.isEmpty() && !worlds.contains(died)) {
             return;
         }

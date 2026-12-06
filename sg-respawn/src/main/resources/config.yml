@@ -2,5 +2,5 @@
 gamemode: AcidIsland
 # 有床或重生锚时优先用床/锚
 respect-bed: true
-# 只在这些世界死亡时改到岛上复活；留空 [] = 所有不是岛屿的世界（岛屿世界由 BentoBox 自己的 ISLAND_RESPAWN 处理）
+# 只在这些世界死亡时改到岛上复活；留空 [] = 所有世界
 worlds: []
