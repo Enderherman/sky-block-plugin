@@ -30,6 +30,10 @@ public final class RpgPlugin extends JavaPlugin {
         saveDefaultConfig();
         settings = RpgSettings.load(getConfig(), getLogger());
         getServer().getPluginManager().registerEvents(new SkillCapListener(this), this);
+        SkillAbilities abilities = new SkillAbilities(this);
+        abilities.register();
+        getServer().getPluginManager().registerEvents(abilities, this);
+        getServer().getScheduler().runTaskTimer(this, abilities::tick, 40L, 10L);
         zoneGate = new ZoneGate(this);
         zoneGate.load(getConfig().getConfigurationSection("zones"), getLogger());
         getServer().getPluginManager().registerEvents(zoneGate, this);
