@@ -28,24 +28,24 @@ top-refresh-seconds: 30
 # 主城（生成脚本 gen_mini_hub.py 输出的位置）
 hub:
   world: zhucheng
-  spawn: "0.5 65 -80.5 0 0"
+  spawn: "0.5 65 -64.5 0 0"
   spawn-on-join: true
   void-y: 30
   pad-power: 1.5
   portals:
     lobby:
-      from: "-2 65 -97"
-      to: "2 70 -95"
+      from: "-2 65 -75"
+      to: "2 70 -73"
       command: "huidating"
       message: "&f正在回到登录大厅..."
     spiral:
-      from: "-96 65 -23"
-      to: "-93 72 -17"
+      from: "-74 65 -17"
+      to: "-72 72 -11"
       command: "pk join spiral"
       message: ""
     rooms:
-      from: "-96 65 17"
-      to: "-93 72 23"
+      from: "-74 65 11"
+      to: "-72 72 17"
       command: "pk join rooms"
       message: ""
   # 圣诞彩蛋：走到这个位置 1 格内算找到（记在玩家身上）
@@ -54,25 +54,25 @@ hub:
       at: "3 66 3"
       name: "树下的秘密礼物"
     tower:
-      at: "30 77 -30"
+      at: "19 77 -22"
       name: "云端礼物塔"
     globe:
-      at: "-14 65 -62"
+      at: "-13 65 -46"
       name: "雪景球里的小屋"
     behind:
-      at: "-98 66 -20"
+      at: "-76 66 -14"
       name: "传送门背后"
     vip:
-      at: "96 66 -27"
+      at: "74 66 -20"
       name: "台球厅 VIP 包间"
     roof:
-      at: "-34 76 63"
+      at: "-32 76 75"
       name: "姜饼屋屋顶"
   pads:
-    - "35 65 -1;37 65 1"
-    - "-37 65 -1;-35 65 1"
-    - "-1 65 35;1 65 37"
-    - "24 65 -26;26 65 -24"
+    - "14 65 14;16 65 16"
+    - "14 65 -16;16 65 -14"
+    - "-16 65 14;-14 65 16"
+    - "-16 65 -16;-14 65 -14"
 
 # 跑酷图：points 第 1 个是第 1 关起点，第 N 个是第 N 关起点（记录点）；碰到 finish 算通关
 courses:

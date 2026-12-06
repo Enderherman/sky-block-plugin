@@ -1,0 +1,17 @@
+"""把 gen_mini_hub.py 输出的 hub.json 写进 SG-Mini config.yml 的 hub 段（spawn/portals/eggs/pads）。
+用法: python3 apply_hub.py hub.json config.yml"""
+import json, re, sys
+hub = json.load(open(sys.argv[1], encoding="utf-8")); p = sys.argv[2]
+s = open(p, encoding="utf-8").read()
+s = re.sub(r'(\nhub:\n(?:.*\n)*?  spawn: )"[^"]*"', lambda m: m.group(1) + '"%s"' % hub["spawn"], s, count=1)
+def block(name, body):
+    global s
+    m = re.search(r"\n  %s:\n((?:    .*\n|  +#.*\n)*)" % name, s)
+    assert m, name
+    s = s[:m.start(1)] + body + s[m.end(1):]
+pt = "".join(f'    {k}:\n      from: "{v["from"]}"\n      to: "{v["to"]}"\n      command: "{v["command"]}"\n      message: "{v["message"]}"\n' for k, v in hub["portals"].items())
+block("portals", pt)
+eg = "".join(f'    {k}:\n      at: "{v["at"]}"\n      name: "{v["name"]}"\n' for k, v in hub["eggs"].items())
+block("eggs", eg)
+block("pads", "".join(f'    - "{x}"\n' for x in hub["pads"]))
+open(p, "w", encoding="utf-8").write(s); print("ok")
