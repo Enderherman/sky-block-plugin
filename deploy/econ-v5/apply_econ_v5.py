@@ -10,7 +10,7 @@ dry = "--dry" in sys.argv
 def num(x): return str(int(x)) if float(x).is_integer() else str(x)
 
 RECYCLE = dict(
- wheat=1, carrot=0.5, potato=0.5, poisonous_potato=50, beetroot=1, sugar_cane=1, cactus=0.25, bamboo=0.25,
+ wheat=1, carrot=0.5, potato=0.5, poisonous_potato=25, beetroot=1, sugar_cane=1, cactus=0.25, bamboo=0.25,
  kelp=0.5, pumpkin=1, melon=1, cocoa=1, sweet_berries=0.5, glow_berries=0.5, mushroom=1, nether_wart=1,
  chorus_fruit=1, apple=1, log=2, honey_bottle=8, honeycomb=4, shroomlight=2,
  beef=2, porkchop=2, mutton=2, rabbit=2, leather=3, chicken=0.5, feather=0.5, egg=0.25, wool=0.5,
