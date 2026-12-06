@@ -60,7 +60,7 @@ T = {
                patch=[('mycelium', 20), ('purple_terracotta', 12)], scatter=[('cauldron', 6), ('brewing_stand', 4), ('red_mushroom_block', 4)]),
  # 6F 深渊回廊
  (6, 'A'): dict(name='深渊哨所', pillar='deepslate_tile_wall', cap='pearlescent_froglight', wall='pearlescent_froglight', hang='soul_lantern[hanging=true]',
-               patch=[('crying_obsidian', 10), ('sculk', 20)], scatter=[('sculk_catalyst', 4)], chains=True),
+               patch=[('crying_obsidian', 10), ('sculk', 20)], scatter=[('reinforced_deepslate', 4)], chains=True),
  (6, 'B'): dict(name='星晶室', pillar='amethyst_block', cap='end_rod', wall='pearlescent_froglight', hang='soul_lantern[hanging=true]',
                patch=[('amethyst_block', 15), ('calcite', 15)], scatter=[('amethyst_cluster[facing=up]', 12)]),
  # 7F 虚空裂隙
