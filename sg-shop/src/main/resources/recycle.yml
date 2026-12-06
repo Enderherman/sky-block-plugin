@@ -55,6 +55,15 @@ groups:
       BAKED_POTATO:
         count: 1
         price-mult: 1.4
+  poisonous_potato:
+    name: 毒马铃薯
+    category: farm
+    unit: 1
+    price: 250
+    quota: 64
+    icon: POISONOUS_POTATO
+    materials:
+      POISONOUS_POTATO: 1
   beetroot:
     name: 甜菜根
     category: farm
