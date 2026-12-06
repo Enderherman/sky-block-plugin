@@ -167,7 +167,7 @@ final class EventManager implements Listener {
                     plugin.getLogger().warning("宝藏哥布林刷不出来：MythicMobs 里有没有 " + GOBLIN + "？");
                     return false;
                 }
-                double hp = t.getDouble("health-per-floor", 40) * f;
+                double hp = t.contains("health") ? t.getDouble("health") : t.getDouble("health-per-floor", 40) * f;
                 AttributeInstance mh = le.getAttribute(Attribute.MAX_HEALTH);
                 if (mh != null) {
                     mh.setBaseValue(hp);

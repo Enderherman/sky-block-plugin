@@ -105,7 +105,7 @@ LOOT_COND = ['hasenchantment{e=LOOTING} false', 'hasenchantment{e=LOOTING;l=1to1
 BOSS = {2: ('SG_T2_Boss_Summoner', 600, '轮换首领', 0, '尸王/君主/母巢 三选一'),
         4: ('SG_T4_Boss_RongYu', 900, '熔狱之主', 3000, ''),
         6: ('SG_T6_Boss_ShenYuan', 900, '深渊领主', 4000, ''),
-        8: ('SG_T8_Boss_WangZuo', 2700, '王座之主', 6000, '')}
+        8: ('SG_T8_Boss_WangZuo', 1800, '王座之主', 6000, '')}
 
 def q(s): return "'" + s.replace("'", "''") + "'"
 def strip(s):
@@ -248,7 +248,7 @@ s, k = bmsg(8, '王座之主')
 mobs.append('# 8F 王座之主（新）：王之审判（雷击）、震地、挨打召唤王座侍卫；掉 深渊之核 6~10 + 王者精华\nSG_T8_Boss_WangZuo:\n' + boss_common(8, '&6&l王座之主', 'YELLOW', 6000, 24, 'NETHERITE_SWORD',
     ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST', 'GOLDEN_LEGGINGS LEGS', 'GOLDEN_BOOTS FEET'], 'WITHER_SKELETON',
     ['skill{s=SG_T8_WangZuo_ShenPan} @self ~onTimer:300', 'skill{s=SG_T8_WangZuo_ZhenDi} @self ~onTimer:200', 'skill{s=SG_T8_WangZuo_ZhaoHuan} @self ~onDamaged 0.05'],
-    'SG_T_Drop_Boss8', s, k + '下一只 45 分钟内出现。', {'KnockbackResistance': '1', 'MovementSpeed': '0.26'}))
+    'SG_T_Drop_Boss8', s, k + '下一只 30 分钟内出现。', {'KnockbackResistance': '1', 'MovementSpeed': '0.26'}))
 mobs.append(minion('SG_T8_Boss_ShiWei', 'WITHER_SKELETON', '&6王座侍卫', 80, 12, 'IRON_SWORD', ['GOLDEN_HELMET HEAD'], 8, 8))
 mobs.append('''# 随机事件「宝藏哥布林」（SG-PvE 刷出，血量按层设置，30 秒不打死就逃走；掉落由 SG-PvE 按层发）
 SG_T_GeBuLin:
@@ -533,7 +533,7 @@ def drop_desc(drops):
         elif d[1] in ITEM_NAME: out.append(ITEM_NAME[d[1]] + (f' ×{d[2]}' if str(d[2]) != '1' else '') + (f' {int(d[3]*100)}%' if d[3] < 1 else ''))
     return '、'.join(out)
 BOSS_TXT = {2: ('腐化尸王/骸骨君主/剧毒母巢', '10 分钟', '尸王王冠碎片、精英徽记'), 4: ('熔狱之主', '15 分钟', '进阶徽记 ×4、熔火余烬、掠夺者徽章'),
-            6: ('深渊领主', '15 分钟', '深渊之核 3~5、进阶徽记'), 8: ('王座之主', '45 分钟', '深渊之核 6~10、王者精华')}
+            6: ('深渊领主', '15 分钟', '深渊之核 3~5、进阶徽记'), 8: ('王座之主', '30 分钟', '深渊之核 6~10、王者精华')}
 def gate_txt(n):
     if not F[n]['gate']: return '无门槛'
     rk, fg = F[n]['gate']; return f'军衔 {RANKS[rk]} 或 战斗 Lv.{fg}'
