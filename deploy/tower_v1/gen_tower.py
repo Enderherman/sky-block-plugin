@@ -107,6 +107,31 @@ BOSS = {2: ('SG_T2_Boss_Summoner', 600, '轮换首领', 0, '尸王/君主/母巢
         6: ('SG_T6_Boss_ShenYuan', 900, '深渊领主', 4000, ''),
         8: ('SG_T8_Boss_WangZuo', 1800, '王座之主', 6000, '')}
 
+# ---------------- 逐房间配置（rooms.yml，可选；没写的项用上面的层默认值） ----------------
+# floors: {n: {N/S/W/E: {hp, damage, cooldown, per-spawn, max}, elite: {hp, damage, check, max}, boss: {cooldown, <首领ID>: {hp, damage}}}}
+import yaml as _yaml
+_RP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rooms.yml')
+ROOMS_YML = (_yaml.safe_load(open(_RP, encoding='utf-8')) or {}).get('floors', {}) if os.path.exists(_RP) else {}
+def _ov(n, key):
+    return (ROOMS_YML.get(n) or ROOMS_YML.get(str(n)) or {}).get(key) or {}
+def room_cfg(n, r):
+    f = F[n]; m = f['mobs'][f['rooms'][r]]
+    d = {'hp': m[3], 'damage': m[4], 'cooldown': f['cd'], 'per-spawn': 1, 'max': 4 * f['maxmobs']}
+    d.update(_ov(n, r)); return d
+def elite_cfg(n):
+    e = F[n]['elite']; d = {'hp': e[3], 'damage': e[4], 'check': 300, 'max': 1}
+    d.update(_ov(n, 'elite')); return d
+def boss_cfg(n, mid, hp, dmg):
+    d = {'hp': hp, 'damage': dmg}; d.update(_ov(n, 'boss').get(mid) or {}); return d
+def boss_cd(n):
+    return _ov(n, 'boss').get('cooldown', BOSS[n][1])
+def split_max(total):
+    """房间同时最多 total 只，分给 4 个刷怪点；分到 0 的点不刷（Chance 0）。"""
+    return [total // 4 + (1 if i < total % 4 else 0) for i in range(4)]
+
+def bhd(n, mid, hp, dmg):
+    c = boss_cfg(n, mid, hp, dmg); return c['hp'], c['damage']
+
 def q(s): return "'" + s.replace("'", "''") + "'"
 def strip(s):
     import re
@@ -150,7 +175,8 @@ for n in range(1, 9):
         rewards.append((mid, strip(disp), f['reward'][0], f['reward'][1], False, 'room'))
         for r, k in f['rooms'].items():
             if k != key: continue
-            mobs.append(mob_block(f'{mid}_{r}', typ, disp, hp, dmg, weap, equip, opts, skills, f'SG_T_Drop_{mid}', hf_name(n, r)))
+            rc = room_cfg(n, r)
+            mobs.append(mob_block(f'{mid}_{r}', typ, disp, rc['hp'], rc['damage'], weap, equip, opts, skills, f'SG_T_Drop_{mid}', hf_name(n, r)))
     # 精英：4 个房间变体 + 召唤器
     mid, typ, disp, hp, dmg, weap, equip, opts, skills, drops, xp = f['elite']
     rewards.append((mid, strip(disp), f['ereward'][0], f['ereward'][1], False, 'room'))
@@ -159,7 +185,8 @@ for n in range(1, 9):
             f'message{{m="&6&l[刷怪塔 {n}F] {disp} &f出现在 &e{ROOM_NAME[r]}房&f！快去围剿！"}} @PlayersInWorld ~onSpawn',
             'sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn',
             f'message{{m="&6&l[刷怪塔 {n}F] {disp} &f被 &a<trigger.name> &f击败了！"}} @PlayersInWorld ~onDeath']
-        mobs.append(mob_block(f'{mid}_{r}', typ, disp, hp, dmg, weap, equip, opts, sk, f'SG_T_Drop_{mid}', hf_name(n, r),
+        ec = elite_cfg(n)
+        mobs.append(mob_block(f'{mid}_{r}', typ, disp, ec['hp'], ec['damage'], weap, equip, opts, sk, f'SG_T_Drop_{mid}', hf_name(n, r),
                               {'AlwaysShowName': 'true', 'KnockbackResistance': opts.get('KnockbackResistance', '0.5')}))
     mobs.append(f'''SG_T{n}_JY_Summoner:
   Type: ARMOR_STAND
@@ -216,15 +243,15 @@ mobs.append('''SG_T2_Boss_Summoner:
 def bmsg(n, name): return (f'&4&l[刷怪塔 {n}F] &c{name} &f在 &4{n}F 首领房&f苏醒了！从菜单进刷怪塔挑战它！',
                            f'&4&l[刷怪塔 {n}F] &c{name} &f被 &a<trigger.name> &f等人击败了！')
 s, k = bmsg(2, '腐化尸王')
-mobs.append('SG_T2_Boss_ShiWang:\n' + boss_common(2, '&4&l腐化尸王', 'RED', 2000, 25, 'NETHERITE_SWORD', ['GOLDEN_HELMET HEAD'], 'ZOMBIE',
+mobs.append('SG_T2_Boss_ShiWang:\n' + boss_common(2, '&4&l腐化尸王', 'RED', *bhd(2, 'SG_T2_Boss_ShiWang', 2000, 25), 'NETHERITE_SWORD', ['GOLDEN_HELMET HEAD'], 'ZOMBIE',
     ['skill{s=SG_T2_ShiWang_ZhaoHuan} @self ~onDamaged 0.08', 'throw{velocity=12;velocityY=4} @target ~onAttack 0.25'], 'SG_Drop_Boss', s, k + '下一只 10 分钟内出现。',
     {'MovementSpeed': '0.27'}))
 s, k = bmsg(2, '骸骨君主')
-mobs.append('SG_T2_Boss_JunZhu:\n' + boss_common(2, '&4&l骸骨君主', 'WHITE', 1000, 10, None, ['BOW HAND', 'NETHERITE_HELMET HEAD'], 'SKELETON',
+mobs.append('SG_T2_Boss_JunZhu:\n' + boss_common(2, '&4&l骸骨君主', 'WHITE', *bhd(2, 'SG_T2_Boss_JunZhu', 1000, 10), None, ['BOW HAND', 'NETHERITE_HELMET HEAD'], 'SKELETON',
     ['skill{s=SG_JunZhu_JianYu} @target ~onTimer:160', 'skill{s=SG_T2_JunZhu_ZhaoHuan} @self ~onDamaged 0.08'], 'SG_Drop_Boss', s, k + '下一只 10 分钟内出现。',
     {'KnockbackResistance': '0.6', 'MovementSpeed': '0.27'}))
 s, k = bmsg(2, '剧毒母巢')
-mobs.append('SG_T2_Boss_MuChao:\n' + boss_common(2, '&4&l剧毒母巢', 'GREEN', 1500, 8, None, [], 'SPIDER',
+mobs.append('SG_T2_Boss_MuChao:\n' + boss_common(2, '&4&l剧毒母巢', 'GREEN', *bhd(2, 'SG_T2_Boss_MuChao', 1500, 8), None, [], 'SPIDER',
     ['potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5', 'skill{s=SG_MuChao_DuWu} @self ~onTimer:200', 'skill{s=SG_T2_MuChao_FuHua} @self ~onDamaged 0.08'],
     'SG_Drop_Boss', s, k + '下一只 10 分钟内出现。', {'KnockbackResistance': '0.4', 'MovementSpeed': '0.33'}))
 mobs.append(minion('SG_T2_Boss_XiaoGuai', 'ZOMBIE', '&c尸王仆从', 20, 4, None, [], 2, 3))
@@ -232,20 +259,20 @@ mobs.append(minion('SG_T2_Boss_XiaoGu', 'SKELETON', '&c君主侍从', 20, 3, Non
 mobs.append(minion('SG_T2_Boss_XiaoZhu', 'CAVE_SPIDER', '&c母巢幼蛛', 12, 2, None, [], 2, 2))
 
 s, k = bmsg(4, '熔狱之主')
-mobs.append('# 4F 熔狱之主（新）：烈焰新星（点燃 + 伤害）、挨打召唤熔狱火灵\nSG_T4_Boss_RongYu:\n' + boss_common(4, '&6&l熔狱之主', 'RED', 3000, 14, 'NETHERITE_SWORD',
+mobs.append('# 4F 熔狱之主（新）：烈焰新星（点燃 + 伤害）、挨打召唤熔狱火灵\nSG_T4_Boss_RongYu:\n' + boss_common(4, '&6&l熔狱之主', 'RED', *bhd(4, 'SG_T4_Boss_RongYu', 3000, 14), 'NETHERITE_SWORD',
     ['NETHERITE_HELMET HEAD', 'NETHERITE_CHESTPLATE CHEST'], 'WITHER_SKELETON',
     ['skill{s=SG_T4_RongYu_XinXing} @self ~onTimer:200', 'skill{s=SG_T4_RongYu_ZhaoHuan} @self ~onDamaged 0.06', 'ignite{ticks=80} @target ~onAttack 0.5',
      'throw{velocity=10;velocityY=3} @target ~onAttack 0.2'], 'SG_T_Drop_Boss4', s, k + '下一只 15 分钟内出现。', {'KnockbackResistance': '1'}))
 mobs.append(minion('SG_T4_Boss_HuoLing', 'BLAZE', '&6熔狱火灵', 30, 6, None, [], 4, 5, ['velocity{m=add;x=0;y=-0.3;z=0} @self ~onTimer:2']))
 
 s, k = bmsg(6, '深渊领主')
-mobs.append('# 6F 深渊领主（塔内版，比旧地窟那只强：4000 血、伤害 16；旧地窟那只不变）\nSG_T6_Boss_ShenYuan:\n' + boss_common(6, '&5&l深渊领主', 'PURPLE', 4000, 16, None, [], 'RAVAGER',
+mobs.append('# 6F 深渊领主（塔内版，比旧地窟那只强：4000 血、伤害 16；旧地窟那只不变）\nSG_T6_Boss_ShenYuan:\n' + boss_common(6, '&5&l深渊领主', 'PURPLE', *bhd(6, 'SG_T6_Boss_ShenYuan', 4000, 16), None, [], 'RAVAGER',
     ['skill{s=SG_ShenYuan_ZhenDi} @self ~onTimer:200', 'skill{s=SG_T6_ShenYuan_ZhaoHuan} @self ~onDamaged 0.06'], 'SG_Drop_ShenYuan', s, k + '下一只 15 分钟内出现。',
     {'KnockbackResistance': '1'}))
 mobs.append(minion('SG_T6_Boss_YingWei', 'WITHER_SKELETON', '&8深渊影卫', 60, 10, 'STONE_SWORD', [], 6, 5))
 
 s, k = bmsg(8, '王座之主')
-mobs.append('# 8F 王座之主（新）：王之审判（雷击）、震地、挨打召唤王座侍卫；掉 深渊之核 6~10 + 王者精华\nSG_T8_Boss_WangZuo:\n' + boss_common(8, '&6&l王座之主', 'YELLOW', 6000, 24, 'NETHERITE_SWORD',
+mobs.append('# 8F 王座之主（新）：王之审判（雷击）、震地、挨打召唤王座侍卫；掉 深渊之核 6~10 + 王者精华\nSG_T8_Boss_WangZuo:\n' + boss_common(8, '&6&l王座之主', 'YELLOW', *bhd(8, 'SG_T8_Boss_WangZuo', 6000, 24), 'NETHERITE_SWORD',
     ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST', 'GOLDEN_LEGGINGS LEGS', 'GOLDEN_BOOTS FEET'], 'WITHER_SKELETON',
     ['skill{s=SG_T8_WangZuo_ShenPan} @self ~onTimer:300', 'skill{s=SG_T8_WangZuo_ZhenDi} @self ~onTimer:200', 'skill{s=SG_T8_WangZuo_ZhaoHuan} @self ~onDamaged 0.05'],
     'SG_T_Drop_Boss8', s, k + '下一只 30 分钟内出现。', {'KnockbackResistance': '1', 'MovementSpeed': '0.26'}))
@@ -285,7 +312,7 @@ for n in range(1, 9):
     types = ','.join(f'{eid}_{r}' for r in 'NSWE')
     sk.append(f'''SG_T{n}_JY_ZH:
   Conditions:
-  - mobsinradius{{types={types};amount=0;radius=60}} true
+  - mobsinradius{{types={types};amount={'0' if elite_cfg(n)['max'] <= 1 else '0to' + str(elite_cfg(n)['max'] - 1)};radius=60}} true
   Skills:
   - randomskill{{skills={','.join(f'SG_T{n}_JY_ZH_{r}' for r in 'NSWE')}}} @self''')
     for r, (x, z) in ROOM_C.items():
@@ -455,7 +482,7 @@ SP_TMPL = '''# 圣光之城 分层刷怪塔刷怪点（gen_tower.py 生成）。
   UseTimer: true
   MaxMobs: {mx}
   MobLevel: 1
-  MobsPerSpawn: 1
+  MobsPerSpawn: {ps}
   Cooldown: {cd}
   Warmup: 0
   CheckForPlayers: true
@@ -465,7 +492,7 @@ SP_TMPL = '''# 圣光之城 分层刷怪塔刷怪点（gen_tower.py 生成）。
   ResetThreatOnLeash: false
   ShowFlames: false
   Breakable: false
-  Chance: 1
+  Chance: {ch}
   RandomRotation: true
   UseWorldScaling: false
   Conditions: []
@@ -474,22 +501,33 @@ SP_TMPL = '''# 圣光之城 分层刷怪塔刷怪点（gen_tower.py 生成）。
   ActiveMobs: 0
 '''
 nsp = 0
+hot = []  # 开着服热改刷怪点用
 for n in range(1, 9):
     f = F[n]; y = FY(n)
     for r, (x, z) in ROOM_C.items():
         mid = f['mobs'][f['rooms'][r]][0] + '_' + r
+        rc = room_cfg(n, r); per = split_max(int(rc['max']))
         for i, (dx, dz) in enumerate([(-5, -5), (5, -5), (-5, 5), (5, 5)], 1):
             name = f'sg_t{n}{r.lower()}{i}'
+            mx, ch = (per[i - 1], 1) if per[i - 1] > 0 else (1, 0)
             wfile(f'plugins/MythicMobs/Spawners/{name}.yml', SP_TMPL.format(name=name, mob=mid, group=f'sg_t{n}', x=x + dx, y=y, z=z + dz, rad=2,
-                                                                              mx=f['maxmobs'], cd=f['cd'], ar=22)); nsp += 1
+                                                                              mx=mx, cd=rc['cooldown'], ar=22, ps=rc['per-spawn'], ch=ch)); nsp += 1
+            hot.append((name, rc['cooldown'], mx, rc['per-spawn'], ch))
     name = f'sg_t{n}_jy'
     wfile(f'plugins/MythicMobs/Spawners/{name}.yml', SP_TMPL.format(name=name, mob=f'SG_T{n}_JY_Summoner', group=f'sg_t{n}', x=CX, y=y, z=CZ, rad=0,
-                                                                      mx=1, cd=300, ar=45)); nsp += 1
+                                                                      mx=1, cd=elite_cfg(n)['check'], ar=45, ps=1, ch=1)); nsp += 1
+    hot.append((name, elite_cfg(n)['check'], 1, 1, 1))
     if n in BOSS:
-        mob, cd = BOSS[n][0], BOSS[n][1]
+        mob, cd = BOSS[n][0], boss_cd(n)
         name = f'sg_t{n}_boss'
         wfile(f'plugins/MythicMobs/Spawners/{name}.yml', SP_TMPL.format(name=name, mob=mob, group=f'sg_t{n}', x=BOSS_C[0], y=y, z=BOSS_C[1], rad=0,
-                                                                          mx=1, cd=cd, ar=40)); nsp += 1
+                                                                          mx=1, cd=cd, ar=40, ps=1, ch=1)); nsp += 1
+        hot.append((name, cd, 1, 1, 1))
+
+_hc = []
+for name, cd, mx, ps, ch in hot:
+    _hc += [f'mm spawners set {name} cooldown {cd}', f'mm spawners set {name} maxmobs {mx}', f'mm spawners set {name} mobsperspawn {ps}', f'mm spawners set {name} chance {ch}']
+wfile('热改命令-刷怪点.txt', '\n'.join(_hc) + '\n')
 
 # ---------------- SG-RPG：击杀奖励 + 门槛 ----------------
 rw = ['    # ---- 分层刷怪塔（gen_tower.py 生成；同一种怪在不同房间是不同变体，奖励一样） ----']
@@ -564,7 +602,7 @@ for n in range(1, 9):
     for r, (hx, hz) in pos.items():
         m = f['mobs'][f['rooms'][r]]
         holo(f'shuaguai_ta{n}_{r.lower()}', hx, y + 3.9, hz,
-             [f'{c}&l{arrow[r]} {ROOM_NAME[r]}房 {arrow[r]}', f'{mob_desc(m)}', f'&7掉落 &f{drop_desc(m[9])}'])
+             [f'{c}&l{arrow[r]} {ROOM_NAME[r]}房 {arrow[r]}', f'{m[2]} &7{room_cfg(n, r)["hp"]} 血', f'&7掉落 &f{drop_desc(m[9])}'])
     if n in BOSS_TXT:
         b = BOSS_TXT[n]
         holo(f'shuaguai_ta{n}_boss', 12.6, y + 3.9, 270.5, [f'&4&l☠ 首领房 ▶', f'&c{b[0]}', f'&f{b[1]}一只 &8· &7掉落 &f{b[2]}'])

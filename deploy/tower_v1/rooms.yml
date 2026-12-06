@@ -1,0 +1,267 @@
+floors:
+  1:
+    N:
+      hp: 20
+      damage: 3
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    S:
+      hp: 20
+      damage: 3
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    W:
+      hp: 20
+      damage: 3
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    E:
+      hp: 20
+      damage: 3
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    elite:
+      hp: 80
+      damage: 7
+      check: 300
+      max: 1
+  2:
+    N:
+      hp: 28
+      damage: 5
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    S:
+      hp: 28
+      damage: 5
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    W:
+      hp: 28
+      damage: 0
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    E:
+      hp: 28
+      damage: 0
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    elite:
+      hp: 110
+      damage: 9
+      check: 300
+      max: 1
+    boss:
+      cooldown: 600
+      SG_T2_Boss_ShiWang:
+        hp: 2000
+        damage: 25
+      SG_T2_Boss_JunZhu:
+        hp: 1000
+        damage: 10
+      SG_T2_Boss_MuChao:
+        hp: 1500
+        damage: 8
+  3:
+    N:
+      hp: 38
+      damage: 6
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    S:
+      hp: 38
+      damage: 6
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    W:
+      hp: 38
+      damage: 6
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    E:
+      hp: 38
+      damage: 6
+      cooldown: 15
+      per-spawn: 1
+      max: 8
+    elite:
+      hp: 150
+      damage: 11
+      check: 300
+      max: 1
+  4:
+    N:
+      hp: 52
+      damage: 8
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    S:
+      hp: 52
+      damage: 8
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    W:
+      hp: 52
+      damage: 8
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    E:
+      hp: 52
+      damage: 8
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    elite:
+      hp: 210
+      damage: 13
+      check: 300
+      max: 1
+    boss:
+      cooldown: 900
+      SG_T4_Boss_RongYu:
+        hp: 3000
+        damage: 14
+  5:
+    N:
+      hp: 70
+      damage: 10
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    S:
+      hp: 70
+      damage: 10
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    W:
+      hp: 70
+      damage: 0
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    E:
+      hp: 70
+      damage: 0
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    elite:
+      hp: 280
+      damage: 16
+      check: 300
+      max: 1
+  6:
+    N:
+      hp: 95
+      damage: 12
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    S:
+      hp: 95
+      damage: 12
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    W:
+      hp: 95
+      damage: 0
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    E:
+      hp: 95
+      damage: 0
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    elite:
+      hp: 380
+      damage: 19
+      check: 300
+      max: 1
+    boss:
+      cooldown: 900
+      SG_T6_Boss_ShenYuan:
+        hp: 4000
+        damage: 16
+  7:
+    N:
+      hp: 130
+      damage: 15
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    S:
+      hp: 130
+      damage: 15
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    W:
+      hp: 130
+      damage: 15
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    E:
+      hp: 130
+      damage: 15
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    elite:
+      hp: 520
+      damage: 22
+      check: 300
+      max: 1
+  8:
+    N:
+      hp: 175
+      damage: 18
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    S:
+      hp: 175
+      damage: 18
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    W:
+      hp: 175
+      damage: 18
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    E:
+      hp: 175
+      damage: 18
+      cooldown: 20
+      per-spawn: 1
+      max: 4
+    elite:
+      hp: 700
+      damage: 26
+      check: 300
+      max: 1
+    boss:
+      cooldown: 1800
+      SG_T8_Boss_WangZuo:
+        hp: 6000
+        damage: 24
