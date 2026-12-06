@@ -397,6 +397,7 @@ categories:
       - {id: experience_bottle, group: tool, material: EXPERIENCE_BOTTLE, amount: 1, price: 50, name: '&f附魔之瓶'}
       - {id: shulker_box, group: tool, material: SHULKER_BOX, amount: 1, price: 5000, bulk: false, name: '&f潜影盒'}
       - {id: beacon, group: tool, material: BEACON, amount: 1, price: 50000, bulk: false, name: '&f信标'}
+      - {id: ominous_bottle, group: tool, material: OMINOUS_BOTTLE, amount: 1, price: 1000, name: '&f不祥之瓶', lore: ['&f喝下得到「不祥之兆」', '&f带着它走进村庄就会触发袭击']}
       - {id: haste, group: perk, type: haste, minutes: 30, max-minutes: 180, price: 3000, name: '&e急迫 II（30 分钟）', lore: ['&f挖得更快']}
       - {id: xpboost, group: perk, type: xpboost, minutes: 60, max-minutes: 300, price: 2000, name: '&e经验加成 1.5 倍（1 小时）', lore: ['&f下线也照样计时']}
       - {id: fly_1h, group: perk, type: fly, minutes: 60, max-minutes: 300, price: 600, name: '&e岛上飞行卡（1 小时）', lore: ['&f时长内在自己的岛上 /feixing 飞行不扣费', '&f按分钟付费是 10 金币/分钟，价格相同、更省事', '&f现实时间计时，下线也照样计时']}

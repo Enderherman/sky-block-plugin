@@ -138,7 +138,7 @@ c = cat("tools", "&9&l功能与增益", "LAVA_BUCKET", "BLUE", ["熔岩桶、命
         [("tool", "功能物品", "LAVA_BUCKET"), ("perk", "限时增益", "GOLDEN_PICKAXE")])
 for m, p, bulk in [("LAVA_BUCKET", 200, False), ("OBSIDIAN", 200, True), ("ENDER_EYE", 4000, True), ("END_PORTAL_FRAME", 20000, False),
                    ("NAME_TAG", 3000, True), ("SADDLE", 5000, False), ("SPONGE", 2000, True), ("EXPERIENCE_BOTTLE", 50, True),
-                   ("SHULKER_BOX", 5000, False), ("BEACON", 50000, False)]:
+                   ("SHULKER_BOX", 5000, False), ("BEACON", 50000, False), ("OMINOUS_BOTTLE", 1000, True)]:
     if bulk: add(c, "tool", m, p)
     else: add(c, "tool", m, p, bulk=False)
 PERKS = [
