@@ -1,0 +1,8 @@
+name: SG-Respawn
+version: '${version}'
+main: pw.mc1800.sg.respawn.RespawnPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 在主城等世界死亡时复活到自己的岛上
+authors: [shengguang]
+depend: [BentoBox]
+softdepend: [Essentials, EssentialsSpawn, Multiverse-Core]

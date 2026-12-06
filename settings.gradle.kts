@@ -1,5 +1,5 @@
 rootProject.name = "shengguang-plugins"
 
-include("sg-common", "sg-rank", "sg-guild", "sg-hub", "sg-sign", "sg-shop")
+include("sg-common", "sg-rank", "sg-guild", "sg-hub", "sg-sign", "sg-shop", "sg-respawn")
 
 // SG-Artifact（神器）放到后续，草稿代码存档在项目文件 代码存档/ 里
