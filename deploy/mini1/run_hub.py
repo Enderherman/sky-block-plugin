@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """在 Windows 上把主城 v2 部署到运行中的 mini1（走 RCON）。
-用法（在本脚本所在目录）：python run_hub_v2.py D:\\data\\claude\\shengguang\\dev\\mini1
+用法（在本脚本所在目录）：python run_hub.py D:\\data\\claude\\shengguang\\dev\\mini1
 同目录需要：主城命令.txt holo.json hub.json write_holo.py apply_hub.py rcon.py
 步骤：save-all → 备份主城世界/悬浮字/SG-Mini 配置 → 执行建造命令 → 写悬浮字 → 改 SG-Mini hub 段 → 重载
 """
@@ -13,7 +13,7 @@ rc = rcon.connect(int(props["rcon.port"]), props["rcon.password"])
 print(rc("save-all flush"))
 time.sleep(3)
 stamp = time.strftime("%Y%m%d_%H%M")
-bak = os.path.join(os.path.dirname(SRV), f"_备份_mini1主城v1_{stamp}")
+bak = os.path.join(os.path.dirname(SRV), f"_备份_mini1主城_{stamp}")
 os.makedirs(bak, exist_ok=True)
 lvl = props.get("level-name", "pk_spiral")
 shutil.copytree(os.path.join(SRV, lvl, "dimensions", "minecraft", "zhucheng"), os.path.join(bak, "zhucheng"),

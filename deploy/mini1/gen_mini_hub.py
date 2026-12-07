@@ -19,7 +19,7 @@ os.makedirs(OUT, exist_ok=True)
 R = random.Random(20261225)
 W = {}
 HOLO = {}
-HUB = {"portals": {}, "eggs": {}, "pads": [], "tables": []}
+HUB = {"portals": {}, "eggs": {}, "pads": [], "tables": [], "firework_plates": {}}
 G = 64
 
 def put(x, y, z, b): W[(x, y, z)] = b
@@ -140,6 +140,11 @@ for a, b, c, d in WALKS:   # 栈桥中间几列一路打通（含两头伸进区
     if c - a > d - b: open_gap(a - 4, b + 1, c + 4, d - 1)
     else: open_gap(a + 1, b - 4, c - 1, d + 4)
 
+# 长椅（沿 z 方向）
+def bench(x, z0, z1, facing):
+    for z in range(z0, z1 + 1): put(x, G + 1, z, f"spruce_stairs[facing={facing},half=bottom]")
+    put(x, G + 1, z0 - 1, "spruce_trapdoor[facing=north,half=bottom,open=true]"); put(x, G + 1, z1 + 1, "spruce_trapdoor[facing=south,half=bottom,open=true]")
+
 def small_tree(x, z, h=7, base=G):
     for y in range(base + 1, base + 3): put(x, y, z, "spruce_log")
     for y in range(base + 3, base + h):
@@ -196,37 +201,50 @@ def snowman(x, z, face="north", s=1):
             if 2.2 <= math.hypot(dx, dz) <= 3.2: put(x + dx, hy - 2, z + dz, "red_wool")
     box(x + 2, hy - 3, z + 3, x + 2, hy - 5, z + 3, "red_wool")
 
+OPP = {"north": "south", "south": "north", "east": "west", "west": "east"}
 def stall(cx, cz, face, roof, sign_col):
-    """圣诞市集小木屋 5x4，face 是开口朝向（向广场中心）。"""
-    for dx in range(-2, 3):
-        for dz in range(-2, 3):
-            x, z = cx + dx, cz + dz
+    """圣诞市集小木屋 5x5，face 是开口朝向（向广场中心）。坡屋顶（楼梯）+ 条纹遮阳棚 + 柜台货品。"""
+    def W2(u, v):   # 本地坐标 u（沿柜台）v（-2 是柜台那面）→ 世界坐标
+        return {"north": (cx + u, cz + v), "south": (cx - u, cz - v), "west": (cx + v, cz + u), "east": (cx - v, cz - u)}[face]
+    wood, stairs = roof
+    up_dir, down_dir = OPP[face], face
+    for u in range(-2, 3):
+        for v in range(-2, 3):
+            x, z = W2(u, v)
             put(x, G, z, "spruce_planks")
-            corner = abs(dx) == 2 and abs(dz) == 2
-            if corner:
-                for y in range(G + 1, G + 4): put(x, y, z, "stripped_spruce_log")
-            back = {"north": dz == 2, "south": dz == -2, "east": dx == -2, "west": dx == 2}[face]
-            front = {"north": dz == -2, "south": dz == 2, "east": dx == 2, "west": dx == -2}[face]
-            side = (abs(dx) == 2 or abs(dz) == 2) and not (back or front)
-            if back or side:
-                if not corner:
-                    for y in range(G + 1, G + 4): put(x, y, z, "spruce_planks" if y != G + 2 or back else "spruce_trapdoor[half=top,open=false]")
-            if front and not corner:
+            corner = abs(u) == 2 and abs(v) == 2
+            for y in range(G + 1, G + 4):
+                if corner: put(x, y, z, "stripped_spruce_log")
+                elif v == 2: put(x, y, z, wood)
+                elif abs(u) == 2 and v > -2: put(x, y, z, wood)
+            if v == -2 and not corner:
                 put(x, G + 1, z, "spruce_slab[type=top]")
-                deco = R.choice(["red_candle[lit=true,candles=3]", None, "flower_pot", "cake", None])
+                deco = R.choice(["red_candle[lit=true,candles=3]", "flower_pot", "cake", None, "potted_spruce_sapling", "green_candle[lit=true,candles=2]"])
                 if deco: put(x, G + 2, z, deco)
-            # 屋顶：红白条纹
-            col = roof[(dx if face in ("north", "south") else dz) % 2]
-            put(x, G + 4, z, col)
-            if abs(dx) <= 1 and abs(dz) <= 1: put(x, G + 5, z, "white_concrete")
-    put(cx, G + 6, cz, "glowstone")
-    # 前檐挂灯
-    fx, fz = {"north": (0, -3), "south": (0, 3), "east": (3, 0), "west": (-3, 0)}[face]
-    for k in (-2, 0, 2):
-        px, pz = (cx + k, cz + fz) if face in ("north", "south") else (cx + fx, cz + k)
-        put(px, G + 4, pz, sign_col); put(px, G + 3, pz, "lantern[hanging=true]")
-    # 屋里的灯
-    put(cx, G + 3, cz, "lantern[hanging=true]")
+            if v == 1 and abs(u) <= 1: put(x, G + 1, z, "barrel[facing=up]" if u else "chest[facing=%s]" % face)
+    # 坡屋顶：前后各 3 排楼梯，屋脊雪块，两头山墙
+    for u in range(-3, 4):
+        for v in range(-3, 4):
+            x, z = W2(u, v)
+            h = G + 4 + (3 - abs(v))
+            if v == 0: put(x, h, z, "snow_block")
+            else: put(x, h, z, f"{stairs}[facing={up_dir if v < 0 else down_dir},half=bottom]")
+    for u in (-2, 2):
+        for v in range(-1, 2):
+            x, z = W2(u, v)
+            for y in range(G + 4, G + 4 + (3 - abs(v))): put(x, y, z, wood)
+    # 条纹遮阳棚（柜台外一格）+ 挂灯
+    for u in range(-2, 3):
+        x, z = W2(u, -3)
+        put(x, G + 3, z, "red_wool" if u % 2 == 0 else "white_wool")
+    for u in (-2, 2):
+        x, z = W2(u, -3)
+        put(x, G + 2, z, "lantern[hanging=true]")
+    x, z = W2(0, -3); put(x, G + 4, z, sign_col)
+    x, z = W2(0, 0); put(x, G + 3, z, "lantern[hanging=true]")
+    # 两侧小花箱
+    for u in (-3, 3):
+        x, z = W2(u, -1); put(x, G + 1, z, "spruce_leaves[persistent=true]"); put(x, G + 2, z, "snow[layers=2]")
 
 # =====================================================================
 # 中央：大圣诞树（同 v1）+ 树下礼物 + 圣诞市集
@@ -287,10 +305,10 @@ for i in range(8):
     cx, cz = int(round(math.cos(a) * 23.5)), int(round(math.sin(a) * 23.5))
     vx, vz = -math.cos(a), -math.sin(a)
     face = ("east" if vx > 0 else "west") if abs(vx) > abs(vz) else ("south" if vz > 0 else "north")
-    roof = [("red_concrete", "white_concrete"), ("green_concrete", "white_concrete")][i % 2]
+    roof = [("spruce_planks", "dark_oak_stairs"), ("stripped_spruce_wood", "spruce_stairs")][i % 2]
     stall(cx, cz, face, roof, "red_concrete" if i % 2 else "lime_concrete")
     nm, c = STALLS[i]
-    holo(f"zc_stall{i + 1}", cx + 0.5, G + 7.6, cz + 0.5, [f"{c}&l{nm}"])
+    holo(f"zc_stall{i + 1}", cx + 0.5, G + 8.8, cz + 0.5, [f"{c}&l{nm}"])
 # 弹跳垫：四条对角线 r≈17（两间木屋之间）——在树冠外沿下方，弹上去能看到树上的彩灯
 PADS = []
 for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
@@ -344,6 +362,8 @@ def arch(z, c1, c2):
         put(x, G + 11, z, "iron_chain"); put(x, G + 10, z, "lantern[hanging=true]")
 arch(-56, "magenta_concrete", "cyan_concrete")
 arch(-40, "pink_concrete", "light_blue_concrete")
+# 广场入口两边的长椅（朝大道）
+bench(-14, -38, -36, "west"); bench(14, -38, -36, "east")
 holo("zc_arch", 0.5, G + 15.5, -55.5, ["&d&l圣光之城 &b&l小游戏", "&e&lMERRY CHRISTMAS"])
 for z in range(-76, -28, 6):
     for x in (-10, 10):
@@ -396,6 +416,24 @@ def shop_front(x0, z0, x1, z1, face, wall, trim, glass, title_key, title, sub):
     for z in range(mz - 3, mz + 5):
         put(sx, G + 6, z, "black_concrete"); put(sx, G + 7, z, "black_concrete")
     put(x0 + (x1 - x0) // 2, G + 4, mz, "lantern[hanging=true]"); put(x0 + (x1 - x0) // 2, G + 8, mz, "lantern[hanging=true]")
+    inward = "west" if face == "east" else "east"
+    d = 1 if face == "east" else -1
+    # 檐口：一圈倒置石英楼梯
+    for z in range(z0, z1 + 1): put(sx, G + 9, z, f"quartz_stairs[facing={inward},half=top]")
+    # 门口条纹遮阳棚
+    for z in range(mz - 1, mz + 3):
+        put(sx, G + 4, z, "red_wool" if z % 2 else "white_wool")
+        put(sx + d, G + 4, z, ("red_nether_brick_stairs" if z % 2 else "smooth_quartz_stairs") + f"[facing={inward},half=bottom]")
+    # 一楼窗下花箱 + 两边壁灯
+    for z in range(z0 + 1, z1):
+        if mz - 1 <= z <= mz + 2: continue
+        if z % 3 != 0: put(sx, G + 1, z, "spruce_leaves[persistent=true]"); put(sx, G + 2, z, "snow[layers=1]")
+        else: put(sx, G + 1, z, "spruce_fence"); put(sx, G + 2, z, "lantern")
+    # 屋顶：女儿墙（楼梯）+ 空调外机 + 小圣诞树
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1): put(x, G + 10, z, "white_concrete" if (x + z) % 2 else trim)
+    put(x0 + 2, G + 10, z0 + 3, "smoker[facing=%s,lit=false]" % face); put(x0 + 2, G + 10, z1 - 3, "smoker[facing=%s,lit=false]" % face)
     holo(title_key, sx + (1.1 if face == "east" else -0.1), G + 8.3, mz + 1.0, [title, sub])
 
 # 西侧：街机厅（霓虹）
@@ -480,6 +518,9 @@ for i, (x, dy, z) in enumerate(CP):
     put(x, G + dy, z, NEON[i % len(NEON)])
 x, dy, z = CP[-1]
 box(x - 1, G + dy, z - 1, x + 1, G + dy, z + 1, "gold_block"); put(x, G + dy + 1, z, "light_weighted_pressure_plate")
+HUB["firework_plates"]["practice"] = {"at": f"{x} {G + dy + 1} {z}", "message": "&e热身完成！&f去传送门挑战真正的跑酷吧~"}
+for dx2, dz2 in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+    put(x + dx2, G + dy + 1, z + dz2, "end_rod[facing=up]")
 holo("pk_practice", -49.5, G + 3.2, 0.5, ["&e&l练习场", "&f先在这里热热身~"])
 # 跑酷乐园两侧的「霓虹高塔」+ 小树
 def neon_tower(cx, cz, h, c1, c2):
@@ -514,7 +555,9 @@ PX, PZ = -63, -22
 box(PX - 1, G + 1, PZ - 1, PX + 1, G + 3, PZ + 1, "gold_block")
 box(PX - 1, G + 1, PZ - 4, PX + 1, G + 2, PZ - 2, "iron_block")
 box(PX - 1, G + 1, PZ + 2, PX + 1, G + 1, PZ + 4, "copper_block")
-put(PX, G + 4, PZ, "yellow_carpet"); put(PX, G + 3, PZ - 3, "light_gray_carpet"); put(PX, G + 2, PZ + 3, "orange_carpet")
+put(PX, G + 4, PZ, "light_weighted_pressure_plate");
+HUB["firework_plates"]["podium"] = {"at": f"{PX} {G + 4} {PZ}", "message": "&6冠军就是你！"}
+put(PX, G + 3, PZ - 3, "light_gray_carpet"); put(PX, G + 2, PZ + 3, "orange_carpet")
 holo("pk_podium", PX + 0.5, G + 7.0, PZ + 0.5, ["&6&l🏆 冠军领奖台", "&f通关了就上来拍张照吧"])
 
 # =====================================================================
@@ -550,6 +593,29 @@ for (dy, dz) in ((2, -1), (2, 0), (2, 1), (1, -1), (1, 1), (0, -1), (0, 0), (0, 
 for z in range(-3, 4):
     for y in range(G + 1, G + 5): W.pop((X0, y, z), None)
 box(X0 + 1, G, -1, X1 - 1, G, 1, "red_wool")
+# 外墙：石英壁柱 + 檐口；门口雨棚
+for x in range(X0, X1 + 1, 5):
+    for z in (Z0 - 1, Z1 + 1):
+        for y in range(G + 1, G + 11): put(x, y, z, "quartz_pillar[axis=y]")
+        put(x, G + 11, z, "chiseled_quartz_block")
+for z in list(range(Z0, Z1 + 1, 5)) + [Z1]:
+    if abs(z) <= 4: continue
+    for x in (X0 - 1, X1 + 1):
+        for y in range(G + 1, G + 11): put(x, y, z, "quartz_pillar[axis=y]")
+        put(x, G + 11, z, "chiseled_quartz_block")
+for x in range(X0 - 1, X1 + 2):
+    if (x - X0) % 5:
+        put(x, G + 11, Z0 - 1, "quartz_stairs[facing=south,half=top]"); put(x, G + 11, Z1 + 1, "quartz_stairs[facing=north,half=top]")
+for z in range(Z0, Z1 + 1):
+    if (z - Z0) % 5 and z != Z1:
+        put(X0 - 1, G + 11, z, "quartz_stairs[facing=east,half=top]"); put(X1 + 1, G + 11, z, "quartz_stairs[facing=west,half=top]")
+for x in range(X0 - 4, X0):
+    for z in range(-5, 6):
+        put(x, G + 6, z, "black_concrete" if abs(z) < 5 and x > X0 - 4 else ("magenta_concrete" if (x + z) % 2 else "cyan_concrete"))
+for z in (-4, 4):
+    for y in range(G + 1, G + 6): put(X0 - 4, y, z, "polished_blackstone_wall")
+    put(X0 - 4, G + 5, z, "sea_lantern")
+for z in (-2, 2): put(X0 - 2, G + 5, z, "lantern[hanging=true]")
 holo("pool_sign", X0 - 2.5, G + 7.5, 0.5, ["&6&l🎱 台球厅 🎱", "&f四张球桌 · 中式八球"])
 TABLES = [(55, -12), (67, -12), (55, 12), (67, 12)]
 for i, (cx, cz) in enumerate(TABLES):
@@ -639,11 +705,28 @@ def ginger(x0, z0, door_side):
     for x in range(x0, x0 + 9):
         for z in (z0, z0 + 6): put(x, G + 5, z, "white_concrete")
     for k in range(0, 5):
+        mat = "red_nether_brick_stairs" if k % 2 else "smooth_quartz_stairs"
         for x in range(x0 - 1 + k, x0 + 10 - k):
-            put(x, G + 6 + k, z0 - 1 + k, "white_concrete" if k == 0 else "red_concrete" if k % 2 else "white_concrete")
-            put(x, G + 6 + k, z0 + 7 - k, "white_concrete" if k == 0 else "red_concrete" if k % 2 else "white_concrete")
-        for z in range(z0 - 1 + k, z0 + 8 - k):
-            if k < 4: put(x0 - 1 + k, G + 6 + k, z, "white_concrete"); put(x0 + 9 - k, G + 6 + k, z, "white_concrete")
+            if k == 4: put(x, G + 6 + k, z0 + 3, "white_concrete"); continue
+            put(x, G + 6 + k, z0 - 1 + k, f"{mat}[facing=south,half=bottom]")
+            put(x, G + 6 + k, z0 + 7 - k, f"{mat}[facing=north,half=bottom]")
+        for z in range(z0 + k, z0 + 7 - k):
+            if k < 4: put(x0 - 1 + k, G + 6 + k, z, f"{mat}[facing=east,half=bottom]"); put(x0 + 9 - k, G + 6 + k, z, f"{mat}[facing=west,half=bottom]")
+        # 屋顶下面填满，免得从下往上看是空的
+        if k < 4:
+            for x in range(x0 + k, x0 + 9 - k):
+                for z in range(z0 + k, z0 + 7 - k): put(x, G + 6 + k, z, "brown_terracotta")
+    # 窗：白色窗台 + 红色窗楣；门：拐杖糖门框 + 门上花环 + 两边灯
+    for x in (x0 + 2, x0 + 6):
+        for z in (z0, z0 + 6):
+            put(x, G + 2, z, "white_concrete"); put(x, G + 4, z, "red_concrete")
+    out = -1 if door_side == "north" else 1
+    for y in (G + 1, G + 2, G + 3):
+        put(x0 + 3, y, dz, "red_concrete" if y % 2 else "white_concrete"); put(x0 + 5, y, dz, "white_concrete" if y % 2 else "red_concrete")
+    put(x0 + 4, G + 3, dz, "white_concrete")
+    put(x0 + 4, G + 4, dz + out, "spruce_leaves[persistent=true]")
+    for xx in (x0 + 2, x0 + 6):
+        put(xx, G + 1, dz + out, "spruce_fence"); put(xx, G + 2, dz + out, "lantern")
     put(x0 + 4, G + 4, z0 + 3, "glowstone")
     # 屋里：小床 + 桌子 + 小圣诞树
     put(x0 + 1, G + 1, z0 + 1, "red_wool"); put(x0 + 1, G + 1, z0 + 2, "red_wool")
@@ -669,7 +752,9 @@ for k in range(0, 8):
     for x in range(WX0 - 1, WX1 + 2):
         z_a, z_b = WZ0 - 1 + k, WZ1 + 1 - k
         if z_a > z_b: break
-        put(x, G + 8 + k, z_a, "dark_oak_planks" if k % 2 else "snow_block"); put(x, G + 8 + k, z_b, "dark_oak_planks" if k % 2 else "snow_block")
+        if k == 6: put(x, G + 8 + k, z_a, "snow_block"); put(x, G + 8 + k, z_b, "snow_block"); continue
+        mat = "dark_oak_stairs" if k % 2 else "spruce_stairs"
+        put(x, G + 8 + k, z_a, f"{mat}[facing=south,half=bottom]"); put(x, G + 8 + k, z_b, f"{mat}[facing=north,half=bottom]")
     for z in range(WZ0 - 1 + k, WZ1 + 2 - k):
         if WZ0 - 1 + k > WZ1 + 1 - k: break
         put(WX0, G + 8 + k, z, "red_terracotta"); put(WX1, G + 8 + k, z, "red_terracotta")
@@ -700,6 +785,9 @@ present(-33, 68, 2, 3, "green_wool", "red_wool")
 put(-31, G + 4, 70, "cyan_wool"); put(-30, G + 5, 70, "cyan_wool")
 put(-32, G + 11, 75, "gold_block"); put(-32, G + 12, 75, "red_carpet")
 HUB["eggs"]["roof"] = {"at": f"-32 {G + 12} 75", "name": "姜饼屋屋顶"}
+# 主街长椅
+for z0 in (53, 61):
+    bench(-6, z0, z0 + 2, "west"); bench(6, z0, z0 + 2, "east")
 holo("town_sign", 0.5, G + 6.5, 45.5, ["&c&l🎅 圣诞小镇 🎅", "&f溜冰 · 旋转木马 · 姜饼屋 · 工坊"])
 # 小镇地面零星积雪
 for (x, z) in list(LAND):

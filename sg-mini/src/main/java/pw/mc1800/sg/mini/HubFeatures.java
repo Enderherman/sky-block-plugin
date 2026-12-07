@@ -36,10 +36,16 @@ public final class HubFeatures {
 
     record Egg(String id, String world, double x, double y, double z, String name) {}
 
+    record Plate(String world, int x, int y, int z, String message) {}
+
     private final MiniPlugin plugin;
     private final List<Portal> portals = new ArrayList<>();
     private final List<Egg> eggs = new ArrayList<>();
     private final List<Box> pads = new ArrayList<>();
+    private final List<Plate> plates = new ArrayList<>();
+    private final Map<UUID, Long> plateCd = new HashMap<>();
+    private static final org.bukkit.Color[] FW_COLORS = {org.bukkit.Color.RED, org.bukkit.Color.LIME, org.bukkit.Color.AQUA,
+            org.bukkit.Color.YELLOW, org.bukkit.Color.FUCHSIA, org.bukkit.Color.ORANGE, org.bukkit.Color.WHITE};
     private double padPower = 1.6;
     private final Map<UUID, String> inPortal = new HashMap<>();
     private final NamespacedKey eggKey;
@@ -60,6 +66,7 @@ public final class HubFeatures {
         portals.clear();
         eggs.clear();
         pads.clear();
+        plates.clear();
         String world = plugin.getConfig().getString("hub.world", "zhucheng");
         ConfigurationSection ps = plugin.getConfig().getConfigurationSection("hub.portals");
         if (ps != null) {
@@ -82,6 +89,30 @@ public final class HubFeatures {
             pads.add(box(world, a[0], a[1]));
         }
         padPower = plugin.getConfig().getDouble("hub.pad-power", 1.6);
+        ConfigurationSection fs = plugin.getConfig().getConfigurationSection("hub.firework-plates");
+        if (fs != null) {
+            for (String id : fs.getKeys(false)) {
+                String[] p = fs.getString(id + ".at", "0 0 0").split("[ ,]+");
+                plates.add(new Plate(world, (int) Math.floor(Double.parseDouble(p[0])), (int) Math.floor(Double.parseDouble(p[1])),
+                        (int) Math.floor(Double.parseDouble(p[2])), fs.getString(id + ".message", "")));
+            }
+        }
+    }
+
+    private void fireworks(Location l) {
+        java.util.concurrent.ThreadLocalRandom r = java.util.concurrent.ThreadLocalRandom.current();
+        for (int i = 0; i < 4; i++) {
+            Location at = l.clone().add(r.nextDouble(-2.5, 2.5), 0.5, r.nextDouble(-2.5, 2.5));
+            org.bukkit.entity.Firework fw = l.getWorld().spawn(at, org.bukkit.entity.Firework.class);
+            org.bukkit.inventory.meta.FireworkMeta m = fw.getFireworkMeta();
+            org.bukkit.FireworkEffect.Type[] types = org.bukkit.FireworkEffect.Type.values();
+            m.addEffect(org.bukkit.FireworkEffect.builder().with(types[r.nextInt(types.length)])
+                    .withColor(FW_COLORS[r.nextInt(FW_COLORS.length)], FW_COLORS[r.nextInt(FW_COLORS.length)])
+                    .withFade(org.bukkit.Color.WHITE).flicker(r.nextBoolean()).trail(true).build());
+            m.setPower(1);
+            fw.setFireworkMeta(m);
+        }
+        l.getWorld().playSound(l, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
     }
 
     /** 主城出生点 */
@@ -127,6 +158,20 @@ public final class HubFeatures {
                     p.setVelocity(p.getLocation().getDirection().setY(0).normalize().multiply(0.4).setY(padPower));
                     p.playSound(l, Sound.BLOCK_SLIME_BLOCK_FALL, 1f, 1.5f);
                     p.getWorld().spawnParticle(Particle.SNOWFLAKE, l, 20, 0.4, 0.2, 0.4, 0.05);
+                    break;
+                }
+            }
+            // 烟花压力板：站上去放一轮烟花（每人 4 秒冷却）
+            for (Plate pl : plates) {
+                if (l.getBlockX() == pl.x() && l.getBlockY() == pl.y() && l.getBlockZ() == pl.z()
+                        && l.getWorld().getName().equals(pl.world())) {
+                    long t = System.currentTimeMillis();
+                    Long last = plateCd.get(p.getUniqueId());
+                    if (last == null || t - last > 4000) {
+                        plateCd.put(p.getUniqueId(), t);
+                        fireworks(l);
+                        if (!pl.message().isEmpty()) p.sendMessage(Text.c(plugin.prefix() + pl.message()));
+                    }
                     break;
                 }
             }
