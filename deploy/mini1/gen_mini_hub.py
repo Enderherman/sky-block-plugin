@@ -34,7 +34,7 @@ def clear(x0, y0, z0, x1, y1, z1):
         for y in range(min(y0, y1), max(y0, y1) + 1):
             for z in range(min(z0, z1), max(z0, z1) + 1):
                 W.pop((x, y, z), None)
-def holo(name, x, y, z, lines): HOLO[name] = [x, y, z, lines, None]
+def holo(name, x, y, z, lines, actions=None): HOLO[name] = [x, y, z, lines, actions]
 
 NEON = ["magenta_concrete", "cyan_concrete", "lime_concrete", "light_blue_concrete", "pink_concrete", "yellow_concrete", "orange_concrete", "purple_concrete"]
 GLOW = ["sea_lantern", "ochre_froglight", "pearlescent_froglight", "verdant_froglight", "glowstone", "shroomlight"]
@@ -627,7 +627,8 @@ for i, (cx, cz) in enumerate(TABLES):
     for x in (cx - 1, cx + 1):
         put(x, G + 10, cz, "iron_chain"); put(x, G + 9, cz, "iron_chain"); put(x, G + 8, cz, "lantern[hanging=true]")
     HUB["tables"].append({"name": f"t{i + 1}", "x": cx + 0.5, "y": G + 1, "z": cz + 0.5})
-    holo(f"pool_t{i + 1}", cx + 0.5, G + 6.2, cz + 0.5, [f"&a&l{i + 1} 号桌", "&f球桌正在搬进来~"])
+    holo(f"pool_t{i + 1}", cx - 4.5, G + 2.9, cz + 0.5, [f"&a&l🎱 {i + 1} 号桌 · 中式八球", "&e右键 &f开局对战", "&e左键 &f和 AI 练习"],
+         {"RIGHT": [f"COMMAND:/dummypool game t{i + 1} menu"], "LEFT": [f"COMMAND:/dummypool game t{i + 1} aifight"]})
 holo("top_pool", 61.5, G + 9.5, 0.5, ["&6&l🎱 台球胜场榜"] + [f"%sgmini_toppool_{k}%" for k in range(1, 11)])
 # 吧台（东墙）+ 高脚凳
 for z in range(-6, 7):
@@ -655,7 +656,9 @@ box(X1 - 5, G, Z0 + 1, X1 - 1, G, Z0 + 5, "red_wool")
 put(X1 - 2, G + 1, Z0 + 2, "gold_block"); put(X1 - 2, G + 2, Z0 + 2, "lime_carpet")
 put(X1 - 3, G + 4, Z0 + 3, "glowstone")
 HUB["eggs"]["vip"] = {"at": f"{X1 - 2} {G + 2} {Z0 + 2}", "name": "台球厅 VIP 包间"}
-holo("pool_help", X0 + 3.5, G + 5.2, -5.5, ["&e&l台球桌正在升级", "&f新球桌马上就到，敬请期待~"])
+holo("pool_help", X0 + 3.5, G + 5.2, -5.5, ["&e&l怎么打台球", "&f进门自动发球杆，出门收回", "&f点球桌边的字开局（右键对战 · 左键 AI）",
+                                           "&f主手拿杆对准母球：&e右键蓄力 &f→ &e左键出杆", "&f低头高杆 · 抬头低杆 · 左右看加塞", "&f赢真人才算胜场"])
+HUB["pool_hall"] = {"from": f"{X0} {G} {Z0}", "to": f"{X1} {G + 12} {Z1}"}
 
 # =====================================================================
 # 南：圣诞小镇（z 44..86）

@@ -73,6 +73,12 @@ hub:
     - "14 65 -16;16 65 -14"
     - "-16 65 14;-14 65 16"
     - "-16 65 -16;-14 65 -14"
+  # 台球厅：进来自动发 DummyPool 球杆，出去/下线收回
+  pool-hall:
+    enabled: true
+    from: "46 64 -22"
+    to: "76 76 22"
+    cue-command: "dummypool cue get default"
   # 烟花压力板：站上去放烟花（每人 4 秒冷却）
   firework-plates:
     practice:

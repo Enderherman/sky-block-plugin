@@ -8,5 +8,9 @@ for name, (x, y, z, lines, acts) in holo.items():
          "update-interval: " + ("40" if any("%" in l for l in lines) else "20"),
          "facing: 0.0", "down-origin: false", "pages:", "- lines:"]
     t += ["  - content: " + yq(l) for l in lines]
+    if acts:
+        t += ["  actions:"]
+        for click, cmds in acts.items():
+            t += [f"    {click}:"] + ["    - " + yq(c) for c in cmds]
     open(os.path.join(HD, name + ".yml"), "w", encoding="utf-8").write("\n".join(t) + "\n")
 print("holograms", len(holo))

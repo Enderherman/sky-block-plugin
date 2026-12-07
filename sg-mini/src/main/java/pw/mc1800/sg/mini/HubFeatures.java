@@ -44,6 +44,11 @@ public final class HubFeatures {
     private final List<Box> pads = new ArrayList<>();
     private final List<Plate> plates = new ArrayList<>();
     private final Map<UUID, Long> plateCd = new HashMap<>();
+    // 台球厅：进来自动发球杆，出去收走
+    private Box poolHall;
+    private String cueCommand = "dummypool cue get default";
+    private final Set<UUID> inHall = new HashSet<>();
+    private static final NamespacedKey CUE_KEY = new NamespacedKey("dummypool", "dummypool_cue");
     private static final org.bukkit.Color[] FW_COLORS = {org.bukkit.Color.RED, org.bukkit.Color.LIME, org.bukkit.Color.AQUA,
             org.bukkit.Color.YELLOW, org.bukkit.Color.FUCHSIA, org.bukkit.Color.ORANGE, org.bukkit.Color.WHITE};
     private double padPower = 1.6;
@@ -89,6 +94,12 @@ public final class HubFeatures {
             pads.add(box(world, a[0], a[1]));
         }
         padPower = plugin.getConfig().getDouble("hub.pad-power", 1.6);
+        poolHall = null;
+        ConfigurationSection ph = plugin.getConfig().getConfigurationSection("hub.pool-hall");
+        if (ph != null && ph.getBoolean("enabled", true)) {
+            poolHall = box(world, ph.getString("from"), ph.getString("to"));
+            cueCommand = ph.getString("cue-command", cueCommand);
+        }
         ConfigurationSection fs = plugin.getConfig().getConfigurationSection("hub.firework-plates");
         if (fs != null) {
             for (String id : fs.getKeys(false)) {
@@ -98,6 +109,28 @@ public final class HubFeatures {
             }
         }
     }
+
+    private static boolean isCue(org.bukkit.inventory.ItemStack it) {
+        if (it == null || !it.hasItemMeta()) return false;
+        return it.getItemMeta().getPersistentDataContainer().has(CUE_KEY, PersistentDataType.BOOLEAN);
+    }
+
+    private static boolean hasCue(Player p) {
+        for (org.bukkit.inventory.ItemStack it : p.getInventory().getContents()) if (isCue(it)) return true;
+        return false;
+    }
+
+    /** 收走球杆（离开台球厅 / 换世界 / 下线） */
+    public void takeCue(Player p) {
+        org.bukkit.inventory.PlayerInventory inv = p.getInventory();
+        boolean took = false;
+        for (int i = 0; i < inv.getSize(); i++) {
+            if (isCue(inv.getItem(i))) { inv.setItem(i, null); took = true; }
+        }
+        if (took) p.sendMessage(Text.c(plugin.prefix() + "&f离开台球厅，球杆已收回~"));
+    }
+
+    public void forget(Player p) { inHall.remove(p.getUniqueId()); }
 
     private void fireworks(Location l) {
         java.util.concurrent.ThreadLocalRandom r = java.util.concurrent.ThreadLocalRandom.current();
@@ -159,6 +192,21 @@ public final class HubFeatures {
                     p.playSound(l, Sound.BLOCK_SLIME_BLOCK_FALL, 1f, 1.5f);
                     p.getWorld().spawnParticle(Particle.SNOWFLAKE, l, 20, 0.4, 0.2, 0.4, 0.05);
                     break;
+                }
+            }
+            // 台球厅
+            if (poolHall != null) {
+                boolean in = poolHall.has(l);
+                boolean was = inHall.contains(p.getUniqueId());
+                if (in && !was) {
+                    inHall.add(p.getUniqueId());
+                    if (!hasCue(p)) {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "execute as " + p.getUniqueId() + " run " + cueCommand);
+                        p.sendMessage(Text.c(plugin.prefix() + "&a欢迎来到台球厅！已发放球杆，&e右键点球桌上方的字 &a开局（左键和 AI 练习）"));
+                    }
+                } else if (!in && was) {
+                    inHall.remove(p.getUniqueId());
+                    takeCue(p);
                 }
             }
             // 烟花压力板：站上去放一轮烟花（每人 4 秒冷却）

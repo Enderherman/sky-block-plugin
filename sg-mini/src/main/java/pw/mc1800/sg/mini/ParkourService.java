@@ -258,6 +258,8 @@ public final class ParkourService implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         save(e.getPlayer());
+        plugin.hub().takeCue(e.getPlayer());
+        plugin.hub().forget(e.getPlayer());
         UUID id = e.getPlayer().getUniqueId();
         lastTick.remove(id);
         Bukkit.getScheduler().runTaskLater(plugin, () -> {

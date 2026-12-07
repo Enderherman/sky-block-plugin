@@ -21,4 +21,9 @@ if fp:
     else:
         m = re.search(r"\n  pads:\n((?:    .*\n)*)", s)
         s = s[:m.end()] + "  # 烟花压力板：站上去放烟花\n  firework-plates:\n" + body + s[m.end():]
+ph = hub.get("pool_hall")
+if ph and not re.search(r"\n  pool-hall:\n", s):
+    m = re.search(r"\n  pads:\n((?:    .*\n)*)", s)
+    s = s[:m.end()] + ('  # 台球厅：进来自动发 DummyPool 球杆，出去/下线收回\n  pool-hall:\n    enabled: true\n'
+                       f'    from: "{ph["from"]}"\n    to: "{ph["to"]}"\n    cue-command: "dummypool cue get default"\n') + s[m.end():]
 open(p, "w", encoding="utf-8").write(s); print("ok")
