@@ -619,15 +619,23 @@ for z in (-2, 2): put(X0 - 2, G + 5, z, "lantern[hanging=true]")
 holo("pool_sign", X0 - 2.5, G + 6.0, 0.5, ["&6&l🎱 台球厅 🎱", "&f四张球桌 · 中式八球"])
 TABLES = [(55, -12), (67, -12), (55, 12), (67, 12)]
 for i, (cx, cz) in enumerate(TABLES):
-    # 桌位：地毯 + 吊灯，等 LobbyGames 来了再放球桌
+    # 地毯 + 抬高一格的实体球桌：台面 5×3 绿羊毛（顶面 y=G+2，即 DummyPool 台面），四周深色橡木台边 + 台阶垫边，6 个黑色球袋
     for x in range(cx - 4, cx + 5):
         for z in range(cz - 3, cz + 4):
             if max(abs(x - cx) / 4, abs(z - cz) / 3) >= 0.99: put(x, G, z, "gold_block" if (x + z) % 2 else "dark_oak_planks")
-            else: put(x, G, z, "green_concrete")
+            else: put(x, G, z, "red_concrete")
+    pockets = {(cx - 3, cz - 2), (cx + 3, cz - 2), (cx - 3, cz + 2), (cx + 3, cz + 2), (cx, cz - 2), (cx, cz + 2)}
+    for x in range(cx - 3, cx + 4):
+        for z in range(cz - 2, cz + 3):
+            if abs(x - cx) <= 2 and abs(z - cz) <= 1: put(x, G + 1, z, "green_wool")
+            elif (x, z) in pockets: put(x, G + 1, z, "black_concrete")
+            else:
+                put(x, G + 1, z, "dark_oak_planks")
+                put(x, G + 2, z, "dark_oak_slab[type=bottom]")
     for x in (cx - 1, cx + 1):
         put(x, G + 10, cz, "iron_chain"); put(x, G + 9, cz, "iron_chain"); put(x, G + 8, cz, "lantern[hanging=true]")
-    HUB["tables"].append({"name": f"t{i + 1}", "x": cx + 0.5, "y": G + 1, "z": cz + 0.5})
-    holo(f"pool_t{i + 1}", cx - 4.5, G + 2.9, cz + 0.5, [f"&a&l🎱 {i + 1} 号桌 · 中式八球", "&e右键 &f开局对战", "&e左键 &f和 AI 练习"],
+    HUB["tables"].append({"name": f"t{i + 1}", "x": cx + 0.5, "y": G + 2, "z": cz + 0.5})
+    holo(f"pool_t{i + 1}", cx - 4.5, G + 3.6, cz + 0.5, [f"&a&l🎱 {i + 1} 号桌 · 中式八球", "&e右键 &f开局对战", "&e左键 &f和 AI 练习"],
          {"RIGHT": [f"COMMAND:/dummypool game t{i + 1} menu"], "LEFT": [f"COMMAND:/dummypool game t{i + 1} aifight"]})
 holo("top_pool", 61.5, G + 9.5, 0.5, ["&6&l🎱 台球胜场榜"] + [f"%sgmini_toppool_{k}%" for k in range(1, 11)])
 # 吧台（东墙）+ 高脚凳

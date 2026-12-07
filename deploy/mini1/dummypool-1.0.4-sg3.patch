@@ -1,5 +1,5 @@
 diff --git a/build.gradle.kts b/build.gradle.kts
-index 8966c15..1cfe8f3 100644
+index 8966c15..5071b87 100644
 --- a/build.gradle.kts
 +++ b/build.gradle.kts
 @@ -3,7 +3,7 @@ plugins {
@@ -7,18 +7,33 @@ index 8966c15..1cfe8f3 100644
  
  group = "com.mrdummy"
 -version = "1.0.4"
-+version = "1.0.4-sg2"
++version = "1.0.4-sg3"
  
  repositories {
      mavenLocal()
 diff --git a/src/main/java/com/mrdummy/dummypool/command/CommandManager.java b/src/main/java/com/mrdummy/dummypool/command/CommandManager.java
-index d3e9ce0..84f0471 100644
+index d3e9ce0..b613997 100644
 --- a/src/main/java/com/mrdummy/dummypool/command/CommandManager.java
 +++ b/src/main/java/com/mrdummy/dummypool/command/CommandManager.java
-@@ -130,6 +130,29 @@ public class CommandManager {
+@@ -130,6 +130,44 @@ public class CommandManager {
                                  return 1;
                              })
                      )
++                    // sg：控制台让玩家离开对局 /dummypool sgleave <玩家UUID> [原因]
++                    .then(Commands.literal("sgleave")
++                            .requires(source -> source.getSender().isOp())
++                            .then(Commands.argument("args", StringArgumentType.greedyString())
++                                    .executes(ctx -> {
++                                        String[] a = StringArgumentType.getString(ctx, "args").trim().split("\\s+", 2);
++                                        java.util.UUID id;
++                                        try { id = java.util.UUID.fromString(a[0]); } catch (IllegalArgumentException e) { ctx.getSource().getSender().sendMessage("UUID 不对"); return 0; }
++                                        String reason = a.length > 1 ? a[1] : "有玩家离开了台球厅，本局结束";
++                                        int n = plugin.getGameManager().sgLeave(id, reason);
++                                        ctx.getSource().getSender().sendMessage("sgleave: " + n);
++                                        return 1;
++                                    })
++                            )
++                    )
 +                    // sg：控制台建桌 /dummypool sgcreate <名> <类型> <世界> <x> <y> <z> <yaw> <创建者UUID>
 +                    .then(Commands.literal("sgcreate")
 +                            .requires(source -> source.getSender().isOp())
@@ -46,7 +61,7 @@ index d3e9ce0..84f0471 100644
                              .requires(source -> source.getSender().isOp())
                              .executes(ctx -> {
 diff --git a/src/main/java/com/mrdummy/dummypool/manager/GameManager.java b/src/main/java/com/mrdummy/dummypool/manager/GameManager.java
-index 9855724..4c0a292 100644
+index 9855724..b4c3ef3 100644
 --- a/src/main/java/com/mrdummy/dummypool/manager/GameManager.java
 +++ b/src/main/java/com/mrdummy/dummypool/manager/GameManager.java
 @@ -1807,9 +1807,22 @@ public class GameManager implements Listener {
@@ -72,6 +87,54 @@ index 9855724..4c0a292 100644
      /** 清除所有玩家物品栏/副手里的对战球（自由球母球等） */
      private void removeGameBallsFromPlayers() {
          for (Player p : Bukkit.getOnlinePlayers()) {
+@@ -1857,7 +1870,7 @@ public class GameManager implements Listener {
+                 String target = String.valueOf(Math.max(1, lowestNineNumber(s.table)));
+                 for (UUID id : s.members) {
+                     Player p = Bukkit.getPlayer(id);
+-                    if (p != null) {
++                    if (p != null && sgNear(p, s.table)) {
+                         p.sendActionBar(plugin.getMessages().comp("game.nine_actionbar",
+                                 "turn_name", turnName, "target_number", target));
+                     }
+@@ -1868,7 +1881,7 @@ public class GameManager implements Listener {
+             String matName = own == null ? lt("game.color.unassigned") : materialSetName(own);
+             for (UUID id : s.members) {
+                 Player p = Bukkit.getPlayer(id);
+-                if (p != null) {
++                if (p != null && sgNear(p, s.table)) {
+                     boolean myTurn = id.equals(s.members.get(s.turnIndex));
+                     p.sendActionBar(plugin.getMessages().comp(myTurn ? "game.actionbar_turn_own" : "game.actionbar_turn_wait",
+                             "turn_name", turnName, "my_color", matName));
+@@ -1965,6 +1978,29 @@ public class GameManager implements Listener {
+     }
+ 
+     /** 斯诺克被超分方认输 */
++    /** sg：玩家离开台球厅/下线时调用。对局中则结束本局，未开局则退出等待名单。返回处理的台数 */
++    public int sgLeave(UUID id, String reason) {
++        int n = 0;
++        for (GameSession s : new ArrayList<>(sessions.values())) {
++            if (s.table == null || !s.members.contains(id)) continue;
++            n++;
++            if (s.playing) {
++                announce(s.table, plugin.getMessages().msg("game.end_reason", "reason", reason));
++                finishMatch(s.table, null);
++            } else {
++                s.members.remove(id);
++                updateMemberDisplay(s.table);
++            }
++        }
++        return n;
++    }
++
++    /** sg：只给在球桌附近的玩家显示回合提示 */
++    private static boolean sgNear(Player p, TableData t) {
++        if (t == null || t.getCenter() == null || t.getCenter().getWorld() == null) return true;
++        return p.getWorld().equals(t.getCenter().getWorld()) && p.getLocation().distanceSquared(t.getCenter()) < 24 * 24;
++    }
++
+     public void concede(TableData table, Player p) {
+         if (isSnooker(table)) snooker.concede(table, p);
+     }
 diff --git a/src/main/java/com/mrdummy/dummypool/manager/SnookerGameManager.java b/src/main/java/com/mrdummy/dummypool/manager/SnookerGameManager.java
 index 410e315..172eea2 100644
 --- a/src/main/java/com/mrdummy/dummypool/manager/SnookerGameManager.java
@@ -125,3 +188,14 @@ index 136a593..a50e737 100644
          table.setCenter(center);
          table.setYaw(yaw);
          table.setSize(size);
+diff --git a/src/main/resources/plugin.yml b/src/main/resources/plugin.yml
+index 7107f08..d432ad0 100644
+--- a/src/main/resources/plugin.yml
++++ b/src/main/resources/plugin.yml
+@@ -1,5 +1,5 @@
+ name: DummyPool
+-version: 1.0.4
++version: 1.0.4-sg3
+ main: com.mrdummy.dummypool.DummyPoolPlugin
+ api-version: 1.21
+ softdepend: [Vault]

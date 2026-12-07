@@ -132,6 +132,12 @@ public final class HubFeatures {
 
     public void forget(Player p) { inHall.remove(p.getUniqueId()); }
 
+    /** 让玩家退出台球对局（对局中则本局结束），避免离开后回合提示一直挂着 */
+    public void leavePool(Player p, String why) {
+        if (Bukkit.getPluginManager().getPlugin("DummyPool") == null) return;
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "dummypool sgleave " + p.getUniqueId() + " " + p.getName() + why);
+    }
+
     private void fireworks(Location l) {
         java.util.concurrent.ThreadLocalRandom r = java.util.concurrent.ThreadLocalRandom.current();
         for (int i = 0; i < 4; i++) {
@@ -207,6 +213,7 @@ public final class HubFeatures {
                 } else if (!in && was) {
                     inHall.remove(p.getUniqueId());
                     takeCue(p);
+                    leavePool(p, " 离开了台球厅，本局结束");
                 }
             }
             // 烟花压力板：站上去放一轮烟花（每人 4 秒冷却）

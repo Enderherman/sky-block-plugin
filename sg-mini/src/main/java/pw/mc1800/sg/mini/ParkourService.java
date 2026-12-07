@@ -259,6 +259,7 @@ public final class ParkourService implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         save(e.getPlayer());
         plugin.hub().takeCue(e.getPlayer());
+        plugin.hub().leavePool(e.getPlayer(), " 下线了，本局结束");
         plugin.hub().forget(e.getPlayer());
         UUID id = e.getPlayer().getUniqueId();
         lastTick.remove(id);
