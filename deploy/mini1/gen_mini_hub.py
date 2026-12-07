@@ -339,7 +339,7 @@ for k, (w, h) in enumerate(((5, 4), (4, 4), (3, 3))):
 put(tx + 2, G + 12, tz + 2, "gold_block"); put(tx + 2, G + 13, tz + 2, "yellow_carpet")
 HUB["eggs"]["tower"] = {"at": f"{tx + 2} {G + 13} {tz + 2}", "name": "云端礼物塔"}
 
-holo("zc_welcome", 0.5, G + 7.5, -33.5, [
+holo("zc_welcome", 0.5, G + 6.0, -33.5, [
     "&d&l✦ &b&l圣光之城 &f· &e&l小游戏 &d&l✦",
     "&f往前走是 &a圣诞树广场 &f和 &6圣诞市集",
     "&a西 &f跑酷乐园　&6东 &f台球厅　&c南 &f圣诞小镇",
@@ -384,7 +384,7 @@ def portal_frame(cx, y0, z, w, h, axis, neon, frame="obsidian"):
                 put(*pos, neon[(i + y) % len(neon)])
 portal_frame(0, G, -74, 5, 6, "x", ["red_concrete", "white_concrete", "sea_lantern"])
 HUB["portals"]["lobby"] = {"from": f"-2 {G + 1} -75", "to": f"2 {G + 6} -73", "command": "huidating", "message": "&f正在回到登录大厅..."}
-holo("zc_lobby", 0.5, G + 10.5, -73.5, ["&c&l返回大厅", "&f走进传送门回大厅换区"])
+holo("zc_lobby", 0.5, G + 7.5, -73.5, ["&c&l返回大厅", "&f走进传送门回大厅换区"])
 
 def shop_front(x0, z0, x1, z1, face, wall, trim, glass, title_key, title, sub):
     """大道两边的霓虹小楼。face=east/west 是门朝向。"""
@@ -434,7 +434,7 @@ def shop_front(x0, z0, x1, z1, face, wall, trim, glass, title_key, title, sub):
         for z in range(z0, z1 + 1):
             if x in (x0, x1) or z in (z0, z1): put(x, G + 10, z, "white_concrete" if (x + z) % 2 else trim)
     put(x0 + 2, G + 10, z0 + 3, "smoker[facing=%s,lit=false]" % face); put(x0 + 2, G + 10, z1 - 3, "smoker[facing=%s,lit=false]" % face)
-    holo(title_key, sx + (1.1 if face == "east" else -0.1), G + 8.3, mz + 1.0, [title, sub])
+    holo(title_key, sx + (1.1 if face == "east" else -0.1), G + 7.3, mz + 1.0, [title, sub])
 
 # 西侧：街机厅（霓虹）
 shop_front(-18, -76, -12, -60, "east", "purple_concrete", "magenta_concrete", "magenta_stained_glass", "zc_arcade", "&d&l🕹 街机厅", "&f装修中 · 敬请期待")
@@ -494,7 +494,7 @@ holo("zc_sleigh", sx0 + 1.5, G + 5.5, sz0 + 1.5, ["&c&l圣诞老人的雪橇", "
 def neon_portal(zc, neon, title, cid):
     portal_frame(zc, G, -73, 7, 8, "z", neon)
     HUB["portals"][cid] = {"from": f"-74 {G + 1} {zc - 3}", "to": f"-72 {G + 8} {zc + 3}", "command": f"pk join {cid}", "message": ""}
-    holo("pk_" + cid, -69.5, G + 13.5, zc + 0.5, title)
+    holo("pk_" + cid, -69.5, G + 9.5, zc + 0.5, title)
 neon_portal(-14, ["lime_concrete", "green_concrete", "verdant_froglight"], ["&a&l🌲 螺旋大树 🌲", "&f72 关 · 原作者 &eHielke", "&f走进传送门开始"], "spiral")
 neon_portal(14, ["orange_concrete", "yellow_concrete", "ochre_froglight"], ["&6&l🚪 百屋跑酷 🚪", "&f100 关 · 原作者 &eKornelkoma", "&f走进传送门开始"], "rooms")
 put(-76, G + 1, -14, "lime_wool"); put(-76, G + 2, -14, "red_carpet")
@@ -507,10 +507,10 @@ def board(x0, z):
             put(x, y, z, neon[(x + y) % len(neon)] if edge else "black_concrete")
 for cid, nm, nz, hz in (("spiral", "螺旋大树", -32, -30.5), ("rooms", "百屋跑酷", 32, 30.5)):
     board(-74, nz); board(-60, nz)
-    holo(f"top_{cid}_level", -68.5, G + 9.7, hz, [f"&b&l{nm} · 关数榜"] + [f"%sgmini_toplevel_{cid}_{k}%" for k in range(1, 11)])
-    holo(f"top_{cid}_time", -54.5, G + 9.7, hz, [f"&d&l{nm} · 通关耗时榜"] + [f"%sgmini_toptime_{cid}_{k}%" for k in range(1, 11)])
+    holo(f"top_{cid}_level", -68.5, G + 7.7, hz, [f"&b&l{nm} · 关数榜"] + [f"%sgmini_toplevel_{cid}_{k}%" for k in range(1, 11)])
+    holo(f"top_{cid}_time", -54.5, G + 7.7, hz, [f"&d&l{nm} · 通关耗时榜"] + [f"%sgmini_toptime_{cid}_{k}%" for k in range(1, 11)])
 holo("pk_help", -40.5, G + 4.5, 0.5, ["&a&l跑酷乐园", "&f每关都有记录点 · 输入 &e/pk &f选关传送",
-                                       "&f离开地图计时暂停，回来接着跑", "&f/pk restart 重新开始 · /pk top 看排行"])
+                                       "&f掉下去用 &e/back &f回记录点 · 离开地图计时暂停", "&f/pk restart 重新开始 · /pk top 看排行"])
 # 中间：霓虹练习场（一小段跑酷，掉下来就是地面，安全）
 CP = [(-50, 1, 0), (-53, 1, 0), (-56, 2, 0), (-59, 2, 2), (-62, 3, 2), (-62, 3, -1), (-62, 4, -4), (-59, 5, -5), (-56, 5, -7),
       (-53, 6, -7), (-53, 6, -10), (-56, 7, -12), (-59, 7, -12), (-62, 8, -12), (-65, 8, -10)]
@@ -616,7 +616,7 @@ for z in (-4, 4):
     for y in range(G + 1, G + 6): put(X0 - 4, y, z, "polished_blackstone_wall")
     put(X0 - 4, G + 5, z, "sea_lantern")
 for z in (-2, 2): put(X0 - 2, G + 5, z, "lantern[hanging=true]")
-holo("pool_sign", X0 - 2.5, G + 7.5, 0.5, ["&6&l🎱 台球厅 🎱", "&f四张球桌 · 中式八球"])
+holo("pool_sign", X0 - 2.5, G + 6.0, 0.5, ["&6&l🎱 台球厅 🎱", "&f四张球桌 · 中式八球"])
 TABLES = [(55, -12), (67, -12), (55, 12), (67, 12)]
 for i, (cx, cz) in enumerate(TABLES):
     # 桌位：地毯 + 吊灯，等 LobbyGames 来了再放球桌
@@ -788,7 +788,7 @@ HUB["eggs"]["roof"] = {"at": f"-32 {G + 12} 75", "name": "姜饼屋屋顶"}
 # 主街长椅
 for z0 in (53, 61):
     bench(-6, z0, z0 + 2, "west"); bench(6, z0, z0 + 2, "east")
-holo("town_sign", 0.5, G + 6.5, 45.5, ["&c&l🎅 圣诞小镇 🎅", "&f溜冰 · 旋转木马 · 姜饼屋 · 工坊"])
+holo("town_sign", 0.5, G + 5.5, 45.5, ["&c&l🎅 圣诞小镇 🎅", "&f溜冰 · 旋转木马 · 姜饼屋 · 工坊"])
 # 小镇地面零星积雪
 for (x, z) in list(LAND):
     if in_south(x, z) and not (abs(x) <= 2) and get(x, G, z) == "snow_block" and get(x, G + 1, z) is None and R.random() < 0.18:

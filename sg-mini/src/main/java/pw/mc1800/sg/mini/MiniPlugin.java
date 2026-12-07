@@ -156,6 +156,7 @@ public final class MiniPlugin extends JavaPlugin {
             return true;
         }
         Course here = courseIn(p.getWorld());
+        if (command.getName().equalsIgnoreCase("back")) args = new String[]{"cp"};
         if (args.length == 0) {
             if (here != null) menus.openLevels(p, here, Math.max(0, (levelOf(p, here) - 1) / 45));
             else menus.openCourses(p);
@@ -186,7 +187,7 @@ public final class MiniPlugin extends JavaPlugin {
                 if (c == null) { p.sendMessage(Text.c(prefix() + "&c用法: /pk top <图>")); return true; }
                 showTop(p, c);
             }
-            default -> p.sendMessage(Text.c(prefix() + "&f/pk 选关 · /pk cp 回记录点 · /pk restart 重来 · /pk top 排行 · /pk leave 回主城"));
+            default -> p.sendMessage(Text.c(prefix() + "&f/pk 选关 · /pk cp 或 /back 回记录点 · /pk restart 重来 · /pk top 排行 · /pk leave 回主城"));
         }
         return true;
     }
