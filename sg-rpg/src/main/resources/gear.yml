@@ -82,16 +82,16 @@ pieces:
   lm_sword:   { tier: 1, slot: SWORD,      material: IRON_SWORD,       name: 猎魔之刃, gold: 10000, cost: { SG_YaChi: 60, SG_HuoYaoHe: 30, SG_HuiJi: 6 } }
   lm_bow:     { tier: 1, slot: BOW,        material: BOW,              name: 猎魔长弓, gold: 10000, cost: { SG_GuPian: 40, SG_XianNang: 20, SG_HuiJi: 6 } }
   lm_helmet:  { tier: 1, slot: HELMET,     material: IRON_HELMET,      name: 猎魔头盔, gold: 5500, cost: { SG_GuPian: 30, SG_YaChi: 40, SG_HuiJi: 4 } }
-  lm_chest:   { tier: 1, slot: CHESTPLATE, material: IRON_CHESTPLATE,  name: 猎魔胸甲, gold: 5500, cost: { SG_YaChi: 50, SG_XianNang: 50, SG_HuiJi: 6, SG_WangGuan: 4 } }
+  lm_chest:   { tier: 1, slot: CHESTPLATE, material: IRON_CHESTPLATE,  name: 猎魔胸甲, gold: 5500, cost: { SG_YaChi: 60, SG_XianNang: 40, SG_HuiJi: 6, SG_WangGuan: 3 } }
   lm_legs:    { tier: 1, slot: LEGGINGS,   material: IRON_LEGGINGS,    name: 猎魔护腿, gold: 5500, cost: { SG_XianNang: 40, SG_HuoYaoHe: 30, SG_HuiJi: 5, SG_WangGuan: 3 } }
   lm_boots:   { tier: 1, slot: BOOTS,      material: IRON_BOOTS,       name: 猎魔战靴, gold: 5500, cost: { SG_HuoYaoHe: 40, SG_GuPian: 20, SG_HuiJi: 5 } }
 
-  ay_sword:   { tier: 2, slot: SWORD,      material: DIAMOND_SWORD,      name: 暗影之刃, upgrade-from: lm_sword,  gold: 20000, cost: { SG_CanRen: 80, SG_HuiZhang: 50, SG_HuiJi_JJ: 10 } }
+  ay_sword:   { tier: 2, slot: SWORD,      material: DIAMOND_SWORD,      name: 暗影之刃, upgrade-from: lm_sword,  gold: 20000, cost: { SG_CanRen: 50, SG_HuiZhang: 40, SG_HuiJi_JJ: 10 } }
   ay_bow:     { tier: 2, slot: BOW,        material: BOW,                name: 暗影长弓, upgrade-from: lm_bow,    gold: 20000, cost: { SG_YuJin: 40, SG_YaoZha: 30, SG_HuiJi_JJ: 10 } }
-  ay_helmet:  { tier: 2, slot: HELMET,     material: DIAMOND_HELMET,     name: 暗影头盔, upgrade-from: lm_helmet, gold: 15000, cost: { SG_YaoZha: 40, SG_CanRen: 40, SG_HuiJi_JJ: 5 } }
-  ay_chest:   { tier: 2, slot: CHESTPLATE, material: DIAMOND_CHESTPLATE, name: 暗影胸甲, upgrade-from: lm_chest,  gold: 15000, cost: { SG_HuiZhang: 80, SG_YuJin: 40, SG_HuiJi_JJ: 10, SG_ShenYuanHe: 2 } }
-  ay_legs:    { tier: 2, slot: LEGGINGS,   material: DIAMOND_LEGGINGS,   name: 暗影护腿, upgrade-from: lm_legs,   gold: 15000, cost: { SG_CanRen: 60, SG_YaoZha: 40, SG_HuiJi_JJ: 10, SG_ShenYuanHe: 1 } }
-  ay_boots:   { tier: 2, slot: BOOTS,      material: DIAMOND_BOOTS,      name: 暗影战靴, upgrade-from: lm_boots,  gold: 15000, cost: { SG_YuJin: 40, SG_HuiZhang: 20, SG_HuiJi_JJ: 5 } }
+  ay_helmet:  { tier: 2, slot: HELMET,     material: DIAMOND_HELMET,     name: 暗影头盔, upgrade-from: lm_helmet, gold: 15000, cost: { SG_YaoZha: 40, SG_CanRen: 40, SG_HuiJi_JJ: 4 } }
+  ay_chest:   { tier: 2, slot: CHESTPLATE, material: DIAMOND_CHESTPLATE, name: 暗影胸甲, upgrade-from: lm_chest,  gold: 15000, cost: { SG_HuiZhang: 60, SG_YuJin: 40, SG_HuiJi_JJ: 8, SG_ShenYuanHe: 2 } }
+  ay_legs:    { tier: 2, slot: LEGGINGS,   material: DIAMOND_LEGGINGS,   name: 暗影护腿, upgrade-from: lm_legs,   gold: 15000, cost: { SG_CanRen: 60, SG_YaoZha: 40, SG_HuiJi_JJ: 7, SG_ShenYuanHe: 1 } }
+  ay_boots:   { tier: 2, slot: BOOTS,      material: DIAMOND_BOOTS,      name: 暗影战靴, upgrade-from: lm_boots,  gold: 15000, cost: { SG_HuiZhang: 50, SG_YuJin: 30, SG_HuiJi_JJ: 3 } }
 
   wz_sword:   { tier: 3, slot: SWORD,      material: NETHERITE_SWORD,      name: 轩辕,     upgrade-from: ay_sword,  gold: 40000, cost: { SG_ShenYuanHe: 20, SG_HuiJi_JJ: 10 } }
   wz_bow:     { tier: 3, slot: BOW,        material: BOW,                  name: 王者长弓, upgrade-from: ay_bow,    gold: 40000, cost: { SG_ShenYuanHe: 15, SG_HuiJi_JJ: 10, SG_YuJin: 100 } }
