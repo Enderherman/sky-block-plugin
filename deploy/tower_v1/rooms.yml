@@ -133,8 +133,8 @@ floors:
     boss:
       cooldown: 900
       SG_T4_Boss_RongYu:
-        hp: 3000
-        damage: 14
+        hp: 2000
+        damage: 15
   5:
     N:
       hp: 70
