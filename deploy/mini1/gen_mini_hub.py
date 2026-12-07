@@ -635,7 +635,7 @@ for i, (cx, cz) in enumerate(TABLES):
     for x in (cx - 1, cx + 1):
         put(x, G + 10, cz, "iron_chain"); put(x, G + 9, cz, "iron_chain"); put(x, G + 8, cz, "lantern[hanging=true]")
     HUB["tables"].append({"name": f"t{i + 1}", "x": cx + 0.5, "y": G + 2, "z": cz + 0.5})
-    holo(f"pool_t{i + 1}", cx - 4.5, G + 3.6, cz + 0.5, [f"&a&l🎱 {i + 1} 号桌 · 中式八球", "&e右键 &f开局对战", "&e左键 &f和 AI 练习"],
+    holo(f"pool_t{i + 1}", cx + 0.5, G + 4.8, cz + 0.5, [f"&a&l🎱 {i + 1} 号桌 · 中式八球", "&e右键 &f开局对战", "&e左键 &f和 AI 练习"],
          {"RIGHT": [f"COMMAND:/dummypool game t{i + 1} menu"], "LEFT": [f"COMMAND:/dummypool game t{i + 1} aifight"]})
 holo("top_pool", 61.5, G + 9.5, 0.5, ["&6&l🎱 台球胜场榜"] + [f"%sgmini_toppool_{k}%" for k in range(1, 11)])
 # 吧台（东墙）+ 高脚凳

@@ -1,5 +1,5 @@
 diff --git a/build.gradle.kts b/build.gradle.kts
-index 8966c15..5071b87 100644
+index 8966c15..5fd0cec 100644
 --- a/build.gradle.kts
 +++ b/build.gradle.kts
 @@ -3,7 +3,7 @@ plugins {
@@ -7,7 +7,7 @@ index 8966c15..5071b87 100644
  
  group = "com.mrdummy"
 -version = "1.0.4"
-+version = "1.0.4-sg3"
++version = "1.0.4-sg4"
  
  repositories {
      mavenLocal()
@@ -60,6 +60,60 @@ index d3e9ce0..b613997 100644
                      .then(Commands.literal("reloadconfig")
                              .requires(source -> source.getSender().isOp())
                              .executes(ctx -> {
+diff --git a/src/main/java/com/mrdummy/dummypool/config/CueConfigManager.java b/src/main/java/com/mrdummy/dummypool/config/CueConfigManager.java
+index aacf15d..3fb4040 100644
+--- a/src/main/java/com/mrdummy/dummypool/config/CueConfigManager.java
++++ b/src/main/java/com/mrdummy/dummypool/config/CueConfigManager.java
+@@ -101,6 +101,7 @@ public class CueConfigManager {
+         }
+ 
+         ItemStack cue = new ItemStack(material);
++        com.mrdummy.dummypool.manager.CueManager.sgStripSpear(cue);
+         ItemMeta meta = cue.getItemMeta();
+         meta.displayName(Component.text(displayName));
+         meta.getPersistentDataContainer().set(CUE_KEY, PersistentDataType.BOOLEAN, true);
+diff --git a/src/main/java/com/mrdummy/dummypool/manager/CueChargeManager.java b/src/main/java/com/mrdummy/dummypool/manager/CueChargeManager.java
+index 8fba861..19eec1c 100644
+--- a/src/main/java/com/mrdummy/dummypool/manager/CueChargeManager.java
++++ b/src/main/java/com/mrdummy/dummypool/manager/CueChargeManager.java
+@@ -90,6 +90,14 @@ public class CueChargeManager {
+                 clearInvalidTarget(player.getUniqueId());
+                 continue;
+             }
++            {   // sg：旧球杆（还带矛组件）就地去掉
++                ItemStack held = player.getInventory().getItemInMainHand();
++                if (held.hasData(io.papermc.paper.datacomponent.DataComponentTypes.PIERCING_WEAPON)
++                        || held.hasData(io.papermc.paper.datacomponent.DataComponentTypes.KINETIC_WEAPON)) {
++                    CueManager.sgStripSpear(held);
++                    player.getInventory().setItemInMainHand(held);
++                }
++            }
+             if (sessions.containsKey(player)) {
+                 clearInvalidTarget(player.getUniqueId());
+                 continue; // 已有会话由会话自身维护
+diff --git a/src/main/java/com/mrdummy/dummypool/manager/CueManager.java b/src/main/java/com/mrdummy/dummypool/manager/CueManager.java
+index b4557f0..e584d6b 100644
+--- a/src/main/java/com/mrdummy/dummypool/manager/CueManager.java
++++ b/src/main/java/com/mrdummy/dummypool/manager/CueManager.java
+@@ -7,6 +7,18 @@ import org.bukkit.persistence.PersistentDataType;
+ 
+ public class CueManager {
+ 
++    /** sg：去掉矛的突刺/冲锋组件。26.3 服上矛左键走 STAB 包，Paper 不触发任何左键事件，导致无法出杆 */
++    @SuppressWarnings("UnstableApiUsage")
++    public static void sgStripSpear(ItemStack item) {
++        if (item == null) return;
++        try {
++            if (item.hasData(io.papermc.paper.datacomponent.DataComponentTypes.PIERCING_WEAPON))
++                item.unsetData(io.papermc.paper.datacomponent.DataComponentTypes.PIERCING_WEAPON);
++            if (item.hasData(io.papermc.paper.datacomponent.DataComponentTypes.KINETIC_WEAPON))
++                item.unsetData(io.papermc.paper.datacomponent.DataComponentTypes.KINETIC_WEAPON);
++        } catch (Throwable ignored) { }
++    }
++
+     public static boolean isCue(ItemStack item) {
+         if (item == null) return false;
+         ItemMeta meta = item.getItemMeta();
 diff --git a/src/main/java/com/mrdummy/dummypool/manager/GameManager.java b/src/main/java/com/mrdummy/dummypool/manager/GameManager.java
 index 9855724..b4c3ef3 100644
 --- a/src/main/java/com/mrdummy/dummypool/manager/GameManager.java
@@ -189,13 +243,13 @@ index 136a593..a50e737 100644
          table.setYaw(yaw);
          table.setSize(size);
 diff --git a/src/main/resources/plugin.yml b/src/main/resources/plugin.yml
-index 7107f08..d432ad0 100644
+index 7107f08..57b2902 100644
 --- a/src/main/resources/plugin.yml
 +++ b/src/main/resources/plugin.yml
 @@ -1,5 +1,5 @@
  name: DummyPool
 -version: 1.0.4
-+version: 1.0.4-sg3
++version: 1.0.4-sg4
  main: com.mrdummy.dummypool.DummyPoolPlugin
  api-version: 1.21
  softdepend: [Vault]
