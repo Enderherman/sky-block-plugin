@@ -16,6 +16,6 @@ def connect(port, pw, host="127.0.0.1"):
         st["id"] += 1; s.sendall(pkt(st["id"], 2, c)); return recv(s)[1]
     return rc
 if __name__ == "__main__":
-    props = dict(l.strip().split("=", 1) for l in open(sys.argv[1]) if "=" in l and not l.startswith("#"))
+    props = dict(l.strip().split("=", 1) for l in open(sys.argv[1], encoding="utf-8") if "=" in l and not l.startswith("#"))
     rc = connect(int(props["rcon.port"]), props["rcon.password"])
     for c in sys.argv[2:]: print(">", c, "\n", rc(c))
