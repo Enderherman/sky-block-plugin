@@ -14,7 +14,7 @@ subprojects {
         maven("https://repo.extendedclip.com/releases/")
         maven("https://maven.enginehub.org/repo/")
         maven("https://jitpack.io") {
-            content { includeGroup("com.github.MilkBowl") }
+            content { includeGroup("com.github.MilkBowl"); includeGroup("com.github.NEZNAMY") }
         }
     }
 
