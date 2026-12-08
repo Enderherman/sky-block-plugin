@@ -128,7 +128,7 @@ floors:
     elite:
       hp: 210
       damage: 13
-      check: 300
+      check: 150
       max: 1
     boss:
       cooldown: 900
@@ -163,7 +163,7 @@ floors:
     elite:
       hp: 280
       damage: 16
-      check: 300
+      check: 240
       max: 1
   6:
     N:
@@ -193,7 +193,7 @@ floors:
     elite:
       hp: 380
       damage: 19
-      check: 300
+      check: 240
       max: 1
     boss:
       cooldown: 900
@@ -228,7 +228,7 @@ floors:
     elite:
       hp: 520
       damage: 26
-      check: 300
+      check: 240
       max: 1
   8:
     N:
@@ -258,7 +258,7 @@ floors:
     elite:
       hp: 700
       damage: 32
-      check: 300
+      check: 240
       max: 1
     boss:
       cooldown: 1800
