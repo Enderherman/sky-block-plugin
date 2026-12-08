@@ -70,7 +70,7 @@ public final class LandCleaner extends BukkitRunnable {
         int minY = world.getMinHeight();
         int maxY = world.getMaxHeight();
         for (int sy = minY >> 4; sy < (maxY + 15) >> 4; sy++) {
-            if (snap.isSectionEmpty(sy) && (flat == null || (sy << 4) > flat.topSolid())) {
+            if (snap.isSectionEmpty(sy - (minY >> 4)) && (flat == null || (sy << 4) > flat.topSolid())) {
                 continue;
             }
             cost += 4096;

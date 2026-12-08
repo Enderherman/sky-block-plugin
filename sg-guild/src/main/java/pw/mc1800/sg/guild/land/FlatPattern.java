@@ -17,7 +17,8 @@ public record FlatPattern(LandGrid grid, int groundY, int roadWidth, int minY) {
     }
 
     private boolean lane(int pos) {
-        return pos >= 0 && Math.abs(pos - (roadWidth - 1) / 2.0) <= 2.0;
+        int start = (roadWidth - 5) / 2;
+        return pos >= start && pos < start + 5;
     }
 
     public Material at(int x, int y, int z) {

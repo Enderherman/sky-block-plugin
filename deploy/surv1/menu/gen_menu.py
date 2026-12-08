@@ -55,13 +55,14 @@ parts.append("""# 生存一区总菜单（2026-12-08 重做，gen_menu.py 生成
 # 第二行「传送」：我的地皮 回主城 市集 附魔台 村塾 演武场(PVP) 刷怪塔(PvE)
 # 第三行「交易」：/sd /hs /dh 拍卖行 悬赏板 经济指南
 # 第四行「功能」：资源世界 地皮管理 军衔 技能 图鉴
-# 第五行「排行」：金币 军衔 技能
+# 第五行「排行 · 活动」：金币 军衔 技能 远征悬赏 建筑评选 钓鱼大赛
+# 功能行 33：我的公会（zMenu gonghui.yml，从 sky1 复制改字）
 # 最后一行：左下角生存任务，右下角关闭。改完 /zm reload
 name: "&8圣光之城 · 生存一区"
 size: 54
 items:
   background:
-    slots: [1,2,3,5,6,7,25,33,34,40,41,42,43,46,47,48,49,50,51,52]
+    slots: [1,2,3,5,6,7,25,34,43,46,47,48,49,50,51,52]
     item:
       material: GRAY_STAINED_GLASS_PANE
       name: "&r"
@@ -85,14 +86,14 @@ items:
       material: LIME_STAINED_GLASS_PANE
       name: "&a&l功能"
       lore:
-        - "&f资源世界、地皮、军衔、技能、图鉴"
+        - "&f资源世界、地皮、军衔、技能、图鉴、公会"
   label_paihang:
     slots: [36,44]
     item:
       material: ORANGE_STAINED_GLASS_PANE
-      name: "&6&l排行"
+      name: "&6&l排行 · 活动"
       lore:
-        - "&f看看谁最厉害"
+        - "&f看看谁最厉害，参加活动拿奖"
   qiandao:
     slot: 0
     item:
@@ -194,16 +195,30 @@ parts.append(item("tujian", 32, "KNOWLEDGE_BOOK", "&b&l怪物图鉴",
     ["&f看看打过哪些怪、各自掉什么", "&f也可以输入 /tujian", "", "&e点击打开图鉴" if FULL else "&e下次重启后开放"],
     cmd("tujian") if FULL else soon("怪物图鉴")))
 
+parts.append(item("gonghui", 33, "WHITE_BANNER", "&b&l我的公会",
+    ["&f公会：&b%sgguild_name%", "&f和朋友一起在公会世界建城", "&f创建 &e/g create 名字 &f· 回公会地 &e/g home", "", "&e点击打开公会菜单"],
+    inv("gonghui")))
+
 # ---- 第五行：排行 ----
 parts.append(item("baltop", 37, "GOLD_BLOCK", "&6&l金币排行", [], cmd("baltop")))
 parts.append(item("ranktop", 38, "DIAMOND", "&d&l军衔排行", [], cmd("rank top")))
 parts.append(item("skilltop", 39, "EXPERIENCE_BOTTLE", "&a&l技能排行",
     ["&f挖矿、砍树、钓鱼、战斗……谁的技能最高", "", "&e点击打开排行"], cmd("skills top")))
 
+parts.append(item("yuanzheng", 40, "FILLED_MAP", "&6&l远征悬赏",
+    ["&f跟资源世界一起两周一期", "&f找结构、到群系、带回稀有物品", "&f前三名大奖，之后也有参与奖", "&f本期还剩 &e%sgquest_bounty_left%", "", "&e点击查看 &f(/yz)"],
+    cmd("yz")))
+parts.append(item("pingxuan", 41, "BRICKS", "&d&l每周建筑评选",
+    ["&f站在别人地皮上 &e/p rate 1~10 &f打分", "&f每周日 20:00 结算，前三拿金币", "&f离结算还有 &e%sgquest_build_next%", "", "&e点击查看排行、参观佳作 &f(/px)"],
+    cmd("px")))
+parts.append(item("diaoyu", 42, "FISHING_ROD", "&b&l钓鱼大赛",
+    ["&f每天 20:00~22:00，在哪钓都算分", "&f状态：&e%sgquest_fish_state%", "", "&e点击查看排行 &f(/dy)"],
+    cmd("dy")))
+
 # ---- 最后一行 ----
 parts.append(item("renwu", 45, "WRITABLE_BOOK", "&e&l生存任务",
-    ["&f安家落户 → 深入地下 → 下界远征 → 终末之地", "&f一步步完成拿奖励，还有每期远征悬赏", "", "&e即将开放，敬请期待！"],
-    msg("&e生存任务树正在制作中，即将开放，敬请期待！")))
+    ["&f安家落户 → 深入地下 → 下界远征 → 终末之地", "&f探险家、技能、每日委托", "&f远征悬赏 · 建筑评选 · 钓鱼大赛也在里面", "", "&e点击打开 &f(/renwu)"],
+    cmd("renwu")))
 parts.append(item("close", 53, "BARRIER", "&c&l关闭", [], ["      - type: close"]))
 
 open(os.path.join(out, "caidan.yml"), "w", encoding="utf-8").write("\n".join(parts) + "\n")

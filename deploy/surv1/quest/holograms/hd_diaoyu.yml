@@ -1,0 +1,22 @@
+location: zhucheng:26.5:69.0:-40.5
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 40
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&b&l钓 鱼 大 赛'
+  - content: '&f每天 &e20:00~22:00 &f在哪儿钓都算分'
+  - content: '&f状态：&e%sgquest_fish_state%'
+  - content: '&e1. &f%sgquest_fish_top_1%'
+  - content: '&e2. &f%sgquest_fish_top_2%'
+  - content: '&e3. &f%sgquest_fish_top_3%'
+  - content: '&7上一场冠军：&f%sgquest_fish_last_1%'
+  - content: '&e▶ 点我查看 &f(/dy)'
+  actions:
+    LEFT:
+    - COMMAND:/dy
+    RIGHT:
+    - COMMAND:/dy
