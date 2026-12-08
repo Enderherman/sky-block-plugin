@@ -1,0 +1,79 @@
+# SG-Quest 配置。改完 /sgquest reload（任务内容在 quests.yml）
+# 任务界面「返回菜单」执行的指令
+menu-command: caidan
+
+# ---------------- 远征悬赏：跟资源世界一起两周一期 ----------------
+bounty:
+  enabled: true
+  # 只在这些世界里判定「找到/到达」
+  worlds: [ziyuan, ziyuan_nether, ziyuan_the_end]
+  zone: Asia/Shanghai
+  # 期的起点和长度：跟 SG-Surv 资源世界重置对齐（2026-12-14 周一 4:00 起每 14 天）
+  anchor: "2026-12-14T04:00"
+  period-days: 14
+  # 每期抽几个
+  count: 4
+  seed: 2026
+  rewards:
+    "1": {money: 20000, text: ["&6第 1 名"]}
+    "2": {money: 10000, text: ["&6第 2 名"]}
+    "3": {money: 5000, text: ["&6第 3 名"]}
+    join: {money: 1000}
+  # 题库。type: structure（进入结构）/ biome（到达群系）/ reach（在某世界离 0,0 多远）/ item（带回物品，界面里交）
+  pool:
+    gucheng: {name: 找到古代城市, icon: SCULK_CATALYST, type: structure, key: ancient_city, desc: ["&f深暗之域里的古城，小心监守者"]}
+    fudi: {name: 找到林地府邸, icon: DARK_OAK_LOG, type: structure, key: mansion, desc: ["&f黑森林深处的大宅子"]}
+    haidi: {name: 找到海底神殿, icon: PRISMARINE, type: structure, key: ocean_monument, desc: ["&f深海里，有守卫者"]}
+    shilian: {name: 找到试炼密室, icon: TRIAL_KEY, type: structure, key: trial_chambers, desc: ["&f地下的铜色迷宫"]}
+    baolei: {name: 找到堡垒遗迹, icon: GILDED_BLACKSTONE, type: structure, key: bastion_remnant, desc: ["&f资源下界里，猪灵的老窝"]}
+    mocheng: {name: 找到末地城, icon: PURPUR_BLOCK, type: structure, key: end_city, desc: ["&f资源末地外岛"]}
+    mogu: {name: 登上蘑菇岛, icon: RED_MUSHROOM_BLOCK, type: biome, key: mushroom_fields, desc: ["&f大海里的蘑菇岛，没有怪"]}
+    bingshan: {name: 到达冰刺之地, icon: PACKED_ICE, type: biome, key: ice_spikes, desc: ["&f冰柱林立的雪原"]}
+    huangdi: {name: 到达恶地, icon: TERRACOTTA, type: biome, key: badlands, desc: ["&f五颜六色的陶瓦山"]}
+    xiajie5000: {name: 下界远行 5000 格, icon: NETHERRACK, type: reach, world: ziyuan_nether, distance: 5000, desc: ["&f在资源下界走到离 0,0 五千格外"]}
+    chacha: {name: 带回 3 把三叉戟, icon: TRIDENT, type: item, material: TRIDENT, amount: 3, desc: ["&f溺尸会掉"]}
+    haiyang: {name: 带回 1 颗海洋之心, icon: HEART_OF_THE_SEA, type: item, material: HEART_OF_THE_SEA, amount: 1, desc: ["&f埋藏的宝藏里有"]}
+    canhai: {name: 带回 8 个远古残骸, icon: ANCIENT_DEBRIS, type: item, material: ANCIENT_DEBRIS, amount: 8, desc: ["&f下界 y15 附近"]}
+    xiangsui: {name: 带回 1 个不死图腾, icon: TOTEM_OF_UNDYING, type: item, material: TOTEM_OF_UNDYING, amount: 1, desc: ["&f唤魔者掉落"]}
+    beike: {name: 带回 4 个潜影壳, icon: SHULKER_SHELL, type: item, material: SHULKER_SHELL, amount: 4, desc: ["&f末地城的潜影贝"]}
+    xingxing: {name: 带回 1 个凋灵骷髅头, icon: WITHER_SKELETON_SKULL, type: item, material: WITHER_SKELETON_SKULL, amount: 1, desc: ["&f下界要塞的凋灵骷髅"]}
+
+# ---------------- 每周地皮建筑评选 ----------------
+build-contest:
+  enabled: true
+  world: jianzhu
+  zone: Asia/Shanghai
+  settle-day: SUNDAY
+  settle-time: "20:00"
+  # 至少几个人打过分才上榜
+  min-raters: 3
+  # 结算后清空这个世界所有地皮的评分，下周重新打
+  clear-ratings: true
+  rewards:
+    "1": {money: 30000}
+    "2": {money: 15000}
+    "3": {money: 8000}
+
+# ---------------- 每日钓鱼大赛 ----------------
+fishing:
+  enabled: true
+  zone: Asia/Shanghai
+  start: "20:00"
+  end: "22:00"
+  # 开赛前几分钟公告
+  warn-minutes: 10
+  points:
+    COD: 1
+    SALMON: 2
+    TROPICAL_FISH: 5
+    PUFFERFISH: 5
+  treasure: [ENCHANTED_BOOK, NAUTILUS_SHELL, NAME_TAG, SADDLE]
+  treasure-points: 10
+  # 同一位置（3 格内）连续钓多少分钟后不计分（防挂机）
+  afk-minutes: 30
+  participation-min-score: 20
+  rewards:
+    "1": {money: 5000, items: [{material: FISHING_ROD, amount: 1, name: "&6&l金钓竿", lore: ["&f钓鱼大赛冠军纪念"]}]}
+    "2": {money: 3000}
+    "3": {money: 1500}
+    join: {money: 300}

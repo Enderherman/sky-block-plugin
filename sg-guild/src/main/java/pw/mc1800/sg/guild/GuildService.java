@@ -669,6 +669,51 @@ public final class GuildService {
         notifyGuild(g, g.memberBuild() ? "build.on" : "build.off");
     }
 
+    /** 开放/关闭公会传送点：开放后别人能在公会排行里点击传送到本公会岛的传送点。 */
+    public void toggleWarp(Player p) {
+        Member m = requireMember(p);
+        if (m == null || !requireRole(p, m, Role.VICE)) {
+            return;
+        }
+        Guild g = gm.guild(m.guildId());
+        if (!g.warpOpen() && gm.land(g.id()) == null) {
+            msg().send(p, "land.none");
+            return;
+        }
+        g.warpOpen(!g.warpOpen());
+        gm.saveGuild(g);
+        notifyGuild(g, g.warpOpen() ? "warp.on" : "warp.off");
+    }
+
+    /** 按名字去别的公会岛参观（对方要开放传送点；自己公会等同 /g home）。 */
+    public void visit(Player p, String name) {
+        Guild g = gm.guildByName(name);
+        if (g == null) {
+            msg().send(p, "guild-not-found", Messages.text("name", name));
+            return;
+        }
+        visit(p, g);
+    }
+
+    public void visit(Player p, Guild g) {
+        Member m = gm.member(p.getUniqueId());
+        if (m != null && m.guildId() == g.id()) {
+            home(p);
+            return;
+        }
+        Land land = gm.land(g.id());
+        World world = Bukkit.getWorld(s().worldName());
+        if (land == null || land.frozen() || world == null) {
+            msg().send(p, "warp.no-land", Messages.text("name", g.name()));
+            return;
+        }
+        if (!g.warpOpen() && !p.hasPermission("sg.guild.admin")) {
+            msg().send(p, "warp.closed", Messages.text("name", g.name()));
+            return;
+        }
+        teleportWithWarmup(p, land, world, "warp.done", Messages.text("name", g.name()));
+    }
+
     // ================= 聊天 =================
 
     public boolean inChatMode(UUID uuid) {
@@ -942,6 +987,12 @@ public final class GuildService {
         GuildSettings s = s();
         int cx = s.grid().centerX(land.gridX());
         int cz = s.grid().centerZ(land.gridZ());
+        if (s.flat()) {
+            // 平地模式：地已经是平的，传送点放在地中心的地面上
+            land.home(cx + 0.5, (double) s.flatGroundY() + 1, cz + 0.5, 0f, 0f);
+            gm.saveLand(land);
+            return;
+        }
         plugin.islandBuilder().build(world, cx, s.islandY(), cz, s.islandSize(), s.schematic());
         int y = world.getHighestBlockYAt(cx, cz) + 1;
         if (y <= world.getMinHeight() + 1) {
@@ -956,7 +1007,8 @@ public final class GuildService {
             return new Location(world, land.homeX(), land.homeY(), land.homeZ(), land.homeYaw(), land.homePitch());
         }
         GuildSettings s = s();
-        return new Location(world, s.grid().centerX(land.gridX()) + 0.5, s.islandY() + 1, s.grid().centerZ(land.gridZ()) + 0.5);
+        return new Location(world, s.grid().centerX(land.gridX()) + 0.5, (s.flat() ? s.flatGroundY() : s.islandY()) + 1,
+                s.grid().centerZ(land.gridZ()) + 0.5);
     }
 
     public void home(Player p) {
@@ -970,6 +1022,11 @@ public final class GuildService {
             msg().send(p, "land.none");
             return;
         }
+        teleportWithWarmup(p, land, world, "home.done");
+    }
+
+    /** 冷却 + 读条（不能移动）后传送到公会岛传送点。 */
+    private void teleportWithWarmup(Player p, Land land, World world, String doneKey, TagResolver... r) {
         long left = homeCooldown.remaining(p.getUniqueId());
         if (left > 0 && !p.hasPermission("sg.guild.admin")) {
             msg().send(p, "home.cooldown", Messages.text("seconds", (left + 999) / 1000));
@@ -977,7 +1034,7 @@ public final class GuildService {
         }
         long warm = s().homeWarmupMillis();
         if (warm <= 0 || p.hasPermission("sg.guild.admin")) {
-            teleportHome(p, land, world);
+            teleportHome(p, land, world, doneKey, r);
             return;
         }
         BukkitTask old = homeWarmups.remove(p.getUniqueId());
@@ -1004,7 +1061,7 @@ public final class GuildService {
             if (remain <= 0) {
                 holder[0].cancel();
                 homeWarmups.remove(p.getUniqueId());
-                teleportHome(p, land, world);
+                teleportHome(p, land, world, doneKey, r);
             } else {
                 msg().actionBar(p, "home.countdown", Messages.text("seconds", (remain + 999) / 1000));
             }
@@ -1012,11 +1069,11 @@ public final class GuildService {
         homeWarmups.put(p.getUniqueId(), holder[0]);
     }
 
-    private void teleportHome(Player p, Land land, World world) {
+    private void teleportHome(Player p, Land land, World world, String doneKey, TagResolver... r) {
         homeCooldown.start(p.getUniqueId(), s().homeCooldownMillis());
         p.teleportAsync(homeOf(land, world)).thenAccept(ok -> {
             if (ok) {
-                msg().send(p, "home.done");
+                msg().send(p, doneKey, r);
             }
         });
     }
@@ -1127,7 +1184,7 @@ public final class GuildService {
                 cleaning.remove(land.guildId());
                 gm.write("删除公会地", c -> gm.repo().deleteLand(c, land.guildId()));
                 plugin.getLogger().info("公会岛 #" + land.guildId() + " 已清空，格子已释放");
-            }).runTaskTimer(plugin, 1L, 1L);
+            }, s.flatPattern()).runTaskTimer(plugin, 1L, 1L);
         }
     }
 
