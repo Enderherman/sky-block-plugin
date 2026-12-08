@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class MiniPlugin extends JavaPlugin {
 
     private Database database;
+    private HubFun fun;
     private Store store;
     private ParkourService parkour;
     private Menus menus;
@@ -49,6 +50,9 @@ public final class MiniPlugin extends JavaPlugin {
         hub.load();
         Bukkit.getPluginManager().registerEvents(parkour, this);
         Bukkit.getPluginManager().registerEvents(menus, this);
+        fun = new HubFun(this);
+        Bukkit.getPluginManager().registerEvents(fun, this);
+        Bukkit.getScheduler().runTaskTimer(this, fun::tick, 30L, 10L);
         for (Player p : Bukkit.getOnlinePlayers()) {
             parkour.load(p);
             parkour.syncTags(p);

@@ -308,6 +308,7 @@ public final class ParkourService implements Listener {
     }
 
     private static final org.bukkit.NamespacedKey MENU_KEY = new org.bukkit.NamespacedKey("sg-hub", "menu_item");
+    private static final org.bukkit.NamespacedKey SNOW_KEY = new org.bukkit.NamespacedKey("sg-mini", "snowball");
 
     /** 清空背包、盔甲、副手，只保留 SG-Hub 菜单物品；有东西被清才提示 */
     public void clearKeepMenu(Player p) {
@@ -317,8 +318,9 @@ public final class ParkourService implements Listener {
             org.bukkit.inventory.ItemStack it = inv.getItem(i);
             if (it == null || it.getType().isAir()) continue;
             if (it.hasItemMeta() && it.getItemMeta().getPersistentDataContainer().has(MENU_KEY)) continue;
+            boolean snow = it.hasItemMeta() && it.getItemMeta().getPersistentDataContainer().has(SNOW_KEY);
             inv.setItem(i, null);
-            any = true;
+            if (!snow) any = true; // 主城雪球会自动补，不算
         }
         if (any) {
             p.setItemOnCursor(null);

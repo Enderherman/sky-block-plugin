@@ -30,6 +30,14 @@ hub:
   world: zhucheng
   spawn: "0.5 65 -64.5 0 0"
   spawn-on-join: true
+  # 主城方块不能交互（箱子、活板门、门等；OP 不受限）
+  no-interact: true
+  # 圣诞雪球：主城里每人一组，丢不完、不能扔地上，砸中会把人推开
+  snowball:
+    enabled: true
+    amount: 16
+    slot: 1
+    knockback: 0.45
   void-y: 30
   pad-power: 1.5
   portals:

@@ -812,30 +812,117 @@ for (x, z) in list(LAND):
 a, b, _ = ISLES[0]
 snowman(a, b, "south", s=2)
 holo("isle_snowman", a + 0.5, G + 21.5, b + 0.5, ["&f&l☃ 大雪人 ☃", "&f鼻子是真胡萝卜做的"])
-# 东北：冰雪城堡
+# 东北：冰雪城堡 v2（2026-12-08 重做）：城门朝西对着栈桥（栈桥 z -56..-52）
 a, b, _ = ISLES[1]
-for dx in range(-6, 7):
-    for dz in range(-6, 7):
-        edge = max(abs(dx), abs(dz)) == 6
-        for y in range(G + 1, G + 7):
-            if edge and not (dz == 6 and abs(dx) <= 1 and y <= G + 3):
-                put(a + dx, y, b + dz, "packed_ice" if (y + dx + dz) % 3 else "blue_ice")
-        if edge and (dx + dz) % 2 == 0: put(a + dx, G + 7, b + dz, "packed_ice")
-        if not edge: put(a + dx, G, b + dz, "snow_block")
-for tx2, tz2 in ((-6, -6), (6, -6), (-6, 6), (6, 6)):
-    for y in range(G + 1, G + 12):
-        for ddx in (-1, 0, 1):
-            for ddz in (-1, 0, 1):
-                put(a + tx2 + ddx, y, b + tz2 + ddz, "blue_ice" if y % 3 == 0 else "packed_ice")
-    for k in range(4):
-        rr = 2 - k * 0.6
-        for ddx in range(-2, 3):
-            for ddz in range(-2, 3):
-                if ddx * ddx + ddz * ddz <= rr * rr + 0.3: put(a + tx2 + ddx, G + 12 + k, b + tz2 + ddz, "light_blue_concrete")
-    put(a + tx2, G + 16, b + tz2, "sea_lantern")
-for y in range(G + 1, G + 16):
-    put(a, y, b, "blue_ice" if y < G + 14 else "sea_lantern")
-holo("isle_castle", a + 0.5, G + 19.5, b + 0.5, ["&b&l❄ 冰雪城堡 ❄"])
+RC = random.Random(1208)
+CX, CZ = a + 1, -54          # 城堡中心 (53,-54)；城门在西墙 x=CX-7，正对栈桥
+HW = 7                       # 外墙半宽
+def ice_mix(x, y, z): return "blue_ice" if (x * 3 + y * 5 + z * 7) % 11 == 0 else ("packed_ice" if (x + y + z) % 4 else "ice")
+def cone(cx, cz, y0, r, h, mat, tip):
+    for k in range(h):
+        rr = r * (1 - k / h)
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                d = dx * dx + dz * dz
+                if d <= rr * rr + 0.4 and d >= (rr - 1.2) ** 2 - 0.4: put(cx + dx, y0 + k, cz + dz, mat)
+    put(cx, y0 + h, cz, tip); put(cx, y0 + h + 1, cz, "end_rod[facing=up]")
+def round_tower(cx, cz, r, top):
+    for y in range(G - 3, top + 1):
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                d = dx * dx + dz * dz
+                if d <= r * r + 0.5:
+                    if y < G + 1 or d >= (r - 1) ** 2 + 0.5 or y == top: put(cx + dx, y, cz + dz, ice_mix(cx + dx, y, cz + dz))
+                    else: W.pop((cx + dx, y, cz + dz), None)
+        if y % 4 == 2 and y > G + 2:   # 窗
+            for dx, dz in ((r, 0), (-r, 0), (0, r), (0, -r)): put(cx + dx, y, cz + dz, "light_blue_stained_glass")
+    for dx in range(-r - 1, r + 2):   # 雉堞
+        for dz in range(-r - 1, r + 2):
+            d = dx * dx + dz * dz
+            if (r + 0.5) ** 2 <= d <= (r + 1.4) ** 2 and (dx + dz) % 2 == 0: put(cx + dx, top + 1, cz + dz, "packed_ice")
+    cone(cx, cz, top + 1, r, r * 3, "light_blue_concrete", "sea_lantern")
+    put(cx, top, cz, "sea_lantern")
+# 清场 + 地面：庭院冰地砖
+clear(CX - HW - 3, G + 1, CZ - HW - 3, CX + HW + 3, G + 30, CZ + HW + 3)
+for dx in range(-HW, HW + 1):
+    for dz in range(-HW, HW + 1):
+        put(CX + dx, G, CZ + dz, "packed_ice" if (dx + dz) % 2 else "snow_block")
+# 外墙：高 7，蓝冰腰线，顶上雉堞 + 冰灯
+WH = 7
+for dx in range(-HW, HW + 1):
+    for dz in range(-HW, HW + 1):
+        if max(abs(dx), abs(dz)) != HW: continue
+        for y in range(G - 2, G + WH + 1):
+            put(CX + dx, y, CZ + dz, "blue_ice" if y == G + 4 else ice_mix(CX + dx, y, CZ + dz))
+        if (dx + dz) % 2 == 0: put(CX + dx, G + WH + 1, CZ + dz, "packed_ice")
+        elif (dx * dz) % 3 == 0: put(CX + dx, G + WH + 1, CZ + dz, "sea_lantern")
+# 墙上箭窗
+for k in range(-HW + 2, HW - 1, 3):
+    for (x, z) in ((CX + k, CZ - HW), (CX + k, CZ + HW), (CX + HW, CZ + k)):
+        put(x, G + 3, z, "light_blue_stained_glass"); put(x, G + 2, z, "light_blue_stained_glass")
+# 四角圆塔
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        round_tower(CX + sx * HW, CZ + sz * HW, 2, G + 11)
+# 西门楼：两座小塔夹着 3 宽 5 高拱门，门洞正对栈桥
+GX = CX - HW
+for z in (CZ - 3, CZ + 3):
+    round_tower(GX, z, 1, G + 10)
+for z in range(CZ - 2, CZ + 3):
+    for y in range(G + 1, G + 6): W.pop((GX, y, z), None)
+    for y in range(G + 6, G + 10): put(GX, y, z, ice_mix(GX, y, z))
+    put(GX, G + 10, z, "packed_ice" if z % 2 else "sea_lantern")
+for z in (CZ - 2, CZ + 2): put(GX, G + 5, z, "packed_ice")          # 拱角
+for z in range(CZ - 1, CZ + 2): put(GX, G + 6, z, "iron_bars")        # 闸门
+put(GX - 1, G + 4, CZ - 2, "lantern[hanging=false]"); put(GX - 1, G + 4, CZ + 2, "lantern[hanging=false]")
+for z in (CZ - 2, CZ + 2): put(GX - 1, G + 3, z, "packed_ice")
+# 门前冰桥地毯：从栈桥一路铺到主楼
+for x in range(42, CX - 3):
+    for z in range(CZ - 1, CZ + 2):
+        put(x, G, z, "blue_ice" if z == CZ else "light_blue_concrete")
+        if get(x, G + 1, z) in ("snow[layers=2]", "spruce_fence", "lantern"): W.pop((x, G + 1, z), None)
+# 主楼（中间偏东）：9×9，高 13，四角小尖塔 + 中央大尖顶
+KX, KZ, KH = CX + 2, CZ, 4
+for dx in range(-KH, KH + 1):
+    for dz in range(-KH, KH + 1):
+        edge = max(abs(dx), abs(dz)) == KH
+        for y in range(G + 1, G + 14):
+            if edge or y in (G + 7, G + 13): put(KX + dx, y, KZ + dz, ice_mix(KX + dx, y, KZ + dz))
+        if edge and (dx + dz) % 2 == 0: put(KX + dx, G + 14, KZ + dz, "packed_ice")
+        if not edge: put(KX + dx, G + 1, KZ + dz, "blue_carpet" if abs(dz) <= 1 else "white_carpet")
+for y in (G + 3, G + 4, G + 9, G + 10):     # 大窗
+    for k in (-2, 0, 2):
+        for (x, z) in ((KX + k, KZ - KH), (KX + k, KZ + KH), (KX + KH, KZ + k)):
+            put(x, y, z, "light_blue_stained_glass")
+for z in range(KZ - 1, KZ + 2):              # 主楼大门（朝西）
+    for y in range(G + 1, G + 5): W.pop((KX - KH, y, z), None)
+for z in (KZ - 1, KZ + 1): put(KX - KH, G + 5, z, "packed_ice")
+put(KX - KH - 1, G + 6, KZ, "sea_lantern")
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        cone(KX + sx * KH, KZ + sz * KH, G + 15, 1, 4, "white_concrete", "sea_lantern")
+cone(KX, KZ, G + 14, 4, 10, "light_blue_concrete", "sea_lantern")
+for y in range(G + 14, G + 24): put(KX, y, KZ, "sea_lantern" if y % 3 == 0 else "blue_ice")
+# 大厅里：冰王座 + 吊灯 + 两侧冰柱
+put(KX + KH - 1, G + 1, KZ, "quartz_block"); put(KX + KH - 1, G + 2, KZ, "quartz_stairs[facing=west]")
+put(KX + KH - 1, G + 2, KZ - 1, "quartz_slab"); put(KX + KH - 1, G + 2, KZ + 1, "quartz_slab")
+for y in (G + 12, G + 11): put(KX, y, KZ, "iron_chain")
+put(KX, G + 10, KZ, "sea_lantern")
+for dx in (-2, 2):
+    for dz in (-2, 2):
+        for y in range(G + 1, G + 7): put(KX + dx, y, KZ + dz, "packed_ice")
+        put(KX + dx, G + 7, KZ + dz, "sea_lantern")
+# 庭院：小圣诞树、冰刺、雪堆
+for (dx, dz) in ((-4, -5), (-4, 5)):
+    small_tree(CX + dx, CZ + dz, 7)
+for (dx, dz, h) in ((-5, -3, 3), (-5, 3, 2), (5, -6, 2), (5, 6, 3)):
+    for y in range(G + 1, G + 1 + h): put(CX + dx, y, CZ + dz, "packed_ice")
+    put(CX + dx, G + 1 + h, CZ + dz, "end_rod[facing=up]")
+for dx in range(-HW + 1, HW):
+    for dz in range(-HW + 1, HW):
+        x, z = CX + dx, CZ + dz
+        if get(x, G + 1, z) is None and abs(dz) > 1 and RC.random() < 0.15: put(x, G + 1, z, "snow[layers=1]")
+holo("isle_castle", KX + 0.5, G + 28.5, KZ + 0.5, ["&b&l❄ 冰雪城堡 ❄", "&f冰雪女王的宫殿 · 城门朝着栈桥"])
 # 西南：霓虹摩天轮（竖在 x-y 平面上）
 a, b, _ = ISLES[2]
 WR = 10; HY = G + 13
