@@ -73,7 +73,8 @@ fishing:
   afk-minutes: 30
   participation-min-score: 20
   rewards:
-    "1": {money: 5000, items: [{material: FISHING_ROD, amount: 1, name: "&6&l金钓竿", lore: ["&f钓鱼大赛冠军纪念"]}]}
-    "2": {money: 3000}
-    "3": {money: 1500}
+    # {date} 换成比赛当天日期
+    "1": {money: 3000, items: [{material: FISHING_ROD, amount: 1, name: "&6&l金钓竿 &7({date})", lore: ["&f钓鱼大赛冠军奖杯 · 收藏纪念，不能钓鱼", "&7{date}"], trophy: true}]}
+    "2": {money: 2000}
+    "3": {money: 1000}
     join: {money: 300}

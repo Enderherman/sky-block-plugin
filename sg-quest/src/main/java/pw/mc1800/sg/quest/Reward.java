@@ -14,6 +14,8 @@ import java.util.Map;
 /** 奖励：money（金币）、exp（经验点）、items、commands（控制台执行，{player} 换成玩家名）。 */
 final class Reward {
 
+    static final org.bukkit.NamespacedKey TROPHY = new org.bukkit.NamespacedKey("sgquest", "trophy");
+
     final long money;
     final int exp;
     final List<ItemStack> items = new ArrayList<>();
@@ -84,6 +86,10 @@ final class Reward {
                 }
                 meta.lore(l);
             }
+            if (Boolean.TRUE.equals(m.get("trophy"))) {
+                // 纪念品：不能拿来用（Fishing 里拦钓鱼），也不会被系统回收（有名字）
+                meta.getPersistentDataContainer().set(TROPHY, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+            }
             it.setItemMeta(meta);
             return it;
         }
@@ -97,14 +103,38 @@ final class Reward {
         if (exp > 0) {
             p.giveExp(exp);
         }
-        for (ItemStack it : items) {
-            for (ItemStack left : p.getInventory().addItem(it.clone()).values()) {
+        for (ItemStack it0 : items) {
+            ItemStack it = withDate(it0);
+            for (ItemStack left : p.getInventory().addItem(it).values()) {
                 p.getWorld().dropItemNaturally(p.getLocation(), left);
             }
         }
         for (String c : commands) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("{player}", p.getName()));
         }
+    }
+
+    /** 物品名字/说明里的 {date} 换成今天的日期（北京时间），比如钓鱼大赛奖杯。 */
+    private static ItemStack withDate(ItemStack src) {
+        ItemStack it = src.clone();
+        ItemMeta meta = it.getItemMeta();
+        if (meta == null) {
+            return it;
+        }
+        var ser = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand();
+        String date = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).toString();
+        if (meta.hasDisplayName()) {
+            meta.displayName(Text.c(ser.serialize(meta.displayName()).replace("{date}", date)));
+        }
+        if (meta.hasLore()) {
+            List<net.kyori.adventure.text.Component> l = new ArrayList<>();
+            for (var c : meta.lore()) {
+                l.add(Text.c(ser.serialize(c).replace("{date}", date)));
+            }
+            meta.lore(l);
+        }
+        it.setItemMeta(meta);
+        return it;
     }
 
     /** 给离线/不一定在线的玩家发：金币走 Vault 离线账户，物品和命令要在线。 */
@@ -116,6 +146,13 @@ final class Reward {
         }
         if (money > 0) {
             pl.depositOffline(op, money);
+        }
+        if (!items.isEmpty()) {
+            List<ItemStack> l = new ArrayList<>();
+            for (ItemStack it : items) {
+                l.add(withDate(it));
+            }
+            pl.queueItems(op.getUniqueId(), l);
         }
         for (String c : commands) {
             if (op.getName() != null) {

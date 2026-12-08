@@ -107,18 +107,25 @@ for k, zh, icon in [("mining", "挖矿", "IRON_PICKAXE"), ("foraging", "砍伐",
     sk[k + "25"] = q("&e" + zh + " 25 级", icon, ["&fAuraSkills " + zh + "技能到 25 级（/skills）"], [skill(k, 25, zh + "等级")], 3000)
 ch["jineng"] = {"name": "&e&l自由 · 技能", "icon": "ENCHANTED_BOOK", "slot": 25, "ordered": False,
                 "desc": ["&f技能练到 10 级 / 25 级拿奖励", "&f生存一区技能经验 4 倍"], "quests": sk}
+# 每日委托：交矿石、木头、怪物掉落，奖励 ≈ 回收价 × 3（2026-12-08 用户定）
+def daily(mat, n, price, text, icon, desc):
+    return q("&e交 %d 个%s" % (n, text), icon, [desc, "&7回收价约 %d，委托给 %d" % (round(n * price), round(n * price * 3))],
+             [item(mat, n, text)], int(round(n * price * 3)))
 ch["meiri"] = {
     "name": "&2&l每日委托", "icon": "CLOCK", "slot": 31, "ordered": False, "cooldown-hours": 20,
-    "desc": ["&f交东西换金币，每个委托 20 小时可以做一次", "&7只收没改名、没附魔的普通物品"],
+    "desc": ["&f交矿石、木头、怪物掉落换金币（约回收价的 3 倍）", "&f每个委托 20 小时可以做一次", "&7只收没改名、没附魔的普通物品"],
     "quests": {
-        "yuanshi": q("&e交 256 个圆石", "COBBLESTONE", ["&f给村里修路"], [item(["COBBLESTONE", "COBBLED_DEEPSLATE"], 256, "圆石/深板岩圆石")], 300),
-        "yuanmu": q("&e交 64 个原木", "OAK_LOG", ["&f给村里盖房"], [item(LOGS, 64, "原木（哪种都行）")], 250),
-        "tieding": q("&e交 32 个铁锭", "IRON_INGOT", ["&f铁匠铺缺料"], [item("IRON_INGOT", 32, "铁锭")], 250),
-        "xiaomai": q("&e交 64 个小麦", "WHEAT", ["&f粮仓要满了才放心"], [item("WHEAT", 64, "小麦")], 200),
-        "furou": q("&e交 64 个腐肉", "ROTTEN_FLESH", ["&f怪物越来越多了"], [item("ROTTEN_FLESH", 64, "腐肉")], 150),
-        "huoyao": q("&e交 16 个火药", "GUNPOWDER", ["&f过年要放烟花"], [item("GUNPOWDER", 16, "火药")], 200),
-        "yu": q("&e交 16 条鱼", "COD", ["&f鳕鱼、鲑鱼都行"], [item(["COD", "SALMON"], 16, "鳕鱼/鲑鱼")], 200),
-        "zuanshi": q("&e交 4 颗钻石", "DIAMOND", ["&f村长要打一把好剑"], [item("DIAMOND", 4, "钻石")], 250),
+        "yuanshi": daily(["COBBLESTONE", "COBBLED_DEEPSLATE"], 256, 0.5, "圆石", "COBBLESTONE", "&f给村里修路（深板岩圆石也算）"),
+        "mei": daily("COAL", 64, 2, "煤炭", "COAL", "&f铁匠铺要烧炉子"),
+        "tieding": daily("IRON_INGOT", 32, 1.5, "铁锭", "IRON_INGOT", "&f铁匠铺缺料"),
+        "jinding": daily("GOLD_INGOT", 16, 2, "金锭", "GOLD_INGOT", "&f给祠堂打金器"),
+        "zuanshi": daily("DIAMOND", 4, 15, "钻石", "DIAMOND", "&f村长要打一把好剑"),
+        "yuanmu": daily(LOGS, 64, 1, "原木", "OAK_LOG", "&f给村里盖房（哪种原木都行）"),
+        "furou": daily("ROTTEN_FLESH", 64, 0.5, "腐肉", "ROTTEN_FLESH", "&f怪物越来越多了"),
+        "gutou": daily("BONE", 64, 0.5, "骨头", "BONE", "&f给田里做骨粉"),
+        "huoyao": daily("GUNPOWDER", 32, 1, "火药", "GUNPOWDER", "&f过年要放烟花"),
+        "zhusi": daily("STRING", 32, 0.5, "线", "STRING", "&f织布要用"),
+        "zhenzhu": daily("ENDER_PEARL", 8, 2, "末影珍珠", "ENDER_PEARL", "&f书院先生要做研究"),
     }}
 
 head = """# 生存一区任务树（SG-Quest）。由 deploy/surv1/quest/gen_quests.py 生成，改完 /sgquest reload

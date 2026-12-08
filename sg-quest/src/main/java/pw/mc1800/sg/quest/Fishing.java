@@ -305,6 +305,22 @@ final class Fishing implements Listener {
         return treasure ? cfg().getInt("treasure-points", 10) : 0;
     }
 
+    /** 奖杯钓竿是纪念品，不能用来钓鱼。 */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onTrophyUse(PlayerFishEvent e) {
+        if (e.getState() != PlayerFishEvent.State.FISHING) {
+            return;
+        }
+        ItemStack rod = e.getPlayer().getInventory().getItemInMainHand();
+        if (rod.getType() != Material.FISHING_ROD) {
+            rod = e.getPlayer().getInventory().getItemInOffHand();
+        }
+        if (rod.hasItemMeta() && rod.getItemMeta().getPersistentDataContainer().has(Reward.TROPHY)) {
+            e.setCancelled(true);
+            e.getPlayer().sendActionBar(Text.c("&6这是钓鱼大赛的奖杯，收藏用的，不能拿来钓鱼"));
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFish(PlayerFishEvent e) {
         if (!running || e.getState() != PlayerFishEvent.State.CAUGHT_FISH || !(e.getCaught() instanceof Item item)) {

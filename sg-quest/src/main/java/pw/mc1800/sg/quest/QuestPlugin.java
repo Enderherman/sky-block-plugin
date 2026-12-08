@@ -292,8 +292,32 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         }
     }
 
+    /** 玩家不在线时得的物品奖励，下次上线再发。 */
+    void queueItems(UUID id, List<ItemStack> items) {
+        List<Object> l = new ArrayList<>(state.getList("pending-items." + id, List.of()));
+        l.addAll(items);
+        state.set("pending-items." + id, l);
+        saveState();
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
+        List<?> pend = state.getList("pending-items." + e.getPlayer().getUniqueId());
+        if (pend != null && !pend.isEmpty()) {
+            state.set("pending-items." + e.getPlayer().getUniqueId(), null);
+            saveState();
+            Player p = e.getPlayer();
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                for (Object o : pend) {
+                    if (o instanceof ItemStack it) {
+                        for (ItemStack left : p.getInventory().addItem(it).values()) {
+                            p.getWorld().dropItemNaturally(p.getLocation(), left);
+                        }
+                    }
+                }
+                p.sendMessage(Text.c("&a你不在线时得的活动奖励物品已经放进背包。"));
+            }, 40L);
+        }
         PData d = data(e.getPlayer());
         if (d.worlds.add(e.getPlayer().getWorld().getName().toLowerCase(Locale.ROOT))) {
             d.dirty = true;

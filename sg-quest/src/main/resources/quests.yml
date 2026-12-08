@@ -693,42 +693,46 @@ chapters:
     ordered: false
     cooldown-hours: 20
     desc:
-    - '&f交东西换金币，每个委托 20 小时可以做一次'
+    - '&f交矿石、木头、怪物掉落换金币（约回收价的 3 倍）'
+    - '&f每个委托 20 小时可以做一次'
     - '&7只收没改名、没附魔的普通物品'
     quests:
       yuanshi:
         name: '&e交 256 个圆石'
         icon: COBBLESTONE
         desc:
-        - '&f给村里修路'
+        - '&f给村里修路（深板岩圆石也算）'
+        - '&7回收价约 128，委托给 384'
         conditions:
         - type: item
           amount: 256
           take: true
-          text: 圆石/深板岩圆石
+          text: 圆石
           materials:
           - COBBLESTONE
           - COBBLED_DEEPSLATE
         reward:
-          money: 300
-      yuanmu:
-        name: '&e交 64 个原木'
-        icon: OAK_LOG
+          money: 384
+      mei:
+        name: '&e交 64 个煤炭'
+        icon: COAL
         desc:
-        - '&f给村里盖房'
+        - '&f铁匠铺要烧炉子'
+        - '&7回收价约 128，委托给 384'
         conditions:
         - type: item
           amount: 64
           take: true
-          text: 原木（哪种都行）
-          materials: *id001
+          text: 煤炭
+          material: COAL
         reward:
-          money: 250
+          money: 384
       tieding:
         name: '&e交 32 个铁锭'
         icon: IRON_INGOT
         desc:
         - '&f铁匠铺缺料'
+        - '&7回收价约 48，委托给 144'
         conditions:
         - type: item
           amount: 32
@@ -736,66 +740,27 @@ chapters:
           text: 铁锭
           material: IRON_INGOT
         reward:
-          money: 250
-      xiaomai:
-        name: '&e交 64 个小麦'
-        icon: WHEAT
+          money: 144
+      jinding:
+        name: '&e交 16 个金锭'
+        icon: GOLD_INGOT
         desc:
-        - '&f粮仓要满了才放心'
-        conditions:
-        - type: item
-          amount: 64
-          take: true
-          text: 小麦
-          material: WHEAT
-        reward:
-          money: 200
-      furou:
-        name: '&e交 64 个腐肉'
-        icon: ROTTEN_FLESH
-        desc:
-        - '&f怪物越来越多了'
-        conditions:
-        - type: item
-          amount: 64
-          take: true
-          text: 腐肉
-          material: ROTTEN_FLESH
-        reward:
-          money: 150
-      huoyao:
-        name: '&e交 16 个火药'
-        icon: GUNPOWDER
-        desc:
-        - '&f过年要放烟花'
+        - '&f给祠堂打金器'
+        - '&7回收价约 32，委托给 96'
         conditions:
         - type: item
           amount: 16
           take: true
-          text: 火药
-          material: GUNPOWDER
+          text: 金锭
+          material: GOLD_INGOT
         reward:
-          money: 200
-      yu:
-        name: '&e交 16 条鱼'
-        icon: COD
-        desc:
-        - '&f鳕鱼、鲑鱼都行'
-        conditions:
-        - type: item
-          amount: 16
-          take: true
-          text: 鳕鱼/鲑鱼
-          materials:
-          - COD
-          - SALMON
-        reward:
-          money: 200
+          money: 96
       zuanshi:
-        name: '&e交 4 颗钻石'
+        name: '&e交 4 个钻石'
         icon: DIAMOND
         desc:
         - '&f村长要打一把好剑'
+        - '&7回收价约 60，委托给 180'
         conditions:
         - type: item
           amount: 4
@@ -803,4 +768,88 @@ chapters:
           text: 钻石
           material: DIAMOND
         reward:
-          money: 250
+          money: 180
+      yuanmu:
+        name: '&e交 64 个原木'
+        icon: OAK_LOG
+        desc:
+        - '&f给村里盖房（哪种原木都行）'
+        - '&7回收价约 64，委托给 192'
+        conditions:
+        - type: item
+          amount: 64
+          take: true
+          text: 原木
+          materials: *id001
+        reward:
+          money: 192
+      furou:
+        name: '&e交 64 个腐肉'
+        icon: ROTTEN_FLESH
+        desc:
+        - '&f怪物越来越多了'
+        - '&7回收价约 32，委托给 96'
+        conditions:
+        - type: item
+          amount: 64
+          take: true
+          text: 腐肉
+          material: ROTTEN_FLESH
+        reward:
+          money: 96
+      gutou:
+        name: '&e交 64 个骨头'
+        icon: BONE
+        desc:
+        - '&f给田里做骨粉'
+        - '&7回收价约 32，委托给 96'
+        conditions:
+        - type: item
+          amount: 64
+          take: true
+          text: 骨头
+          material: BONE
+        reward:
+          money: 96
+      huoyao:
+        name: '&e交 32 个火药'
+        icon: GUNPOWDER
+        desc:
+        - '&f过年要放烟花'
+        - '&7回收价约 32，委托给 96'
+        conditions:
+        - type: item
+          amount: 32
+          take: true
+          text: 火药
+          material: GUNPOWDER
+        reward:
+          money: 96
+      zhusi:
+        name: '&e交 32 个线'
+        icon: STRING
+        desc:
+        - '&f织布要用'
+        - '&7回收价约 16，委托给 48'
+        conditions:
+        - type: item
+          amount: 32
+          take: true
+          text: 线
+          material: STRING
+        reward:
+          money: 48
+      zhenzhu:
+        name: '&e交 8 个末影珍珠'
+        icon: ENDER_PEARL
+        desc:
+        - '&f书院先生要做研究'
+        - '&7回收价约 16，委托给 48'
+        conditions:
+        - type: item
+          amount: 8
+          take: true
+          text: 末影珍珠
+          material: ENDER_PEARL
+        reward:
+          money: 48
