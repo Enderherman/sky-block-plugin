@@ -122,6 +122,7 @@ public final class ParkourService implements Listener {
                 continue;
             }
             int pt = c.pointAt(loc);
+            if (pt == 1 && c.clearInventory) clearKeepMenu(p);
             if (pt > 0) reach(p, c, pr, pt);
             if (pr.active && c.atFinish(loc)) finish(p, c, pr);
         }
@@ -242,8 +243,29 @@ public final class ParkourService implements Listener {
         // 进服一律到主城（不在跑酷图里断线重连也是；回图用 /pk）
         if (plugin.getConfig().getBoolean("hub.spawn-on-join", true)) {
             e.getPlayer().teleport(plugin.hub().spawn());
+            // 主城不该有跑酷图里的东西（旧版本带出来的鞘翅等）
+            clearKeepMenu(e.getPlayer());
         }
         syncTags(e.getPlayer());
+    }
+
+    private static final org.bukkit.NamespacedKey MENU_KEY = new org.bukkit.NamespacedKey("sg-hub", "menu_item");
+
+    /** 清空背包、盔甲、副手，只保留 SG-Hub 菜单物品；有东西被清才提示 */
+    public void clearKeepMenu(Player p) {
+        org.bukkit.inventory.PlayerInventory inv = p.getInventory();
+        boolean any = false;
+        for (int i = 0; i < inv.getSize(); i++) {
+            org.bukkit.inventory.ItemStack it = inv.getItem(i);
+            if (it == null || it.getType().isAir()) continue;
+            if (it.hasItemMeta() && it.getItemMeta().getPersistentDataContainer().has(MENU_KEY)) continue;
+            inv.setItem(i, null);
+            any = true;
+        }
+        if (any) {
+            p.setItemOnCursor(null);
+            p.sendActionBar(Text.c("&e背包里跑酷地图的物品已清空"));
+        }
     }
 
     /** 给地图自带数据包用的标签 sg_<图>：只有在这张图里的玩家才有 */
@@ -274,6 +296,9 @@ public final class ParkourService implements Listener {
     @EventHandler
     public void onWorld(PlayerChangedWorldEvent e) {
         lastTick.remove(e.getPlayer().getUniqueId());
+        for (Course c : plugin.courses().values()) {
+            if (c.clearInventory && c.isFamily(e.getFrom()) && !c.isFamily(e.getPlayer().getWorld())) clearKeepMenu(e.getPlayer());
+        }
         syncTags(e.getPlayer());
         if (plugin.courseIn(e.getFrom()) != null) save(e.getPlayer());
     }

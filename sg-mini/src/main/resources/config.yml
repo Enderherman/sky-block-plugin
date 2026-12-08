@@ -98,6 +98,8 @@ courses:
     # 地图自带重新开始的位置
     entry: "0 -60 -25 0 10"
     point-type: plate
+    # 离开螺旋大树、踩第 1 关压力板时清空背包（保留菜单），防止通关鞘翅带出去
+    clear-inventory: true
     radius: 1.5
     radius-y: 1.5
     finish:

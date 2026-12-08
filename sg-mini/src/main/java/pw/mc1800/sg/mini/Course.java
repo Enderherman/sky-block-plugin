@@ -29,6 +29,8 @@ public final class Course {
     public final String worldName;
     public final String author;
     public final PointType pointType;
+    /** 离开本图（含 <世界>_nether/_the_end）和踩第 1 关点时清空背包（保留菜单物品），防止地图发的鞘翅等带出去 */
+    public final boolean clearInventory;
     public final double radius;
     public final double radiusY;
     public final List<Vector> points = new ArrayList<>();
@@ -47,6 +49,7 @@ public final class Course {
         this.worldName = s.getString("world", id);
         this.author = s.getString("author", "");
         this.pointType = PointType.valueOf(s.getString("point-type", "plate").toUpperCase());
+        this.clearInventory = s.getBoolean("clear-inventory", false);
         this.radius = s.getDouble("radius", 1.5);
         this.radiusY = s.getDouble("radius-y", 2.0);
         for (String p : s.getStringList("points")) {
@@ -91,6 +94,11 @@ public final class Course {
 
     public World world() {
         return Bukkit.getWorld(worldName);
+    }
+
+    /** 本图的世界族：主世界名或以「主世界名_」开头（地图自带下界/末地） */
+    public boolean isFamily(World w) {
+        return w != null && (w.getName().equals(worldName) || w.getName().startsWith(worldName + "_"));
     }
 
     public boolean isIn(World w) {
