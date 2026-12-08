@@ -14,7 +14,7 @@ import java.util.TreeMap;
 import java.util.logging.Logger;
 
 /** gear.yml 读出来的兑换装备目录（不可变）。 */
-record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReduction, int broadcastTier, String broadcast,
+record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effectMythicOnly, double salvageRatio, double maxReduction, int broadcastTier, String broadcast,
                    Map<String, String> materials, Map<Integer, Tier> tiers, Map<String, Piece> pieces,
                    Set<String> auctionCommands, Set<String> auctionSubcommands) {
 
@@ -141,7 +141,9 @@ record GearCatalog(Set<String> pveWorlds, double salvageRatio, double maxReducti
                 log.warning("gear.yml pieces." + p.id() + " 的 upgrade-from " + p.upgradeFrom() + " 不存在");
             }
         }
-        return new GearCatalog(Set.copyOf(lower(y.getStringList("pve-worlds"), false)), y.getDouble("salvage-ratio", 0.85),
+        return new GearCatalog(Set.copyOf(lower(y.getStringList("pve-worlds"), false)),
+                Set.copyOf(lower(y.getStringList("effect-worlds"), false)), y.getBoolean("effect-mythic-only", false),
+                y.getDouble("salvage-ratio", 0.85),
                 y.getDouble("max-reduction", 0.8), y.getInt("broadcast-tier", 3), y.getString("broadcast", ""),
                 mats, tiers, pieces,
                 Set.copyOf(lower(y.getStringList("auction-commands"), true)),

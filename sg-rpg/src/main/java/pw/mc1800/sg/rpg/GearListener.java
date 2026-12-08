@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** 兑换装备的效果：只对 MythicMobs 怪、只在 pve-worlds 里生效。 */
+/** 兑换装备的效果：增伤/免伤/套装特效在 effect-worlds（空 = 所有世界）对怪生效（不含玩家对玩家）；套装加血只在 pve-worlds。 */
 final class GearListener implements Listener {
 
     private static final NamespacedKey HEALTH_KEY = new NamespacedKey("sgrpg", "gear_set_health");
@@ -51,8 +51,17 @@ final class GearListener implements Listener {
         return cat().pveWorlds().contains(e.getWorld().getName());
     }
 
-    private static boolean mythic(Entity e) {
-        return e != null && MythicBukkit.inst().getMobManager().isMythicMob(e);
+    /** 增伤/免伤/套装特效生效的世界（gear.yml effect-worlds，空 = 所有世界）。 */
+    private boolean eff(Entity e) {
+        return cat().effectWorlds().isEmpty() || cat().effectWorlds().contains(e.getWorld().getName());
+    }
+
+    /** 算不算「怪」：effect-mythic-only 时只认 MythicMobs，否则任何非玩家生物。 */
+    private boolean mob(Entity e) {
+        if (!(e instanceof org.bukkit.entity.LivingEntity) || e instanceof Player) {
+            return false;
+        }
+        return !cat().effectMythicOnly() || MythicBukkit.inst().getMobManager().isMythicMob(e);
     }
 
     /** 伤害来源：本体或射出它的实体。 */
@@ -129,12 +138,12 @@ final class GearListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent e) {
         Entity victim = e.getEntity();
-        if (!pve(victim)) {
+        if (!eff(victim)) {
             return;
         }
         // 玩家打怪
         Entity src = source(e.getDamager());
-        if (src instanceof Player p && !(victim instanceof Player) && mythic(victim)) {
+        if (src instanceof Player p && mob(victim)) {
             int t;
             if (e.getDamager() instanceof Projectile pr) {
                 Integer a = pr.getPersistentDataContainer().get(GearItems.ARROW_TIER, PersistentDataType.INTEGER);
@@ -162,7 +171,7 @@ final class GearListener implements Listener {
             return;
         }
         // 怪打玩家
-        if (victim instanceof Player p && mythic(src) && !(src instanceof Player)) {
+        if (victim instanceof Player p && mob(src)) {
             lastMobHit.put(p.getUniqueId(), System.currentTimeMillis());
             double r = reduction(p);
             if (r > 0) {
@@ -175,7 +184,7 @@ final class GearListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onLifesteal(EntityDamageByEntityEvent e) {
         if (!(e.getDamager() instanceof Player p) || e.getEntity() instanceof Player
-                || !pve(p) || !mythic(e.getEntity())) {
+                || !eff(p) || !mob(e.getEntity())) {
             return;
         }
         ItemStack hand = p.getInventory().getItemInMainHand();
@@ -292,7 +301,7 @@ final class GearListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEnvDamage(EntityDamageEvent e) {
-        if (!(e.getEntity() instanceof Player p) || !pve(p)) {
+        if (!(e.getEntity() instanceof Player p) || !eff(p)) {
             return;
         }
         switch (e.getCause()) {
@@ -314,7 +323,7 @@ final class GearListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPotion(EntityPotionEffectEvent e) {
-        if (e.getEntity() instanceof Player p && pve(p) && e.getNewEffect() != null
+        if (e.getEntity() instanceof Player p && eff(p) && e.getNewEffect() != null
                 && e.getNewEffect().getType().equals(PotionEffectType.WITHER)
                 && setHas(p, GearCatalog.Tier::witherImmune)) {
             e.setCancelled(true);
@@ -323,7 +332,7 @@ final class GearListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onCombust(EntityCombustEvent e) {
-        if (e.getEntity() instanceof Player p && pve(p)) {
+        if (e.getEntity() instanceof Player p && eff(p)) {
             double m = setValue(p, GearCatalog.Tier::fireMultiplier, 1, true);
             if (m < 1) {
                 e.setDuration((float) (e.getDuration() * m));
@@ -336,7 +345,7 @@ final class GearListener implements Listener {
     public void onVelocity(PlayerVelocityEvent e) {
         Player p = e.getPlayer();
         Long t = lastMobHit.get(p.getUniqueId());
-        if (t == null || System.currentTimeMillis() - t > 500 || !pve(p)) {
+        if (t == null || System.currentTimeMillis() - t > 500 || !eff(p)) {
             return;
         }
         if (setHas(p, GearCatalog.Tier::noKnockback)) {

@@ -134,11 +134,11 @@ final class ExchangeMenu implements Listener {
             info.add("&7不可损坏、绑定、不能回收");
             h.inv.setItem(INFO_SLOT, icon(Material.BOOK, t.color() + "&l" + t.name() + "说明", info));
         } else {
-        info.add("&7武器对刷怪区怪物伤害 &c+" + GearItems.pct(t.damageBonus()));
+        info.add("&7武器对怪物伤害 &c+" + GearItems.pct(t.damageBonus()));
         if (t.swordLifesteal() > 0) {
             info.add("&7剑吸血 &c" + GearItems.pct(t.swordLifesteal()));
         }
-        info.add("&7每件甲减少刷怪区怪物伤害 &a" + GearItems.pct(t.reduction()));
+        info.add("&7每件甲减少怪物伤害 &a" + GearItems.pct(t.reduction()));
         info.add("&74 件甲套装（武器不算）：");
         info.addAll(GearItems.setEffects(cat, tier));
         info.add("&7装备不可损坏、绑定、不能回收，PvP 中无额外加成");

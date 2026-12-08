@@ -81,13 +81,13 @@ final class GearItems {
                 lore.add("&7手持时 &b" + effectName(ef.getKey()) + " " + roman(ef.getValue()));
             }
         } else if (piece.slot().armor()) {
-            lore.add("&7受到刷怪区怪物伤害 &a-" + pct(t.reduction()));
+            lore.add("&7受到怪物伤害 &a-" + pct(t.reduction()));
             lore.add("&7套装（4 件甲都是" + t.name() + "或更高）：");
             lore.addAll(setEffects(cat, t.level()));
         } else {
-            lore.add("&7对刷怪区怪物伤害 &c+" + pct(t.damageBonus()));
+            lore.add("&7对怪物伤害 &c+" + pct(t.damageBonus()));
             if (piece.slot() == GearCatalog.Slot.SWORD && t.swordLifesteal() > 0) {
-                lore.add("&7吸血 &c" + pct(t.swordLifesteal()) + " &7（打刷怪区怪物时按伤害回血）");
+                lore.add("&7吸血 &c" + pct(t.swordLifesteal()) + " &7（打怪时按伤害回血）");
             }
         }
         lore.add("&7不可损坏");
