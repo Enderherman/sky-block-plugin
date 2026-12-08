@@ -19,7 +19,7 @@ rtp:
   world: ziyuan
   min: 1000
   max: 20000
-  cooldown-seconds: 300
+  cooldown-seconds: 180
   tries: 12
 
 # 传送点：名字 -> 世界,x,y,z,yaw,pitch
