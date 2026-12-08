@@ -96,6 +96,18 @@ public final class Store {
         });
     }
 
+    /** 改最快通关时间（按玩家名，离线用），返回改了几行 */
+    public CompletableFuture<Integer> setBest(String name, String course, long ms, int finishedLevel) {
+        return db.query(c -> {
+            try (PreparedStatement ps = c.prepareStatement("UPDATE sg_mini_parkour SET best_ms=?, finishes=GREATEST(finishes,1),"
+                    + " best_level=GREATEST(best_level,?), best_level_at=IF(best_level<?, ?, best_level_at) WHERE course=? AND name=?")) {
+                ps.setLong(1, ms); ps.setInt(2, finishedLevel); ps.setInt(3, finishedLevel); ps.setLong(4, System.currentTimeMillis());
+                ps.setString(5, course); ps.setString(6, name);
+                return ps.executeUpdate();
+            }
+        });
+    }
+
     public CompletableFuture<Void> poolResult(UUID winner, String winnerName, UUID loser, String loserName) {
         return db.update(c -> {
             upsertPool(c, winner, winnerName, 1);

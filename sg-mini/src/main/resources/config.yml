@@ -188,6 +188,14 @@ courses:
     world: pk_rooms
     entry: "-356 56 -69 -90 0"
     point-type: sign
+    # 进图提示（第一行做大标题，第二行小标题，全部也发聊天）
+    warning:
+      - "&c&l⚠ 极难挑战"
+      - "&f百屋跑酷难度很高，建议先通关 &a螺旋大树 &f再来"
+    # 通关发全服称号（SG-Title 里的 id）
+    title: baiwu
+    # 终点的地狱门传送到地图中心上空的通关房间
+    portal-to: "-305.5 150 -119.5 0 0"
     radius: 1.5
     radius-y: 2.5
     finish:

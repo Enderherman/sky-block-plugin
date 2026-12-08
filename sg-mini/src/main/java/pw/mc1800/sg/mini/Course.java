@@ -31,6 +31,12 @@ public final class Course {
     public final PointType pointType;
     /** 离开本图（含 <世界>_nether/_the_end）和踩第 1 关点时清空背包（保留菜单物品），防止地图发的鞘翅等带出去 */
     public final boolean clearInventory;
+    /** 进图时的提示（标题第一行 + 聊天几行），空表示没有 */
+    public final List<String> warning;
+    /** 通关发的全服称号 id（SG-Title），空表示不发 */
+    public final String titleId;
+    /** 图里走地狱门传送到的位置（同一世界），null 表示门不传送 */
+    public final Location portalTo;
     public final double radius;
     public final double radiusY;
     public final List<Vector> points = new ArrayList<>();
@@ -50,6 +56,9 @@ public final class Course {
         this.author = s.getString("author", "");
         this.pointType = PointType.valueOf(s.getString("point-type", "plate").toUpperCase());
         this.clearInventory = s.getBoolean("clear-inventory", false);
+        this.warning = s.getStringList("warning");
+        this.titleId = s.getString("title", "");
+        this.portalTo = s.isString("portal-to") ? parseLoc(s.getString("portal-to")) : null;
         this.radius = s.getDouble("radius", 1.5);
         this.radiusY = s.getDouble("radius-y", 2.0);
         for (String p : s.getStringList("points")) {

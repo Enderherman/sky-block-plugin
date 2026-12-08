@@ -26,6 +26,9 @@ public final class Progress {
         this.course = course;
     }
 
+    /** 练习时所在关（不存库，没在计时时用） */
+    public int practiceLevel;
+
     public void startRun() {
         active = true;
         level = 1;

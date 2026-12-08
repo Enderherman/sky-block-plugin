@@ -61,6 +61,14 @@ public final class ParkourService implements Listener {
                 return;
             }
             data.put(id, new ConcurrentHashMap<>(map));
+            // 以前通关过的补发称号
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!p.isOnline()) return;
+                for (Course c : plugin.courses().values()) {
+                    Progress pr = map.get(c.id);
+                    if (!c.titleId.isEmpty() && pr != null && pr.bestMs > 0 && pr.finishes > 0) giveTitle(p.getName(), c);
+                }
+            });
         });
         plugin.store().poolOf(id).thenAccept(a -> poolWins.put(id, a[0]));
     }
@@ -93,6 +101,29 @@ public final class ParkourService implements Listener {
         }
     }
 
+    /** 管理员改最快通关时间（在线改缓存再存；离线直接改库） */
+    public void setBestTime(String name, Course c, long ms, org.bukkit.command.CommandSender report) {
+        Player t = Bukkit.getPlayerExact(name);
+        if (t != null) {
+            Progress pr = progress(t, c);
+            if (pr == null) { report.sendMessage("该玩家数据还没读完，稍后再试"); return; }
+            pr.bestMs = ms;
+            if (pr.finishes < 1) pr.finishes = 1;
+            bestLevel(pr, c.levels() + 1);
+            pr.dirty = true;
+            save(t);
+            report.sendMessage("已改 " + name + " 的 " + c.name + " 最快通关为 " + Text.time(ms));
+            plugin.refreshTops();
+            return;
+        }
+        plugin.store().setBest(name, c.id, ms, c.levels() + 1).whenComplete((n, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
+            if (err != null) { report.sendMessage("失败：" + err.getMessage()); return; }
+            report.sendMessage(n > 0 ? "已改 " + name + " 的 " + c.name + " 最快通关为 " + Text.time(ms) + "（离线，改了 " + n + " 行）"
+                    : "库里没有 " + name + " 在 " + c.name + " 的记录，没改");
+            plugin.refreshTops();
+        }));
+    }
+
     public void bumpPoolWins(UUID id) {
         poolWins.merge(id, 1, Integer::sum);
     }
@@ -117,7 +148,7 @@ public final class ParkourService implements Listener {
             }
             Location loc = p.getLocation();
             if (loc.getY() < c.voidY) {
-                p.teleport(pr.active ? c.spot(Math.max(1, pr.level)) : c.entryLocation());
+                p.teleport(pr.active ? c.spot(Math.max(1, pr.level)) : pr.practiceLevel > 0 ? c.spot(pr.practiceLevel) : c.entryLocation());
                 p.setFallDistance(0);
                 continue;
             }
@@ -130,7 +161,11 @@ public final class ParkourService implements Listener {
 
     private void reach(Player p, Course c, Progress pr, int level) {
         if (!pr.active) {
-            if (level != 1) return;
+            if (level != 1) {
+                if (pr.practiceLevel > 0 && level > pr.practiceLevel) pr.practiceLevel = level;
+                return;
+            }
+            pr.practiceLevel = 0;
             pr.startRun();
             p.showTitle(Title.title(Text.c("&a&l计时开始！"), Text.c("&e" + c.name + " &f· 第 1/" + c.levels() + " 关"),
                     Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1500), Duration.ofMillis(400))));
@@ -174,7 +209,14 @@ public final class ParkourService implements Listener {
         Bukkit.broadcast(Text.c(plugin.prefix() + "&e" + p.getName() + " &f通关了 &b" + c.name + "&f，用时 &a" + t
                 + (record ? " &d(个人新纪录)" : "") + "&f！"));
         firework(p.getLocation());
+        giveTitle(p.getName(), c);
         plugin.refreshTops();
+    }
+
+    /** 通关称号交给 SG-Title（全服通用）；已有就不重复发 */
+    public void giveTitle(String name, Course c) {
+        if (c.titleId.isEmpty() || !Bukkit.getPluginManager().isPluginEnabled("SG-Title")) return;
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "sgtitle give " + name + " " + c.titleId);
     }
 
     private void firework(Location l) {
@@ -207,11 +249,26 @@ public final class ParkourService implements Listener {
             p.sendMessage(Text.c(plugin.prefix() + "&f欢迎来到 &b" + c.name + (c.author.isEmpty() ? "" : " &f(作者 &e" + c.author + "&f)")
                     + "&f，到达第 1 关开始计时。"));
         }
+        if (!c.warning.isEmpty()) {
+            p.showTitle(Title.title(Text.c(c.warning.get(0)), Text.c(c.warning.size() > 1 ? c.warning.get(1) : ""),
+                    Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(4), Duration.ofMillis(800))));
+            for (String line : c.warning) p.sendMessage(Text.c(plugin.prefix() + line));
+            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.6f);
+        }
     }
 
     public boolean teleportLevel(Player p, Course c, int level) {
         Progress pr = progress(p, c);
-        if (pr == null || !pr.active || level < 1 || level > pr.maxLevel) return false;
+        if (pr == null || level < 1) return false;
+        if (!pr.active) {
+            // 练习：去到过的最高关以内，不改本轮进度
+            if (level > Math.min(pr.bestLevel, c.levels())) return false;
+            pr.practiceLevel = level;
+            p.teleport(c.spot(level));
+            p.setFallDistance(0);
+            return true;
+        }
+        if (level > pr.maxLevel) return false;
         pr.level = level;
         pr.levelStartMs = pr.runMs;
         pr.dirty = true;
@@ -225,6 +282,7 @@ public final class ParkourService implements Listener {
         Progress pr = progress(p, c);
         if (pr == null) return;
         pr.active = false;
+        pr.practiceLevel = 0;
         pr.level = 0;
         pr.maxLevel = 0;
         pr.runMs = 0;
@@ -341,6 +399,15 @@ public final class ParkourService implements Listener {
             return;
         }
         e.setCancelled(true);
+        if (c.portalTo != null) {
+            Player p = e.getPlayer();
+            Progress pr = progress(p, c);
+            if (pr != null && pr.active && pr.maxLevel >= c.levels()) finish(p, c, pr);
+            Location to = c.portalTo.clone();
+            to.setWorld(c.world());
+            Bukkit.getScheduler().runTask(plugin, () -> { p.teleport(to); p.setFallDistance(0); });
+            return;
+        }
         if ("portal".equals(c.finishType)) {
             Progress pr = progress(e.getPlayer(), c);
             if (pr != null && pr.active && pr.maxLevel >= c.levels()) finish(e.getPlayer(), c, pr);

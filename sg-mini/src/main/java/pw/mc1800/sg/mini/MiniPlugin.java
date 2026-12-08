@@ -172,6 +172,7 @@ public final class MiniPlugin extends JavaPlugin {
                 if (here == null) { p.sendMessage(Text.c(prefix() + "&c你不在跑酷图里。")); return true; }
                 Progress pr = parkour.progress(p, here);
                 if (pr != null && pr.active) parkour.teleportLevel(p, here, pr.level);
+                else if (pr != null && pr.practiceLevel > 0) parkour.teleportLevel(p, here, pr.practiceLevel);
                 else p.teleport(here.entryLocation());
             }
             case "restart", "reset" -> {
@@ -214,7 +215,7 @@ public final class MiniPlugin extends JavaPlugin {
 
     private boolean admin(CommandSender sender, String[] args) {
         if (args.length == 0) {
-            sender.sendMessage("/sgmini reload | poolwin <胜者UUID> [负者UUID] | finish <玩家> <图>");
+            sender.sendMessage("/sgmini reload | poolwin <胜者UUID> [负者UUID] | finish <玩家> <图> | settime <玩家> <图> <时:分:秒.x>");
             return true;
         }
         switch (args[0].toLowerCase()) {
@@ -251,9 +252,31 @@ public final class MiniPlugin extends JavaPlugin {
                     if (pr != null) parkour.finish(t, c, pr);
                 }
             }
+            case "settime" -> {
+                // /sgmini settime <玩家> <图> <时:分:秒.十分之一秒>
+                if (!sender.hasPermission("sg.mini.admin") || args.length < 4) { sender.sendMessage("用法: /sgmini settime <玩家> <图> 1:18:33.0"); return true; }
+                Course c = courses.get(args[2]);
+                long ms = parseTime(args[3]);
+                if (c == null || ms <= 0) { sender.sendMessage("图名或时间格式不对"); return true; }
+                parkour.setBestTime(args[1], c, ms, sender);
+                parkour.giveTitle(args[1], c);
+            }
             default -> sender.sendMessage("未知子指令");
         }
         return true;
+    }
+
+    /** 1:18:33.0 / 18:33.5 / 33.2 → 毫秒，格式不对返回 -1 */
+    static long parseTime(String s) {
+        try {
+            String[] a = s.split(":");
+            double sec = Double.parseDouble(a[a.length - 1]);
+            long m = a.length > 1 ? Long.parseLong(a[a.length - 2]) : 0;
+            long h = a.length > 2 ? Long.parseLong(a[a.length - 3]) : 0;
+            return Math.round(((h * 60 + m) * 60 + sec) * 1000);
+        } catch (RuntimeException e) {
+            return -1;
+        }
     }
 
     @Override

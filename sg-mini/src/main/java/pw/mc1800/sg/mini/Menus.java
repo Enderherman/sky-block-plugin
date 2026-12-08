@@ -66,6 +66,8 @@ public final class Menus implements Listener {
             List<String> lore = new ArrayList<>();
             if (!c.author.isEmpty()) lore.add("&f原作者: &e" + c.author);
             lore.add("&f关卡数: &b" + c.levels());
+            if (!c.warning.isEmpty()) lore.add(c.warning.get(0));
+            if (!c.titleId.isEmpty()) lore.add("&6通关可得全服称号");
             if (pr != null) {
                 lore.add(pr.active ? "&f本轮: &a第 " + pr.level + " 关 &f· &a" + Text.time(pr.runMs) : "&f本轮: &e未开始");
                 lore.add("&f最高: &b" + (pr.bestLevel > c.levels() ? "已通关" : "第 " + pr.bestLevel + " 关"));
@@ -88,16 +90,20 @@ public final class Menus implements Listener {
         Holder h = new Holder(c.id, page);
         Inventory inv = Bukkit.createInventory(h, 54, Text.c("&5&l" + c.name + " &8» &d选关 " + (page + 1) + "/" + pages));
         h.inv = inv;
-        int max = pr == null || !pr.active ? 0 : pr.maxLevel;
-        int cur = pr == null || !pr.active ? 0 : pr.level;
+        boolean active = pr != null && pr.active;
+        // 本轮进行中：只能回到本轮到过的关；没在跑（没开始/已通关）：到过的最高关都能去练习，不计时
+        int max = pr == null ? 0 : active ? pr.maxLevel : Math.min(pr.bestLevel, c.levels());
+        int cur = active ? pr.level : 0;
         for (int i = 0; i < 45; i++) {
             int lv = page * 45 + i + 1;
             if (lv > c.levels()) break;
+            boolean hi = lv > 64; // 64 关以后换颜色，堆叠数从 1 重新数
             ItemStack it;
-            if (lv == cur) it = item(Material.GOLD_BLOCK, "&6&l第 " + lv + " 关 &e(当前)", "&f点击回到本关起点");
-            else if (lv <= max) it = item(Material.LIME_CONCRETE, "&a第 " + lv + " 关", "&f已解锁，点击传送");
-            else it = item(Material.BLACK_STAINED_GLASS_PANE, "&3第 " + lv + " 关", "&3还没解锁");
-            it.setAmount(Math.min(64, Math.max(1, lv % 64 == 0 ? 64 : lv % 64)));
+            if (lv == cur) it = item(hi ? Material.DIAMOND_BLOCK : Material.GOLD_BLOCK, "&6&l第 " + lv + " 关 &e(当前)", "&f点击回到本关起点");
+            else if (lv <= max) it = item(hi ? Material.LIGHT_BLUE_CONCRETE : Material.LIME_CONCRETE, (hi ? "&b" : "&a") + "第 " + lv + " 关",
+                    active ? "&f已解锁，点击传送" : "&f点击去练习（不计时）", active ? "" : "&f到第 1 关会重新开始计时");
+            else it = item(hi ? Material.BLUE_STAINED_GLASS_PANE : Material.BLACK_STAINED_GLASS_PANE, "&3第 " + lv + " 关", "&3还没解锁");
+            it.setAmount(hi ? lv - 64 : lv);
             inv.setItem(i, it);
         }
         for (int i = 45; i < 54; i++) inv.setItem(i, item(Material.PURPLE_STAINED_GLASS_PANE, " "));
@@ -146,9 +152,12 @@ public final class Menus implements Listener {
         if (slot < 45) {
             int lv = h.page * 45 + slot + 1;
             if (lv > c.levels()) return;
+            Progress pr = plugin.parkour().progress(p, c);
+            boolean active = pr != null && pr.active;
             if (plugin.parkour().teleportLevel(p, c, lv)) {
                 p.closeInventory();
-                p.sendMessage(Text.c(plugin.prefix() + "&f已传送到第 &e" + lv + " &f关，本关重新计时，累计耗时不变。"));
+                p.sendMessage(Text.c(plugin.prefix() + (active ? "&f已传送到第 &e" + lv + " &f关，本关重新计时，累计耗时不变。"
+                        : "&f已传送到第 &e" + lv + " &f关练习（不计时）。想计时就 &e/pk restart &f从头开始。")));
             } else {
                 p.sendMessage(Text.c(plugin.prefix() + "&c这一关还没解锁。"));
             }

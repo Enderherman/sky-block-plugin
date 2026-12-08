@@ -496,7 +496,7 @@ def neon_portal(zc, neon, title, cid):
     HUB["portals"][cid] = {"from": f"-74 {G + 1} {zc - 3}", "to": f"-72 {G + 8} {zc + 3}", "command": f"pk join {cid}", "message": ""}
     holo("pk_" + cid, -69.5, G + 9.5, zc + 0.5, title)
 neon_portal(-14, ["lime_concrete", "green_concrete", "verdant_froglight"], ["&a&l🌲 螺旋大树 🌲", "&f72 关 · 原作者 &eHielke", "&f走进传送门开始"], "spiral")
-neon_portal(14, ["orange_concrete", "yellow_concrete", "ochre_froglight"], ["&6&l🚪 百屋跑酷 🚪", "&f100 关 · 原作者 &eKornelkoma", "&f走进传送门开始"], "rooms")
+neon_portal(14, ["orange_concrete", "yellow_concrete", "ochre_froglight"], ["&6&l🚪 百屋跑酷 🚪", "&f100 关 · 原作者 &eKornelkoma", "&c&l⚠ 极难 &f建议先通关螺旋大树", "&6通关得全服称号 &6&l[百屋传说]", "&f走进传送门开始"], "rooms")
 put(-76, G + 1, -14, "lime_wool"); put(-76, G + 2, -14, "red_carpet")
 HUB["eggs"]["behind"] = {"at": f"-76 {G + 2} -14", "name": "传送门背后"}
 def board(x0, z):

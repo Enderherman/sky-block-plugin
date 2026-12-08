@@ -1,0 +1,18 @@
+name: SG-Title
+version: '${version}'
+main: pw.mc1800.sg.title.TitlePlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 全服称号（存 MySQL，各区通用）
+authors: [shengguang]
+softdepend: [PlaceholderAPI]
+libraries:
+  - com.mysql:mysql-connector-j:${mysqlDriverVersion}
+commands:
+  chenghao:
+    description: 选择称号
+    aliases: [ch, mytitle]
+  sgtitle:
+    description: 称号管理（give/take/list/reload）
+permissions:
+  sg.title.admin:
+    default: op
