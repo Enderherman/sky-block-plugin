@@ -29,6 +29,7 @@ final class RankCommand {
                 .requires(Cmd.perm("sg.rank.use"))
                 .executes(this::self)
                 .then(Commands.literal("info")
+                        .executes(this::self)
                         .then(Commands.argument("player", NameArgument.onlinePlayer())
                                 .executes(ctx -> info(ctx, ctx.getArgument("player", String.class)))))
                 .then(Commands.literal("top")
