@@ -842,6 +842,25 @@ def round_tower(cx, cz, r, top):
             if (r + 0.5) ** 2 <= d <= (r + 1.4) ** 2 and (dx + dz) % 2 == 0: put(cx + dx, top + 1, cz + dz, "packed_ice")
     cone(cx, cz, top + 1, r, r * 3, "light_blue_concrete", "sea_lantern")
     put(cx, top, cz, "sea_lantern")
+# 底座扩到城堡下面：以城堡中心补一圈浮岛（雪面 + 往下收窄的冰石底），和原来的岛连成一体
+EXR = 12.6
+ia, ib, ir = ISLES[1]
+for x in range(CX - 13, CX + 14):
+    for z in range(CZ - 13, CZ + 14):
+        de = math.hypot(x - CX, z - CZ)
+        if de > EXR: continue
+        e = max(EXR - de, ir - math.hypot(x - ia, z - ib), 0)
+        depth = 2 + min(14, int(e * 0.9 + RC.random() * 3))
+        if get(x, G, z) is None: put(x, G, z, "snow_block")
+        for d in range(1, depth + 1):
+            if get(x, G - d, z) is not None: continue
+            if d <= 1: b = "packed_ice" if e < 2 else "snow_block"
+            elif d <= 3: b = "packed_ice" if RC.random() < 0.3 else "stone"
+            else: b = RC.choice(["stone", "stone", "andesite", "packed_ice", "blue_ice", "deepslate"]) if d > depth - 2 else "stone"
+            put(x, G - d, z, b)
+        if e < 0.8 and RC.random() < 0.06:
+            for d in range(depth + 1, depth + 1 + RC.randint(2, 5)): put(x, G - d, z, "packed_ice")
+        if e < 1.0 and get(x, G + 1, z) is None and RC.random() < 0.5: put(x, G + 1, z, "snow[layers=2]")
 # 清场 + 地面：庭院冰地砖
 clear(CX - HW - 3, G + 1, CZ - HW - 3, CX + HW + 3, G + 30, CZ + HW + 3)
 for dx in range(-HW, HW + 1):
@@ -922,7 +941,7 @@ for dx in range(-HW + 1, HW):
     for dz in range(-HW + 1, HW):
         x, z = CX + dx, CZ + dz
         if get(x, G + 1, z) is None and abs(dz) > 1 and RC.random() < 0.15: put(x, G + 1, z, "snow[layers=1]")
-holo("isle_castle", KX + 0.5, G + 28.5, KZ + 0.5, ["&b&l❄ 冰雪城堡 ❄", "&f冰雪女王的宫殿 · 城门朝着栈桥"])
+holo("isle_castle", KX + 0.5, G + 28.5, KZ + 0.5, ["&b&l❄ 冰雪城堡 ❄", "&f冰雪女王的宫殿"])
 # 西南：霓虹摩天轮（竖在 x-y 平面上）
 a, b, _ = ISLES[2]
 WR = 10; HY = G + 13

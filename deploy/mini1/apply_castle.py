@@ -1,5 +1,6 @@
 """冰雪城堡 v2：按 castle_v2_cmds.txt 改方块 + 更新悬浮字 isle_castle。
-用法: python -X utf8 apply_castle.py <mini1 目录>"""
+用法: python -X utf8 apply_castle.py <mini1 目录> [命令文件，默认 castle_v2_cmds.txt]
+（castle_v2b_cmds.txt = 城堡下岛底座补齐）"""
 import json, os, re, shutil, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import rcon
@@ -9,7 +10,7 @@ rc = rcon.connect(int(props["rcon.port"]), props["rcon.password"])
 rc("execute in minecraft:zhucheng run forceload add 30 -70 66 -36")
 time.sleep(2)
 bad = 0
-for c in open(os.path.join(HERE, "castle_v2_cmds.txt"), encoding="utf-8").read().splitlines():
+for c in open(os.path.join(HERE, sys.argv[2] if len(sys.argv) > 2 else "castle_v2_cmds.txt"), encoding="utf-8").read().splitlines():
     if not c: continue
     r = rc(c)
     if "Changed" not in r and "Could not set" not in r:
