@@ -111,7 +111,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         for (Chapter c : chapters.values()) {
             n += c.quests.size();
         }
-        getLogger().info("生存任务 " + chapters.size() + " 章 " + n + " 个；远征悬赏 " + bounty.poolSize()
+        getLogger().info("任务 " + chapters.size() + " 章 " + n + " 个；远征悬赏 " + bounty.poolSize()
                 + " 个题库；钓鱼大赛 " + (fishing.enabled() ? "开" : "关") + "；建筑评选 " + (contest.enabled() ? "开" : "关"));
     }
 
@@ -203,6 +203,13 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         if (!Bukkit.getPluginManager().isPluginEnabled("Vault") || !VaultHook.deposit(p, amount)) {
             getLogger().warning("给 " + p.getName() + " 发 " + amount + " 金币失败（没有 Vault 经济）");
         }
+    }
+
+    String papiText(Player p, String placeholder) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            return "";
+        }
+        return PapiHook.set(p, placeholder).replaceAll("§.", "").trim();
     }
 
     long papiNumber(Player p, String placeholder) {
@@ -322,6 +329,67 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         if (d.worlds.add(e.getPlayer().getWorld().getName().toLowerCase(Locale.ROOT))) {
             d.dirty = true;
         }
+        newbieOnJoin(e.getPlayer(), d);
+    }
+
+    // ------------------------------------------------------------------ 新手引导
+
+    /** 新手引导章节（config newbie.chapter），没配置返回 null。 */
+    Chapter newbieChapter() {
+        String id = getConfig().getString("newbie.chapter", "");
+        return id.isEmpty() ? null : chapters.get(id);
+    }
+
+    void openNewbie(Player p) {
+        Chapter c = newbieChapter();
+        if (c == null) {
+            openMain(p);
+        } else {
+            openChapter(p, c);
+        }
+    }
+
+    private void newbieOnJoin(Player p, PData d) {
+        Chapter c = newbieChapter();
+        if (c == null || chapterDone(c, d)) {
+            return;
+        }
+        boolean first = !d.seen;
+        if (first) {
+            d.seen = true;
+            d.dirty = true;
+        }
+        long delay = getConfig().getLong("newbie.delay-ticks", 100);
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (!p.isOnline()) {
+                return;
+            }
+            List<String> lines = getConfig().getStringList(first ? "newbie.welcome" : "newbie.remind");
+            for (String l : lines) {
+                p.sendMessage(Text.c(l.replace("{player}", p.getName())));
+            }
+            if (first && getConfig().getBoolean("newbie.open-on-first-join", true)) {
+                openChapter(p, c);
+            }
+        }, delay);
+    }
+
+    /** 记录玩家用过的指令（type: command 条件用）。 */
+    @EventHandler(ignoreCancelled = true)
+    public void onCmd(org.bukkit.event.player.PlayerCommandPreprocessEvent e) {
+        String m = e.getMessage();
+        if (m.length() < 2) {
+            return;
+        }
+        String base = m.substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        int colon = base.indexOf(':');
+        if (colon >= 0) {
+            base = base.substring(colon + 1);
+        }
+        PData d = data(e.getPlayer());
+        if (d.commands.add(base)) {
+            d.dirty = true;
+        }
     }
 
     @EventHandler
@@ -395,7 +463,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
     void openMain(Player p) {
         PData d = data(p);
         Holder h = new Holder("main", "");
-        Inventory inv = Bukkit.createInventory(h, 54, Text.c("&8生存任务"));
+        Inventory inv = Bukkit.createInventory(h, 54, Text.c(getConfig().getString("gui.title", "&8生存任务")));
         h.inv = inv;
         for (int i = 0; i < 54; i++) {
             inv.setItem(i, pane(i < 9 || i >= 45 ? Material.GREEN_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE));
@@ -436,16 +504,26 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             inv.setItem(c.slot, Text.icon(lock != null ? Material.GRAY_DYE : c.icon, c.name, lore, n > 0 && done == n));
             h.slots.put(c.slot, "ch:" + c.id);
         }
-        inv.setItem(4, Text.icon(Material.WRITABLE_BOOK, "&e&l生存任务", List.of(
-                "&f安家落户 → 深入地下 → 下界远征 → 终末之地",
-                "&f做到就能点领奖，不收东西（每日委托除外）",
-                "", "&f总进度：&a" + fin + "&7/" + total), false));
-        inv.setItem(38, bounty.icon(p));
-        h.slots.put(38, "bounty");
-        inv.setItem(40, contest.icon(p));
-        h.slots.put(40, "contest");
-        inv.setItem(42, fishing.icon(p));
-        h.slots.put(42, "fishing");
+        List<String> head = new ArrayList<>(getConfig().getStringList("gui.header-lore"));
+        if (head.isEmpty()) {
+            head.add("&f安家落户 → 深入地下 → 下界远征 → 终末之地");
+            head.add("&f做到就能点领奖，不收东西（每日委托除外）");
+        }
+        head.add("");
+        head.add("&f总进度：&a" + fin + "&7/" + total);
+        inv.setItem(4, Text.icon(Material.WRITABLE_BOOK, getConfig().getString("gui.header-name", "&e&l生存任务"), head, false));
+        if (bounty.enabled()) {
+            inv.setItem(38, bounty.icon(p));
+            h.slots.put(38, "bounty");
+        }
+        if (contest.enabled()) {
+            inv.setItem(40, contest.icon(p));
+            h.slots.put(40, "contest");
+        }
+        if (fishing.enabled()) {
+            inv.setItem(42, fishing.icon(p));
+            h.slots.put(42, "fishing");
+        }
         inv.setItem(45, Text.icon(Material.ARROW, "&f&l返回菜单", List.of(), false));
         h.slots.put(45, "menu");
         inv.setItem(53, Text.icon(Material.BARRIER, "&c&l关闭", List.of(), false));
@@ -633,6 +711,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 case "yuanzheng" -> bounty.open(p);
                 case "pingxuan" -> contest.open(p);
                 case "diaoyu" -> fishing.open(p);
+                case "xinshou" -> openNewbie(p);
                 default -> openMain(p);
             }
             return true;

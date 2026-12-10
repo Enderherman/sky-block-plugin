@@ -21,7 +21,8 @@ import java.util.Locale;
  * stat（原版统计，可带 materials / entities 求和，scale 显示时除以几）、advancement（原版进度）、
  * advancement-criteria（进度里完成了几个条目，如走过的群系）、placeholder（PAPI 数值 ≥ min）、
  * plots（拥有地皮块数）、respawn-world（床/锚设在某世界）、world（去过某世界）、structure（进过某结构）、
- * depth（到过 y ≤ 某值）、level（经验等级）、item（背包里有，take: true 时交掉）
+ * depth（到过 y ≤ 某值）、level（经验等级）、item（背包里有，take: true 时交掉）、
+ * command（用过某指令，key 或 keys 列表，不带斜杠）；placeholder 带 value 时按文字相等判断（如 "true"）
  */
 final class Cond {
 
@@ -35,6 +36,8 @@ final class Cond {
     final List<EntityType> entities = new ArrayList<>();
     final Material item;
     final boolean take;
+    final String value;
+    final List<String> keys = new ArrayList<>();
 
     Cond(ConfigurationSection s) {
         type = s.getString("type", "stat").toLowerCase(Locale.ROOT);
@@ -68,6 +71,13 @@ final class Cond {
         }
         item = Text.mat(s.getString("material"), null);
         take = s.getBoolean("take", false);
+        value = s.getString("value");
+        for (String k : s.getStringList("keys")) {
+            keys.add(k.toLowerCase(Locale.ROOT));
+        }
+        if (keys.isEmpty() && !key.isEmpty()) {
+            keys.add(key.toLowerCase(Locale.ROOT));
+        }
     }
 
     /** 当前进度（≥ need 即完成）。 */
@@ -104,7 +114,18 @@ final class Cond {
                 return ap.getAwardedCriteria().size();
             }
             case "placeholder":
+                if (value != null) {
+                    return pl.papiText(p, key).equalsIgnoreCase(value) ? 1 : 0;
+                }
                 return pl.papiNumber(p, key);
+            case "command": {
+                for (String k : keys) {
+                    if (d.commands.contains(k)) {
+                        return 1;
+                    }
+                }
+                return 0;
+            }
             case "plots":
                 return pl.plotCount(p);
             case "respawn-world": {
@@ -150,8 +171,10 @@ final class Cond {
 
     long need() {
         switch (type) {
-            case "advancement", "respawn-world", "world", "structure", "depth":
+            case "advancement", "respawn-world", "world", "structure", "depth", "command":
                 return 1;
+            case "placeholder":
+                return value != null ? 1 : min;
             default:
                 return min;
         }
@@ -167,7 +190,7 @@ final class Cond {
         boolean ok = cur >= need;
         String mark = ok ? "&a✔ " : "&c✘ ";
         if (need == 1 && !type.equals("item") && !type.equals("plots") && !type.equals("stat")
-                && !type.equals("placeholder") && !type.equals("level")) {
+                && !(type.equals("placeholder") && value == null) && !type.equals("level")) {
             return mark + "&f" + text;
         }
         long shown = Math.min(cur, need);

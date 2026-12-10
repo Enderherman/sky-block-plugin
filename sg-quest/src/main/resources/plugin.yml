@@ -22,6 +22,10 @@ commands:
     description: 钓鱼大赛
     aliases: [dy, 钓鱼大赛]
     permission: sg.quest.use
+  xinshou:
+    description: 新手引导任务
+    aliases: [新手, newbie]
+    permission: sg.quest.use
   sgquest:
     description: 任务插件管理
     permission: sg.quest.admin

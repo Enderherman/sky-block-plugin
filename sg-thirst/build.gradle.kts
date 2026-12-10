@@ -1,5 +1,5 @@
 // SG-Thirst：酸岛口渴值，喝净化水补充
-version = "1.0.0"
+version = "1.1.0"
 
 dependencies {
     compileOnly("me.clip:placeholderapi:${property("placeholderApiVersion")}")

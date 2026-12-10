@@ -2,6 +2,20 @@
 # 任务界面「返回菜单」执行的指令
 menu-command: caidan
 
+# 任务主界面标题和顶部说明（不写就是生存一区的默认文字）
+gui:
+  title: "&8生存任务"
+  header-name: "&e&l生存任务"
+  header-lore: []
+
+# 新手引导：chapter 写 quests.yml 里的章节 id，留空不启用。/xinshou 直接打开这一章
+newbie:
+  chapter: ""
+  open-on-first-join: true
+  delay-ticks: 100
+  welcome: []
+  remind: []
+
 # ---------------- 远征悬赏：跟资源世界一起两周一期 ----------------
 bounty:
   enabled: true

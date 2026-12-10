@@ -28,6 +28,21 @@ dehydrate-damage: 1.0
 dehydrate-seconds: 8
 # 动作栏显示：水分低于等于这个值时一直显示，否则只在变化时显示
 show-always-below: 10
+# 酸雨提醒（酸雨伤害本身是 AcidIsland 管的，这里只发提示）
+acid-rain:
+  enabled: true
+  # 不写就用上面的 worlds
+  worlds: [acidisland_world, acidisland_world_nether, acidisland_world_the_end]
+  # 下雨时站在露天，每隔多少秒在动作栏提醒一次（0 = 不提醒）
+  exposed-reminder-seconds: 30
+  start-messages:
+    - '&c☔ 下酸雨了！淋到会掉血，头盔也挡不住——快躲到屋檐下！'
+    - '&b小窍门：雨里在露天放个炼药锅，可以接到净化水。'
+  title: '&c酸雨来了'
+  subtitle: '&f躲到屋檐下'
+  stop-message: '&a☀ 酸雨停了，可以出门了。'
+  ongoing-message: '&c☔ 现在正在下酸雨，出门小心，躲到屋檐下！'
+  exposed: '&c☔ 你正在淋酸雨！快躲到屋檐下'
 messages:
   bar: '&b水分 {bar} &f{value}/{max}'
   thirsty: '&e你口渴了，快喝点净化水吧（熔炉烧水瓶，或者用炼药锅接雨水）'

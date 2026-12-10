@@ -19,7 +19,10 @@ final class PData {
     final Map<String, Long> done = new HashMap<>();
     final Set<String> worlds = new HashSet<>();
     final Set<String> structures = new HashSet<>();
+    final Set<String> commands = new HashSet<>();
     int lowestY = Integer.MAX_VALUE;
+    /** 进过服（新手引导只在第一次弹界面） */
+    boolean seen;
     boolean dirty;
 
     PData(UUID id) {
@@ -41,7 +44,9 @@ final class PData {
         }
         d.worlds.addAll(y.getStringList("worlds"));
         d.structures.addAll(y.getStringList("structures"));
+        d.commands.addAll(y.getStringList("commands"));
         d.lowestY = y.getInt("lowest-y", Integer.MAX_VALUE);
+        d.seen = y.getBoolean("seen", false);
         return d;
     }
 
@@ -55,7 +60,9 @@ final class PData {
         }
         y.set("worlds", worlds.stream().sorted().toList());
         y.set("structures", structures.stream().sorted().toList());
+        y.set("commands", commands.stream().sorted().toList());
         y.set("lowest-y", lowestY);
+        y.set("seen", seen);
         try {
             dir.mkdirs();
             y.save(new File(dir, id + ".yml"));
