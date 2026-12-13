@@ -30,6 +30,16 @@ public final class Pricing {
         this.tiers = List.copyOf(copy);
     }
 
+    /** 所有档位系数都 ≥ 1：等于关掉了个人递减。 */
+    public boolean isFlat() {
+        for (Tier t : tiers) {
+            if (t.factor() < 1.0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public List<Tier> tiers() {
         return tiers;
     }
