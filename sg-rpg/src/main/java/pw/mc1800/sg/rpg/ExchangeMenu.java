@@ -129,7 +129,7 @@ final class ExchangeMenu implements Listener {
                 info.add("&7每件甲减少怪物伤害 &a" + GearItems.pct(t.reduction()));
                 info.add("&74 件甲套装（武器不算）：");
                 info.addAll(GearItems.setEffects(cat, t.level()));
-                ItemStack label = icon(ok ? t.icon() : Material.BARRIER, t.color() + "&l" + t.name(), info);
+                ItemStack label = icon(pane(t.color()), t.color() + "&l" + t.name(), info);
                 h.inv.setItem(row * 9, label);
                 List<GearCatalog.Piece> list = new ArrayList<>(cat.piecesOf(t.level()));
                 list.sort(java.util.Comparator.comparingInt(pc -> pc.slot().ordinal()));
@@ -144,7 +144,7 @@ final class ExchangeMenu implements Listener {
                 }
                 row++;
             }
-            h.inv.setItem(36, icon(Material.DIAMOND_PICKAXE, "&6&l不可损坏镐", List.of("&7要刷怪塔材料，没有等级门槛")));
+            h.inv.setItem(36, icon(Material.ORANGE_STAINED_GLASS_PANE, "&6&l不可损坏镐", List.of("&7要刷怪塔材料，没有等级门槛")));
             int col = 1;
             for (GearCatalog.Piece pc : cat.pieces().values()) {
                 if (pc.slot() == GearCatalog.Slot.PICKAXE && col <= 7) {
