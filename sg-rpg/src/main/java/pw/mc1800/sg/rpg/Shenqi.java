@@ -103,6 +103,9 @@ final class Shenqi implements Listener {
         if (piece == null || piece.ability() == null || !piece.ability().equalsIgnoreCase(ability)) {
             return null;
         }
+        if (plugin.shenqiStore() != null && plugin.shenqiStore().isVoid(it)) {
+            return null;
+        }
         return piece;
     }
 
@@ -608,10 +611,14 @@ final class Shenqi implements Listener {
         }
     }
 
-    /** 买神器前：同一种每人只能有一件（背包、末影箱里找）。 */
+    /** 买神器前：同一种每人只能有一件（登记表里有有效的一件，或背包、末影箱里有）。 */
     static boolean alreadyOwns(Player p, GearCatalog.Piece piece) {
         if (piece.ability() == null || !piece.flag("one-per-player", true)) {
             return false;
+        }
+        RpgPlugin pl = org.bukkit.plugin.java.JavaPlugin.getPlugin(RpgPlugin.class);
+        if (pl.shenqiStore() != null && pl.shenqiStore().activeOf(p.getUniqueId(), piece.id()) != null) {
+            return true;
         }
         for (ItemStack[] inv : new ItemStack[][]{p.getInventory().getContents(), p.getEnderChest().getContents()}) {
             for (ItemStack it : inv) {

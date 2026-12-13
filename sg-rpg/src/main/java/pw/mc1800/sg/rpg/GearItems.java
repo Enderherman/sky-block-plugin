@@ -211,7 +211,12 @@ final class GearItems {
             ItemMeta meta = it.getItemMeta();
             String on = meta.getPersistentDataContainer().get(OWNER_NAME, PersistentDataType.STRING);
             meta.displayName(c(displayName(cat, piece)));
-            meta.lore(lines(describe(cat, piece, on == null ? "?" : on)));
+            List<String> lore = new ArrayList<>(describe(cat, piece, on == null ? "?" : on));
+            Long serial = meta.getPersistentDataContainer().get(ShenqiStore.SERIAL, PersistentDataType.LONG);
+            if (serial != null) {
+                lore.add("&8神器编号 #" + serial);
+            }
+            meta.lore(lines(lore));
             it.setItemMeta(meta);
             inv.setItem(i, it);
         }

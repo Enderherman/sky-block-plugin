@@ -121,39 +121,39 @@ pieces:
                 enchants: { efficiency: 6 }, held-effects: { haste: 2 } }
 
   # 特殊物品：直接用金币买，不用材料。right-click-heal 右键回复的生命点数（2 点 = 1 颗心），cooldown-seconds 冷却秒数。
-  latiao:     { tier: 4, slot: TRINKET, material: BLAZE_ROD, name: 辣条, gold: 50000, cost: {},
+  latiao:     { tier: 4, slot: TRINKET, material: BLAZE_ROD, name: 辣条, gold: 50000, cost: {}, menu-slot: 37,
                 right-click-heal: 14, cooldown-seconds: 45, description: ["&6够辣才带劲！"] }
   # 剪刀神器：attack-damage 面板攻击力，attack-speed 面板攻速（1.6 = 和剑一样），right-click-blink 右键闪现最远格数
-  shenjian:   { tier: 4, slot: TRINKET, material: SHEARS, name: 闪烁, gold: 200000, cost: {},
+  shenjian:   { tier: 4, slot: TRINKET, material: SHEARS, name: 闪烁, gold: 200000, cost: {}, menu-slot: 38,
                 attack-damage: 20, attack-speed: 1.6, right-click-blink: 20, cooldown-seconds: 30,
                 description: ["&d神器"] }
   # 旋风棒：left-click-sell-chest 左键箱子/木桶/潜影盒，按 /hs 回收价卖出箱内可回收物品（聊天框点确认）；menu-slot 指定兑换界面格子（28 = 暗影之镐下方）
   xuanfeng:   { tier: 4, slot: TRINKET, material: BREEZE_ROD, name: 旋风棒, gold: 100000, cost: {},
-                left-click-sell-chest: true, menu-slot: 28,
+                left-click-sell-chest: true, menu-slot: 39,
                 description: ["&d神器", "&b左键箱子：卖出箱内所有可回收物品", "&7按系统回收价，聊天框点确认后出售"] }
 
   # ===== 金币神器（2026-12-14，用户要求；/dh shenqi 或 /dh jinbi 直接打开这一页）=====
   # ability：POCKET / NIGHT_VISION / MAGNET / AUTO_SMELT / DUAL_MODE / TREE_FELL / AREA_MINE；params 是各自的参数。
   # 都是绑定、不可损坏、不能丢弃/上拍卖/回收；每人每种限一件（背包+末影箱里找）。
-  baibao_dai:   { tier: 5, slot: TRINKET, material: BUNDLE, name: 百宝袋, gold: 50000, cost: {}, menu-slot: 19, ability: POCKET,
+  baibao_dai:   { tier: 5, slot: TRINKET, material: BUNDLE, name: 百宝袋, gold: 50000, cost: {}, menu-slot: 10, ability: POCKET,
                   description: ["&e右键：打开随身末影箱", "&e潜行+右键：打开随身工作台", "&7所有世界都能用"] }
-  yemingzhu:    { tier: 5, slot: TRINKET, material: ENDER_EYE, name: 夜明珠, gold: 100000, cost: {}, menu-slot: 20, ability: NIGHT_VISION,
+  yemingzhu:    { tier: 5, slot: TRINKET, material: ENDER_EYE, name: 夜明珠, gold: 100000, cost: {}, menu-slot: 11, ability: NIGHT_VISION,
                   params: { worlds: [ziyuan, ziyuan_nether, ziyuan_the_end] },
                   description: ["&e放在背包里，资源世界自动夜视", "&7右键开关"] }
-  cishi_hufu:   { tier: 5, slot: TRINKET, material: HEART_OF_THE_SEA, name: 磁石护符, gold: 150000, cost: {}, menu-slot: 21, ability: MAGNET,
+  cishi_hufu:   { tier: 5, slot: TRINKET, material: HEART_OF_THE_SEA, name: 磁石护符, gold: 150000, cost: {}, menu-slot: 12, ability: MAGNET,
                   params: { radius: 6, xp-orbs: true, worlds: [ziyuan, ziyuan_nether, ziyuan_the_end, jianzhu], own-plot-worlds: [jianzhu] },
                   description: ["&e放在背包里，吸周围 6 格的掉落物和经验球", "&7资源世界都吸；地皮世界只在自己的地皮里吸", "&7不吸别人扔的东西；右键开关"] }
-  ronglu_gao:   { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 熔炉镐, gold: 200000, cost: {}, menu-slot: 28, ability: AUTO_SMELT,
+  ronglu_gao:   { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 熔炉镐, gold: 200000, cost: {}, menu-slot: 19, ability: AUTO_SMELT,
                   params: { xp-per-item: 0.7, map: { RAW_IRON: IRON_INGOT, RAW_GOLD: GOLD_INGOT, RAW_COPPER: COPPER_INGOT,
                             RAW_IRON_BLOCK: IRON_BLOCK, RAW_GOLD_BLOCK: GOLD_BLOCK, RAW_COPPER_BLOCK: COPPER_BLOCK, ANCIENT_DEBRIS: NETHERITE_SCRAP } },
                   description: ["&e挖矿直接出锭（时运照样有用）", "&7附了精准采集时不熔炼", "&7可以自己附效率、时运等"] }
-  shuangmo_gao: { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 双模镐, gold: 150000, cost: {}, menu-slot: 29, ability: DUAL_MODE,
+  shuangmo_gao: { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 双模镐, gold: 150000, cost: {}, menu-slot: 20, ability: DUAL_MODE,
                   enchants: { fortune: 3 }, params: { fortune: 3, switch-cooldown-ms: 1000 },
                   description: ["&e自带时运 III", "&e潜行+右键：在时运 III 和精准采集之间切换", "&7自己加的效率等附魔切换时保留"] }
-  famu_fu:      { tier: 5, slot: TRINKET, material: NETHERITE_AXE, name: 伐木斧, gold: 200000, cost: {}, menu-slot: 37, ability: TREE_FELL,
+  famu_fu:      { tier: 5, slot: TRINKET, material: NETHERITE_AXE, name: 伐木斧, gold: 200000, cost: {}, menu-slot: 28, ability: TREE_FELL,
                   params: { broadcast: true, max-logs: 128, radius: 8, height: 32, blocks-per-tick: 16, cooldown-ms: 2000, replant: true },
                   description: ["&e砍一下倒整棵树，自动补种", "&7只砍自然生成的树（要连着自然树叶）", "&7潜行时只砍一块；一棵最多 128 块，冷却 2 秒"] }
-  kaishan_gao:  { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 开山镐, gold: 300000, cost: {}, menu-slot: 38, ability: AREA_MINE,
+  kaishan_gao:  { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 开山镐, gold: 300000, cost: {}, menu-slot: 29, ability: AREA_MINE,
                   params: { break-speed: -0.5, cooldown-ms: 200, max-hardness-ratio: 2.0, broadcast: true,
                             side-no-drop: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, ANDESITE, DIORITE, GRANITE, TUFF,
                                            NETHERRACK, DIRT, GRAVEL, BLACKSTONE, BASALT, END_STONE, CALCITE, SANDSTONE],
@@ -181,4 +181,13 @@ auction-commands: [ah, zah, zauctionhouse, hdv, pm, auction, auctionhouse]
 shenqi-disabled-worlds: [zhucheng, shuaguai]
 # /dh shenqi 打开哪一档
 shenqi-tier: 5
+# 「神器」页每行最左边的标签（格子号: "名字|说明"）
+shenqi-labels:
+  "9": "&e&l便利档|&7随身末影箱、夜视、吸物"
+  "18": "&b&l效率档|&7挖矿出锭、时运/精准切换"
+  "27": "&6&l毕业档|&7整棵砍树、3×3 挖掘"
+  "36": "&d&l其他|&7辣条、闪烁、旋风棒"
+# 找回：原价的比例、同一件多久能找回一次
+shenqi-recover-ratio: 0.10
+shenqi-recover-cooldown-hours: 24
 auction-subcommands: [sell, s, bid, rent, vendre]

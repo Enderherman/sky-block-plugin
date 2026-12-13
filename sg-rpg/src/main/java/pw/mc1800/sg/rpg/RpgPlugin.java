@@ -7,6 +7,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
@@ -25,6 +26,11 @@ public final class RpgPlugin extends JavaPlugin {
     private GearListener gearListener;
     private FishingLoot fishing;
     private ChestSell chestSell;
+    private ShenqiStore shenqiStore;
+
+    ShenqiStore shenqiStore() {
+        return shenqiStore;
+    }
 
     @Override
     public void onEnable() {
@@ -57,6 +63,8 @@ public final class RpgPlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(guard, this);
             getServer().getScheduler().runTaskTimer(this, gearListener::tick, 40L, 20L);
             getServer().getScheduler().runTask(this, guard::hookAuction);
+            shenqiStore = new ShenqiStore(this);
+            getServer().getPluginManager().registerEvents(shenqiStore, this);
             Shenqi shenqi = new Shenqi(this);
             getServer().getPluginManager().registerEvents(shenqi, this);
             getServer().getScheduler().runTaskTimer(this, shenqi::tickNight, 60L, 20L * 10);
@@ -253,7 +261,11 @@ public final class RpgPlugin extends JavaPlugin {
                 send(sender, "<red>/dh give <玩家> <装备id>，装备 id 见 gear.yml pieces");
                 return true;
             }
-            GearItems.give(t, GearItems.create(gear, piece, t));
+            ItemStack made = GearItems.create(gear, piece, t);
+            if (piece.ability() != null) {
+                shenqiStore.issue(made, t, piece, "admin");
+            }
+            GearItems.give(t, made);
             send(sender, "<green>已给 " + t.getName() + " " + piece.name());
             return true;
         }
@@ -267,17 +279,23 @@ public final class RpgPlugin extends JavaPlugin {
         }
         int tier = 1;
         if (args.length > 0 && (args[0].equalsIgnoreCase("shenqi") || args[0].equalsIgnoreCase("jinbi"))) {
-            exchange.open(p, gear.shenqiTier());
+            exchange.open(p, ExchangeMenu.PAGE_SHENQI);
+            return true;
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase("zhaohui")) {
+            shenqiStore.openRecover(p);
             return true;
         }
         if (args.length > 0) {
             try {
                 tier = Integer.parseInt(args[0]);
             } catch (NumberFormatException ignored) {
-                // 默认第一档
+                // 默认战斗页
             }
         }
-        exchange.open(p, tier);
+        GearCatalog.Tier tt = gear.tier(tier);
+        boolean combatTier = tt != null && (tt.damageBonus() > 0 || tt.reduction() > 0);
+        exchange.open(p, args.length > 0 && !combatTier ? ExchangeMenu.PAGE_SHENQI : ExchangeMenu.PAGE_COMBAT);
         return true;
     }
 

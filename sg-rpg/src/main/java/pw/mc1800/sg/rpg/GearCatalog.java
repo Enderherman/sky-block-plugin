@@ -17,7 +17,8 @@ import java.util.logging.Logger;
 record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effectMythicOnly, double salvageRatio, double maxReduction, int broadcastTier, String broadcast,
                    Map<String, String> materials, Map<Integer, Tier> tiers, Map<String, Piece> pieces,
                    Set<String> auctionCommands, Set<String> auctionSubcommands,
-                   List<String> shenqiDisabledWorlds, int shenqiTier) {
+                   List<String> shenqiDisabledWorlds, int shenqiTier,
+                   Map<String, Object> shenqiLabels, double recoverRatio, int recoverCooldownHours) {
 
     enum Slot {
         SWORD, BOW, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
@@ -189,7 +190,10 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 mats, tiers, pieces,
                 Set.copyOf(lower(y.getStringList("auction-commands"), true)),
                 Set.copyOf(lower(y.getStringList("auction-subcommands"), true)),
-                List.copyOf(y.getStringList("shenqi-disabled-worlds")), y.getInt("shenqi-tier", 5));
+                List.copyOf(y.getStringList("shenqi-disabled-worlds")), y.getInt("shenqi-tier", 5),
+                y.getConfigurationSection("shenqi-labels") == null ? Map.of()
+                        : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(y.getConfigurationSection("shenqi-labels").getValues(false))),
+                y.getDouble("shenqi-recover-ratio", 0.10), y.getInt("shenqi-recover-cooldown-hours", 24));
     }
 
     private static List<String> lower(List<String> in, boolean lower) {
