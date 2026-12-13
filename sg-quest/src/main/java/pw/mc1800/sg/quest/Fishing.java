@@ -105,6 +105,7 @@ final class Fishing implements Listener {
                 finish();
             } else {
                 updateBars();
+                report(now);
             }
             return;
         }
@@ -129,6 +130,7 @@ final class Fishing implements Listener {
         running = true;
         endAt = end;
         startAt = System.currentTimeMillis();
+        nextReport = startAt + cfg().getLong("progress-minutes", 30) * 60_000L;
         scores.clear();
         names.clear();
         spot.clear();
@@ -160,6 +162,38 @@ final class Fishing implements Listener {
             finish();
         }
         forcedUntil = 0;
+    }
+
+    /** 比赛中每隔 progress-minutes 分钟公屏播报一次前三名和剩余时间（0 = 不播报）。 */
+    private long nextReport;
+
+    private void report(long now) {
+        long every = cfg().getLong("progress-minutes", 30) * 60_000L;
+        if (every <= 0) {
+            return;
+        }
+        if (nextReport == 0) {
+            nextReport = now + every;
+            return;
+        }
+        if (now < nextReport || endAt - now < 60_000L) {
+            return;
+        }
+        nextReport = now + every;
+        List<Map.Entry<UUID, Integer>> r = ranking();
+        StringBuilder b = new StringBuilder("&b[钓鱼大赛] &f进行中，还剩 &e" + Text.dur(endAt - now) + "&f。");
+        if (r.isEmpty()) {
+            b.append("&7还没人钓到鱼，快来抢第一！");
+        } else {
+            b.append("当前：");
+            for (int i = 0; i < Math.min(3, r.size()); i++) {
+                Map.Entry<UUID, Integer> e = r.get(i);
+                String nm = names.getOrDefault(e.getKey(), Bukkit.getOfflinePlayer(e.getKey()).getName());
+                b.append(i == 0 ? "" : "&7、").append("&6第").append(i + 1).append(" &e").append(nm).append(" &f").append(e.getValue()).append("分");
+            }
+        }
+        b.append(" &7输入 &e/dy &7看排名");
+        QuestPlugin.broadcast(b.toString());
     }
 
     private List<Map.Entry<UUID, Integer>> ranking() {

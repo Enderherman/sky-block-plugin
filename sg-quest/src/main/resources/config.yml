@@ -76,6 +76,8 @@ fishing:
   end: "22:00"
   # 开赛前几分钟公告
   warn-minutes: 10
+  # 比赛中每隔几分钟公屏播报一次前三名（0 = 不播报）
+  progress-minutes: 30
   points:
     COD: 1
     SALMON: 2
