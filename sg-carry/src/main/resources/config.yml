@@ -1,0 +1,20 @@
+# SG-Carry 配置（/sgcarry reload 重载）
+# 能抱生物、放生物的世界；其它世界（主城、PVP、刷怪区等）一律不行
+allowed-worlds:
+  - daoyu
+  - daoyu_nether
+  - daoyu_the_end
+  - gonghui
+
+# 地皮世界（PlotSquared）：只有地皮主人、被 /p trust 或 /p add 的人能抱这块地皮上的生物；路上的谁都不能抱
+plot-worlds: []
+
+# 抱起后把物品名改成中文（客户端按自己语言显示生物名）
+chinese-names: true
+
+messages:
+  world-denied: "<red>这里不能抱生物</red>"
+  place-denied: "<red>这里不能放下生物</red>"
+  plot-denied: "<red>只能抱自己地皮上的生物（或被 trust/add 的地皮）</red>"
+  mythic-denied: "<red>这只生物抱不起来</red>"
+  picked-up: "<green>你抱起了</green> <yellow><mob></yellow>"
