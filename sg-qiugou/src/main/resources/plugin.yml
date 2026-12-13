@@ -1,0 +1,20 @@
+name: SG-Qiugou
+version: '${version}'
+main: pw.mc1800.sg.qiugou.QiugouPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 拍卖行求购（预扣货款，交货抽手续费）
+authors: [shengguang]
+depend: [Vault]
+commands:
+  qiugou:
+    description: 求购市场
+    usage: /qiugou（打开）| fabu <单价> <数量>（手持要收的物品）| ling（领取收到的货）| reload
+    aliases: [qg, 求购, 收购]
+    permission: sg.qiugou.use
+permissions:
+  sg.qiugou.use:
+    description: 查看求购、交货、发布求购
+    default: true
+  sg.qiugou.admin:
+    description: 重载配置、取消任意求购
+    default: op
