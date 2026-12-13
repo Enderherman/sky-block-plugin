@@ -1,0 +1,303 @@
+package pw.mc1800.sg.rpg;
+
+import me.clip.placeholderapi.PlaceholderAPI;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.List;
+
+/** SG-RPG 入口：军衔卡 AuraSkills 技能上限 + 击杀 MythicMobs 怪给军衔经验/战斗经验。 */
+public final class RpgPlugin extends JavaPlugin {
+
+    private static final MiniMessage MM = MiniMessage.miniMessage();
+
+    private RpgSettings settings;
+    private MobRewardListener mobRewards;
+    private ZoneGate zoneGate;
+    private WorldBoss worldBoss;
+    private GearCatalog gear;
+    private ExchangeMenu exchange;
+    private GearListener gearListener;
+    private FishingLoot fishing;
+    private ChestSell chestSell;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        settings = RpgSettings.load(getConfig(), getLogger());
+        getServer().getPluginManager().registerEvents(new SkillCapListener(this), this);
+        SkillAbilities abilities = new SkillAbilities(this);
+        abilities.register();
+        getServer().getPluginManager().registerEvents(abilities, this);
+        getServer().getScheduler().runTaskTimer(this, abilities::tick, 40L, 10L);
+        zoneGate = new ZoneGate(this);
+        zoneGate.load(getConfig().getConfigurationSection("zones"), getLogger());
+        getServer().getPluginManager().registerEvents(zoneGate, this);
+        worldBoss = new WorldBoss(this);
+        boolean mythic = getServer().getPluginManager().getPlugin("MythicMobs") != null;
+        if (mythic) {
+            worldBoss.load(getConfig().getConfigurationSection("world-boss"));
+            mobRewards = new MobRewardListener(this);
+            getServer().getPluginManager().registerEvents(mobRewards, this);
+            getServer().getScheduler().runTaskTimer(this, mobRewards::cleanup, 20L * 60, 20L * 60);
+            getServer().getScheduler().runTaskTimer(this, worldBoss::tick, 20L * 10, 20L * 10);
+            fishing = new FishingLoot(this);
+            loadGear();
+            getServer().getPluginManager().registerEvents(fishing, this);
+            exchange = new ExchangeMenu(this);
+            gearListener = new GearListener(this);
+            GearGuard guard = new GearGuard(this);
+            getServer().getPluginManager().registerEvents(exchange, this);
+            getServer().getPluginManager().registerEvents(gearListener, this);
+            getServer().getPluginManager().registerEvents(guard, this);
+            getServer().getScheduler().runTaskTimer(this, gearListener::tick, 40L, 20L);
+            getServer().getScheduler().runTask(this, guard::hookAuction);
+            Shenqi shenqi = new Shenqi(this);
+            getServer().getPluginManager().registerEvents(shenqi, this);
+            getServer().getScheduler().runTaskTimer(this, shenqi::tickNight, 60L, 20L * 10);
+            getServer().getScheduler().runTaskTimer(this, shenqi::tickMagnet, 40L, 10L);
+            chestSell = new ChestSell(this, new ShopBridge(getServer().getPluginManager().getPlugin("SG-Shop"), getLogger()));
+            getServer().getPluginManager().registerEvents(chestSell, this);
+        }
+        getLogger().info("已启用：技能上限 " + (settings.capEnabled() ? "开" : "关")
+                + "，区域门槛 " + zoneGate.size() + " 个"
+                + "，MythicMobs " + (mythic ? "已找到，" + settings.mobs().size() + " 种怪有奖励，世界 BOSS "
+                + (worldBoss.enabled() ? "开 " + worldBoss.times() : "关")
+                + "，兑换装备 " + gear.pieces().size() + " 件，钓鱼掉落 " + fishing.size() + " 种" : "未安装（击杀奖励、世界 BOSS、兑换装备不生效）"));
+    }
+
+    @Override
+    public void onDisable() {
+        if (worldBoss != null) {
+            worldBoss.shutdown();
+        }
+        if (gearListener != null) {
+            for (Player p : getServer().getOnlinePlayers()) {
+                gearListener.removeHealth(p);
+            }
+        }
+    }
+
+    private void loadGear() {
+        java.io.File f = new java.io.File(getDataFolder(), "gear.yml");
+        if (!f.exists()) {
+            saveResource("gear.yml", false);
+        }
+        org.bukkit.configuration.file.YamlConfiguration gy = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);
+        gear = GearCatalog.load(gy, getLogger());
+        if (fishing != null) {
+            fishing.load(gy);
+            for (String id : gy.getConfigurationSection("fishing.drops") == null ? java.util.Set.<String>of()
+                    : gy.getConfigurationSection("fishing.drops").getKeys(false)) {
+                if (getServer().getPluginManager().getPlugin("MythicMobs") != null && !GearItems.mythicExists(id)) {
+                    getLogger().warning("gear.yml fishing.drops 的 " + id + " 在 MythicMobs 物品里找不到");
+                }
+            }
+        }
+        if (getServer().getPluginManager().getPlugin("MythicMobs") != null) {
+            for (String id : gear.materials().keySet()) {
+                if (!GearCatalog.vanilla(id) && !GearItems.mythicExists(id)) {
+                    getLogger().warning("gear.yml 的材料 " + id + " 在 MythicMobs 物品里找不到（分解会失败）");
+                }
+            }
+        }
+    }
+
+    net.milkbowl.vault.economy.Economy economy() {
+        try {
+            org.bukkit.plugin.RegisteredServiceProvider<net.milkbowl.vault.economy.Economy> rsp =
+                    getServer().getServicesManager().getRegistration(net.milkbowl.vault.economy.Economy.class);
+            return rsp == null ? null : rsp.getProvider();
+        } catch (NoClassDefFoundError e) {
+            return null;
+        }
+    }
+
+    GearCatalog gear() {
+        return gear;
+    }
+
+    /** 军衔 ≥ minRank 或 战斗等级 ≥ minFighting（满足一个即可）；两个都是 0 表示无门槛。 */
+    boolean meets(Player p, int minRank, int minFighting) {
+        if (minRank <= 0 && minFighting <= 0) {
+            return true;
+        }
+        if (minRank > 0 && rankLevel(p) >= minRank) {
+            return true;
+        }
+        if (minFighting > 0) {
+            dev.aurelium.auraskills.api.user.SkillsUser u =
+                    dev.aurelium.auraskills.api.AuraSkillsApi.get().getUser(p.getUniqueId());
+            return u != null && u.isLoaded()
+                    && u.getSkillLevel(dev.aurelium.auraskills.api.skill.Skills.FIGHTING) >= minFighting;
+        }
+        return false;
+    }
+
+    MobRewardListener mobRewards() {
+        return mobRewards;
+    }
+
+    WorldBoss worldBoss() {
+        return worldBoss;
+    }
+
+    RpgSettings settings() {
+        return settings;
+    }
+
+    /** 读玩家军衔等级（PlaceholderAPI），读不到按 1。 */
+    int rankLevel(Player p) {
+        String raw = PlaceholderAPI.setPlaceholders(p, settings.rankPlaceholder()).trim();
+        try {
+            return Math.max(1, Integer.parseInt(raw));
+        } catch (NumberFormatException e) {
+            return 1;
+        }
+    }
+
+    void send(CommandSender to, String template, TagResolver... tags) {
+        if (template == null || template.isEmpty()) {
+            return;
+        }
+        to.sendMessage(MM.deserialize(template, tags));
+    }
+
+    void sendActionBar(Player to, String template, TagResolver... tags) {
+        if (template == null || template.isEmpty()) {
+            return;
+        }
+        to.sendActionBar(MM.deserialize(template, tags));
+    }
+
+    void broadcast(String template, TagResolver... tags) {
+        if (template != null && !template.isEmpty()) {
+            getServer().broadcast(MM.deserialize(template, tags));
+        }
+    }
+
+    static TagResolver text(String key, Object value) {
+        return Placeholder.unparsed(key, String.valueOf(value));
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equalsIgnoreCase("dh")) {
+            return onExchange(sender, args);
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
+            if (!sender.hasPermission("sg.rpg.admin")) {
+                send(sender, "<red>没有权限");
+                return true;
+            }
+            reloadConfig();
+            settings = RpgSettings.load(getConfig(), getLogger());
+            zoneGate.load(getConfig().getConfigurationSection("zones"), getLogger());
+            if (mobRewards != null) {
+                worldBoss.load(getConfig().getConfigurationSection("world-boss"));
+                loadGear();
+            }
+            send(sender, "<green>SG-RPG 配置已重载（含 gear.yml）");
+            return true;
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase("worldboss")) {
+            if (!sender.hasPermission("sg.rpg.admin")) {
+                send(sender, "<red>没有权限");
+                return true;
+            }
+            if (mobRewards == null || !worldBoss.enabled()) {
+                send(sender, "<red>世界 BOSS 没开（需要 MythicMobs，且 world-boss.enabled: true）");
+                return true;
+            }
+            send(sender, worldBoss.spawn() ? "<green>世界 BOSS 已刷出" : "<red>没刷出来：已经有一只活着，或者看控制台警告");
+            return true;
+        }
+        if (!(sender instanceof Player p)) {
+            send(sender, "<yellow>/sgrpg reload | /sgrpg worldboss");
+            return true;
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase("go")) {
+            if (mobRewards != null && worldBoss.enabled()) {
+                worldBoss.teleport(p);
+            }
+            return true;
+        }
+        int rank = rankLevel(p);
+        int cap = settings.capFor(rank);
+        Integer next = settings.nextCapRank(rank);
+        send(p, "<gold>[技能]</gold> 你的军衔等级 <white><rank></white>，所有技能上限 <white>Lv.<cap></white>"
+                        + (next == null ? "" : "，军衔升到 <white><next></white> 级后上限 <white>Lv.<next_cap></white>"),
+                text("rank", rank), text("cap", cap),
+                text("next", next == null ? "-" : next), text("next_cap", next == null ? "-" : settings.capFor(next)));
+        return true;
+    }
+
+    private boolean onExchange(CommandSender sender, String[] args) {
+        if (exchange == null) {
+            send(sender, "<red>兑换需要 MythicMobs");
+            return true;
+        }
+        if (args.length >= 3 && args[0].equalsIgnoreCase("give")) {
+            if (!sender.hasPermission("sg.rpg.admin")) {
+                send(sender, "<red>没有权限");
+                return true;
+            }
+            Player t = getServer().getPlayerExact(args[1]);
+            GearCatalog.Piece piece = gear.pieces().get(args[2]);
+            if (t == null || piece == null) {
+                send(sender, "<red>/dh give <玩家> <装备id>，装备 id 见 gear.yml pieces");
+                return true;
+            }
+            GearItems.give(t, GearItems.create(gear, piece, t));
+            send(sender, "<green>已给 " + t.getName() + " " + piece.name());
+            return true;
+        }
+        if (args.length >= 2 && args[0].equalsIgnoreCase("sellchest") && sender instanceof Player sp) {
+            chestSell.confirm(sp, args[1]);
+            return true;
+        }
+        if (!(sender instanceof Player p)) {
+            send(sender, "<yellow>/dh give <玩家> <装备id>");
+            return true;
+        }
+        int tier = 1;
+        if (args.length > 0 && (args[0].equalsIgnoreCase("shenqi") || args[0].equalsIgnoreCase("jinbi"))) {
+            exchange.open(p, gear.shenqiTier());
+            return true;
+        }
+        if (args.length > 0) {
+            try {
+                tier = Integer.parseInt(args[0]);
+            } catch (NumberFormatException ignored) {
+                // 默认第一档
+            }
+        }
+        exchange.open(p, tier);
+        return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (command.getName().equalsIgnoreCase("dh")) {
+            if (!sender.hasPermission("sg.rpg.admin")) {
+                return List.of();
+            }
+            if (args.length == 1) {
+                return List.of("give");
+            }
+            if (args.length == 3 && gear != null) {
+                return List.copyOf(gear.pieces().keySet());
+            }
+            return null;
+        }
+        if (args.length != 1) {
+            return List.of();
+        }
+        return sender.hasPermission("sg.rpg.admin") ? List.of("go", "reload", "worldboss") : List.of("go");
+    }
+}

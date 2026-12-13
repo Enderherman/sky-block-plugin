@@ -1,0 +1,625 @@
+package pw.mc1800.sg.rpg;
+
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
+import org.bukkit.Tag;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.TileState;
+import org.bukkit.block.data.type.Leaves;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.ExperienceOrb;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.PrepareAnvilEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * 金币神器（gear.yml 里写了 ability 的装备）：
+ * POCKET 百宝袋、NIGHT_VISION 夜明珠、MAGNET 磁石护符、AUTO_SMELT 熔炉镐、DUAL_MODE 双模镐、TREE_FELL 伐木斧、AREA_MINE 开山镐。
+ * 只对主人生效；disabled-worlds（params 里没写就用 gear.yml 顶层 shenqi-disabled-worlds）里不生效。
+ */
+final class Shenqi implements Listener {
+
+    static final NamespacedKey MODE = new NamespacedKey("sgrpg", "shenqi_mode");
+    private static final NamespacedKey SPEED_KEY = new NamespacedKey("sgrpg", "shenqi_speed");
+    private static final NamespacedKey DMG_KEY = new NamespacedKey("sgrpg", "shenqi_damage");
+    private static final NamespacedKey ASPD_KEY = new NamespacedKey("sgrpg", "shenqi_attack_speed");
+
+    private final RpgPlugin plugin;
+    /** 正在由神器连带破坏的玩家：他们触发的 BlockBreakEvent 不再触发神器（防递归）。 */
+    private final Set<UUID> busy = new HashSet<>();
+    /** 开山镐旁边几格：这些位置的填充方块掉落要清掉。 */
+    private final Set<Location> noDrop = new HashSet<>();
+    private final Map<UUID, BlockFace> lastFace = new HashMap<>();
+    private final Map<String, Long> cooldown = new HashMap<>();
+    /** 夜明珠给过夜视的玩家（只摘自己给的那层）。 */
+    private final Set<UUID> nightGiven = new HashSet<>();
+
+    Shenqi(RpgPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    private GearCatalog cat() {
+        return plugin.gear();
+    }
+
+    // ---------- 物品 ----------
+
+    /** 开山镐的挖掘减速；加了属性修饰后原版镐的攻击力会被覆盖，所以把攻击力/攻速一起补回。 */
+    static void applyAttributes(ItemMeta meta, GearCatalog.Piece piece) {
+        double speed = piece.num("break-speed", 0);
+        if (speed == 0) {
+            return;
+        }
+        meta.removeAttributeModifier(Attribute.BLOCK_BREAK_SPEED);
+        meta.addAttributeModifier(Attribute.BLOCK_BREAK_SPEED, new AttributeModifier(SPEED_KEY, speed,
+                AttributeModifier.Operation.MULTIPLY_SCALAR_1, EquipmentSlotGroup.MAINHAND));
+        if (meta.getAttributeModifiers(Attribute.ATTACK_DAMAGE) == null) {
+            meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(DMG_KEY, piece.num("attack-damage-bonus", 5),
+                    AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
+            meta.addAttributeModifier(Attribute.ATTACK_SPEED, new AttributeModifier(ASPD_KEY, piece.num("attack-speed-bonus", -2.8),
+                    AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
+        }
+    }
+
+    /** 这件东西是不是 p 自己的某种神器，是就返回它的配置。 */
+    private GearCatalog.Piece own(Player p, ItemStack it, String ability) {
+        if (!GearItems.isGear(it) || !GearItems.ownedBy(it, p.getUniqueId())) {
+            return null;
+        }
+        GearCatalog.Piece piece = cat().pieces().get(GearItems.pieceId(it));
+        if (piece == null || piece.ability() == null || !piece.ability().equalsIgnoreCase(ability)) {
+            return null;
+        }
+        return piece;
+    }
+
+    /** 背包里有没有自己的某种神器（夜明珠、磁石放背包任意格即可）。 */
+    private ItemStack carried(Player p, String ability) {
+        for (ItemStack it : p.getInventory().getContents()) {
+            if (own(p, it, ability) != null) {
+                return it;
+            }
+        }
+        return null;
+    }
+
+    private boolean worldOk(Player p, GearCatalog.Piece piece, World w) {
+        String name = w.getName();
+        List<String> disabled = piece.list("disabled-worlds");
+        if (disabled.isEmpty()) {
+            disabled = cat().shenqiDisabledWorlds();
+        }
+        if (disabled.contains(name)) {
+            return false;
+        }
+        List<String> only = piece.list("worlds");
+        return only.isEmpty() || only.contains(name);
+    }
+
+    private boolean toggledOff(ItemStack it) {
+        return it.hasItemMeta() && "off".equals(it.getItemMeta().getPersistentDataContainer().get(MODE, PersistentDataType.STRING));
+    }
+
+    private String mode(ItemStack it) {
+        return it.hasItemMeta() ? it.getItemMeta().getPersistentDataContainer().get(MODE, PersistentDataType.STRING) : null;
+    }
+
+    private void setMode(ItemStack it, String m) {
+        ItemMeta meta = it.getItemMeta();
+        meta.getPersistentDataContainer().set(MODE, PersistentDataType.STRING, m);
+        it.setItemMeta(meta);
+    }
+
+    private boolean cooling(Player p, String what, long ms) {
+        String k = p.getUniqueId() + ":" + what;
+        long now = System.currentTimeMillis();
+        Long until = cooldown.get(k);
+        if (until != null && until > now) {
+            return true;
+        }
+        cooldown.put(k, now + ms);
+        return false;
+    }
+
+    private void bar(Player p, String mm) {
+        plugin.sendActionBar(p, mm);
+    }
+
+    // ---------- 右键：百宝袋、夜明珠/磁石开关、双模镐切换 ----------
+
+    @EventHandler(priority = EventPriority.LOW)
+    public void onUse(PlayerInteractEvent e) {
+        Player p = e.getPlayer();
+        if (e.getAction() == Action.LEFT_CLICK_BLOCK) {
+            lastFace.put(p.getUniqueId(), e.getBlockFace());
+            return;
+        }
+        if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+        ItemStack it = e.getItem();
+        if (it == null || !GearItems.isGear(it)) {
+            return;
+        }
+        GearCatalog.Piece piece = cat().pieces().get(GearItems.pieceId(it));
+        if (piece == null || piece.ability() == null) {
+            return;
+        }
+        String ab = piece.ability().toUpperCase(Locale.ROOT);
+        boolean mine = GearItems.ownedBy(it, p.getUniqueId());
+        switch (ab) {
+            case "POCKET" -> {
+                e.setCancelled(true);   // 不要原版收纳袋倒东西
+                if (e.getHand() != EquipmentSlot.HAND) {
+                    return;
+                }
+                if (!mine) {
+                    bar(p, "<red>这不是你的神器");
+                    return;
+                }
+                if (p.isSneaking()) {
+                    p.openWorkbench(null, true);
+                } else {
+                    p.openInventory(p.getEnderChest());
+                }
+            }
+            case "NIGHT_VISION", "MAGNET" -> {
+                e.setCancelled(true);   // 末影之眼不要扔出去
+                if (e.getHand() != EquipmentSlot.HAND || !mine || cooling(p, "toggle", 500)) {
+                    return;
+                }
+                boolean off = !toggledOff(it);
+                setMode(it, off ? "off" : "on");
+                p.getInventory().setItemInMainHand(it);
+                bar(p, "<gold>" + piece.name() + "</gold> " + (off ? "<red>已关闭" : "<green>已开启"));
+                if (off && ab.equals("NIGHT_VISION")) {
+                    clearNight(p);
+                }
+            }
+            case "DUAL_MODE" -> {
+                if (!p.isSneaking() || e.getHand() != EquipmentSlot.HAND || !mine) {
+                    return;
+                }
+                e.setCancelled(true);
+                if (cooling(p, "dual", (long) piece.num("switch-cooldown-ms", 1000))) {
+                    return;
+                }
+                ItemMeta meta = it.getItemMeta();
+                Enchantment fortune = GearItems.enchant("fortune");
+                Enchantment silk = GearItems.enchant("silk_touch");
+                boolean toSilk = !"silk".equals(meta.getPersistentDataContainer().get(MODE, PersistentDataType.STRING));
+                meta.removeEnchant(fortune);
+                meta.removeEnchant(silk);
+                if (toSilk) {
+                    meta.addEnchant(silk, 1, true);
+                } else {
+                    meta.addEnchant(fortune, (int) piece.num("fortune", 3), true);
+                }
+                meta.getPersistentDataContainer().set(MODE, PersistentDataType.STRING, toSilk ? "silk" : "fortune");
+                it.setItemMeta(meta);
+                p.getInventory().setItemInMainHand(it);
+                p.playSound(p.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.6f, 1.4f);
+                bar(p, "<gold>双模镐</gold> 切换为 " + (toSilk ? "<aqua>精准采集" : "<green>时运 III"));
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** 百宝袋不能当收纳袋往里塞东西。 */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onBundleClick(InventoryClickEvent e) {
+        ItemStack cur = e.getCurrentItem();
+        ItemStack cursor = e.getCursor();
+        boolean curBag = cur != null && cur.getType() == Material.BUNDLE && GearItems.isGear(cur);
+        boolean cursorBag = cursor != null && cursor.getType() == Material.BUNDLE && GearItems.isGear(cursor);
+        if ((curBag && cursor != null && !cursor.getType().isAir())
+                || (cursorBag && cur != null && !cur.getType().isAir() && e.isRightClick())) {
+            e.setCancelled(true);
+        }
+    }
+
+    /** 双模镐：铁砧不能再加时运/精准采集。 */
+    @EventHandler
+    public void onAnvil(PrepareAnvilEvent e) {
+        ItemStack first = e.getInventory().getFirstItem();
+        ItemStack result = e.getResult();
+        if (first == null || result == null || !GearItems.isGear(first)) {
+            return;
+        }
+        GearCatalog.Piece piece = cat().pieces().get(GearItems.pieceId(first));
+        if (piece == null || piece.ability() == null || !piece.ability().equalsIgnoreCase("DUAL_MODE")) {
+            return;
+        }
+        Enchantment fortune = GearItems.enchant("fortune");
+        Enchantment silk = GearItems.enchant("silk_touch");
+        if (result.getEnchantmentLevel(fortune) != first.getEnchantmentLevel(fortune)
+                || result.getEnchantmentLevel(silk) != first.getEnchantmentLevel(silk)) {
+            e.setResult(null);
+        }
+    }
+
+    // ---------- 定时：夜明珠、磁石 ----------
+
+    void tickNight() {
+        for (Player p : plugin.getServer().getOnlinePlayers()) {
+            ItemStack it = carried(p, "NIGHT_VISION");
+            GearCatalog.Piece piece = it == null ? null : own(p, it, "NIGHT_VISION");
+            if (piece == null || toggledOff(it) || !worldOk(p, piece, p.getWorld())) {
+                clearNight(p);
+                continue;
+            }
+            PotionEffect cur = p.getPotionEffect(PotionEffectType.NIGHT_VISION);
+            if (cur != null && !nightGiven.contains(p.getUniqueId()) && cur.getDuration() > 20 * 20) {
+                continue;   // 自己喝了更长的药水，不覆盖
+            }
+            p.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 20 * 15, 0, true, false, false));
+            nightGiven.add(p.getUniqueId());
+        }
+    }
+
+    private void clearNight(Player p) {
+        if (nightGiven.remove(p.getUniqueId())) {
+            PotionEffect cur = p.getPotionEffect(PotionEffectType.NIGHT_VISION);
+            if (cur != null && cur.getDuration() <= 20 * 15 && cur.isAmbient()) {
+                p.removePotionEffect(PotionEffectType.NIGHT_VISION);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onWorld(PlayerChangedWorldEvent e) {
+        clearNight(e.getPlayer());
+        plugin.getServer().getScheduler().runTask(plugin, this::tickNight);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        nightGiven.remove(e.getPlayer().getUniqueId());
+        lastFace.remove(e.getPlayer().getUniqueId());
+    }
+
+    void tickMagnet() {
+        for (Player p : plugin.getServer().getOnlinePlayers()) {
+            if (p.isDead()) {
+                continue;
+            }
+            ItemStack it = carried(p, "MAGNET");
+            GearCatalog.Piece piece = it == null ? null : own(p, it, "MAGNET");
+            if (piece == null || toggledOff(it) || !worldOk(p, piece, p.getWorld())) {
+                continue;
+            }
+            double r = piece.num("radius", 6);
+            Location to = p.getLocation();
+            for (org.bukkit.entity.Entity en : p.getNearbyEntities(r, r, r)) {
+                if (en instanceof Item item) {
+                    UUID thrower = item.getThrower();
+                    if (thrower != null && !thrower.equals(p.getUniqueId())) {
+                        continue;   // 别人扔的不吸
+                    }
+                    if (item.getPickupDelay() > 0 || !item.canPlayerPickup() || !allowedHere(p, piece, item.getLocation())) {
+                        continue;
+                    }
+                    item.teleport(to);
+                } else if (en instanceof ExperienceOrb orb && piece.flag("xp-orbs", true)
+                        && allowedHere(p, piece, orb.getLocation())) {
+                    orb.teleport(to);
+                }
+            }
+        }
+    }
+
+    /** 地皮世界只在自己（主人或被加入）的地皮里吸。 */
+    private boolean allowedHere(Player p, GearCatalog.Piece piece, Location loc) {
+        List<String> own = piece.list("own-plot-worlds");
+        if (!own.contains(loc.getWorld().getName())) {
+            return true;
+        }
+        return PlotHook.isMember(p, loc);
+    }
+
+    // ---------- 挖掘：熔炉镐、伐木斧、开山镐 ----------
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent e) {
+        Player p = e.getPlayer();
+        if (busy.contains(p.getUniqueId())) {
+            return;
+        }
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (!GearItems.isGear(hand)) {
+            return;
+        }
+        GearCatalog.Piece piece = cat().pieces().get(GearItems.pieceId(hand));
+        if (piece == null || piece.ability() == null || !GearItems.ownedBy(hand, p.getUniqueId())
+                || !worldOk(p, piece, e.getBlock().getWorld())) {
+            return;
+        }
+        switch (piece.ability().toUpperCase(Locale.ROOT)) {
+            case "TREE_FELL" -> fellTree(p, piece, e.getBlock());
+            case "AREA_MINE" -> areaMine(p, piece, e.getBlock());
+            default -> {
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onDrop(BlockDropItemEvent e) {
+        if (noDrop.remove(e.getBlock().getLocation())) {
+            e.getItems().clear();
+            return;
+        }
+        Player p = e.getPlayer();
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        GearCatalog.Piece piece = own(p, hand, "AUTO_SMELT");
+        if (piece == null || !worldOk(p, piece, e.getBlock().getWorld())
+                || hand.getEnchantmentLevel(GearItems.enchant("silk_touch")) > 0) {
+            return;
+        }
+        Map<String, String> map = piece.map("map");
+        double xpEach = piece.num("xp-per-item", 0.7);
+        double xp = 0;
+        for (Item item : e.getItems()) {
+            ItemStack st = item.getItemStack();
+            String to = map.get(st.getType().name());
+            Material m = to == null ? null : Material.matchMaterial(to);
+            if (m != null) {
+                item.setItemStack(new ItemStack(m, st.getAmount()));
+                xp += xpEach * st.getAmount();
+            }
+        }
+        int whole = (int) xp;
+        if (Math.random() < xp - whole) {
+            whole++;
+        }
+        if (whole > 0) {
+            p.giveExp(whole, true);
+        }
+    }
+
+    private static boolean isLog(Material m) {
+        return Tag.LOGS.isTagged(m) && !m.name().startsWith("STRIPPED_") && !m.name().endsWith("_WOOD")
+                && !m.name().endsWith("_HYPHAE") || m == Material.CRIMSON_STEM || m == Material.WARPED_STEM;
+    }
+
+    private static boolean naturalLeaf(Block b) {
+        Material m = b.getType();
+        if (m == Material.NETHER_WART_BLOCK || m == Material.WARPED_WART_BLOCK || m == Material.SHROOMLIGHT) {
+            return true;
+        }
+        return b.getBlockData() instanceof Leaves l && !l.isPersistent();
+    }
+
+    private void fellTree(Player p, GearCatalog.Piece piece, Block start) {
+        Material type = start.getType();
+        if (!isLog(type) || p.isSneaking() || cooling(p, "tree", (long) piece.num("cooldown-ms", 2000))) {
+            return;
+        }
+        int max = (int) piece.num("max-logs", 128);
+        int radius = (int) piece.num("radius", 8);
+        int height = (int) piece.num("height", 32);
+        List<Block> logs = new ArrayList<>();
+        Set<Block> seen = new HashSet<>();
+        ArrayDeque<Block> q = new ArrayDeque<>();
+        q.add(start);
+        seen.add(start);
+        boolean leaves = false;
+        while (!q.isEmpty() && logs.size() < max) {
+            Block b = q.poll();
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (dx == 0 && dy == 0 && dz == 0) {
+                            continue;
+                        }
+                        Block n = b.getRelative(dx, dy, dz);
+                        if (Math.abs(n.getX() - start.getX()) > radius || Math.abs(n.getZ() - start.getZ()) > radius
+                                || n.getY() - start.getY() > height || n.getY() < start.getY() - 1) {
+                            continue;
+                        }
+                        if (!leaves && naturalLeaf(n)) {
+                            leaves = true;
+                        }
+                        if (n.getType() == type && seen.add(n)) {
+                            logs.add(n);
+                            q.add(n);
+                        }
+                    }
+                }
+            }
+        }
+        if (!leaves || logs.isEmpty()) {
+            return;   // 碰不到自然树叶：可能是玩家用原木盖的东西，只砍这一块
+        }
+        // 最低的那块原木（补种用）：起点本身已经被砍了
+        Block base = start;
+        for (Block b : logs) {
+            if (b.getY() < base.getY()) {
+                base = b;
+            }
+        }
+        final Block root = base;
+        int perTick = Math.max(1, (int) piece.num("blocks-per-tick", 16));
+        ArrayDeque<Block> todo = new ArrayDeque<>(logs);
+        UUID id = p.getUniqueId();
+        new org.bukkit.scheduler.BukkitRunnable() {
+            @Override
+            public void run() {
+                if (!p.isOnline()) {
+                    cancel();
+                    return;
+                }
+                ItemStack hand = p.getInventory().getItemInMainHand();
+                if (own(p, hand, "TREE_FELL") == null) {
+                    cancel();
+                    return;
+                }
+                busy.add(id);
+                try {
+                    for (int i = 0; i < perTick && !todo.isEmpty(); i++) {
+                        Block b = todo.poll();
+                        if (b.getType() == type) {
+                            p.breakBlock(b);
+                        }
+                    }
+                } finally {
+                    busy.remove(id);
+                }
+                if (todo.isEmpty()) {
+                    cancel();
+                    if (piece.flag("replant", true)) {
+                        replant(p, type, root);
+                    }
+                }
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
+    }
+
+    private void replant(Player p, Material log, Block root) {
+        Block spot = root.getY() <= 0 ? root : root;
+        // 找到树根那一列最低的空位
+        while (spot.getRelative(BlockFace.DOWN).getType().isAir() && spot.getY() > spot.getWorld().getMinHeight()) {
+            spot = spot.getRelative(BlockFace.DOWN);
+        }
+        if (!spot.getType().isAir()) {
+            return;
+        }
+        String n = log.name();
+        Material sap;
+        if (log == Material.CRIMSON_STEM) {
+            sap = Material.CRIMSON_FUNGUS;
+        } else if (log == Material.WARPED_STEM) {
+            sap = Material.WARPED_FUNGUS;
+        } else if (log == Material.MANGROVE_LOG) {
+            sap = Material.MANGROVE_PROPAGULE;
+        } else {
+            sap = Material.matchMaterial(n.replace("_LOG", "_SAPLING"));
+        }
+        if (sap == null) {
+            return;
+        }
+        Material ground = spot.getRelative(BlockFace.DOWN).getType();
+        boolean ok = sap == Material.CRIMSON_FUNGUS || sap == Material.WARPED_FUNGUS
+                ? ground == Material.CRIMSON_NYLIUM || ground == Material.WARPED_NYLIUM
+                : Tag.DIRT.isTagged(ground) || ground == Material.MUD || ground == Material.MOSS_BLOCK;
+        if (!ok) {
+            return;
+        }
+        // 走正常放置检查：地皮/公会地不让放就算了
+        org.bukkit.block.BlockState before = spot.getState();
+        spot.setType(sap, true);
+        org.bukkit.event.block.BlockPlaceEvent ev = new org.bukkit.event.block.BlockPlaceEvent(spot, before,
+                spot.getRelative(BlockFace.DOWN), new ItemStack(sap), p, true, EquipmentSlot.HAND);
+        plugin.getServer().getPluginManager().callEvent(ev);
+        if (ev.isCancelled()) {
+            before.update(true, false);
+        }
+    }
+
+    private void areaMine(Player p, GearCatalog.Piece piece, Block center) {
+        if (p.isSneaking() || cooling(p, "area", (long) piece.num("cooldown-ms", 200))) {
+            return;
+        }
+        BlockFace face = lastFace.getOrDefault(p.getUniqueId(), BlockFace.UP);
+        float hardness = center.getType().getHardness();
+        double ratio = piece.num("max-hardness-ratio", 2.0);
+        Set<String> sideNoDrop = new HashSet<>(piece.list("side-no-drop"));
+        Set<String> deny = new HashSet<>(piece.list("deny-blocks"));
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        List<Block> targets = new ArrayList<>();
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++) {
+                if (a == 0 && b == 0) {
+                    continue;
+                }
+                Block n = switch (face) {
+                    case UP, DOWN -> center.getRelative(a, 0, b);
+                    case NORTH, SOUTH -> center.getRelative(a, b, 0);
+                    default -> center.getRelative(0, a, b);
+                };
+                Material m = n.getType();
+                if (m.isAir() || n.isLiquid() || deny.contains(m.name())) {
+                    continue;
+                }
+                float h = m.getHardness();
+                if (h < 0 || h > Math.max(hardness, 0.5f) * ratio) {
+                    continue;   // 基岩之类、比中间硬太多的（黑曜石）
+                }
+                if (n.getState() instanceof TileState) {
+                    continue;   // 箱子、刷怪笼、告示牌……
+                }
+                if (!n.isPreferredTool(hand)) {
+                    continue;   // 镐挖不动的（泥土、木头等）不带
+                }
+                targets.add(n);
+            }
+        }
+        if (targets.isEmpty()) {
+            return;
+        }
+        busy.add(p.getUniqueId());
+        try {
+            for (Block n : targets) {
+                boolean filler = sideNoDrop.contains(n.getType().name());
+                Location key = n.getLocation();
+                if (filler) {
+                    noDrop.add(key);
+                }
+                boolean broke = p.breakBlock(n);
+                if (!broke || filler) {
+                    noDrop.remove(key);   // 没破坏成功的不留标记；破坏成功时掉落事件已经同步处理过
+                }
+            }
+        } finally {
+            busy.remove(p.getUniqueId());
+        }
+    }
+
+    /** 买神器前：同一种每人只能有一件（背包、末影箱里找）。 */
+    static boolean alreadyOwns(Player p, GearCatalog.Piece piece) {
+        if (piece.ability() == null || !piece.flag("one-per-player", true)) {
+            return false;
+        }
+        for (ItemStack[] inv : new ItemStack[][]{p.getInventory().getContents(), p.getEnderChest().getContents()}) {
+            for (ItemStack it : inv) {
+                if (piece.id().equals(GearItems.pieceId(it)) && GearItems.ownedBy(it, p.getUniqueId())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
