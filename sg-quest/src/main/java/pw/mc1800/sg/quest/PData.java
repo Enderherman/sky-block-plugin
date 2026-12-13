@@ -38,8 +38,16 @@ final class PData {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
         ConfigurationSection s = y.getConfigurationSection("done");
         if (s != null) {
-            for (String k : s.getKeys(false)) {
-                d.done.put(k, s.getLong(k));
+            // 任务 id 形如「章节.任务」，YAML 里会存成嵌套结构，所以要读到最深一层。
+            // 1.0.2 及以前只读第一层，读到的是章节名 = 0，再存盘就把整章记录抹掉了（任务能重复领）。
+            for (String k : s.getKeys(true)) {
+                if (s.isConfigurationSection(k)) {
+                    continue;
+                }
+                long t = s.getLong(k);
+                if (t > 0) {
+                    d.done.put(k, t);
+                }
             }
         }
         d.worlds.addAll(y.getStringList("worlds"));
@@ -47,7 +55,37 @@ final class PData {
         d.commands.addAll(y.getStringList("commands"));
         d.lowestY = y.getInt("lowest-y", Integer.MAX_VALUE);
         d.seen = y.getBoolean("seen", false);
+        d.mergeRestore(dir);
         return d;
+    }
+
+    /**
+     * 补回被 1.0.2 及以前抹掉的完成记录：插件目录下 restore/<uuid>.yml（旧备份）里有、现在没有的，
+     * 按较晚的时间并回来。并完把备份改名成 .merged，只做一次。
+     */
+    private void mergeRestore(File dir) {
+        File f = new File(new File(dir.getParentFile(), "restore"), id + ".yml");
+        if (!f.exists()) {
+            return;
+        }
+        ConfigurationSection s = YamlConfiguration.loadConfiguration(f).getConfigurationSection("done");
+        int n = 0;
+        if (s != null) {
+            for (String k : s.getKeys(true)) {
+                if (s.isConfigurationSection(k)) {
+                    continue;
+                }
+                long t = s.getLong(k);
+                if (t > 0 && done.getOrDefault(k, 0L) < t) {
+                    done.put(k, t);
+                    n++;
+                }
+            }
+        }
+        dirty = true;
+        save(dir);
+        f.renameTo(new File(f.getParentFile(), id + ".yml.merged"));
+        org.bukkit.Bukkit.getLogger().info("[SG-Quest] 补回 " + id + " 的任务记录 " + n + " 条");
     }
 
     void save(File dir) {
