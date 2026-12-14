@@ -3,7 +3,7 @@ plugins {
     id("com.gradleup.shadow")
 }
 
-version = "1.0.1"
+version = "1.0.2"
 
 repositories {
     maven("https://repo1.maven.org/maven2/")

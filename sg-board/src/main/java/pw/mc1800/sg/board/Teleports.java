@@ -125,8 +125,12 @@ final class Teleports implements Listener {
                 finish(p, no);
                 return;
             }
-            p.sendActionBar(Component.text("原地别动，" + left[0] + " 秒后传送到 " + BoardPlugin.two(no) + " 号的店…",
-                    NamedTextColor.GOLD));
+            // 倒计时发聊天框（动作栏被 AuraSkills 血量/魔法常驻占着，用户 12-14 要求）
+            if (left[0] == secs) {
+                plugin.msg(p, "<gold>原地别动，" + secs + " 秒后传送到 " + BoardPlugin.two(no) + " 号的店…");
+            } else {
+                plugin.msg(p, "<gold>" + left[0] + "…");
+            }
             left[0]--;
         }, 0L, 20L);
         pending.put(p.getUniqueId(), new Pending(no, from, task));
@@ -198,7 +202,6 @@ final class Teleports implements Listener {
             pd.task.cancel();
             if (why != null && p.isOnline()) {
                 plugin.msg(p, "<red>传送取消了：" + why);
-                p.sendActionBar(Component.empty());
             }
         }
     }
