@@ -1,5 +1,5 @@
 // SG-Visit：随机参观别人的公开地皮（传到地皮传送点）
-version = "1.0.0"
+version = "1.0.1"
 
 repositories {
     maven("https://repo1.maven.org/maven2/")

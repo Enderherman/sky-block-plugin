@@ -32,7 +32,8 @@ public final class VisitPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         api = new PlotAPI();
-        getLogger().info("随机参观地皮已启用");
+        getServer().getPluginManager().registerEvents(new GolemListener(this), this);
+        getLogger().info("随机参观地皮已启用（刷铁塔放行世界：" + getConfig().getStringList("village-golem-worlds") + "）");
     }
 
     @Override

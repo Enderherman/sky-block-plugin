@@ -1,5 +1,7 @@
 # 只在这些世界里挑地皮（留空 = 所有地皮世界）
 worlds: [jianzhu]
+# 刷铁塔：这些世界里，有主人的地皮上村民召唤的铁傀儡照常生成（PlotSquared 默认当自然刷怪拦掉）
+village-golem-worlds: [jianzhu]
 # 两次使用间隔（秒）
 cooldown-seconds: 5
 messages:
