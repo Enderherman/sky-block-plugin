@@ -75,47 +75,47 @@ def build(k: Kiosk, clear: bool):
     k.fill(-7, 1, 0, 7, D1, 0, "minecraft:polished_andesite")
     k.fill(-2, 5, 0, 2, D1, 0, "minecraft:andesite")
     # 墙：正面深色橡木，背面云杉，13 宽（u -6..6）两侧各多 1 格收边
-    k.fill(-7, -1, 1, 7, -1, 10, "minecraft:spruce_planks")
+    k.fill(-7, -1, 1, 7, -1, 6, "minecraft:spruce_planks")
     # 牌子背景：去皮深色橡木原木（用户 12-14 要求）
-    k.fill(-7, 0, 1, 7, 0, 10, f"minecraft:stripped_dark_oak_log[axis={au}]")
+    k.fill(-7, 0, 1, 7, 0, 6, f"minecraft:stripped_dark_oak_log[axis={au}]")
     k.fill(-7, 0, 1, 7, 0, 1, "minecraft:stone_bricks")
     # 两端红柱 + 前檐红柱（去皮红树原木），錾制石砖柱脚
     for u in (-8, 8):
         for d in (0, 4):
             k.set(u, d, 1, "minecraft:chiseled_stone_bricks")
-            k.fill(u, d, 2, u, d, 10, "minecraft:stripped_mangrove_log[axis=y]")
-        k.fill(u, -1, 1, u, -1, 10, "minecraft:stripped_spruce_log[axis=y]")
+            k.fill(u, d, 2, u, d, 6, "minecraft:stripped_mangrove_log[axis=y]")
+        k.fill(u, -1, 1, u, -1, 6, "minecraft:stripped_spruce_log[axis=y]")
     # 横梁
-    k.fill(-8, 4, 10, 8, 4, 10, f"minecraft:stripped_dark_oak_log[axis={au}]")
-    k.fill(-8, 0, 10, 8, 0, 10, f"minecraft:stripped_dark_oak_log[axis={au}]")
+    k.fill(-8, 4, 6, 8, 4, 6, f"minecraft:stripped_dark_oak_log[axis={au}]")
+    k.fill(-8, 0, 6, 8, 0, 6, f"minecraft:stripped_dark_oak_log[axis={au}]")
     for u in (-8, 8):
-        k.fill(u, 1, 10, u, 3, 10, f"minecraft:stripped_dark_oak_log[axis={'z' if au == 'x' else 'x'}]")
+        k.fill(u, 1, 6, u, 3, 6, f"minecraft:stripped_dark_oak_log[axis={'z' if au == 'x' else 'x'}]")
     # 墙顶到屋脊之间封板
-    k.fill(-9, -1, 11, 9, -1, 11, "minecraft:dark_oak_planks")
-    k.fill(-9, 0, 11, 9, 0, 12, "minecraft:dark_oak_planks")
-    k.fill(-9, 1, 11, 9, 1, 13, "minecraft:dark_oak_planks")
-    # 屋顶：深板岩瓦，两坡，屋脊 d=1 h=14
-    front = [(5, 10), (4, 11), (3, 12), (2, 13)]
-    backs = [(-3, 10), (-2, 11), (-1, 12), (0, 13)]
+    k.fill(-9, -1, 7, 9, -1, 7, "minecraft:dark_oak_planks")
+    k.fill(-9, 0, 7, 9, 0, 8, "minecraft:dark_oak_planks")
+    k.fill(-9, 1, 7, 9, 1, 9, "minecraft:dark_oak_planks")
+    # 屋顶：深板岩瓦，两坡，屋脊 d=1 h=10（12-14 用户要求整体降 4 格）
+    front = [(5, 6), (4, 7), (3, 8), (2, 9)]
+    backs = [(-3, 6), (-2, 7), (-1, 8), (0, 9)]
     for d, h in front:
         k.fill(U0, d, h, U1, d, h, f"minecraft:deepslate_tile_stairs[facing={b}]")
     for d, h in backs:
         k.fill(U0, d, h, U1, d, h, f"minecraft:deepslate_tile_stairs[facing={f}]")
-    k.fill(U0, 1, 14, U1, 1, 14, "minecraft:deepslate_tiles")
+    k.fill(U0, 1, 10, U1, 1, 10, "minecraft:deepslate_tiles")
     # 前檐再伸出半格
-    k.fill(U0, 6, 10, U1, 6, 10, f"minecraft:deepslate_tile_slab[type=bottom]")
+    k.fill(U0, 6, 6, U1, 6, 6, f"minecraft:deepslate_tile_slab[type=bottom]")
     # 四角起翘
     for u in (U0, U1):
-        k.set(u, 6, 11, f"minecraft:deepslate_tile_stairs[facing={f},half=top]")
-        k.set(u, -3, 11, f"minecraft:deepslate_tile_stairs[facing={b},half=top]")
+        k.set(u, 6, 7, f"minecraft:deepslate_tile_stairs[facing={f},half=top]")
+        k.set(u, -3, 7, f"minecraft:deepslate_tile_stairs[facing={b},half=top]")
         # 屋脊两头鸱吻
-        k.set(u, 1, 15, "minecraft:deepslate_tile_wall")
-    # 招牌：前梁下，红底金边，u -4..4，h 9
-    k.fill(-4, 4, 9, 4, 4, 9, "minecraft:gold_block")
-    k.fill(-3, 4, 9, 3, 4, 9, "minecraft:red_concrete")
+        k.set(u, 1, 11, "minecraft:deepslate_tile_wall")
+    # 招牌：前梁下，红底金边，u -4..4，h 5
+    k.fill(-4, 4, 5, 4, 4, 5, "minecraft:gold_block")
+    k.fill(-3, 4, 5, 3, 4, 5, "minecraft:red_concrete")
     # 灯笼 4 盏
     for u in (-7, -5, 5, 7):
-        k.set(u, 4, 9, "minecraft:lantern[hanging=true]")
+        k.set(u, 4, 5, "minecraft:lantern[hanging=true]")
     # 两边花盆竹子
     for u in (-9, 9):
         for d in (1, 2):
@@ -137,7 +137,7 @@ def build(k: Kiosk, clear: bool):
 
 def holo(k: Kiosk):
     # 招牌大字：招牌前面半格
-    px, py, pz = k.w(0, 4, 9)
+    px, py, pz = k.w(0, 4, 5)
     sx = px + 0.5 + 0.55 * k.F[0]
     sz = pz + 0.5 + 0.55 * k.F[1]
     big = {
@@ -177,13 +177,13 @@ def preview(k: Kiosk):
         for u in range(U0, U1 + 1):
             if h in SIGN_ROWS and u in SIGN_COLS:
                 line += "S"
-            elif abs(u) == 8 and h <= 10:
+            elif abs(u) == 8 and h <= 6:
                 line += "|"
-            elif abs(u) <= 7 and h <= 10:
+            elif abs(u) <= 7 and h <= 6:
                 line += "#"
             elif h == 9 and abs(u) <= 4 and False:
                 line += "="
-            elif h >= 10:
+            elif 7 <= h <= 11:
                 line += "^"
             else:
                 line += " "
