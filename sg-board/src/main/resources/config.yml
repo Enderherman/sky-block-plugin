@@ -38,7 +38,7 @@ teleport:
   cancel-on-move: true
   cancel-on-damage: true
   combat-tag-seconds: 10
-  menu-teleport-worlds: [zhucheng]   # 人在这些世界里才能传送（已定：只有主城）
+  menu-teleport-worlds: []           # 人在这些世界里才能传送；空 = 哪里都能传（用户 12-14 改）
   deny-worlds: []
   arena-from-sgsurv: true            # 读 SG-Surv 的 pvp-arena 方框，在里面不能用
 
