@@ -57,8 +57,8 @@ text:
 
 display:
   label-mode: display           # display = 牌子下方小字；line4 = 占用牌子第 4 行
-  label-offset: [0.0, -0.55, 0.0]
-  label-scale: 0.5
+  label-offset: [0.0, -0.69, 0.0]   # 牌子紧挨着排时，小字落在上下两块牌子之间的缝里
+  label-scale: 0.4
   sign-material: DARK_OAK_WALL_SIGN   # 牌子被打掉时用什么补
 
 messages:

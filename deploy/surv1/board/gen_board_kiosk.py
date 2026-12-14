@@ -27,7 +27,7 @@ OPP = {"north": "south", "south": "north", "east": "west", "west": "east"}
 U0, U1, D0, D1, H1 = -10, 10, -3, 7, 15
 
 SIGN_COLS = [-5, -3, -1, 1, 3, 5]      # 6 列，横向隔 1 格
-SIGN_ROWS = [8, 6, 4, 2]               # 4 行，最上离地 8，最下离地 2
+SIGN_ROWS = [5, 4, 3, 2]               # 4 行紧挨着，最下离地 2（用户 12-14 要求，够得着看得见）
 
 
 class Kiosk:
@@ -76,13 +76,9 @@ def build(k: Kiosk, clear: bool):
     k.fill(-2, 5, 0, 2, D1, 0, "minecraft:andesite")
     # 墙：正面深色橡木，背面云杉，13 宽（u -6..6）两侧各多 1 格收边
     k.fill(-7, -1, 1, 7, -1, 10, "minecraft:spruce_planks")
-    k.fill(-7, 0, 1, 7, 0, 10, "minecraft:dark_oak_planks")
+    # 牌子背景：去皮深色橡木原木（用户 12-14 要求）
+    k.fill(-7, 0, 1, 7, 0, 10, f"minecraft:stripped_dark_oak_log[axis={au}]")
     k.fill(-7, 0, 1, 7, 0, 1, "minecraft:stone_bricks")
-    # 牌子之间的小字行留深色（视觉分隔），h=1/3/5/7 用深色橡木木头横带
-    for h in (1, 3, 5, 7, 9):
-        if h == 1:
-            continue
-        k.fill(-6, 0, h, 6, 0, h, f"minecraft:stripped_dark_oak_log[axis={au}]")
     # 两端红柱 + 前檐红柱（去皮红树原木），錾制石砖柱脚
     for u in (-8, 8):
         for d in (0, 4):
@@ -185,7 +181,7 @@ def preview(k: Kiosk):
                 line += "|"
             elif abs(u) <= 7 and h <= 10:
                 line += "#"
-            elif h == 9 and abs(u) <= 4:
+            elif h == 9 and abs(u) <= 4 and False:
                 line += "="
             elif h >= 10:
                 line += "^"
