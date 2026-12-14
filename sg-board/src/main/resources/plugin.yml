@@ -1,0 +1,29 @@
+name: SG-Board
+version: '${version}'
+main: pw.mc1800.sg.board.BoardPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 告示亭公告栏（生存一区）
+authors: [shengguang]
+depend: [Vault]
+softdepend: [VaultUnlocked, PlotSquared, SG-Guild, Residence, Essentials, PlaceholderAPI, SG-Surv, Multiverse-Core]
+libraries:
+  - com.mysql:mysql-connector-j:${mysqlDriverVersion}
+permissions:
+  sg.board.use:
+    description: 打开公告栏、传送
+    default: true
+  sg.board.rent:
+    description: 租告示牌、改字、设传送点
+    default: true
+  sg.board.admin:
+    description: 管理指令
+    default: op
+  sg.board.bypass.land:
+    description: 在任何地方设传送点
+    default: false
+  sg.board.bypass.cooldown:
+    description: 无视传送读秒和冷却
+    default: op
+  sg.board.bypass.world:
+    description: 在主城外也能从菜单传送
+    default: op

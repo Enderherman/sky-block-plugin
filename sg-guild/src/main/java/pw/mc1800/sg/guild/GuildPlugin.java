@@ -52,6 +52,8 @@ public final class GuildPlugin extends JavaPlugin {
         if (!ready) {
             return;
         }
+        getServer().getServicesManager().register(pw.mc1800.sg.guild.api.GuildLandApi.class,
+                new GuildLandApiImpl(manager), this, org.bukkit.plugin.ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new GuildListener(this), this);
         topGui = new GuildTopGui(this);
         getServer().getPluginManager().registerEvents(topGui, this);

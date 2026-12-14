@@ -1,0 +1,65 @@
+# SG-Board 公告栏（生存一区）。改完 /ggl reload（数据库段要重启）
+database:
+  host: 127.0.0.1
+  port: 3306
+  name: sg_surv1
+  user: shengguang
+  password: CHANGE_ME
+  pool-size: 4
+
+timezone: Asia/Shanghai
+
+rent:
+  price: 1000
+  days: 14
+  renew-within-days: 7          # 剩几天以内能续
+  grace-days: 3                 # 到期后保留几天
+  remind-before-days: [2, 1]
+  pending-pick-minutes: 10      # 在告示亭点「就租这块」后记住多久
+  # 测试用：一「天」有多少秒（正式 86400；测试可以改成 60，1 天 = 1 分钟）
+  day-seconds: 86400
+
+# 传送点只能设在哪里（没写在下面的世界一律不能设：主城、资源世界、刷怪塔）
+land:
+  plot-worlds: [jianzhu]        # PlotSquared 地皮世界
+  allow-trusted: false          # 被信任的人能不能在别人地皮上设（默认不能）
+  guild-worlds: [gonghui]       # SG-Guild 公会世界
+  guild-min-role: MEMBER        # MEMBER / ELITE / VICE / LEADER
+  residence-worlds: [lingdi, lingdi_nether, lingdi_the_end]
+  residence-warp-mode: res-tp   # res-tp = 传到领地传送点（/res tpset）；feet = 用租时脚下的位置
+  residence-require-tp-flag: true
+  setwarp-cooldown-seconds: 300
+  unsafe-floor: [LAVA, MAGMA_BLOCK, CAMPFIRE, SOUL_CAMPFIRE, CACTUS, SWEET_BERRY_BUSH,
+                 WITHER_ROSE, POINTED_DRIPSTONE, POWDER_SNOW, FIRE, SOUL_FIRE]
+
+teleport:
+  warmup-seconds: 3
+  cooldown-seconds: 10
+  cancel-on-move: true
+  cancel-on-damage: true
+  combat-tag-seconds: 10
+  menu-teleport-worlds: [zhucheng]   # 人在这些世界里才能传送（已定：只有主城）
+  deny-worlds: []
+  arena-from-sgsurv: true            # 读 SG-Surv 的 pvp-arena 方框，在里面不能用
+
+text:
+  edit-cooldown-seconds: 60
+  max-line-width: 90            # 像素，原版牌子一行的宽度
+  cjk-width: 9                  # 一个汉字约几像素（要实测）
+  colors: [BLACK, WHITE, RED, ORANGE, YELLOW, LIME, LIGHT_BLUE, PURPLE]
+  allow-glow: true
+  blocked-words: []             # 屏蔽词，去掉空格和符号后匹配
+  blocked-prefixes: ["官方", "管理员", "OP", "公告"]
+  block-urls: true
+  block-ips: true
+  max-digit-run: 5              # 连续数字最多 5 位，6 位以上当成 QQ/群号拦下
+  digit-whitelist: ["647684676"]
+
+display:
+  label-mode: display           # display = 牌子下方小字；line4 = 占用牌子第 4 行
+  label-offset: [0.0, -0.55, 0.0]
+  label-scale: 0.5
+  sign-material: DARK_OAK_WALL_SIGN   # 牌子被打掉时用什么补
+
+messages:
+  prefix: "<gold>[公告栏]</gold> "
