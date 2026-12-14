@@ -52,6 +52,7 @@ public final class BoardPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         settings = Settings.load(getConfig());
+        applyDefaults();
         database = Database.open(this, getConfig().getConfigurationSection("database"));
         economy = EconomyHook.find(this);
         signs = new Signs(this);
@@ -145,6 +146,7 @@ public final class BoardPlugin extends JavaPlugin {
     void reload() {
         reloadConfig();
         settings = Settings.load(getConfig());
+        applyDefaults();
         signs.removeAllLabels();
         signs.load();
         hookLands();
@@ -192,6 +194,15 @@ public final class BoardPlugin extends JavaPlugin {
     }
 
     // ---------- 消息 ----------
+
+    private void applyDefaults() {
+        try {
+            Slot.defaultColor = org.bukkit.DyeColor.valueOf(getConfig().getString("display.default-color", "BLUE").toUpperCase());
+        } catch (IllegalArgumentException e) {
+            Slot.defaultColor = org.bukkit.DyeColor.BLUE;
+        }
+        Slot.defaultGlow = getConfig().getBoolean("display.default-glow", true);
+    }
 
     void msg(org.bukkit.command.CommandSender to, String mini) {
         to.sendMessage(MM.deserialize(settings.prefix() + mini));

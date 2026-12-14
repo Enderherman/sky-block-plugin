@@ -46,7 +46,7 @@ text:
   edit-cooldown-seconds: 60
   max-line-width: 90            # 像素，原版牌子一行的宽度
   cjk-width: 9                  # 一个汉字约几像素（要实测）
-  colors: [BLACK, WHITE, RED, ORANGE, YELLOW, LIME, LIGHT_BLUE, PURPLE]
+  colors: [BLUE, BLACK, WHITE, RED, ORANGE, YELLOW, LIME, LIGHT_BLUE, PURPLE]
   allow-glow: true
   blocked-words: []             # 屏蔽词，去掉空格和符号后匹配
   blocked-prefixes: ["官方", "管理员", "OP", "公告"]
@@ -59,6 +59,8 @@ display:
   label-mode: display           # display = 牌子下方小字；line4 = 占用牌子第 4 行
   label-offset: [0.0, -0.69, 0.0]   # 牌子紧挨着排时，小字落在上下两块牌子之间的缝里
   label-scale: 0.4
+  default-color: BLUE            # 空位和新租的牌子默认字色（用户 12-14：蓝色荧光字）
+  default-glow: true
   sign-material: DARK_OAK_WALL_SIGN   # 牌子被打掉时用什么补
 
 messages:

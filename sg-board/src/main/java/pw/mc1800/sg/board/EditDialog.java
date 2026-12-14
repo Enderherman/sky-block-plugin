@@ -22,7 +22,8 @@ final class EditDialog {
 
     private static final Map<DyeColor, String> NAMES = Map.of(
             DyeColor.BLACK, "黑", DyeColor.WHITE, "白", DyeColor.RED, "红", DyeColor.ORANGE, "橙",
-            DyeColor.YELLOW, "黄", DyeColor.LIME, "绿", DyeColor.LIGHT_BLUE, "蓝", DyeColor.PURPLE, "紫");
+            DyeColor.YELLOW, "黄", DyeColor.LIME, "绿", DyeColor.LIGHT_BLUE, "浅蓝", DyeColor.PURPLE, "紫",
+            DyeColor.BLUE, "蓝");
 
     private EditDialog() {}
 

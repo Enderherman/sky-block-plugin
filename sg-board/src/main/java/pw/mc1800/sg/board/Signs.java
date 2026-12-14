@@ -132,7 +132,7 @@ final class Signs {
         Settings c = plugin.settings();
         long now = System.currentTimeMillis();
         if (s.isEmpty()) {
-            return "右键查看怎么租";
+            return null; // 空位不显示小字（旁边有「告示亭怎么用」悬浮字）
         }
         if (s.isGrace()) {
             return "已到期 · 保留到 " + plugin.date(s.graceUntil);
@@ -213,8 +213,8 @@ final class Signs {
         for (int i = 0; i < 4; i++) {
             front.line(i, Component.text(text[i] == null ? "" : text[i]));
         }
-        front.setColor(s.isEmpty() ? org.bukkit.DyeColor.BLACK : s.color);
-        front.setGlowingText(!s.isEmpty() && s.glow);
+        front.setColor(s.isEmpty() ? Slot.defaultColor : s.color);
+        front.setGlowingText(s.isEmpty() ? Slot.defaultGlow : s.glow);
         SignSide back = sign.getSide(Side.BACK);
         for (int i = 0; i < 4; i++) {
             back.line(i, Component.empty());
@@ -236,6 +236,9 @@ final class Signs {
                 p.z + 0.5 + f.getModZ() * 0.45 + off[2]);
         at.setYaw(yawOf(f));
         String text = label(s);
+        if (text == null) {
+            return;
+        }
         NamedTextColor color = s.isEmpty() ? NamedTextColor.GRAY
                 : (s.warpBad != null || s.closed || s.isGrace()) ? NamedTextColor.RED : NamedTextColor.YELLOW;
         float scale = plugin.settings().labelScale();

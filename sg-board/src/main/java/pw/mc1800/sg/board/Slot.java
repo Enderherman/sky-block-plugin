@@ -21,8 +21,12 @@ public final class Slot {
     String ownerName;
     int status = EMPTY;
     final String[] lines = new String[4];
-    DyeColor color = DyeColor.BLACK;
-    boolean glow;
+    /** 默认字色和发光（config display.default-color / default-glow，用户 12-14：蓝色荧光字）。 */
+    static DyeColor defaultColor = DyeColor.BLUE;
+    static boolean defaultGlow = true;
+
+    DyeColor color = defaultColor;
+    boolean glow = defaultGlow;
     String warpWorld;
     double warpX;
     double warpY;
@@ -105,8 +109,8 @@ public final class Slot {
         for (int i = 0; i < 4; i++) {
             lines[i] = null;
         }
-        color = DyeColor.BLACK;
-        glow = false;
+        color = defaultColor;
+        glow = defaultGlow;
         warpWorld = null;
         warpKind = KIND_FEET;
         resUuid = null;
