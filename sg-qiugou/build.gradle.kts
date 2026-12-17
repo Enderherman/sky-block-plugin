@@ -1,5 +1,5 @@
 // SG-Qiugou：拍卖行求购（预扣货款、成交抽手续费、发布费、全服公告）。数据存插件目录 orders.yml
-version = "1.0.0"
+version = "1.1.0"
 
 dependencies {
     compileOnly("com.github.MilkBowl:VaultAPI:${property("vaultApiVersion")}") {

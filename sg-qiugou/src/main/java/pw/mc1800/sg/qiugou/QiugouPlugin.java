@@ -48,6 +48,8 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
     String broadcast;
     String title;
     String prefix;
+    String auctionCmd;
+    String auctionPrefix;
 
     @Override
     public void onEnable() {
@@ -93,6 +95,8 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         broadcast = c.getString("broadcast", "");
         title = c.getString("gui-title", "求购市场");
         prefix = c.getString("prefix", "<dark_purple>[求购]</dark_purple> ");
+        auctionCmd = c.getString("auction-command", "zauctionhouse");
+        auctionPrefix = c.getString("auction-prefix", "<gold>[拍卖]</gold> ");
     }
 
     // ---------- 文字 ----------
@@ -145,14 +149,14 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
 
     // ---------- 业务 ----------
 
-    void publish(Player p, double price, int qty) {
+    void publish(Player p, double price, int qty, String usage) {
         if (eco == null) {
             tell(p, "<red>经济系统没连上，暂时不能发布求购");
             return;
         }
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (hand.getType().isAir()) {
-            tell(p, "<red>请先把要收购的物品拿在手上，再输入 <white>/qg fabu <单价> <数量>");
+            tell(p, "<red>请先把要收购的物品拿在手上，再输入 <white>" + usage + " <单价> <数量>");
             return;
         }
         if (blocked.contains(hand.getType())) {
@@ -361,8 +365,53 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
 
     // ---------- 命令 ----------
 
+    /** 发布求购，/qg fabu 和 /pm buy 共用。usage 是玩家输入的指令前缀，提示里照着写。 */
+    private void post(Player p, String[] args, String usage) {
+        if (args.length < 3) {
+            tell(p, "<yellow>手持要收购的物品，输入 <white>" + usage + " <单价> <数量></white>，例如 <white>" + usage + " 3 640");
+            return;
+        }
+        double price;
+        int qty;
+        try {
+            price = Double.parseDouble(args[1]);
+            qty = Integer.parseInt(args[2]);
+        } catch (NumberFormatException ex) {
+            tell(p, "<red>单价和数量要写数字，例如 <white>" + usage + " 3 640");
+            return;
+        }
+        publish(p, price, qty, usage);
+    }
+
+    /** /pm：不带参数打开拍卖行，sell 转给拍卖行上架，buy 发布求购，其余原样转给拍卖行。 */
+    private void pm(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player p)) {
+            sender.sendMessage("只能玩家使用");
+            return;
+        }
+        String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "" -> p.performCommand(auctionCmd);
+            case "buy" -> post(p, args, "/pm buy");
+            case "sell" -> {
+                if (p.getInventory().getItemInMainHand().getType().isAir()) {
+                    p.sendMessage(MM.deserialize(auctionPrefix + "<red>请先把要卖的物品拿在手上，再输入 <white>/pm sell <价格> <数量>"));
+                } else if (args.length < 2) {
+                    p.sendMessage(MM.deserialize(auctionPrefix + "<yellow>手持要卖的物品，输入 <white>/pm sell <价格> <数量></white>，例如 <white>/pm sell 100 16</white>，数量不写就卖整组"));
+                } else {
+                    p.performCommand(auctionCmd + " sell " + String.join(" ", List.of(args).subList(1, args.length)));
+                }
+            }
+            default -> p.performCommand(auctionCmd + " " + String.join(" ", args));
+        }
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equalsIgnoreCase("pm")) {
+            pm(sender, args);
+            return true;
+        }
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("reload")) {
             if (!sender.hasPermission("sg.qiugou.admin")) {
@@ -385,29 +434,30 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             case "", "open", "list" -> Gui.open(this, p, 0, false);
             case "wode", "my" -> Gui.open(this, p, 0, true);
             case "ling", "claim" -> claim(p, false);
-            case "fabu", "post", "发布" -> {
-                if (args.length < 3) {
-                    tell(p, "<yellow>手持要收购的物品，输入 <white>/qg fabu <单价> <数量></white>，例如 <white>/qg fabu 3 640");
-                    return true;
-                }
-                double price;
-                int qty;
-                try {
-                    price = Double.parseDouble(args[1]);
-                    qty = Integer.parseInt(args[2]);
-                } catch (NumberFormatException ex) {
-                    tell(p, "<red>单价和数量要写数字，例如 <white>/qg fabu 3 640");
-                    return true;
-                }
-                publish(p, price, qty);
-            }
-            default -> tell(p, "<yellow>/qg 打开求购市场 · /qg fabu <单价> <数量> 发布 · /qg ling 领货 · /qg wode 我的求购");
+            case "fabu", "post", "发布" -> post(p, args, "/" + label.toLowerCase(Locale.ROOT) + " " + sub);
+            default -> tell(p, "<yellow>/qg 打开求购市场 · /pm buy <单价> <数量> 发布 · /qg ling 领货 · /qg wode 我的求购");
         }
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (command.getName().equalsIgnoreCase("pm")) {
+            if (args.length == 1) {
+                return List.of("sell", "buy").stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+            }
+            boolean sell = args[0].equalsIgnoreCase("sell");
+            if (!sell && !args[0].equalsIgnoreCase("buy")) {
+                return List.of();
+            }
+            if (args.length == 2) {
+                return List.of(sell ? "<价格>" : "<单价>");
+            }
+            if (args.length == 3) {
+                return List.of("<数量>");
+            }
+            return List.of();
+        }
         if (args.length == 1) {
             List<String> l = new ArrayList<>(List.of("fabu", "ling", "wode"));
             if (sender.hasPermission("sg.qiugou.admin")) {

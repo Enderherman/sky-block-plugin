@@ -67,8 +67,8 @@ final class Gui implements InventoryHolder {
                 : button(Material.WRITABLE_BOOK, "<yellow>我的求购", "<gray>查看、取消自己发布的求购"));
         g.inv.setItem(49, button(Material.OAK_SIGN, "<gold>怎么发布求购",
                 "<gray>1. 手持你想收的物品",
-                "<gray>2. 输入 <white>/qg fabu <单价> <数量>",
-                "<gray>   例如 <white>/qg fabu 3 640",
+                "<gray>2. 输入 <white>/pm buy <单价> <数量>",
+                "<gray>   例如 <white>/pm buy 3 640",
                 "",
                 "<gray>发布时预扣全部货款，另收发布费 <white>" + Money.fmt(plugin.fee),
                 "<gray>有人交货时，对方拿到货款并扣 <white>" + Math.round(plugin.tax * 100) + "%</white> 手续费",

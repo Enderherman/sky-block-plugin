@@ -11,6 +11,10 @@ commands:
     usage: /qiugou（打开）| fabu <单价> <数量>（手持要收的物品）| ling（领取收到的货）| reload
     aliases: [qg, 求购, 收购]
     permission: sg.qiugou.use
+  pm:
+    description: 拍卖行
+    usage: /pm | sell <价格> <数量> | buy <单价> <数量>
+    permission: sg.qiugou.use
 permissions:
   sg.qiugou.use:
     description: 查看求购、交货、发布求购
