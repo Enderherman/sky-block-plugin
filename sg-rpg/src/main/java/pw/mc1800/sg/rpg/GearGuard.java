@@ -14,6 +14,8 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.SmithingInventory;
+import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.plugin.Plugin;
 
 import java.io.File;
@@ -23,7 +25,7 @@ import java.util.Locale;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
-/** 兑换装备绑定：不能丢、不能上拍卖、不能拿去锻造台/合成台。 */
+/** 兑换装备绑定：不能丢、不能上拍卖、不能上合成台；锻造台只许护甲加纹饰。 */
 final class GearGuard implements Listener {
 
     private final RpgPlugin plugin;
@@ -111,14 +113,42 @@ final class GearGuard implements Listener {
         }
     }
 
-    @EventHandler
+    /** 兑换护甲只许在锻造台加纹饰，升级下界合金等其他锻造一律不出结果。 */
+    @EventHandler(priority = EventPriority.HIGH)
     public void onSmith(PrepareSmithingEvent e) {
-        for (ItemStack it : e.getInventory().getContents()) {
-            if (GearItems.isGear(it)) {
-                e.setResult(null);
-                return;
-            }
+        SmithingInventory inv = e.getInventory();
+        ItemStack base = inv.getInputEquipment();
+        ItemStack template = inv.getInputTemplate();
+        if (GearItems.isGear(template) || GearItems.isGear(inv.getInputMineral())) {
+            e.setResult(null);
+            return;
         }
+        if (!GearItems.isGear(base)) {
+            return;
+        }
+        ItemStack trimmed = trim(base, template, e.getResult());
+        e.setResult(trimmed);
+    }
+
+    /** 原版算出的纹饰结果只取纹饰，套回原物品的副本上，名字、说明、附魔、绑定等标记原样保留。 */
+    private ItemStack trim(ItemStack base, ItemStack template, ItemStack vanilla) {
+        if (template == null || !template.getType().name().endsWith("_ARMOR_TRIM_SMITHING_TEMPLATE")
+                || vanilla == null || vanilla.getType() != base.getType()
+                || !(vanilla.getItemMeta() instanceof ArmorMeta vm) || !vm.hasTrim()) {
+            return null;
+        }
+        GearCatalog.Piece piece = plugin.gear().pieces().get(GearItems.pieceId(base));
+        if (piece == null || !piece.slot().armor()) {
+            return null;
+        }
+        ItemStack out = base.clone();
+        out.setAmount(1);
+        if (!(out.getItemMeta() instanceof ArmorMeta m)) {
+            return null;
+        }
+        m.setTrim(vm.getTrim());
+        out.setItemMeta(m);
+        return out;
     }
 
     @EventHandler
