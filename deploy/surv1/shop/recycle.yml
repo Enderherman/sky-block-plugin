@@ -1,0 +1,2336 @@
+# 生存一区 surv1（2026-12-07，设计/经典生存区-框架-v1.md 第 5 节）：以 sky1 线上 v5 为底；去掉刷怪区战利品；圆石/深板岩圆石 0.5、钻石 15、远古残骸 200、原木 1、石英/荧石粉 2
+# 回收价目表（设计/系统商店商品清单-v4.1.md，2026-12-05 用户定），由 deploy/shop-v4/gen_shop_yml.py 以线上文件为底生成。改完 /sgshop reload。
+# unit：一律 1（按个）；price：每个基础价；quota：每天满价个数，超过按 config.yml 的 decay-tiers 递减
+# materials：物品 → 折算成几个基础物品（铁块 = 9 个铁锭，和铁锭共用额度）；写成 {count, price-mult} 可单独加价（烤马铃薯 ×1.4）
+# decay: false = 不递减（刷怪区战利品，靠刷怪速度限产）；dynamic: false = 不跟全服行情
+# mythic：MythicMobs 物品，只认 MythicMobs 写进物品的内部名（SG-Shop 1.3.0 起不再按名字认，防铁砧改名冒充）
+# 2026-12-13 用户调：煤 1、红石 1.5、青金石 3、钻石 20、原木 1.5；竹块 = 9 竹子（4.5）、石英块 = 4 石英（8）、荧石块 = 4 荧石粉（8），和原物品共用额度
+# 不收：面包、熟肉（村民用绿宝石卖得很便宜）、改过名/带说明/附魔的普通物品、不在表里的东西
+# 下界之星额度 0.143 个/天 ≈ 每周 1 个满价
+# 2026-12-13 用户定稿（回收与商店价格方案）：矿物原价不动，按合成换算补全形态；新增末地、宝箱、怪物、石头、木板等回收；所有回收不设每日上限（decay: false + decay-tiers 系数 1）。鞘翅、三叉戟等有耐久的物品暂不收，等插件加「满耐久才收」检查
+# 2026-12-13 用户调（地皮世界不刷怪）：腐肉/骨头/线 3、蜘蛛眼 5、火药 4、末影珍珠 0.15、烈焰棒 12、恶魂之泪 30、史莱姆球 4（额度 320）、岩浆膏 6、幻翼膜 12
+# 2026-12-16 第六版：凋零玫瑰/孢子花、石砖变种、金苹果、锻造模板、下界砖、旋风棒也拆成每样一组，倍数都为 1，价格不变
+# 2026-12-15 扩充：新增花/染料/树苗/树叶、石材加工品、陶瓦/混凝土/玻璃、海洋、古城、唱片、模板、陶片等；矿石和木头/铜/深板岩/黑石/砂岩的更多形态并进原有组，原有价格不变
+# 2026-12-15 v2：按用户改的清单删掉树叶/花/染料/藤蔓/海晶方块/陶瓦/混凝土/玻璃/红砖/滴水石/幽匿/唱片/矿石/铜，改若干价格；烈焰棒 12→8、烈焰粉 4、末影之眼 5、苔石砖/裂纹石砖 1（用户定）
+# 2026-12-16 第三版：补怪物/动物掉落和探索产物（玻璃瓶、药箭、不祥之瓶、树脂、山羊角、拴绳、皮革马铠、碗/绊线钩、磁石、钟、旗帜图案、干瘪恶魂、铁轨、桶）；补回紫水晶簇；原有价格不变
+# 2026-12-16 第四版（用户定）：玻璃瓶 0.5、药箭 2、山羊角 5、拴绳 3、皮革马铠 20、桶 5；加回稀有唱片 50、幽匿尖啸体 168、催发体 100、虞美人 0.1
+# 2026-12-16 第五版：把混在一组的树脂、碗/绊线钩、铁轨/动力铁轨、尖啸体/催发体拆成单独的组，每组一个价格，价格不变
+# 2026-12-17 挖矿探险版
+categories:
+  farm:
+    name: '&a农作物与植物'
+    icon: WHEAT
+  animal:
+    name: '&6动物与渔获'
+    icon: BEEF
+  mineral:
+    name: '&b矿物与锭'
+    icon: IRON_INGOT
+  stone:
+    name: '&7石材'
+    icon: COBBLESTONE
+  mob:
+    name: '&c刷怪掉落'
+    icon: ROTTEN_FLESH
+  loot:
+    name: '&4刷怪区战利品'
+    icon: ECHO_SHARD
+groups:
+  wheat:
+    name: 小麦
+    category: farm
+    unit: 1
+    price: 0.4
+    quota: 640
+    decay: false
+    icon: WHEAT
+    materials:
+      WHEAT: 1
+      HAY_BLOCK: 9
+  carrot:
+    name: 胡萝卜
+    category: farm
+    unit: 1
+    price: 0.2
+    quota: 1280
+    decay: false
+    materials:
+      CARROT: 1
+  potato:
+    name: 马铃薯
+    category: farm
+    unit: 1
+    price: 0.2
+    quota: 1280
+    decay: false
+    icon: POTATO
+    materials:
+      POTATO: 1
+      BAKED_POTATO:
+        count: 1
+        price-mult: 1.4
+  poisonous_potato:
+    name: 毒马铃薯
+    category: farm
+    unit: 1
+    price: 25
+    quota: 64
+    decay: false
+    icon: POISONOUS_POTATO
+    materials:
+      POISONOUS_POTATO: 1
+  beetroot:
+    name: 甜菜根
+    category: farm
+    unit: 1
+    price: 0.4
+    quota: 640
+    decay: false
+    materials:
+      BEETROOT: 1
+  sugar_cane:
+    name: 甘蔗
+    category: farm
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: SUGAR_CANE
+    materials:
+      SUGAR_CANE: 1
+      SUGAR: 1
+      PAPER: 1
+  pumpkin:
+    name: 南瓜
+    category: farm
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    materials:
+      PUMPKIN: 1
+      CARVED_PUMPKIN: 1
+  melon:
+    name: 西瓜
+    category: farm
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    materials:
+      MELON: 1
+  wheat_seeds:
+    name: 小麦种子
+    category: farm
+    unit: 1
+    price: 0.2
+    quota: 1280
+    decay: false
+    icon: WHEAT_SEEDS
+    materials:
+      WHEAT_SEEDS: 1
+  melon_slice:
+    name: 西瓜片
+    category: farm
+    unit: 1
+    price: 0.05
+    quota: 1280
+    decay: false
+    icon: MELON_SLICE
+    materials:
+      MELON_SLICE: 1
+  cocoa:
+    name: 可可豆
+    category: farm
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    materials:
+      COCOA_BEANS: 1
+  cactus:
+    name: 仙人掌
+    category: farm
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    materials:
+      CACTUS: 1
+  bamboo:
+    name: 竹子
+    category: farm
+    unit: 1
+    price: 0.1
+    quota: 640
+    decay: false
+    materials:
+      BAMBOO: 1
+      BAMBOO_BLOCK: 9
+      STRIPPED_BAMBOO_BLOCK: 9
+  kelp:
+    name: 海带
+    category: farm
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    icon: KELP
+    materials:
+      KELP: 1
+      DRIED_KELP: 1
+      DRIED_KELP_BLOCK: 9
+  sweet_berries:
+    name: 甜浆果
+    category: farm
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    materials:
+      SWEET_BERRIES: 1
+  glow_berries:
+    name: 发光浆果
+    category: farm
+    unit: 1
+    price: 0.5
+    quota: 320
+    decay: false
+    materials:
+      GLOW_BERRIES: 1
+  mushroom:
+    name: 红/棕蘑菇
+    category: farm
+    unit: 1
+    price: 1
+    quota: 320
+    decay: false
+    icon: RED_MUSHROOM
+    materials:
+      RED_MUSHROOM: 1
+      BROWN_MUSHROOM: 1
+  nether_wart:
+    name: 地狱疣
+    category: farm
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    materials:
+      NETHER_WART: 1
+  chorus_fruit:
+    name: 紫颂果
+    category: farm
+    unit: 1
+    price: 0.3
+    quota: 320
+    decay: false
+    materials:
+      CHORUS_FRUIT: 1
+      CHORUS_FLOWER: 2
+  apple:
+    name: 苹果
+    category: farm
+    unit: 1
+    price: 1
+    quota: 64
+    decay: false
+    materials:
+      APPLE: 1
+  log:
+    name: 原木
+    category: farm
+    unit: 1
+    price: 1.5
+    quota: 640
+    decay: false
+    icon: OAK_LOG
+    materials:
+      OAK_LOG: 1
+      SPRUCE_LOG: 1
+      BIRCH_LOG: 1
+      JUNGLE_LOG: 1
+      ACACIA_LOG: 1
+      DARK_OAK_LOG: 1
+      MANGROVE_LOG: 1
+      CHERRY_LOG: 1
+      PALE_OAK_LOG: 1
+      CRIMSON_STEM: 1
+      WARPED_STEM: 1
+      OAK_PLANKS:
+        count: 0.233333
+      SPRUCE_PLANKS:
+        count: 0.233333
+      BIRCH_PLANKS:
+        count: 0.233333
+      JUNGLE_PLANKS:
+        count: 0.233333
+      ACACIA_PLANKS:
+        count: 0.233333
+      DARK_OAK_PLANKS:
+        count: 0.233333
+      MANGROVE_PLANKS:
+        count: 0.233333
+      CHERRY_PLANKS:
+        count: 0.233333
+      PALE_OAK_PLANKS:
+        count: 0.233333
+      BAMBOO_PLANKS:
+        count: 0.233333
+      CRIMSON_PLANKS:
+        count: 0.233333
+      WARPED_PLANKS:
+        count: 0.233333
+      STRIPPED_OAK_LOG: 1
+      STRIPPED_SPRUCE_LOG: 1
+      STRIPPED_BIRCH_LOG: 1
+      STRIPPED_JUNGLE_LOG: 1
+      STRIPPED_ACACIA_LOG: 1
+      STRIPPED_DARK_OAK_LOG: 1
+      STRIPPED_MANGROVE_LOG: 1
+      STRIPPED_CHERRY_LOG: 1
+      STRIPPED_PALE_OAK_LOG: 1
+      STRIPPED_CRIMSON_STEM: 1
+      STRIPPED_WARPED_STEM: 1
+      OAK_WOOD: 1
+      SPRUCE_WOOD: 1
+      BIRCH_WOOD: 1
+      JUNGLE_WOOD: 1
+      ACACIA_WOOD: 1
+      DARK_OAK_WOOD: 1
+      MANGROVE_WOOD: 1
+      CHERRY_WOOD: 1
+      PALE_OAK_WOOD: 1
+      STRIPPED_OAK_WOOD: 1
+      STRIPPED_SPRUCE_WOOD: 1
+      STRIPPED_BIRCH_WOOD: 1
+      STRIPPED_JUNGLE_WOOD: 1
+      STRIPPED_ACACIA_WOOD: 1
+      STRIPPED_DARK_OAK_WOOD: 1
+      STRIPPED_MANGROVE_WOOD: 1
+      STRIPPED_CHERRY_WOOD: 1
+      STRIPPED_PALE_OAK_WOOD: 1
+      CRIMSON_HYPHAE: 1
+      WARPED_HYPHAE: 1
+      STRIPPED_CRIMSON_HYPHAE: 1
+      STRIPPED_WARPED_HYPHAE: 1
+      STICK:
+        count: 0.1
+  honey_bottle:
+    name: 蜂蜜瓶
+    category: farm
+    unit: 1
+    price: 8
+    quota: 256
+    decay: false
+    materials:
+      HONEY_BOTTLE: 1
+      HONEY_BLOCK: 4
+  honeycomb:
+    name: 蜜脾
+    category: farm
+    unit: 1
+    price: 4
+    quota: 256
+    decay: false
+    materials:
+      HONEYCOMB: 1
+      HONEYCOMB_BLOCK: 4
+  shroomlight:
+    name: 菌光体
+    category: farm
+    unit: 1
+    price: 2
+    quota: 128
+    decay: false
+    materials:
+      SHROOMLIGHT: 1
+  beef:
+    name: 生牛肉
+    category: animal
+    unit: 1
+    price: 2
+    quota: 192
+    decay: false
+    icon: BEEF
+    materials:
+      BEEF: 1
+  leather:
+    name: 皮革
+    category: animal
+    unit: 1
+    price: 3
+    quota: 192
+    decay: false
+    materials:
+      LEATHER: 1
+  porkchop:
+    name: 生猪排
+    category: animal
+    unit: 1
+    price: 2
+    quota: 192
+    decay: false
+    icon: PORKCHOP
+    materials:
+      PORKCHOP: 1
+  mutton:
+    name: 生羊肉
+    category: animal
+    unit: 1
+    price: 2
+    quota: 192
+    decay: false
+    icon: MUTTON
+    materials:
+      MUTTON: 1
+  chicken:
+    name: 生鸡肉
+    category: animal
+    unit: 1
+    price: 0.5
+    quota: 192
+    decay: false
+    icon: CHICKEN
+    materials:
+      CHICKEN: 1
+  feather:
+    name: 羽毛
+    category: animal
+    unit: 1
+    price: 0.5
+    quota: 192
+    decay: false
+    materials:
+      FEATHER: 1
+  egg:
+    name: 鸡蛋
+    category: animal
+    unit: 1
+    price: 0.25
+    quota: 256
+    decay: false
+    icon: EGG
+    materials:
+      EGG: 1
+      BROWN_EGG: 1
+      BLUE_EGG: 1
+  wool:
+    name: 羊毛
+    category: animal
+    unit: 1
+    price: 0.5
+    quota: 320
+    decay: false
+    icon: WHITE_WOOL
+    materials:
+      WHITE_WOOL: 1
+      ORANGE_WOOL: 1
+      MAGENTA_WOOL: 1
+      LIGHT_BLUE_WOOL: 1
+      YELLOW_WOOL: 1
+      LIME_WOOL: 1
+      PINK_WOOL: 1
+      GRAY_WOOL: 1
+      LIGHT_GRAY_WOOL: 1
+      CYAN_WOOL: 1
+      PURPLE_WOOL: 1
+      BLUE_WOOL: 1
+      BROWN_WOOL: 1
+      GREEN_WOOL: 1
+      RED_WOOL: 1
+      BLACK_WOOL: 1
+  rabbit_hide:
+    name: 兔子皮
+    category: animal
+    unit: 1
+    price: 5
+    quota: 32
+    decay: false
+    materials:
+      RABBIT_HIDE: 1
+  rabbit_foot:
+    name: 兔子脚
+    category: animal
+    unit: 1
+    price: 20
+    quota: 16
+    decay: false
+    materials:
+      RABBIT_FOOT: 1
+  cod:
+    name: 生鳕鱼
+    category: animal
+    unit: 1
+    price: 1
+    quota: 256
+    decay: false
+    materials:
+      COD: 1
+  salmon:
+    name: 生鲑鱼
+    category: animal
+    unit: 1
+    price: 1
+    quota: 256
+    decay: false
+    materials:
+      SALMON: 1
+  pufferfish:
+    name: 河豚
+    category: animal
+    unit: 1
+    price: 5
+    quota: 64
+    decay: false
+    materials:
+      PUFFERFISH: 1
+  tropical_fish:
+    name: 热带鱼
+    category: animal
+    unit: 1
+    price: 5
+    quota: 64
+    decay: false
+    materials:
+      TROPICAL_FISH: 1
+  nautilus_shell:
+    name: 鹦鹉螺壳
+    category: animal
+    unit: 1
+    price: 25
+    quota: 32
+    decay: false
+    materials:
+      NAUTILUS_SHELL: 1
+  ink_sac:
+    name: 墨囊
+    category: animal
+    unit: 1
+    price: 1
+    quota: 128
+    decay: false
+    materials:
+      INK_SAC: 1
+  glow_ink_sac:
+    name: 发光墨囊
+    category: animal
+    unit: 1
+    price: 2
+    quota: 256
+    decay: false
+    materials:
+      GLOW_INK_SAC: 1
+  turtle_scute:
+    name: 海龟鳞甲
+    category: animal
+    unit: 1
+    price: 50
+    quota: 8
+    decay: false
+    materials:
+      TURTLE_SCUTE: 1
+  saddle:
+    name: 鞍
+    category: animal
+    unit: 1
+    price: 20
+    quota: 32
+    decay: false
+    icon: SADDLE
+    materials:
+      SADDLE: 1
+  rabbit:
+    name: 生兔肉
+    category: animal
+    unit: 1
+    price: 2
+    quota: 64
+    decay: false
+    materials:
+      RABBIT: 1
+  armadillo_scute:
+    name: 犰狳鳞甲
+    category: animal
+    unit: 1
+    price: 10
+    quota: 32
+    decay: false
+    materials:
+      ARMADILLO_SCUTE: 1
+  coal:
+    name: 煤炭
+    category: mineral
+    unit: 1
+    price: 1
+    quota: 256
+    decay: false
+    icon: COAL
+    materials:
+      COAL: 1
+      COAL_BLOCK: 9
+  iron:
+    name: 铁锭
+    category: mineral
+    unit: 1
+    price: 1
+    quota: 256
+    decay: false
+    icon: IRON_INGOT
+    materials:
+      IRON_INGOT: 1
+      IRON_BLOCK: 9
+      IRON_NUGGET:
+        count: 0.111111
+  gold:
+    name: 金锭
+    category: mineral
+    unit: 1
+    price: 1
+    quota: 192
+    decay: false
+    icon: GOLD_INGOT
+    materials:
+      GOLD_INGOT: 1
+      GOLD_BLOCK: 9
+      GOLD_NUGGET:
+        count: 0.1111111
+        price-mult: 0.9375
+  copper:
+    name: 铜锭
+    category: mineral
+    unit: 1
+    price: 1
+    quota: 256
+    decay: false
+    icon: COPPER_INGOT
+    materials:
+      COPPER_INGOT: 1
+      COPPER_BLOCK: 9
+      RAW_COPPER:
+        count: 1
+        price-mult: 1
+      RAW_COPPER_BLOCK:
+        count: 9
+        price-mult: 1
+      COPPER_NUGGET:
+        count: 0.111111
+      CUT_COPPER: 9
+      WAXED_COPPER_BLOCK: 9
+      EXPOSED_COPPER:
+        count: 9
+        price-mult: 0.9
+      WEATHERED_COPPER:
+        count: 9
+        price-mult: 0.8
+      OXIDIZED_COPPER:
+        count: 9
+        price-mult: 0.7
+  redstone:
+    name: 红石粉
+    category: mineral
+    unit: 1
+    price: 1.5
+    quota: 256
+    decay: false
+    icon: REDSTONE
+    materials:
+      REDSTONE: 1
+      REDSTONE_BLOCK: 9
+  lapis:
+    name: 青金石
+    category: mineral
+    unit: 1
+    price: 2
+    quota: 192
+    decay: false
+    icon: LAPIS_LAZULI
+    materials:
+      LAPIS_LAZULI: 1
+      LAPIS_BLOCK: 9
+  emerald:
+    name: 绿宝石
+    category: mineral
+    unit: 1
+    price: 1
+    quota: 64
+    decay: false
+    icon: EMERALD
+    materials:
+      EMERALD: 1
+      EMERALD_BLOCK: 9
+  diamond:
+    name: 钻石
+    category: mineral
+    unit: 1
+    price: 20
+    quota: 32
+    decay: false
+    icon: DIAMOND
+    materials:
+      DIAMOND: 1
+      DIAMOND_BLOCK: 9
+  quartz:
+    name: 下界石英
+    category: mineral
+    unit: 1
+    price: 2
+    quota: 192
+    decay: false
+    icon: QUARTZ
+    materials:
+      QUARTZ: 1
+      QUARTZ_BLOCK: 4
+      QUARTZ_BRICKS: 4
+      QUARTZ_PILLAR: 4
+      SMOOTH_QUARTZ: 4
+      CHISELED_QUARTZ_BLOCK: 4
+  amethyst:
+    name: 紫水晶碎片
+    category: mineral
+    unit: 1
+    price: 2
+    quota: 192
+    decay: false
+    materials:
+      AMETHYST_SHARD: 1
+      AMETHYST_BLOCK: 4
+      AMETHYST_CLUSTER: 4
+  glowstone:
+    name: 荧石粉
+    category: mineral
+    unit: 1
+    price: 2
+    quota: 192
+    decay: false
+    icon: GLOWSTONE_DUST
+    materials:
+      GLOWSTONE_DUST: 1
+      GLOWSTONE: 4
+  obsidian:
+    name: 黑曜石
+    category: mineral
+    unit: 1
+    price: 5
+    quota: 64
+    decay: false
+    materials:
+      OBSIDIAN: 1
+  netherite:
+    name: 下界合金锭
+    category: mineral
+    unit: 1
+    price: 1200
+    quota: 2
+    decay: false
+    materials:
+      NETHERITE_INGOT: 1
+      NETHERITE_BLOCK: 9
+  ancient_debris:
+    name: 远古残骸
+    category: mineral
+    unit: 1
+    price: 300
+    quota: 8
+    decay: false
+    materials:
+      ANCIENT_DEBRIS: 1
+  netherite_scrap:
+    name: 下界合金碎片
+    category: mineral
+    unit: 1
+    price: 300
+    quota: 8
+    decay: false
+    materials:
+      NETHERITE_SCRAP: 1
+  coal_ore:
+    name: 煤矿石
+    category: mineral
+    unit: 1
+    price: 4
+    quota: 640
+    decay: false
+    icon: COAL_ORE
+    materials:
+      COAL_ORE: 1
+  deepslate_coal_ore:
+    name: 深层煤矿石
+    category: mineral
+    unit: 1
+    price: 80
+    quota: 640
+    decay: false
+    icon: DEEPSLATE_COAL_ORE
+    materials:
+      DEEPSLATE_COAL_ORE: 1
+  iron_ore:
+    name: 铁矿石
+    category: mineral
+    unit: 1
+    price: 9
+    quota: 640
+    decay: false
+    icon: IRON_ORE
+    materials:
+      IRON_ORE: 1
+      DEEPSLATE_IRON_ORE: 1
+  copper_ore:
+    name: 铜矿石
+    category: mineral
+    unit: 1
+    price: 7
+    quota: 640
+    decay: false
+    icon: COPPER_ORE
+    materials:
+      COPPER_ORE: 1
+      DEEPSLATE_COPPER_ORE: 1
+  gold_ore:
+    name: 金矿石
+    category: mineral
+    unit: 1
+    price: 15
+    quota: 640
+    decay: false
+    icon: GOLD_ORE
+    materials:
+      GOLD_ORE: 1
+      DEEPSLATE_GOLD_ORE: 1
+  redstone_ore:
+    name: 红石矿石
+    category: mineral
+    unit: 1
+    price: 10
+    quota: 640
+    decay: false
+    icon: REDSTONE_ORE
+    materials:
+      REDSTONE_ORE: 1
+      DEEPSLATE_REDSTONE_ORE: 1
+  lapis_ore:
+    name: 青金石矿石
+    category: mineral
+    unit: 1
+    price: 25
+    quota: 640
+    decay: false
+    icon: LAPIS_ORE
+    materials:
+      LAPIS_ORE: 1
+      DEEPSLATE_LAPIS_ORE: 1
+  diamond_ore:
+    name: 钻石矿石
+    category: mineral
+    unit: 1
+    price: 60
+    quota: 640
+    decay: false
+    icon: DIAMOND_ORE
+    materials:
+      DIAMOND_ORE: 1
+      DEEPSLATE_DIAMOND_ORE: 1
+  emerald_ore:
+    name: 绿宝石矿石
+    category: mineral
+    unit: 1
+    price: 100
+    quota: 640
+    decay: false
+    icon: EMERALD_ORE
+    materials:
+      EMERALD_ORE: 1
+      DEEPSLATE_EMERALD_ORE: 1
+  nether_gold_ore:
+    name: 下界金矿石
+    category: mineral
+    unit: 1
+    price: 3
+    quota: 640
+    decay: false
+    icon: NETHER_GOLD_ORE
+    materials:
+      NETHER_GOLD_ORE: 1
+  nether_quartz_ore:
+    name: 下界石英矿石
+    category: mineral
+    unit: 1
+    price: 6
+    quota: 640
+    decay: false
+    icon: NETHER_QUARTZ_ORE
+    materials:
+      NETHER_QUARTZ_ORE: 1
+  raw_iron:
+    name: 粗铁
+    category: mineral
+    unit: 1
+    price: 5
+    quota: 640
+    decay: false
+    icon: RAW_IRON
+    materials:
+      RAW_IRON: 1
+      RAW_IRON_BLOCK: 9
+  raw_gold:
+    name: 粗金
+    category: mineral
+    unit: 1
+    price: 10
+    quota: 640
+    decay: false
+    icon: RAW_GOLD
+    materials:
+      RAW_GOLD: 1
+      RAW_GOLD_BLOCK: 9
+  cobblestone:
+    name: 圆石
+    category: stone
+    unit: 1
+    price: 0.1
+    quota: 1280
+    decay: false
+    materials:
+      COBBLESTONE: 1
+  stone:
+    name: 石头
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    materials:
+      STONE: 1
+  cobbled_deepslate:
+    name: 深板岩圆石
+    category: stone
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    materials:
+      COBBLED_DEEPSLATE: 1
+      POLISHED_DEEPSLATE: 1
+      DEEPSLATE_BRICKS: 1
+      CRACKED_DEEPSLATE_BRICKS: 1
+      DEEPSLATE_TILES: 1
+      CRACKED_DEEPSLATE_TILES: 1
+      CHISELED_DEEPSLATE: 1
+  basalt:
+    name: 玄武岩
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    materials:
+      BASALT: 1
+  end_stone:
+    name: 末地石
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 320
+    decay: false
+    materials:
+      END_STONE: 1
+      END_STONE_BRICKS: 1
+  smooth_stone:
+    name: 平滑石头
+    category: stone
+    unit: 1
+    price: 0.3
+    quota: 320
+    decay: false
+    materials:
+      SMOOTH_STONE: 1
+  netherrack:
+    name: 下界岩
+    category: stone
+    unit: 1
+    price: 0.1
+    quota: 1280
+    decay: false
+    materials:
+      NETHERRACK: 1
+      CRIMSON_NYLIUM: 1
+      WARPED_NYLIUM: 1
+  rotten_flesh:
+    name: 腐肉
+    category: mob
+    unit: 1
+    price: 0.4
+    quota: 640
+    decay: false
+    materials:
+      ROTTEN_FLESH: 1
+  bone:
+    name: 骨头
+    category: mob
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    materials:
+      BONE: 1
+      BONE_MEAL:
+        count: 0.333333
+      BONE_BLOCK: 3
+  string:
+    name: 线
+    category: mob
+    unit: 1
+    price: 0.5
+    quota: 320
+    decay: false
+    materials:
+      STRING: 1
+  spider_eye:
+    name: 蜘蛛眼
+    category: mob
+    unit: 1
+    price: 1
+    quota: 64
+    decay: false
+    materials:
+      SPIDER_EYE: 1
+  gunpowder:
+    name: 火药
+    category: mob
+    unit: 1
+    price: 1
+    quota: 320
+    decay: false
+    materials:
+      GUNPOWDER: 1
+  ender_pearl:
+    name: 末影珍珠
+    category: mob
+    unit: 1
+    price: 0.1
+    quota: 64
+    decay: false
+    materials:
+      ENDER_PEARL: 1
+  blaze_rod:
+    name: 烈焰棒
+    category: mob
+    unit: 1
+    price: 8
+    quota: 64
+    decay: false
+    materials:
+      BLAZE_ROD: 1
+  ghast_tear:
+    name: 恶魂之泪
+    category: mob
+    unit: 1
+    price: 30
+    quota: 64
+    decay: false
+    materials:
+      GHAST_TEAR: 1
+  slime_ball:
+    name: 史莱姆球
+    category: mob
+    unit: 1
+    price: 2
+    quota: 320
+    decay: false
+    icon: SLIME_BALL
+    materials:
+      SLIME_BALL: 1
+      SLIME_BLOCK: 9
+  magma_cream:
+    name: 岩浆膏
+    category: mob
+    unit: 1
+    price: 2
+    quota: 64
+    decay: false
+    materials:
+      MAGMA_CREAM: 1
+  phantom_membrane:
+    name: 幻翼膜
+    category: mob
+    unit: 1
+    price: 12
+    quota: 32
+    decay: false
+    materials:
+      PHANTOM_MEMBRANE: 1
+  prismarine_shard:
+    name: 海晶碎片
+    category: mob
+    unit: 1
+    price: 2
+    quota: 64
+    decay: false
+    materials:
+      PRISMARINE_SHARD: 1
+  prismarine_crystals:
+    name: 海晶砂粒
+    category: mob
+    unit: 1
+    price: 2
+    quota: 64
+    decay: false
+    materials:
+      PRISMARINE_CRYSTALS: 1
+  shulker_shell:
+    name: 潜影壳
+    category: mob
+    unit: 1
+    price: 25
+    quota: 64
+    decay: false
+    materials:
+      SHULKER_SHELL: 1
+  totem:
+    name: 不死图腾
+    category: mob
+    unit: 1
+    price: 15
+    quota: 64
+    decay: false
+    materials:
+      TOTEM_OF_UNDYING: 1
+  wither_skull:
+    name: 凋零骷髅头颅
+    category: mob
+    unit: 1
+    price: 400
+    quota: 64
+    decay: false
+    materials:
+      WITHER_SKELETON_SKULL: 1
+  nether_star:
+    name: 下界之星
+    category: mob
+    unit: 1
+    price: 1500
+    quota: 0.143
+    decay: false
+    materials:
+      NETHER_STAR: 1
+  charcoal:
+    name: 木炭
+    category: mineral
+    unit: 1
+    price: 2
+    quota: 640
+    decay: false
+    icon: CHARCOAL
+    materials:
+      CHARCOAL: 1
+  purpur:
+    name: 紫珀块
+    category: stone
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    icon: PURPUR_BLOCK
+    materials:
+      PURPUR_BLOCK: 1
+      PURPUR_PILLAR: 1
+  popped_chorus:
+    name: 爆裂紫颂果
+    category: farm
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    icon: POPPED_CHORUS_FRUIT
+    materials:
+      POPPED_CHORUS_FRUIT: 1
+  end_rod:
+    name: 末地烛
+    category: mob
+    unit: 1
+    price: 2
+    quota: 640
+    decay: false
+    icon: END_ROD
+    materials:
+      END_ROD: 1
+  dragon_breath:
+    name: 龙息
+    category: mob
+    unit: 1
+    price: 20
+    quota: 640
+    decay: false
+    icon: DRAGON_BREATH
+    materials:
+      DRAGON_BREATH: 1
+  dragon_head:
+    name: 龙首
+    category: mob
+    unit: 1
+    price: 500
+    quota: 640
+    decay: false
+    icon: DRAGON_HEAD
+    materials:
+      DRAGON_HEAD: 1
+  horse_armor_iron:
+    name: 铁马铠
+    category: mob
+    unit: 1
+    price: 500
+    quota: 640
+    decay: false
+    icon: IRON_HORSE_ARMOR
+    materials:
+      IRON_HORSE_ARMOR: 1
+  horse_armor_gold:
+    name: 金马铠
+    category: mob
+    unit: 1
+    price: 750
+    quota: 640
+    decay: false
+    icon: GOLDEN_HORSE_ARMOR
+    materials:
+      GOLDEN_HORSE_ARMOR: 1
+  horse_armor_diamond:
+    name: 钻石马铠
+    category: mob
+    unit: 1
+    price: 1000
+    quota: 640
+    decay: false
+    icon: DIAMOND_HORSE_ARMOR
+    materials:
+      DIAMOND_HORSE_ARMOR: 1
+  heart_of_the_sea:
+    name: 海洋之心
+    category: animal
+    unit: 1
+    price: 800
+    quota: 640
+    decay: false
+    icon: HEART_OF_THE_SEA
+    materials:
+      HEART_OF_THE_SEA: 1
+  echo_shard:
+    name: 回响碎片
+    category: mob
+    unit: 1
+    price: 200
+    quota: 640
+    decay: false
+    icon: ECHO_SHARD
+    materials:
+      ECHO_SHARD: 1
+  sniffer_egg:
+    name: 嗅探兽蛋
+    category: animal
+    unit: 1
+    price: 20
+    quota: 640
+    decay: false
+    icon: SNIFFER_EGG
+    materials:
+      SNIFFER_EGG: 1
+  arrow:
+    name: 箭
+    category: mob
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: ARROW
+    materials:
+      ARROW: 1
+  magma_block:
+    name: 岩浆块
+    category: mob
+    unit: 1
+    price: 3
+    quota: 640
+    decay: false
+    icon: MAGMA_BLOCK
+    materials:
+      MAGMA_BLOCK: 1
+  cobweb:
+    name: 蜘蛛网
+    category: mob
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: COBWEB
+    materials:
+      COBWEB: 1
+  tnt:
+    name: TNT
+    category: mob
+    unit: 1
+    price: 12
+    quota: 640
+    decay: false
+    icon: TNT
+    materials:
+      TNT: 1
+  sand:
+    name: 沙子/沙砾
+    category: stone
+    unit: 1
+    price: 0.1
+    quota: 640
+    decay: false
+    icon: SAND
+    materials:
+      SAND: 1
+      RED_SAND: 1
+      GRAVEL: 1
+  flint:
+    name: 燧石
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: FLINT
+    materials:
+      FLINT: 1
+  stone_variants:
+    name: 安山岩/闪长岩/花岗岩/凝灰岩/方解石
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: ANDESITE
+    materials:
+      ANDESITE: 1
+      DIORITE: 1
+      GRANITE: 1
+      TUFF: 1
+      CALCITE: 1
+  deepslate:
+    name: 深板岩
+    category: stone
+    unit: 1
+    price: 0.4
+    quota: 640
+    decay: false
+    icon: DEEPSLATE
+    materials:
+      DEEPSLATE: 1
+  blackstone:
+    name: 黑石
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: BLACKSTONE
+    materials:
+      BLACKSTONE: 1
+      POLISHED_BLACKSTONE: 1
+      POLISHED_BLACKSTONE_BRICKS: 1
+      CRACKED_POLISHED_BLACKSTONE_BRICKS: 1
+      CHISELED_POLISHED_BLACKSTONE: 1
+  stone_bricks:
+    name: 石砖
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: STONE_BRICKS
+    materials:
+      STONE_BRICKS: 1
+  sandstone:
+    name: 砂岩
+    category: stone
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: SANDSTONE
+    materials:
+      SANDSTONE: 1
+      RED_SANDSTONE: 1
+      SMOOTH_SANDSTONE: 1
+      CUT_SANDSTONE: 1
+      CHISELED_SANDSTONE: 1
+      SMOOTH_RED_SANDSTONE: 1
+      CUT_RED_SANDSTONE: 1
+      CHISELED_RED_SANDSTONE: 1
+  soul_sand:
+    name: 灵魂沙/灵魂土
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: SOUL_SAND
+    materials:
+      SOUL_SAND: 1
+      SOUL_SOIL: 1
+  clay:
+    name: 黏土块
+    category: stone
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: CLAY
+    materials:
+      CLAY: 1
+      CLAY_BALL:
+        count: 0.25
+  ice:
+    name: 冰
+    category: stone
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: ICE
+    materials:
+      ICE: 1
+      PACKED_ICE: 9
+      BLUE_ICE: 80
+  # 鞘翅、三叉戟：SG-Shop 1.3.3 起只收满耐久的（2026-12-14 上线）
+  elytra:
+    name: 鞘翅
+    category: mob
+    unit: 1
+    price: 1000
+    quota: 640
+    decay: false
+    icon: ELYTRA
+    materials:
+      ELYTRA: 1
+  trident:
+    name: 三叉戟
+    category: mob
+    unit: 1
+    price: 200
+    quota: 640
+    decay: false
+    icon: TRIDENT
+    materials:
+      TRIDENT: 1
+  # ---------- 2026-12-15 扩充（recycle-扩充-1215，新增清单见同目录 md）----------
+  saplings:
+    name: 树苗/杜鹃/菌类
+    category: farm
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: OAK_SAPLING
+    materials:
+      OAK_SAPLING: 1
+      SPRUCE_SAPLING: 1
+      BIRCH_SAPLING: 1
+      JUNGLE_SAPLING: 1
+      ACACIA_SAPLING: 1
+      DARK_OAK_SAPLING: 1
+      CHERRY_SAPLING: 1
+      PALE_OAK_SAPLING: 1
+      MANGROVE_PROPAGULE: 1
+      AZALEA: 1
+      FLOWERING_AZALEA: 1
+      CRIMSON_FUNGUS: 1
+      WARPED_FUNGUS: 1
+  wither_rose:
+    name: 凋零玫瑰
+    category: farm
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: WITHER_ROSE
+    materials:
+      WITHER_ROSE: 1
+  spore_blossom:
+    name: 孢子花
+    category: farm
+    unit: 1
+    price: 2
+    quota: 640
+    decay: false
+    icon: SPORE_BLOSSOM
+    materials:
+      SPORE_BLOSSOM: 1
+  other_seeds:
+    name: 南瓜/西瓜/甜菜种子
+    category: farm
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: PUMPKIN_SEEDS
+    materials:
+      PUMPKIN_SEEDS: 1
+      MELON_SEEDS: 1
+      BEETROOT_SEEDS: 1
+  ancient_plants:
+    name: 嗅探兽古代植物
+    category: farm
+    unit: 1
+    price: 3
+    quota: 640
+    decay: false
+    icon: TORCHFLOWER
+    materials:
+      TORCHFLOWER_SEEDS: 1
+      TORCHFLOWER: 1
+      PITCHER_POD: 1
+      PITCHER_PLANT: 1
+  mushroom_blocks:
+    name: 蘑菇方块
+    category: farm
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: RED_MUSHROOM_BLOCK
+    materials:
+      RED_MUSHROOM_BLOCK: 1
+      BROWN_MUSHROOM_BLOCK: 1
+      MUSHROOM_STEM: 1
+  wart_blocks:
+    name: 下界疣块/诡异疣块
+    category: farm
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: NETHER_WART_BLOCK
+    materials:
+      NETHER_WART_BLOCK: 1
+      WARPED_WART_BLOCK: 1
+  lily_pad:
+    name: 睡莲
+    category: farm
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: LILY_PAD
+    materials:
+      LILY_PAD: 1
+  sponge:
+    name: 海绵
+    category: animal
+    unit: 1
+    price: 100
+    quota: 640
+    decay: false
+    icon: SPONGE
+    materials:
+      SPONGE: 1
+      WET_SPONGE: 1
+  coral_blocks:
+    name: 珊瑚块
+    category: animal
+    unit: 1
+    price: 3
+    quota: 640
+    decay: false
+    icon: BRAIN_CORAL_BLOCK
+    materials:
+      TUBE_CORAL_BLOCK: 1
+      BRAIN_CORAL_BLOCK: 1
+      BUBBLE_CORAL_BLOCK: 1
+      FIRE_CORAL_BLOCK: 1
+      HORN_CORAL_BLOCK: 1
+      DEAD_TUBE_CORAL_BLOCK: 1
+      DEAD_BRAIN_CORAL_BLOCK: 1
+      DEAD_BUBBLE_CORAL_BLOCK: 1
+      DEAD_FIRE_CORAL_BLOCK: 1
+      DEAD_HORN_CORAL_BLOCK: 1
+  sea_pickle:
+    name: 海泡菜
+    category: animal
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: SEA_PICKLE
+    materials:
+      SEA_PICKLE: 1
+  froglight:
+    name: 蛙明灯
+    category: animal
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: OCHRE_FROGLIGHT
+    materials:
+      OCHRE_FROGLIGHT: 1
+      VERDANT_FROGLIGHT: 1
+      PEARLESCENT_FROGLIGHT: 1
+  crying_obsidian:
+    name: 哭泣的黑曜石
+    category: mineral
+    unit: 1
+    price: 3
+    quota: 640
+    decay: false
+    icon: CRYING_OBSIDIAN
+    materials:
+      CRYING_OBSIDIAN: 1
+  polished_stone:
+    name: 磨制安山岩/闪长岩/花岗岩
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: POLISHED_ANDESITE
+    materials:
+      POLISHED_ANDESITE: 1
+      POLISHED_DIORITE: 1
+      POLISHED_GRANITE: 1
+  tuff_family:
+    name: 凝灰岩加工品
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: TUFF_BRICKS
+    materials:
+      POLISHED_TUFF: 1
+      TUFF_BRICKS: 1
+      CHISELED_TUFF: 1
+      CHISELED_TUFF_BRICKS: 1
+  stone_brick_variants:
+    name: 苔石砖/裂石砖
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: MOSSY_STONE_BRICKS
+    materials:
+      MOSSY_STONE_BRICKS: 1
+      CRACKED_STONE_BRICKS: 1
+  chiseled_stone_bricks:
+    name: 雕纹石砖
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: CHISELED_STONE_BRICKS
+    materials:
+      CHISELED_STONE_BRICKS: 1
+  mossy_cobblestone:
+    name: 苔石
+    category: stone
+    unit: 1
+    price: 0.25
+    quota: 640
+    decay: false
+    icon: MOSSY_COBBLESTONE
+    materials:
+      MOSSY_COBBLESTONE: 1
+  nether_bricks:
+    name: 下界砖
+    category: stone
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: NETHER_BRICKS
+    materials:
+      NETHER_BRICKS: 1
+      CRACKED_NETHER_BRICKS: 1
+      CHISELED_NETHER_BRICKS: 1
+      RED_NETHER_BRICKS: 1
+  nether_brick:
+    name: 下界砖（单块物品）
+    category: stone
+    unit: 1
+    price: 0.2
+    quota: 640
+    decay: false
+    icon: NETHER_BRICK
+    materials:
+      NETHER_BRICK: 1
+  blaze_powder:
+    name: 烈焰粉
+    category: mob
+    unit: 1
+    price: 4
+    quota: 640
+    decay: false
+    icon: BLAZE_POWDER
+    materials:
+      BLAZE_POWDER: 1
+  ender_eye:
+    name: 末影之眼
+    category: mob
+    unit: 1
+    price: 3
+    quota: 640
+    decay: false
+    icon: ENDER_EYE
+    materials:
+      ENDER_EYE: 1
+  fermented_spider_eye:
+    name: 发酵蛛眼
+    category: mob
+    unit: 1
+    price: 4
+    quota: 640
+    decay: false
+    icon: FERMENTED_SPIDER_EYE
+    materials:
+      FERMENTED_SPIDER_EYE: 1
+  mob_heads:
+    name: 怪物头颅
+    category: mob
+    unit: 1
+    price: 200
+    quota: 640
+    decay: false
+    icon: CREEPER_HEAD
+    materials:
+      SKELETON_SKULL: 1
+      ZOMBIE_HEAD: 1
+      CREEPER_HEAD: 1
+      PIGLIN_HEAD: 1
+  breeze_rod:
+    name: 旋风棒
+    category: mob
+    unit: 1
+    price: 8
+    quota: 640
+    decay: false
+    icon: BREEZE_ROD
+    materials:
+      BREEZE_ROD: 1
+  wind_charge:
+    name: 风弹
+    category: mob
+    unit: 1
+    price: 1.5
+    quota: 640
+    decay: false
+    icon: WIND_CHARGE
+    materials:
+      WIND_CHARGE: 1
+  heavy_core:
+    name: 沉重核心
+    category: mob
+    unit: 1
+    price: 400
+    quota: 640
+    decay: false
+    icon: HEAVY_CORE
+    materials:
+      HEAVY_CORE: 1
+  name_tag:
+    name: 命名牌
+    category: mob
+    unit: 1
+    price: 50
+    quota: 640
+    decay: false
+    icon: NAME_TAG
+    materials:
+      NAME_TAG: 1
+  golden_apple:
+    name: 金苹果
+    category: mob
+    unit: 1
+    price: 9
+    quota: 640
+    decay: false
+    icon: GOLDEN_APPLE
+    materials:
+      GOLDEN_APPLE: 1
+  enchanted_golden_apple:
+    name: 附魔金苹果
+    category: mob
+    unit: 1
+    price: 600
+    quota: 640
+    decay: false
+    icon: ENCHANTED_GOLDEN_APPLE
+    materials:
+      ENCHANTED_GOLDEN_APPLE: 1
+  netherite_upgrade_template:
+    name: 下界合金升级锻造模板
+    category: mob
+    unit: 1
+    price: 140
+    quota: 640
+    decay: false
+    icon: NETHERITE_UPGRADE_SMITHING_TEMPLATE
+    materials:
+      NETHERITE_UPGRADE_SMITHING_TEMPLATE: 1
+  smithing_templates:
+    name: 盔甲纹饰锻造模板
+    category: mob
+    unit: 1
+    price: 80
+    quota: 640
+    decay: false
+    icon: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+    materials:
+      SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      VEX_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      WILD_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      COAST_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      DUNE_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      RAISER_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      HOST_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      WARD_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      TIDE_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      RIB_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      EYE_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      FLOW_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+      BOLT_ARMOR_TRIM_SMITHING_TEMPLATE: 1
+  pottery_sherds:
+    name: 陶片
+    category: mob
+    unit: 1
+    price: 50
+    quota: 640
+    decay: false
+    icon: ARCHER_POTTERY_SHERD
+    materials:
+      ANGLER_POTTERY_SHERD: 1
+      ARCHER_POTTERY_SHERD: 1
+      ARMS_UP_POTTERY_SHERD: 1
+      BLADE_POTTERY_SHERD: 1
+      BREWER_POTTERY_SHERD: 1
+      BURN_POTTERY_SHERD: 1
+      DANGER_POTTERY_SHERD: 1
+      EXPLORER_POTTERY_SHERD: 1
+      FLOW_POTTERY_SHERD: 1
+      FRIEND_POTTERY_SHERD: 1
+      GUSTER_POTTERY_SHERD: 1
+      HEART_POTTERY_SHERD: 1
+      HEARTBREAK_POTTERY_SHERD: 1
+      HOWL_POTTERY_SHERD: 1
+      MINER_POTTERY_SHERD: 1
+      MOURNER_POTTERY_SHERD: 1
+      PLENTY_POTTERY_SHERD: 1
+      PRIZE_POTTERY_SHERD: 1
+      SCRAPE_POTTERY_SHERD: 1
+      SHEAF_POTTERY_SHERD: 1
+      SHELTER_POTTERY_SHERD: 1
+      SKULL_POTTERY_SHERD: 1
+      SNORT_POTTERY_SHERD: 1
+  # ---------- 2026-12-16 第三版：怪物/动物掉落和探索产物 ----------
+  glass_bottle:
+    name: 玻璃瓶
+    category: mob
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: GLASS_BOTTLE
+    materials:
+      GLASS_BOTTLE: 1
+  tipped_arrow:
+    name: 药箭
+    category: mob
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: TIPPED_ARROW
+    materials:
+      TIPPED_ARROW: 1
+  ominous_bottle:
+    name: 不祥之瓶
+    category: mob
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: OMINOUS_BOTTLE
+    materials:
+      OMINOUS_BOTTLE: 1
+  resin_clump:
+    name: 树脂团
+    category: mob
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: RESIN_CLUMP
+    materials:
+      RESIN_CLUMP: 1
+  resin_block:
+    name: 树脂块
+    category: mob
+    unit: 1
+    price: 4.5
+    quota: 640
+    decay: false
+    icon: RESIN_BLOCK
+    materials:
+      RESIN_BLOCK: 1
+  resin_brick:
+    name: 树脂砖
+    category: mob
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    icon: RESIN_BRICK
+    materials:
+      RESIN_BRICK: 1
+  resin_bricks:
+    name: 树脂砖块/雕纹树脂砖
+    category: mob
+    unit: 1
+    price: 2
+    quota: 640
+    decay: false
+    icon: RESIN_BRICKS
+    materials:
+      RESIN_BRICKS: 1
+      CHISELED_RESIN_BRICKS: 1
+  creaking_heart:
+    name: 嘎枝之心
+    category: mob
+    unit: 1
+    price: 10
+    quota: 640
+    decay: false
+    icon: CREAKING_HEART
+    materials:
+      CREAKING_HEART: 1
+  goat_horn:
+    name: 山羊角
+    category: animal
+    unit: 1
+    price: 5
+    quota: 640
+    decay: false
+    icon: GOAT_HORN
+    materials:
+      GOAT_HORN: 1
+  lead:
+    name: 拴绳
+    category: animal
+    unit: 1
+    price: 3
+    quota: 640
+    decay: false
+    icon: LEAD
+    materials:
+      LEAD: 1
+  leather_horse_armor:
+    name: 皮革马铠
+    category: animal
+    unit: 1
+    price: 20
+    quota: 640
+    decay: false
+    icon: LEATHER_HORSE_ARMOR
+    materials:
+      LEATHER_HORSE_ARMOR: 1
+  bowl:
+    name: 碗
+    category: animal
+    unit: 1
+    price: 0.1
+    quota: 640
+    decay: false
+    icon: BOWL
+    materials:
+      BOWL: 1
+  tripwire_hook:
+    name: 绊线钩
+    category: animal
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    icon: TRIPWIRE_HOOK
+    materials:
+      TRIPWIRE_HOOK: 1
+  lodestone:
+    name: 磁石
+    category: mob
+    unit: 1
+    price: 5
+    quota: 640
+    decay: false
+    icon: LODESTONE
+    materials:
+      LODESTONE: 1
+  bell:
+    name: 钟
+    category: mob
+    unit: 1
+    price: 10
+    quota: 640
+    decay: false
+    icon: BELL
+    materials:
+      BELL: 1
+  banner_patterns:
+    name: 旗帜图案（宝库/堡垒）
+    category: mob
+    unit: 1
+    price: 5
+    quota: 640
+    decay: false
+    icon: PIGLIN_BANNER_PATTERN
+    materials:
+      FLOW_BANNER_PATTERN: 1
+      GUSTER_BANNER_PATTERN: 1
+      PIGLIN_BANNER_PATTERN: 1
+  dried_ghast:
+    name: 干瘪恶魂
+    category: mob
+    unit: 1
+    price: 20
+    quota: 640
+    decay: false
+    icon: DRIED_GHAST
+    materials:
+      DRIED_GHAST: 1
+  rail:
+    name: 铁轨
+    category: mineral
+    unit: 1
+    price: 0.3
+    quota: 640
+    decay: false
+    icon: RAIL
+    materials:
+      RAIL: 1
+  powered_rail:
+    name: 动力铁轨
+    category: mineral
+    unit: 1
+    price: 1
+    quota: 640
+    decay: false
+    icon: POWERED_RAIL
+    materials:
+      POWERED_RAIL: 1
+  bucket:
+    name: 桶
+    category: mineral
+    unit: 1
+    price: 5
+    quota: 640
+    decay: false
+    icon: BUCKET
+    materials:
+      BUCKET: 1
+  rare_discs:
+    name: 稀有唱片
+    category: mob
+    unit: 1
+    price: 150
+    quota: 640
+    decay: false
+    icon: MUSIC_DISC_PIGSTEP
+    materials:
+      MUSIC_DISC_OTHERSIDE: 1
+      MUSIC_DISC_5: 1
+      MUSIC_DISC_PIGSTEP: 1
+      MUSIC_DISC_RELIC: 1
+      MUSIC_DISC_CREATOR: 1
+      MUSIC_DISC_CREATOR_MUSIC_BOX: 1
+      MUSIC_DISC_PRECIPICE: 1
+      MUSIC_DISC_TEARS: 1
+      MUSIC_DISC_LAVA_CHICKEN: 1
+      MUSIC_DISC_BOUNCE: 1
+  sculk_shrieker:
+    name: 幽匿尖啸体
+    category: mob
+    unit: 1
+    price: 168
+    quota: 640
+    decay: false
+    icon: SCULK_SHRIEKER
+    materials:
+      SCULK_SHRIEKER: 1
+  sculk_catalyst:
+    name: 幽匿催发体
+    category: mob
+    unit: 1
+    price: 100
+    quota: 640
+    decay: false
+    icon: SCULK_CATALYST
+    materials:
+      SCULK_CATALYST: 1
+  poppy:
+    name: 虞美人
+    category: farm
+    unit: 1
+    price: 0.1
+    quota: 640
+    decay: false
+    icon: POPPY
+    materials:
+      POPPY: 1
+  gilded_blackstone:
+    name: 镶金黑石
+    category: stone
+    unit: 1
+    price: 8
+    quota: 640
+    decay: false
+    icon: GILDED_BLACKSTONE
+    materials:
+      GILDED_BLACKSTONE: 1
+  horse_armor_copper:
+    name: 铜马铠
+    category: mob
+    unit: 1
+    price: 300
+    quota: 640
+    decay: false
+    icon: COPPER_HORSE_ARMOR
+    materials:
+      COPPER_HORSE_ARMOR: 1
+  horse_armor_netherite:
+    name: 下界合金马铠
+    category: mob
+    unit: 1
+    price: 2300
+    quota: 640
+    decay: false
+    icon: NETHERITE_HORSE_ARMOR
+    materials:
+      NETHERITE_HORSE_ARMOR: 1
+  nautilus_armor_copper:
+    name: 铜鹦鹉螺铠甲
+    category: animal
+    unit: 1
+    price: 200
+    quota: 640
+    decay: false
+    icon: COPPER_NAUTILUS_ARMOR
+    materials:
+      COPPER_NAUTILUS_ARMOR: 1
+  nautilus_armor_iron:
+    name: 铁鹦鹉螺铠甲
+    category: animal
+    unit: 1
+    price: 400
+    quota: 640
+    decay: false
+    icon: IRON_NAUTILUS_ARMOR
+    materials:
+      IRON_NAUTILUS_ARMOR: 1
+  nautilus_armor_gold:
+    name: 金鹦鹉螺铠甲
+    category: animal
+    unit: 1
+    price: 600
+    quota: 640
+    decay: false
+    icon: GOLDEN_NAUTILUS_ARMOR
+    materials:
+      GOLDEN_NAUTILUS_ARMOR: 1
+  nautilus_armor_diamond:
+    name: 钻石鹦鹉螺铠甲
+    category: animal
+    unit: 1
+    price: 800
+    quota: 640
+    decay: false
+    icon: DIAMOND_NAUTILUS_ARMOR
+    materials:
+      DIAMOND_NAUTILUS_ARMOR: 1
+  nautilus_armor_netherite:
+    name: 下界合金鹦鹉螺铠甲
+    category: animal
+    unit: 1
+    price: 2100
+    quota: 640
+    decay: false
+    icon: NETHERITE_NAUTILUS_ARMOR
+    materials:
+      NETHERITE_NAUTILUS_ARMOR: 1
+  sulfur:
+    name: 硫磺
+    category: stone
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    materials:
+      SULFUR: 1
+      POLISHED_SULFUR: 1
+      SULFUR_BRICKS: 1
+      CHISELED_SULFUR: 1
+      SULFUR_SPIKE: 0.25
+      POTENT_SULFUR: 9
+  cinnabar:
+    name: 朱砂
+    category: stone
+    unit: 1
+    price: 0.5
+    quota: 640
+    decay: false
+    materials:
+      CINNABAR: 1
+      POLISHED_CINNABAR: 1
+      CINNABAR_BRICKS: 1
+      CHISELED_CINNABAR: 1
+  loot_yachi:
+    name: 僵尸獠牙
+    category: loot
+    unit: 1
+    price: 14
+    quota: 100
+    decay: false
+    icon: GHAST_TEAR
+    mythic:
+    - id: SG_YaChi
+      material: GHAST_TEAR
+      name: 僵尸獠牙
+  loot_gupian:
+    name: 风化骨片
+    category: loot
+    unit: 1
+    price: 20
+    quota: 100
+    decay: false
+    icon: PRISMARINE_SHARD
+    mythic:
+    - id: SG_GuPian
+      material: PRISMARINE_SHARD
+      name: 风化骨片
+  loot_xiannang:
+    name: 毒蛛腺囊
+    category: loot
+    unit: 1
+    price: 14
+    quota: 100
+    decay: false
+    icon: FERMENTED_SPIDER_EYE
+    mythic:
+    - id: SG_XianNang
+      material: FERMENTED_SPIDER_EYE
+      name: 毒蛛腺囊
+  loot_huoyaohe:
+    name: 不稳定火药核
+    category: loot
+    unit: 1
+    price: 15
+    quota: 100
+    decay: false
+    icon: FIREWORK_STAR
+    mythic:
+    - id: SG_HuoYaoHe
+      material: FIREWORK_STAR
+      name: 不稳定火药核
+  loot_huiji:
+    name: 精英徽记
+    category: loot
+    unit: 1
+    price: 80
+    quota: 20
+    decay: false
+    icon: ECHO_SHARD
+    mythic:
+    - id: SG_HuiJi
+      material: ECHO_SHARD
+      name: 精英徽记
+  loot_wangguan:
+    name: 尸王王冠碎片
+    category: loot
+    unit: 1
+    price: 100
+    quota: 15
+    decay: false
+    icon: NAUTILUS_SHELL
+    mythic:
+    - id: SG_WangGuan
+      material: NAUTILUS_SHELL
+      name: 尸王王冠碎片
+  loot_canren:
+    name: 暗影残刃
+    category: loot
+    unit: 1
+    price: 30
+    quota: 100
+    decay: false
+    icon: DISC_FRAGMENT_5
+    mythic:
+    - id: SG_CanRen
+      material: DISC_FRAGMENT_5
+      name: 暗影残刃
+  loot_yujin:
+    name: 熔火余烬
+    category: loot
+    unit: 1
+    price: 35
+    quota: 100
+    decay: false
+    icon: MAGMA_CREAM
+    mythic:
+    - id: SG_YuJin
+      material: MAGMA_CREAM
+      name: 熔火余烬
+  loot_yaozha:
+    name: 瘟疫药渣
+    category: loot
+    unit: 1
+    price: 40
+    quota: 100
+    decay: false
+    icon: GLOW_INK_SAC
+    mythic:
+    - id: SG_YaoZha
+      material: GLOW_INK_SAC
+      name: 瘟疫药渣
+  loot_huizhang:
+    name: 掠夺者徽章
+    category: loot
+    unit: 1
+    price: 30
+    quota: 100
+    decay: false
+    icon: TRIAL_KEY
+    mythic:
+    - id: SG_HuiZhang
+      material: TRIAL_KEY
+      name: 掠夺者徽章
+  loot_huiji_jj:
+    name: 进阶徽记
+    category: loot
+    unit: 1
+    price: 150
+    quota: 20
+    decay: false
+    icon: OMINOUS_TRIAL_KEY
+    mythic:
+    - id: SG_HuiJi_JJ
+      material: OMINOUS_TRIAL_KEY
+      name: 进阶徽记
+  loot_shenyuanhe:
+    name: 深渊之核
+    category: loot
+    unit: 1
+    price: 300
+    quota: 15
+    decay: false
+    icon: AMETHYST_SHARD
+    mythic:
+    - id: SG_ShenYuanHe
+      material: AMETHYST_SHARD
+      name: 深渊之核
