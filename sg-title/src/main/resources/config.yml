@@ -1,0 +1,26 @@
+# SG-Title 全服称号。每个区装同一份；数据存在 MySQL（默认 sg_global），换区也一样。
+# 聊天里用 %sgtitle_display%（有称号时是「称号+空格」，没有就是空），菜单里用 %sgtitle_name%。
+prefix: "&6&l[称号] &r"
+
+database:
+  host: 127.0.0.1
+  port: 3306
+  name: sg_global
+  user: root
+  # 密码只写在服务器上的 plugins/SG-Title/config.yml，不进仓库
+  password: ""
+  params: "useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
+  pool-size: 3
+
+# 聊天里鼠标放到称号上显示「获得方式」（how）
+chat-hover: true
+
+# 没称号时 %sgtitle_name% 显示的字
+none-text: "&f无"
+
+# 所有称号（id: 显示样子 + 获得方式）。加新称号就在这里照抄一段，各区的 config 保持一致。
+# 发称号：控制台 sgtitle give <玩家> <id>
+titles:
+  baiwu:
+    display: "&6&l[百屋传说]"
+    how: "通关小游戏「百屋跑酷」"
