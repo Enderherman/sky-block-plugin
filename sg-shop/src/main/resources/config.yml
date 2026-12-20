@@ -21,9 +21,9 @@ recycle:
   recover-hours: 24
   # 全局系数：整体调价的旋钮，也可用 /sgshop factor 0.9
   global-factor: 1.0
-  # 不在这些世界用 /huishou 算远程回收，收手续费
+  # 不在这些世界回收或购买都收手续费
   free-worlds: [zhucheng]
-  remote-fee: 0.05
+  remote-fee: 0.06
   stats-refresh-minutes: 10
   dynamic:
     enabled: true
@@ -43,6 +43,8 @@ recycle:
 shop:
   # 开服日期（第 1 天），刷怪笼等「开服第 N 天开放」的商品按这个算。没填 = 这类商品不开放
   open-date: ""
+  # 不在 recycle.free-worlds 里时购买加收的手续费
+  remote-fee: 0.06
 
 fly:
   enabled: true
@@ -117,6 +119,7 @@ messages:
   inventory-full: "&c背包放不下"
   pay-failed: "&c扣款失败"
   bought: "&a[商店] 购买成功，花费 {cost} 金币"
+  buy-fee: " &7其中手续费 {fee} 金币"
   shop-locked: "&c这个商品还没开放"
   perk-max: "&c已经叠到上限了，过一会再买"
   fly-disabled: "&c飞行功能已关闭"

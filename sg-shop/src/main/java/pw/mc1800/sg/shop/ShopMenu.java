@@ -365,7 +365,7 @@ final class ShopMenu implements Listener {
                 break;
             }
             Offer o = list.get(idx);
-            h.inv.setItem(18 + i, display(o));
+            h.inv.setItem(18 + i, display(p, o));
             h.offers.put(18 + i, o);
         }
         if (list.isEmpty() && h.search != null) {
@@ -414,6 +414,21 @@ final class ShopMenu implements Listener {
     }
 
     /** 一次最多买几份。 */
+    /** 不在免手续费世界（主城）时的购买手续费比例。 */
+    double feeRate(Player p) {
+        return plugin.settings().freeWorlds.contains(p.getWorld().getName()) ? 0 : Math.max(0, plugin.settings().buyFee);
+    }
+
+    /** 含手续费的单价。 */
+    double unitPrice(Player p, Offer o) {
+        double r = feeRate(p);
+        return r <= 0 ? o.price() : Math.round(o.price() * (1 + r) * 100) / 100.0;
+    }
+
+    double cost(Player p, Offer o, int times) {
+        return Math.round(unitPrice(p, o) * times * 100) / 100.0;
+    }
+
     int maxTimes(Offer o) {
         return o.bulk() ? Math.max(1, plugin.getConfig().getInt("prompt.max-times", 64)) : 1;
     }
@@ -439,7 +454,7 @@ final class ShopMenu implements Listener {
         return plain(c.name()) + (s == null ? "" : " › " + plain(s.name()));
     }
 
-    private ItemStack display(Offer o) {
+    private ItemStack display(Player p, Offer o) {
         List<String> lore = new ArrayList<>();
         lore.add("&3" + where(o));
         for (String l : o.lore()) {
@@ -451,7 +466,7 @@ final class ShopMenu implements Listener {
             lore.add("&f每份：&b" + o.amount() + " 个");
         }
         String unit = pack ? "份" : timed(o.kind()) ? "次" : "个";
-        lore.add("&f价格：&e" + Catalog.fmt(o.price()) + " &f金币/" + unit);
+        lore.add("&f价格：&e" + Catalog.fmt(unitPrice(p, o)) + " &f金币/" + unit);
         if (o.kind() == Kind.ITEM) {
             Catalog.Group g = plugin.recycler().catalog().groupOf(o.material());
             if (g != null) {
@@ -508,13 +523,17 @@ final class ShopMenu implements Listener {
         for (int i = 0; i < 27; i++) {
             h.inv.setItem(i, pane(Material.WHITE_STAINED_GLASS_PANE, " "));
         }
-        double cost = o.price() * h.times;
+        double cost = cost(p, o, h.times);
+        double fee = Math.round((cost - o.price() * h.times) * 100) / 100.0;
         double bal = plugin.economy().balance(p);
         boolean pack = o.kind() == Kind.ITEM && o.amount() > 1;
         List<String> lore = new ArrayList<>();
         lore.add("&f购买：&b" + h.times + (pack ? " 份（共 " + o.amount() * h.times + " 个）" : timed(o.kind()) ? " 次" : " 个"));
-        lore.add("&f单价：&e" + Catalog.fmt(o.price()) + " &f金币");
+        lore.add("&f单价：&e" + Catalog.fmt(unitPrice(p, o)) + " &f金币");
         lore.add("&f合计：&e" + Catalog.fmt(cost) + " &f金币");
+        if (fee > 0) {
+            lore.add("&f手续费：&c" + Catalog.fmt(fee) + " &f金币");
+        }
         lore.add("&f余额：" + (bal >= cost ? "&a" : "&c") + Catalog.fmt(Math.floor(bal)) + " &f金币");
         ItemStack show = o.kind() == Kind.SPAWNER ? spawnerIcon(o, lore) : RecycleGui.icon(o.material(), nameOf(o), lore);
         show.setAmount(Math.max(1, Math.min(64, h.times)));
@@ -695,7 +714,8 @@ final class ShopMenu implements Listener {
             plugin.send(p, "&c[商店] " + lockedReason(o));
             return;
         }
-        double cost = o.price() * times;
+        double cost = cost(p, o, times);
+        double fee = Math.max(0, Math.round((cost - o.price() * times) * 100) / 100.0);
         if (!plugin.economy().has(p, cost)) {
             plugin.send(p, Text.fill(plugin.getConfig().getString("messages.no-money", "&c金币不够，需要 {cost}"),
                     "{cost}", Catalog.fmt(cost)));
@@ -724,7 +744,11 @@ final class ShopMenu implements Listener {
         }
         plugin.send(p, Text.fill(plugin.getConfig().getString("messages.bought", "&a[商店] 购买成功，花费 {cost} 金币"),
                 "{cost}", Catalog.fmt(cost)));
-        plugin.store().logSpend(p.getUniqueId(), p.getName(), "shop", o.id(), times, cost).exceptionally(err -> {
+        if (fee > 0) {
+            plugin.send(p, Text.fill(plugin.getConfig().getString("messages.buy-fee", " &7其中手续费 {fee} 金币"),
+                    "{fee}", Catalog.fmt(fee)));
+        }
+        plugin.store().logSpend(p.getUniqueId(), p.getName(), "shop", o.id(), times, cost, fee).exceptionally(err -> {
             plugin.store().db().logError("写购买记录", err);
             return null;
         });
