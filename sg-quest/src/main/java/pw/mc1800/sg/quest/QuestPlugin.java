@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 
 /**
@@ -58,6 +59,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
     private final Map<UUID, PData> cache = new HashMap<>();
     File dataDir;
     File stateFile;
+    long legacyCutoff;
     YamlConfiguration state;
     Bounty bounty;
     Fishing fishing;
@@ -90,6 +92,12 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         dataDir = new File(getDataFolder(), "data");
         stateFile = new File(getDataFolder(), "state.yml");
         state = YamlConfiguration.loadConfiguration(stateFile);
+        // 第一次装 1.0.5 的时间。在这之前做完 legacy-quests 的人，当年已经领过章节奖励。
+        if (!state.contains("chapter-reward-cutoff")) {
+            state.set("chapter-reward-cutoff", System.currentTimeMillis());
+            saveState();
+        }
+        legacyCutoff = state.getLong("chapter-reward-cutoff");
         loadQuests();
         bounty = new Bounty(this);
         fishing = new Fishing(this);
@@ -162,8 +170,11 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             c.desc = cs.getStringList("desc");
             c.ordered = cs.getBoolean("ordered", true);
             c.requires = cs.getStringList("requires");
+            c.requiresCount = cs.getInt("requires-count", 0);
+            c.pane = cs.getString("pane");
             c.reward = new Reward(cs.getConfigurationSection("reward"));
             c.broadcast = cs.getString("broadcast");
+            c.legacy = cs.getStringList("legacy-quests");
             double cd = cs.getDouble("cooldown-hours", 0);
             ConfigurationSection qs = cs.getConfigurationSection("quests");
             if (qs != null) {
@@ -422,12 +433,49 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         return !c.quests.isEmpty();
     }
 
+    /** 这一章的章节奖励领过没有：1.0.5 起记账；更早的按 legacy-quests 在升级前是否全做完判断。 */
+    boolean chapterRewardClaimed(Chapter c, PData d) {
+        if (d.chapterRewards.contains(c.id)) {
+            return true;
+        }
+        if (c.legacy.isEmpty()) {
+            return false;
+        }
+        for (String qid : c.legacy) {
+            Long t = d.done.get(c.id + "." + qid);
+            if (t == null || t >= legacyCutoff) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** 章节锁着就返回原因，否则 null。 */
     String chapterLock(Chapter c, PData d) {
         for (String r : c.requires) {
             Chapter rc = chapters.get(r);
-            if (rc != null && !chapterDone(rc, d)) {
-                return "先完成「" + rc.name + "&7」";
+            if (rc == null) {
+                continue;
+            }
+            if (c.requiresCount <= 0) {
+                if (!chapterDone(rc, d)) {
+                    return "先完成「" + rc.name + "&7」";
+                }
+                continue;
+            }
+            int total = 0;
+            int done = 0;
+            for (Quest q : rc.quests) {
+                if (!q.repeatable()) {
+                    total++;
+                    if (d.done.containsKey(q.id)) {
+                        done++;
+                    }
+                }
+            }
+            int need = Math.min(total, c.requiresCount);
+            if (done < need) {
+                return "「" + rc.name + "&7」还需完成 &e" + (need - done) + " &7个（" + done + "/" + need + "）";
             }
         }
         return null;
@@ -460,15 +508,99 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         return Text.icon(m, "&r", List.of(), false);
     }
 
+    /** 一行的行标：两端的彩色玻璃板。 */
+    record RowStyle(Material pane, String name, List<String> lore) {
+    }
+
+    /** gui.rows 的行标；不配置就用默认的 主线 / 支线 / 委托 / 活动 四行。 */
+    Map<Integer, RowStyle> rowStyles() {
+        Map<Integer, RowStyle> m = new TreeMap<>();
+        ConfigurationSection rs = getConfig().getConfigurationSection("gui.rows");
+        if (rs == null) {
+            m.put(1, new RowStyle(Text.mat("LIGHT_BLUE_STAINED_GLASS_PANE", Material.GRAY_STAINED_GLASS_PANE),
+                    "&b&l主线", List.of("&f安家落户 → 圣光守护者", "&f按顺序做，做完一部分就解锁下一章")));
+            m.put(2, new RowStyle(Text.mat("YELLOW_STAINED_GLASS_PANE", Material.GRAY_STAINED_GLASS_PANE),
+                    "&e&l支线", List.of("&f探险、种田、猎魔、技能、名声", "&f不分先后，想做哪个做哪个")));
+            m.put(3, new RowStyle(Text.mat("LIME_STAINED_GLASS_PANE", Material.GRAY_STAINED_GLASS_PANE),
+                    "&a&l委托", List.of("&f每天、每周都能重新接", "&f交物品换金币")));
+            m.put(4, new RowStyle(Text.mat("ORANGE_STAINED_GLASS_PANE", Material.GRAY_STAINED_GLASS_PANE),
+                    "&6&l活动", List.of("&f远征悬赏、建筑评选、钓鱼大赛")));
+            return m;
+        }
+        for (String k : rs.getKeys(false)) {
+            int r;
+            try {
+                r = Integer.parseInt(k.trim());
+            } catch (NumberFormatException ex) {
+                continue;
+            }
+            if (r < 0 || r > 5) {
+                continue;
+            }
+            m.put(r, new RowStyle(Text.mat(rs.getString(k + ".pane"), Material.GRAY_STAINED_GLASS_PANE),
+                    rs.getString(k + ".name", "&r"), rs.getStringList(k + ".lore")));
+        }
+        return m;
+    }
+
+    Material filler() {
+        return Text.mat(getConfig().getString("gui.filler", "GRAY_STAINED_GLASS_PANE"), Material.GRAY_STAINED_GLASS_PANE);
+    }
+
+    /** 中间 4 行（行标之间）空格用什么；默认 AIR = 留空。 */
+    Material innerFiller() {
+        String v = getConfig().getString("gui.inner-filler", "AIR");
+        if (v == null || v.isBlank() || v.equalsIgnoreCase("AIR") || v.equalsIgnoreCase("NONE")) {
+            return null;
+        }
+        return Text.mat(v, Material.GRAY_STAINED_GLASS_PANE);
+    }
+
+    /** 铺底：上下两行用 gui.filler，中间 4 行用 gui.inner-filler（AIR 就不放）。 */
+    private void fillBack(Inventory inv) {
+        Material fill = filler();
+        Material inner = innerFiller();
+        for (int i = 0; i < 54; i++) {
+            boolean mid = i >= 9 && i < 45;
+            if (!mid) {
+                inv.setItem(i, pane(fill));
+            } else if (inner != null) {
+                inv.setItem(i, pane(inner));
+            }
+        }
+    }
+
+    /** 章节界面两侧的颜色：章节自己的 pane，没有就跟主界面它所在那一行一样。 */
+    Material chapterPane(Chapter c, Map<Integer, RowStyle> rows) {
+        if (c.pane != null && !c.pane.isBlank()) {
+            return Text.mat(c.pane, Material.GRAY_STAINED_GLASS_PANE);
+        }
+        RowStyle rs = rows.get(c.slot / 9);
+        return rs != null ? rs.pane() : Text.mat("LIGHT_BLUE_STAINED_GLASS_PANE", Material.GRAY_STAINED_GLASS_PANE);
+    }
+
+    private void bottomBar(Inventory inv, Holder h, String backName, String backAct) {
+        inv.setItem(45, Text.icon(Material.ARROW, backName, List.of(), false));
+        h.slots.put(45, backAct);
+        inv.setItem(53, Text.icon(Material.BARRIER, "&c&l关闭", List.of(), false));
+        h.slots.put(53, "close");
+    }
+
     void openMain(Player p) {
         PData d = data(p);
         Holder h = new Holder("main", "");
-        Inventory inv = Bukkit.createInventory(h, 54, Text.c(getConfig().getString("gui.title", "&8生存任务")));
+        Inventory inv = Bukkit.createInventory(h, 54, Text.c(getConfig().getString("gui.title", "&8圣光之城 · 生存任务")));
         h.inv = inv;
-        for (int i = 0; i < 54; i++) {
-            inv.setItem(i, pane(i < 9 || i >= 45 ? Material.GREEN_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE));
+        Map<Integer, RowStyle> rows = rowStyles();
+        fillBack(inv);
+        for (Map.Entry<Integer, RowStyle> e : rows.entrySet()) {
+            RowStyle rs = e.getValue();
+            ItemStack label = Text.icon(rs.pane(), rs.name(), rs.lore(), false);
+            inv.setItem(e.getKey() * 9, label);
+            inv.setItem(e.getKey() * 9 + 8, label);
         }
-        int total = 0, fin = 0;
+        int total = 0, fin = 0, todayLeft = 0;
+        Map<Integer, int[]> byRow = new TreeMap<>();
         for (Chapter c : chapters.values()) {
             int n = 0, done = 0;
             for (Quest q : c.quests) {
@@ -482,11 +614,16 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             }
             total += n;
             fin += done;
+            if (n > 0) {
+                int[] t = byRow.computeIfAbsent(c.slot / 9, k -> new int[2]);
+                t[0] += done;
+                t[1] += n;
+            }
             List<String> lore = new ArrayList<>(c.desc);
             lore.add("");
             String lock = chapterLock(c, d);
             if (n > 0) {
-                lore.add("&f进度：" + (done == n ? "&a" : "&e") + done + "&7/" + n);
+                lore.add("&f进度：" + (done == n ? "&a" : "&e") + done + "&7/" + n + " " + bar(done, n));
             } else {
                 int ready = 0;
                 for (Quest q : c.quests) {
@@ -494,24 +631,54 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                         ready++;
                     }
                 }
-                lore.add("&f今天还能做：&e" + ready + "&7/" + c.quests.size());
+                if (lock == null) {
+                    todayLeft += ready;
+                }
+                lore.add("&f现在能接：&e" + ready + "&7/" + c.quests.size());
             }
             if (lock != null) {
                 lore.add("&c✖ 未解锁：" + lock);
+            } else if (n > 0 && done == n) {
+                lore.add("&a✔ 本章已完成 &7· 点击查看");
             } else {
-                lore.add("&e点击打开");
+                lore.add("&e▶ 点击打开");
             }
-            inv.setItem(c.slot, Text.icon(lock != null ? Material.GRAY_DYE : c.icon, c.name, lore, n > 0 && done == n));
+            inv.setItem(c.slot, Text.icon(lock != null ? Material.GRAY_DYE : c.icon, lock != null ? "&7" + strip(c.name) : c.name,
+                    lore, n > 0 && done == n));
             h.slots.put(c.slot, "ch:" + c.id);
         }
+        // 左上：我的进度
+        List<String> me = new ArrayList<>();
+        me.add("");
+        for (Map.Entry<Integer, int[]> e : byRow.entrySet()) {
+            RowStyle rs = rows.get(e.getKey());
+            String label = rs != null ? rs.name() : "&f任务";
+            int[] t = e.getValue();
+            me.add(label + "&r&f：" + (t[0] == t[1] ? "&a" : "&e") + t[0] + "&7/" + t[1] + " " + bar(t[0], t[1]));
+        }
+        me.add("&f委托现在能接：&e" + todayLeft + " &f个");
+        me.add("");
+        me.add("&f总进度：&a" + fin + "&7/" + total);
+        inv.setItem(0, Text.icon(Text.mat(getConfig().getString("gui.progress-icon", "EXPERIENCE_BOTTLE"), Material.PAPER),
+                "&e&l我的进度", me, false));
+        // 正中：标题书
         List<String> head = new ArrayList<>(getConfig().getStringList("gui.header-lore"));
         if (head.isEmpty()) {
-            head.add("&f安家落户 → 深入地下 → 下界远征 → 终末之地");
-            head.add("&f做到就能点领奖，不收东西（每日委托除外）");
+            head.add("&f安家落户 → 深入地下 → 下界远征 → 终末之地 → 圣光守护者");
         }
         head.add("");
         head.add("&f总进度：&a" + fin + "&7/" + total);
         inv.setItem(4, Text.icon(Material.WRITABLE_BOOK, getConfig().getString("gui.header-name", "&e&l生存任务"), head, false));
+        // 右上：怎么玩
+        List<String> help = new ArrayList<>(getConfig().getStringList("gui.help-lore"));
+        if (help.isEmpty()) {
+            help.add("&f点开一章，做到要求就能点任务领奖");
+            help.add("&f主线按顺序做，做完一部分解锁下一章");
+            help.add("&f整章做完另有章节奖励和纪念徽章");
+            help.add("&f只有委托会收走物品，其他任务不收");
+        }
+        inv.setItem(8, Text.icon(Text.mat(getConfig().getString("gui.help-icon", "KNOWLEDGE_BOOK"), Material.BOOK),
+                "&b&l怎么做任务", help, false));
         if (bounty.enabled()) {
             inv.setItem(38, bounty.icon(p));
             h.slots.put(38, "bounty");
@@ -524,23 +691,29 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             inv.setItem(42, fishing.icon(p));
             h.slots.put(42, "fishing");
         }
-        inv.setItem(45, Text.icon(Material.ARROW, "&f&l返回菜单", List.of(), false));
-        h.slots.put(45, "menu");
-        inv.setItem(53, Text.icon(Material.BARRIER, "&c&l关闭", List.of(), false));
-        h.slots.put(53, "close");
+        bottomBar(inv, h, "&f&l返回主菜单", "menu");
         p.openInventory(inv);
+    }
+
+    /** 10 格进度条。 */
+    static String bar(int done, int n) {
+        int k = n <= 0 ? 0 : Math.min(10, done * 10 / n);
+        return "&a" + "■".repeat(k) + "&8" + "■".repeat(10 - k);
     }
 
     void openChapter(Player p, Chapter c) {
         PData d = data(p);
         Holder h = new Holder("chapter", c.id);
-        Inventory inv = Bukkit.createInventory(h, 54, Text.c("&8" + c.name.replaceAll("&[0-9a-fk-or]", "")));
+        Inventory inv = Bukkit.createInventory(h, 54, Text.c("&8生存任务 · " + strip(c.name)));
         h.inv = inv;
-        for (int i = 0; i < 54; i++) {
-            if (i < 9 || i >= 45 || i % 9 == 0 || i % 9 == 8) {
-                inv.setItem(i, pane(Material.GREEN_STAINED_GLASS_PANE));
-            }
+        Map<Integer, RowStyle> rows = rowStyles();
+        Material side = chapterPane(c, rows);
+        fillBack(inv);
+        for (int r = 1; r <= 4; r++) {
+            inv.setItem(r * 9, pane(side));
+            inv.setItem(r * 9 + 8, pane(side));
         }
+        Material lockedIcon = Text.mat(getConfig().getString("gui.locked-icon", "GRAY_DYE"), Material.GRAY_DYE);
         for (Quest q : c.quests) {
             if (q.index >= INNER.length) {
                 break;
@@ -555,7 +728,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 lore.add(Text.c(""));
                 String lock = chapterLock(c, d);
                 lore.add(Text.c("&c✖ 未解锁：" + (lock != null ? lock : "先完成上一个任务")));
-                inv.setItem(slot, Text.iconC(Material.GRAY_STAINED_GLASS_PANE, "&8" + strip(q.name), lore, false));
+                inv.setItem(slot, Text.iconC(lockedIcon, "&8" + strip(q.name), lore, false));
                 continue;
             }
             lore.add(Text.c(""));
@@ -589,16 +762,56 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             inv.setItem(slot, Text.iconC(q.icon, nm, lore, st == St.DONE));
             h.slots.put(slot, "q:" + q.id);
         }
+        // 左上：本章进度和下一章
+        int n = 0, done = 0;
+        for (Quest q : c.quests) {
+            if (!q.repeatable()) {
+                n++;
+                if (d.done.containsKey(q.id)) {
+                    done++;
+                }
+            }
+        }
+        List<String> prog = new ArrayList<>();
+        prog.add("");
+        if (n > 0) {
+            prog.add("&f进度：" + (done == n ? "&a" : "&e") + done + "&7/" + n + " " + bar(done, n));
+        } else {
+            prog.add("&f可重复的委托，冷却好了就能再接");
+        }
+        for (Chapter nx : chapters.values()) {
+            if (nx == c || !nx.requires.contains(c.id) || n == 0) {
+                continue;
+            }
+            int need = nx.requiresCount <= 0 ? n : Math.min(n, nx.requiresCount);
+            prog.add(done >= need ? "&a✔ 已解锁「" + strip(nx.name) + "」"
+                    : "&f再完成 &e" + (need - done) + " &f个解锁「" + strip(nx.name) + "」");
+        }
+        inv.setItem(0, Text.icon(Material.BOOK, "&e&l本章进度", prog, n > 0 && done == n));
+        // 正中：章节奖励
         if (!c.reward.lines.isEmpty()) {
             List<Component> lore = new ArrayList<>();
             lore.add(Text.c("&f做完本章全部任务额外奖励："));
             lore.addAll(c.reward.lines);
-            inv.setItem(4, Text.iconC(Material.CHEST, "&6&l章节奖励", lore, chapterDone(c, d)));
+            boolean claimable = false;
+            if (n > 0) {
+                lore.add(Text.c(""));
+                lore.add(Text.c("&f本章进度：" + (done == n ? "&a" : "&e") + done + "&7/" + n + " " + bar(done, n)));
+                if (done < n) {
+                    lore.add(Text.c("&7还差 &e" + (n - done) + " &7个任务"));
+                } else if (chapterRewardClaimed(c, d)) {
+                    lore.add(Text.c("&a✔ 已领取"));
+                } else {
+                    lore.add(Text.c("&a&l点击领取章节奖励！"));
+                    claimable = true;
+                }
+            }
+            inv.setItem(4, Text.iconC(Material.CHEST, "&6&l章节奖励", lore, claimable));
+            h.slots.put(4, "cr:" + c.id);
         }
-        inv.setItem(45, Text.icon(Material.ARROW, "&f&l返回", List.of(), false));
-        h.slots.put(45, "main");
-        inv.setItem(53, Text.icon(Material.BARRIER, "&c&l关闭", List.of(), false));
-        h.slots.put(53, "close");
+        // 右上：章节说明
+        inv.setItem(8, Text.icon(c.icon, c.name, c.desc, false));
+        bottomBar(inv, h, "&f&l返回任务总览", "main");
         p.openInventory(inv);
     }
 
@@ -636,6 +849,12 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 } else {
                     openChapter(p, c);
                 }
+            }
+        } else if (act.startsWith("cr:")) {
+            Chapter c = chapters.get(act.substring(3));
+            if (c != null) {
+                claimChapter(p, c);
+                openChapter(p, c);
             }
         } else if (act.startsWith("q:")) {
             Quest q = quests.get(act.substring(2));
@@ -681,20 +900,55 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 c.take(p);
             }
         }
-        boolean chapterWasDone = chapterDone(q.chapter, d);
         d.done.put(q.id, System.currentTimeMillis());
         d.dirty = true;
         q.reward.give(this, p);
         p.sendMessage(Text.c("&a✔ 完成任务「" + q.name + "&a」！"));
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
-        if (!q.repeatable() && !chapterWasDone && chapterDone(q.chapter, d)) {
-            q.chapter.reward.give(this, p);
-            if (q.chapter.broadcast != null) {
-                broadcast(q.chapter.broadcast.replace("{player}", p.getName()));
-            }
-            p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+        if (!q.repeatable() && chapterDone(q.chapter, d) && !chapterRewardClaimed(q.chapter, d)) {
+            giveChapterReward(p, q.chapter, d);
         }
         d.save(dataDir);
+    }
+
+    /** 点章节奖励箱子：整章做完、还没领过才发。 */
+    void claimChapter(Player p, Chapter c) {
+        PData d = data(p);
+        int n = 0, done = 0;
+        for (Quest q : c.quests) {
+            if (!q.repeatable()) {
+                n++;
+                if (d.done.containsKey(q.id)) {
+                    done++;
+                }
+            }
+        }
+        if (n == 0 || c.reward.lines.isEmpty()) {
+            return;
+        }
+        if (done < n) {
+            p.sendMessage(Text.c("&e本章还差 &f" + (n - done) + " &e个任务没做完"));
+            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.8f);
+            return;
+        }
+        if (chapterRewardClaimed(c, d)) {
+            p.sendMessage(Text.c("&7本章奖励已经领过了"));
+            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.8f);
+            return;
+        }
+        giveChapterReward(p, c, d);
+        d.save(dataDir);
+    }
+
+    private void giveChapterReward(Player p, Chapter c, PData d) {
+        d.chapterRewards.add(c.id);
+        d.dirty = true;
+        c.reward.give(this, p);
+        p.sendMessage(Text.c("&6✔ 领取「" + strip(c.name) + "」章节奖励！"));
+        if (c.broadcast != null) {
+            broadcast(c.broadcast.replace("{player}", p.getName()));
+        }
+        p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
     }
 
     // ------------------------------------------------------------------ 指令
@@ -757,6 +1011,13 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 StringBuilder b = new StringBuilder(t.getName() + " 去过世界 " + d.worlds + " 结构 " + d.structures + " 最低 y " + d.lowestY
                         + " 床/锚 " + (t.getPotentialRespawnLocation() == null ? "无" : t.getPotentialRespawnLocation().getWorld().getName()));
                 for (Chapter c : chapters.values()) {
+                    if (!c.reward.lines.isEmpty()) {
+                        long n = c.quests.stream().filter(q -> !q.repeatable()).count();
+                        long done = c.quests.stream().filter(q -> !q.repeatable() && d.done.containsKey(q.id)).count();
+                        String rs = d.chapterRewards.contains(c.id) ? "已领"
+                                : chapterRewardClaimed(c, d) ? "算作已领（升级前做完老任务）" : "未领";
+                        b.append("\n[").append(c.id).append("] ").append(done).append("/").append(n).append(" 章节奖励 ").append(rs);
+                    }
                     for (Quest q : c.quests) {
                         St st = status(q, d);
                         if (st == St.OPEN) {
@@ -783,6 +1044,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                     d.done.remove(args[2]);
                 } else {
                     d.done.clear();
+                    d.chapterRewards.clear();
                 }
                 d.dirty = true;
                 d.save(dataDir);

@@ -30,7 +30,13 @@ final class Chapter {
     List<String> desc = new ArrayList<>();
     boolean ordered;
     List<String> requires = new ArrayList<>();
+    /** 前置章节各要完成几个任务才解锁这一章；0 或不写 = 要整章做完。 */
+    int requiresCount;
+    /** 章节界面两侧玻璃板颜色（材料名）；不写就用这一章所在行的行标颜色。 */
+    String pane;
     List<Quest> quests = new ArrayList<>();
     Reward reward;
     String broadcast;
+    /** 老版本里这一章的任务（章节内 id）。这些在升级前就全做完的人，当年已经领过章节奖励，不再发。 */
+    List<String> legacy = new ArrayList<>();
 }
