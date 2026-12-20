@@ -11,27 +11,27 @@
 
 | 插件 | 最新版本 | 最后更新 | 所在分支 |
 |---|---|---|---|
-| SG-Quest | 1.0.9 | 2026-12-20 | `claude/sync-surv1-1220` |
-| SG-RPG | 1.6.3 | 2026-12-20 | `claude/shenqi-armor-trim` |
-| SG-Shop | 1.3.4 | 2026-12-17 | `claude/sync-surv1-1220` |
-| SG-Qiugou | 1.1.0 | 2026-12-17 | `claude/sync-surv1-1220` |
-| SG-Carry | 1.2.0 | 2026-12-16 | `claude/sync-surv1-1220` |
-| SG-Visit | 1.0.1 | 2026-12-15 | `claude/project-thread-qg2raf` |
-| SG-Board | 1.0.2 | 2026-12-14 | `claude/project-thread-qg2raf` |
-| SG-Lingdi | 1.0.0 | 2026-12-14 | `claude/project-thread-qg2raf` |
-| SG-Guild | 1.1.1 | 2026-12-14 | `claude/project-thread-qg2raf` |
-| SG-Thirst | 1.1.0 | 2026-12-10 | `claude/project-thread-qg2raf` |
-| SG-Rank | 1.0.5 | 2026-12-10 | `claude/project-thread-6vq0cs`（默认分支） |
+| SG-Quest | 1.0.9 | 2026-12-20 | 默认分支 |
+| SG-RPG | 1.6.3 | 2026-12-20 | 默认分支 |
+| SG-Shop | 1.3.4 | 2026-12-17 | 默认分支 |
+| SG-Qiugou | 1.1.0 | 2026-12-17 | 默认分支 |
+| SG-Carry | 1.2.0 | 2026-12-16 | 默认分支 |
+| SG-Visit | 1.0.1 | 2026-12-15 | 默认分支 |
+| SG-Board | 1.0.2 | 2026-12-14 | 默认分支 |
+| SG-Lingdi | 1.0.0 | 2026-12-14 | 默认分支 |
+| SG-Guild | 1.1.1 | 2026-12-14 | 默认分支 |
+| SG-Thirst | 1.1.0 | 2026-12-10 | 默认分支 |
+| SG-Rank | 1.0.5 | 2026-12-10 | 默认分支 |
 | SG-Title | 1.0.0 | 2026-12-09 | `claude/project-thread-aj3yyr` |
 | SG-Mini | 1.0.7 | 2026-12-09 | `claude/project-thread-aj3yyr` |
-| SG-Surv | 1.0.0 | 2026-12-08 | `claude/project-thread-qg2raf` |
-| SG-Respawn | 1.0.1 | 2026-12-06 | `claude/project-thread-qg2raf` |
+| SG-Surv | 1.0.0 | 2026-12-08 | 默认分支 |
+| SG-Respawn | 1.0.1 | 2026-12-06 | 默认分支 |
 | SG-PvE | 1.0.0 | 2026-12-06 | `claude/project-thread-bdx6c4` |
 | SG-Island | 1.0.0 | 2026-12-05 | `claude/project-thread-q18m3o` |
 | SG-Hub | 1.0.4 | 2026-12-05 | `claude/project-thread-rq3bu9` |
-| SG-Sign | 1.0.1 | 2026-12-04 | 所有分支 |
+| SG-Sign | 1.0.1 | 2026-12-04 | 默认分支 |
 
-`claude/sync-surv1-1220` 和 `claude/shenqi-armor-trim` 都以 `claude/project-thread-qg2raf` 为底，包含它的全部内容。
+默认分支是 `claude/project-thread-6vq0cs`。标了其他分支的插件，最新版本还没合进默认分支。
 
 ---
 
@@ -517,6 +517,7 @@
 ## 部署包、配置与脚本
 
 ### 2026-12-20
+- `claude/project-thread-qg2raf`、`claude/sync-surv1-1220`、`claude/shenqi-armor-trim` 合入默认分支。
 - `deploy/surv1/quest`：`gen_quests_v2.py` 去掉 `legacy-quests`，生成 `quests.yml`。
 
 ### 2026-12-17
