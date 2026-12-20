@@ -13,3 +13,9 @@ messages:
   arrived-title: "<gold><owner></gold>"
   arrived-subtitle: "<gray>的地皮，欢迎参观</gray>"
   reloaded: "<green>已重载。</green>"
+# 路面下的草径换泥土（PlotSquared 整列铺草径，地下全是草径会卡客户端）。区块加载时处理，处理过的打标记不再扫
+road-fix:
+  enabled: true
+  worlds: [jianzhu]
+  road-top-y: 64          # 路面那层的高度（PlotSquared road.height），这一层及以上不动
+  chunks-per-tick: 2
