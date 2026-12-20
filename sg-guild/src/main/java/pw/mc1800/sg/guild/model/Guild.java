@@ -18,6 +18,8 @@ public final class Guild {
     private String notice;
     private boolean friendlyFire;
     private boolean memberBuild;
+    /** 公会传送点是否对外开放（开放后别人能从公会排行点击传送过来） */
+    private boolean warpOpen;
     private final LocalDateTime createdAt;
     private final Map<UUID, Member> members = new ConcurrentHashMap<>();
 
@@ -55,6 +57,8 @@ public final class Guild {
     public void friendlyFire(boolean friendlyFire) { this.friendlyFire = friendlyFire; }
     public boolean memberBuild() { return memberBuild; }
     public void memberBuild(boolean memberBuild) { this.memberBuild = memberBuild; }
+    public boolean warpOpen() { return warpOpen; }
+    public void warpOpen(boolean warpOpen) { this.warpOpen = warpOpen; }
     public LocalDateTime createdAt() { return createdAt; }
     public Map<UUID, Member> members() { return members; }
 

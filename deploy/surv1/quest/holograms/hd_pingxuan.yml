@@ -1,0 +1,21 @@
+location: zhucheng:-28.5:72.6:-14.5
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 40
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&d&l本 周 佳 作'
+  - content: '&f每周日 20:00 结算 · 还剩 &e%sgquest_build_next%'
+  - content: '&6本周 1. &f%sgquest_build_top_1%'
+  - content: '&6本周 2. &f%sgquest_build_top_2%'
+  - content: '&6本周 3. &f%sgquest_build_top_3%'
+  - content: '&e上周冠军：&f%sgquest_build_last_1%'
+  - content: '&e▶ 点我参观 &f(/px)'
+  actions:
+    LEFT:
+    - COMMAND:/px
+    RIGHT:
+    - COMMAND:/px

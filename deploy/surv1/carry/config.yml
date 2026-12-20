@@ -1,0 +1,28 @@
+# SG-Carry 配置（/sgcarry reload 重载）
+# 能抱生物、放生物的世界；其它世界（主城、PVP、刷怪区等）一律不行
+allowed-worlds:
+  - jianzhu
+  - gonghui
+  - lingdi
+
+# 地皮世界：只有地皮主人和被 trust/add 的人能抱，路上和别人地皮上的抱不了
+plot-worlds: [jianzhu]
+
+# 领地世界：领地主人能抱；别人要被 /res padd 信任过（或领地主给他开了 animalkilling）才能抱
+# 放下生物也按放下的位置查：只能放在自己的领地、被信任的领地或野外
+residence-worlds: [lingdi]
+# 用哪个 Residence 标记表示「能抱这块领地上的生物」（/res padd 给的 trusted 组里有它）
+residence-flag: animalkilling
+# 领地外面（野外）能不能抱、放：true 能，false 不能
+residence-wild: true
+
+# 抱起后把物品名改成中文（客户端按自己语言显示生物名）
+chinese-names: true
+
+messages:
+  world-denied: "<red>这里不能抱生物</red>"
+  place-denied: "<red>这里不能放下生物</red>"
+  mythic-denied: "<red>这只生物抱不起来</red>"
+  plot-denied: "<red>只能抱自己地皮上的生物（或被 trust/add 的地皮）</red>"
+  residence-denied: "<red>只能在自己的领地（或被 /res padd 信任的领地）里抱、放生物</red>"
+  picked-up: "<green>你抱起了</green> <yellow><mob></yellow>"

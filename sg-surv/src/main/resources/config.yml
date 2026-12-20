@@ -1,0 +1,54 @@
+# SG-Surv 配置（生存一区）。改完 /sgsurv reload
+# 主城：死亡没床时回这里（世界出生点）
+main-world: zhucheng
+
+# 演武场：只有攻击者和被打的人都站在这个方框里才能互相伤害；其它地方一律不能 PVP
+pvp-arena:
+  world: zhucheng
+  min: [969, -64, -31]
+  max: [1031, 320, 31]
+
+# 资源世界（名字以这个开头的世界都算：ziyuan、ziyuan_nether、ziyuan_the_end）
+resource-prefix: ziyuan
+
+# 复活：死在资源世界 → 资源世界里有床/重生锚就回床，否则回主城
+#       死在其它世界 → 床/锚在 bed-worlds 里就回床，否则回主城
+bed-worlds: [jianzhu, gonghui]
+
+rtp:
+  world: ziyuan
+  min: 1000
+  max: 20000
+  cooldown-seconds: 180
+  tries: 12
+
+# 传送点：名字 -> 世界,x,y,z,yaw,pitch
+warps:
+  jianzhu: "jianzhu,0.5,65,0.5,0,0"
+  yanwu: "zhucheng,1000.5,66,0.5,180,0"
+
+# 资源世界定时重置：从 anchor-date 那天起每 interval-days 天的 hour 点
+reset:
+  enabled: true
+  anchor-date: "2026-12-14"
+  interval-days: 14
+  hour: 4
+  timezone: Asia/Shanghai
+  warn-minutes: [60, 30, 10, 5, 1]
+  worlds: [ziyuan, ziyuan_nether, ziyuan_the_end]
+  # 每个世界依次执行（{world} 替换成世界名）。Multiverse config.yml 要 confirm-mode: disable_console，否则 regen 卡在确认
+  commands:
+    - "mv regen {world} --seed --remove-players"
+
+messages:
+  prefix: "&8[&a生存一区&8] "
+  pvp-denied: "&c这里不能 PVP，想打架去主城南边的 &e演武场"
+  rtp-cooldown: "&c随机传送冷却中，还要等 &e{s} &c秒"
+  rtp-searching: "&7正在找一块安全的落脚点……"
+  rtp-done: "&a已传送到资源世界 &f({x}, {z})&a。&c资源世界每两周重置，别在这里盖房子！"
+  rtp-failed: "&c没找到安全的地方，请再试一次"
+  respawn-main: "&7你在资源世界没有床，已回到主城"
+  warp-done: "&a已传送"
+  reset-warn: "&e资源世界将在 &c{m} 分钟&e后重置！请回主城或建筑世界，资源世界里的东西都会消失"
+  reset-done: "&a资源世界已重置，快去挖新矿吧！ &e/rtp"
+  reset-kicked: "&e资源世界已重置，你被送回了主城"

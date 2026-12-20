@@ -1,0 +1,2786 @@
+# 生存一区任务树（SG-Quest 1.0.8+）。由 gen_quests_v2.py 生成，改完 /sgquest reload
+# 别再用仓库里的旧 gen_quests.py 重跑，会把这一版盖掉
+# 条件 type：stat advancement advancement-criteria placeholder plots respawn-world world structure depth level item command
+# 章节 ordered: true 要按顺序做；requires: 前置章节；cooldown-hours: 可重复（每日委托、每周大单）
+# slot: 章节在主界面的格子。1.0.8 界面：第 2 行(10~16)主线，第 3 行(19~25)支线，第 4 行(28~34)委托，第 5 行 38/40/42 是活动，别占
+# requires-count: 前置章节做完几个就解锁这一章（不写 = 要整章做完）。章节奖励还是整章做完才发
+chapters:
+  anjia:
+    name: '&a&l第一章 · 安家落户'
+    icon: OAK_SAPLING
+    slot: 11
+    ordered: true
+    desc:
+    - '&7&o你揣着一纸拓荒令来到圣光之城。'
+    - '&7&o村长说：先有个落脚的地方，再谈别的。'
+    - '&f领地皮、安个家、去资源世界挖第一桶金'
+    reward:
+      money: 3000
+      items:
+      - GOLDEN_APPLE 2
+      - material: PAPER
+        amount: 1
+        name: '&a&l拓荒令'
+        lore:
+        - '&7盖着村长的红印'
+        - '&7完成第一章「安家落户」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+    broadcast: '&a[生存任务] &e{player} &f完成了第一章「安家落户」！'
+    quests:
+      dipi:
+        name: '&e领第一块地皮'
+        icon: GRASS_BLOCK
+        desc:
+        - '&7&o村长：先有块地，才算这座城的人。'
+        - '&f菜单「地皮管理」或 &e/p auto&f，第一块免费'
+        conditions:
+        - type: plots
+          min: 1
+          text: 拥有地皮
+        reward:
+          money: 300
+          items:
+          - BREAD 16
+      chuang:
+        name: '&e在地皮上安家'
+        icon: RED_BED
+        desc:
+        - '&7&o床铺好了，你就是有家的人了。'
+        - '&f在建筑世界自己的地皮上放张床睡一觉'
+        - '&f以后死了就回这里'
+        conditions:
+        - type: respawn-world
+          world: jianzhu
+          text: 床设在建筑世界
+        reward:
+          money: 300
+          items:
+          - OAK_LOG 32
+      qiandao:
+        name: '&e村塾报到'
+        icon: WRITABLE_BOOK
+        desc:
+        - '&7&o书院先生在名册上写下了你的名字。'
+        - '&f输入 &e/qd &f签到一次，以后天天来'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgsign_total%'
+          min: 1
+          text: 签到过
+        reward:
+          money: 200
+      rtp:
+        name: '&e出门闯荡'
+        icon: COMPASS
+        desc:
+        - '&7&o城外的山林随便挖，挖空了两周后又长回来。'
+        - '&f用 &e/rtp &f或菜单去资源世界'
+        - '&c资源世界两周重置，别在那盖房子'
+        conditions:
+        - type: world
+          world: ziyuan
+          text: 去过资源世界
+        reward:
+          money: 200
+          items:
+          - COOKED_BEEF 16
+      mutou:
+        name: '&e伐木工'
+        icon: IRON_AXE
+        desc:
+        - '&7&o盖房子、做工具，都得先有木头。'
+        - '&f砍 128 个原木'
+        conditions:
+        - type: stat
+          statistic: MINE_BLOCK
+          text: 砍原木
+          min: 128
+          materials: &id001
+          - OAK_LOG
+          - SPRUCE_LOG
+          - BIRCH_LOG
+          - JUNGLE_LOG
+          - ACACIA_LOG
+          - DARK_OAK_LOG
+          - MANGROVE_LOG
+          - CHERRY_LOG
+          - PALE_OAK_LOG
+        reward:
+          money: 300
+      shiqi:
+        name: '&e石器时代'
+        icon: STONE_PICKAXE
+        desc:
+        - '&7&o木镐挖不动多少东西，换把石镐。'
+        - '&f做一把石镐'
+        conditions:
+        - type: advancement
+          key: minecraft:story/upgrade_tools
+          text: 做出石镐
+        reward:
+          money: 200
+          items:
+          - TORCH 32
+      tie:
+        name: '&e第一桶铁'
+        icon: IRON_ORE
+        desc:
+        - '&7&o铁匠：铁矿多带点回来，我教你打铁。'
+        - '&f挖 64 个铁矿'
+        conditions:
+        - type: stat
+          statistic: MINE_BLOCK
+          text: 挖铁矿
+          min: 64
+          materials:
+          - IRON_ORE
+          - DEEPSLATE_IRON_ORE
+        reward:
+          money: 500
+          items:
+          - BUCKET 1
+      lian:
+        name: '&e冶炼'
+        icon: FURNACE
+        desc:
+        - '&7&o铁匠：矿石要进炉子烧，才是铁。'
+        - '&f烧出一块铁锭'
+        conditions:
+        - type: advancement
+          key: minecraft:story/smelt_iron
+          text: 烧出铁锭
+        reward:
+          money: 200
+      tiegao:
+        name: '&e铁镐在手'
+        icon: IRON_PICKAXE
+        desc:
+        - '&7&o有了铁镐，地底下的好东西才挖得动。'
+        - '&f做一把铁镐'
+        conditions:
+        - type: advancement
+          key: minecraft:story/iron_tools
+          text: 做出铁镐
+        reward:
+          money: 300
+      tiejia:
+        name: '&e穿上铁甲'
+        icon: IRON_CHESTPLATE
+        desc:
+        - '&7&o出门在外，护甲比钱要紧。'
+        - '&f穿上任意一件铁盔甲'
+        conditions:
+        - type: advancement
+          key: minecraft:story/obtain_armor
+          text: 穿上铁盔甲
+        reward:
+          money: 300
+          items:
+          - SHIELD 1
+      dangjian:
+        name: '&e举盾'
+        icon: SHIELD
+        desc:
+        - '&7&o骷髅的箭躲不开，就挡下来。'
+        - '&f举着盾牌挡下一支箭'
+        conditions:
+        - type: advancement
+          key: minecraft:story/deflect_arrow
+          text: 用盾挡下弹射物
+        reward:
+          money: 300
+      zhongtian:
+        name: '&e第一亩田'
+        icon: WHEAT
+        desc:
+        - '&7&o老农：光会挖矿不行，人得吃饭。'
+        - '&f种下种子，再收 64 株小麦'
+        - '&7地皮上自己种，或去资源世界开荒'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/plant_seed
+          text: 种下种子
+        - type: stat
+          statistic: MINE_BLOCK
+          text: 收割小麦
+          min: 64
+          materials:
+          - WHEAT
+        reward:
+          money: 400
+          items:
+          - BONE_MEAL 32
+      gaifang:
+        name: '&e盖房子'
+        icon: BRICKS
+        desc:
+        - '&7&o村长：房子盖起来，这才像个家。'
+        - '&f放下 500 个建材'
+        - '&7木板、圆石、石头、石砖、玻璃、砖块都算'
+        conditions:
+        - type: stat
+          statistic: USE_ITEM
+          text: 放下建材
+          min: 500
+          materials:
+          - OAK_PLANKS
+          - SPRUCE_PLANKS
+          - BIRCH_PLANKS
+          - JUNGLE_PLANKS
+          - ACACIA_PLANKS
+          - DARK_OAK_PLANKS
+          - MANGROVE_PLANKS
+          - CHERRY_PLANKS
+          - PALE_OAK_PLANKS
+          - BAMBOO_PLANKS
+          - CRIMSON_PLANKS
+          - WARPED_PLANKS
+          - COBBLESTONE
+          - STONE
+          - STONE_BRICKS
+          - GLASS
+          - BRICKS
+        reward:
+          money: 800
+          items:
+          - GLASS 32
+      maimai:
+        name: '&e第一笔买卖'
+        icon: EMERALD
+        desc:
+        - '&7&o用不完的矿和怪物掉落，拿去换钱。'
+        - '&f输入 &e/hs &f打开回收'
+        - '&7菜单里点进去的不算，要自己输入一次'
+        conditions:
+        - type: command
+          keys:
+          - hs
+          - huishou
+          - 回收
+          text: 输入过 /hs
+        reward:
+          money: 300
+  dixia:
+    name: '&b&l第二章 · 深入地下'
+    icon: DIAMOND_PICKAXE
+    slot: 12
+    ordered: true
+    requires:
+    - anjia
+    requires-count: 10
+    desc:
+    - '&7&o铁匠说城里缺矿，村长说地底下还有老祖宗留下的东西。'
+    - '&7&o带上火把，往下走。'
+    - '&f钻石、矿井、试炼密室、古城'
+    reward:
+      money: 8000
+      items:
+      - GOLDEN_APPLE 2
+      - material: AMETHYST_SHARD
+        amount: 1
+        name: '&b&l深渊矿工'
+        lore:
+        - '&7在地底见过古城的人'
+        - '&7完成第二章「深入地下」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+      commands:
+      - rank admin add {player} 50
+      text:
+      - 军衔经验 50
+    broadcast: '&b[生存任务] &e{player} &f完成了第二章「深入地下」！'
+    quests:
+      yanjiang:
+        name: '&e熔岩之桶'
+        icon: LAVA_BUCKET
+        desc:
+        - '&7&o铁匠：炉子要旺，得有岩浆。'
+        - '&f用桶装一桶岩浆'
+        conditions:
+        - type: advancement
+          key: minecraft:story/lava_bucket
+          text: 装一桶岩浆
+        reward:
+          money: 300
+      heiyao:
+        name: '&e黑曜石'
+        icon: OBSIDIAN
+        desc:
+        - '&7&o水浇在岩浆上，能得到最硬的石头。'
+        - '&f得到黑曜石'
+        conditions:
+        - type: advancement
+          key: minecraft:story/form_obsidian
+          text: 得到黑曜石
+        reward:
+          money: 300
+      shen:
+        name: '&e深入地底'
+        icon: DEEPSLATE
+        desc:
+        - '&7&o火把插好，往下走，越深越暗。'
+        - '&f下到 y -50 以下'
+        conditions:
+        - type: depth
+          min: -50
+          text: 到过 y -50 以下
+        reward:
+          money: 300
+          items:
+          - TORCH 64
+      kuangjing:
+        name: '&e废弃矿井'
+        icon: RAIL
+        desc:
+        - '&7&o前人挖过的矿道，箱子里可能还有东西。'
+        - '&f找到一座废弃矿井'
+        conditions:
+        - type: structure
+          key: minecraft:mineshaft
+          text: 进入废弃矿井
+        reward:
+          money: 500
+      hongshi:
+        name: '&e红石与青金'
+        icon: REDSTONE
+        desc:
+        - '&7&o书院先生要红石做机关，青金石拿来附魔。'
+        - '&f挖 32 个红石矿、16 个青金石矿'
+        conditions:
+        - type: stat
+          statistic: MINE_BLOCK
+          text: 挖红石矿
+          min: 32
+          materials:
+          - REDSTONE_ORE
+          - DEEPSLATE_REDSTONE_ORE
+        - type: stat
+          statistic: MINE_BLOCK
+          text: 挖青金石矿
+          min: 16
+          materials:
+          - LAPIS_ORE
+          - DEEPSLATE_LAPIS_ORE
+        reward:
+          money: 600
+      zuanshi:
+        name: '&e钻石！'
+        icon: DIAMOND
+        desc:
+        - '&7&o那抹蓝光，就是钻石。'
+        - '&f挖到第一颗钻石'
+        conditions:
+        - type: advancement
+          key: minecraft:story/mine_diamond
+          text: 挖到钻石
+        reward:
+          money: 1000
+      zuanjia:
+        name: '&e钻石护身'
+        icon: DIAMOND_CHESTPLATE
+        desc:
+        - '&7&o铁匠：好钢用在刀刃上，好钻石穿在身上。'
+        - '&f穿上任意一件钻石盔甲'
+        conditions:
+        - type: advancement
+          key: minecraft:story/shiny_gear
+          text: 穿上钻石盔甲
+        reward:
+          money: 1000
+      fumo:
+        name: '&e附魔师'
+        icon: ENCHANTING_TABLE
+        desc:
+        - '&7&o书院先生：附魔台前，经验就是墨水。'
+        - '&f附魔一件装备（主城书院有免费附魔台）'
+        conditions:
+        - type: advancement
+          key: minecraft:story/enchant_item
+          text: 附魔过物品
+        reward:
+          money: 500
+          items:
+          - EXPERIENCE_BOTTLE 16
+      shujia:
+        name: '&e自己的书房'
+        icon: BOOKSHELF
+        desc:
+        - '&7&o书院先生：附魔台四周摆满书架，才附得出好东西。'
+        - '&f合成 15 个书架'
+        conditions:
+        - type: stat
+          statistic: CRAFT_ITEM
+          text: 合成书架
+          min: 15
+          materials:
+          - BOOKSHELF
+        reward:
+          money: 600
+      dengji:
+        name: '&e老练'
+        icon: EXPERIENCE_BOTTLE
+        desc:
+        - '&7&o攒够三十级，附魔才出好词条。'
+        - '&f经验等级到 30 级'
+        conditions:
+        - type: level
+          min: 30
+          text: 经验等级
+        reward:
+          money: 1000
+      zuanshi16:
+        name: '&e钻石矿工'
+        icon: DIAMOND_ORE
+        desc:
+        - '&7&o铁匠：一两颗不够，我要打一整套。'
+        - '&f一共挖 32 个钻石矿'
+        conditions:
+        - type: stat
+          statistic: MINE_BLOCK
+          text: 挖钻石矿
+          min: 32
+          materials:
+          - DIAMOND_ORE
+          - DEEPSLATE_DIAMOND_ORE
+        reward:
+          money: 2000
+          items:
+          - LAPIS_LAZULI 32
+      shilianyaoshi:
+        name: '&e试炼钥匙'
+        icon: TRIAL_KEY
+        desc:
+        - '&7&o试炼密室深处锁着宝库，钥匙要从刷怪笼那里赢来。'
+        - '&f用试炼钥匙打开一个宝库'
+        conditions:
+        - type: advancement
+          key: minecraft:adventure/under_lock_and_key
+          text: 打开宝库
+        reward:
+          money: 1500
+      xuanfeng:
+        name: '&e旋风人'
+        icon: BREEZE_ROD
+        desc:
+        - '&7&o试炼密室里有会刮风的怪，小心别被吹飞。'
+        - '&f击杀 3 个旋风人'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀旋风人
+          min: 3
+          entities:
+          - BREEZE
+        reward:
+          money: 1000
+      gucheng:
+        name: '&e古代城市'
+        icon: SCULK_CATALYST
+        desc:
+        - '&7&o地底最深处，有一座不该吵醒的城。'
+        - '&f找到一座古代城市，小心监守者！'
+        conditions:
+        - type: structure
+          key: minecraft:ancient_city
+          text: 进入古代城市
+        reward:
+          money: 3000
+      qiaoqiao:
+        name: '&e蹑手蹑脚'
+        icon: SCULK_SENSOR
+        desc:
+        - '&7&o幽匿感测体听得见脚步，蹲着走过去。'
+        - '&f潜行经过幽匿感测体或幽匿尖啸体'
+        conditions:
+        - type: advancement
+          key: minecraft:adventure/avoid_vibration
+          text: 潜行躲过感测
+        reward:
+          money: 1000
+      huixiang:
+        name: '&e回响碎片'
+        icon: ECHO_SHARD
+        desc:
+        - '&7&o古城的箱子里有一种会回响的碎片。'
+        - '&f背包里有 4 个回响碎片'
+        - '&7只看不收'
+        conditions:
+        - type: item
+          amount: 4
+          take: false
+          text: 回响碎片
+          material: ECHO_SHARD
+        reward:
+          money: 1500
+  xiajie:
+    name: '&c&l第三章 · 下界远征'
+    icon: NETHERRACK
+    slot: 13
+    ordered: true
+    requires:
+    - dixia
+    requires-count: 8
+    desc:
+    - '&7&o书院先生翻出一本残卷：地狱门那边有烈焰与黄金，'
+    - '&7&o也有比钻石更硬的东西。'
+    - '&f要塞、堡垒、远古残骸、下界合金'
+    reward:
+      money: 15000
+      items:
+      - GOLDEN_APPLE 4
+      - material: MAGMA_CREAM
+        amount: 1
+        name: '&c&l烈焰远征'
+        lore:
+        - '&7从下界全身而退'
+        - '&7完成第三章「下界远征」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+      commands:
+      - rank admin add {player} 100
+      text:
+      - 军衔经验 100
+    broadcast: '&c[生存任务] &e{player} &f完成了第三章「下界远征」！'
+    quests:
+      jinru:
+        name: '&e进入下界'
+        icon: OBSIDIAN
+        desc:
+        - '&7&o书院先生：门那边热得很，带点吃的。'
+        - '&f搭传送门去下界'
+        conditions:
+        - type: advancement
+          key: minecraft:story/enter_the_nether
+          text: 进入下界
+        reward:
+          money: 500
+          items:
+          - GOLDEN_CARROT 16
+      yaosai:
+        name: '&e下界要塞'
+        icon: NETHER_BRICKS
+        desc:
+        - '&7&o下界砖砌的长廊，是烈焰人的地盘。'
+        - '&f找到下界要塞'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/find_fortress
+          text: 进入下界要塞
+        reward:
+          money: 1000
+      huoyan:
+        name: '&e烈焰棒'
+        icon: BLAZE_ROD
+        desc:
+        - '&7&o烈焰棒能点燃酿造台，也是去末地的钥匙。'
+        - '&f打烈焰人拿到烈焰棒'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/obtain_blaze_rod
+          text: 拿到烈焰棒
+        reward:
+          money: 1000
+      yaoshui:
+        name: '&e炼药师'
+        icon: BREWING_STAND
+        desc:
+        - '&7&o书院先生：抗火药水，下界保命用。'
+        - '&f酿一瓶药水'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/brew_potion
+          text: 酿造药水
+        reward:
+          money: 800
+          items:
+          - NETHER_WART 16
+      kulou:
+        name: '&e凋灵骷髅猎手'
+        icon: STONE_SWORD
+        desc:
+        - '&7&o要塞里拿石剑的黑骷髅，掉的头骨可是宝贝。'
+        - '&f击杀 20 个凋灵骷髅'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀凋灵骷髅
+          min: 20
+          entities:
+          - WITHER_SKELETON
+        reward:
+          money: 1500
+      tougu:
+        name: '&e阴森的骷髅头'
+        icon: WITHER_SKELETON_SKULL
+        desc:
+        - '&7&o三个这样的头骨，能召唤出一个怪物。先留着。'
+        - '&f拿到一个凋灵骷髅头'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/get_wither_skull
+          text: 拿到凋灵骷髅头
+        reward:
+          money: 3000
+      zhuling:
+        name: '&e和猪灵做生意'
+        icon: GOLD_INGOT
+        desc:
+        - '&7&o猪灵爱金子，扔一块过去，它就顾不上打你了。'
+        - '&f用金子分散猪灵的注意力'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/distract_piglin
+          text: 用金子引开猪灵
+        reward:
+          money: 500
+      baolei:
+        name: '&e堡垒遗迹'
+        icon: GILDED_BLACKSTONE
+        desc:
+        - '&7&o猪灵的老巢，金块堆成了山。'
+        - '&f找到堡垒遗迹'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/find_bastion
+          text: 进入堡垒遗迹
+        reward:
+          money: 1500
+      duobao:
+        name: '&e夺宝'
+        icon: CHEST
+        desc:
+        - '&7&o堡垒的箱子里，什么好东西都有。'
+        - '&f打开堡垒遗迹里的箱子'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/loot_bastion
+          text: 开过堡垒的箱子
+        reward:
+          money: 1500
+      chizu:
+        name: '&e骑炽足兽'
+        icon: WARPED_FUNGUS_ON_A_STICK
+        desc:
+        - '&7&o岩浆海上走不了路，就骑炽足兽过去。'
+        - '&f骑着炽足兽在岩浆上走'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/ride_strider
+          text: 骑炽足兽
+        reward:
+          money: 1000
+      youke:
+        name: '&e下界观光客'
+        icon: CRIMSON_NYLIUM
+        desc:
+        - '&7&o绯红森林、诡异森林、玄武岩三角洲……都去看看。'
+        - '&f走过 5 种下界群系'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:nether/explore_nether
+          min: 5
+          text: 走过的下界群系
+        reward:
+          money: 2000
+      kuaixing:
+        name: '&e地狱捷径'
+        icon: COMPASS
+        desc:
+        - '&7&o下界走一格，主世界走八格。修条路，赶路快得多。'
+        - '&f借下界在主世界移动 7 公里'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/fast_travel
+          text: 曲速泡
+        reward:
+          money: 2000
+      canhai:
+        name: '&e远古残骸'
+        icon: ANCIENT_DEBRIS
+        desc:
+        - '&7&o远古残骸埋在下界深处，炸开才找得到。'
+        - '&f挖到远古残骸'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/obtain_ancient_debris
+          text: 拿到远古残骸
+        reward:
+          money: 2000
+      hejin:
+        name: '&e下界合金锭'
+        icon: NETHERITE_INGOT
+        desc:
+        - '&7&o铁匠：四块碎片加四块金子，熔成比钻石还硬的东西。'
+        - '&f合成 1 个下界合金锭'
+        conditions:
+        - type: stat
+          statistic: CRAFT_ITEM
+          text: 合成下界合金锭
+          min: 1
+          materials:
+          - NETHERITE_INGOT
+        reward:
+          money: 3000
+      fanji:
+        name: '&e以彼之道'
+        icon: FIRE_CHARGE
+        desc:
+        - '&7&o恶魂吐火球，你就打回去。'
+        - '&f把恶魂的火球打回去打死它'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/return_to_sender
+          text: 用火球打死恶魂
+        reward:
+          money: 1500
+      maodian:
+        name: '&e重生锚'
+        icon: RESPAWN_ANCHOR
+        desc:
+        - '&7&o下界睡不了床，用重生锚记住这个地方。'
+        - '&f给重生锚充满能量'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/charge_respawn_anchor
+          text: 重生锚充满能
+        reward:
+          money: 800
+  modi:
+    name: '&d&l第四章 · 终末之地'
+    icon: END_STONE
+    slot: 14
+    ordered: true
+    requires:
+    - xiajie
+    requires-count: 9
+    desc:
+    - '&7&o村长说，传说世界尽头有一条龙。'
+    - '&f找到要塞，击败末影龙，飞向末地城'
+    reward:
+      money: 30000
+      items:
+      - TOTEM_OF_UNDYING 1
+      - material: DRAGON_BREATH
+        amount: 1
+        name: '&d&l屠龙者'
+        lore:
+        - '&7亲手击败过末影龙'
+        - '&7完成第四章「终末之地」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+      commands:
+      - rank admin add {player} 200
+      text:
+      - 军衔经验 200
+    broadcast: '&d[生存任务] &e{player} &f完成了第四章「终末之地」！'
+    quests:
+      moyingren:
+        name: '&e收集珍珠'
+        icon: ENDER_PEARL
+        desc:
+        - '&7&o末影之眼要用末影珍珠做，先去打末影人。'
+        - '&f击杀 16 个末影人'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀末影人
+          min: 16
+          entities:
+          - ENDERMAN
+        reward:
+          money: 800
+      yaosai:
+        name: '&e追随末影之眼'
+        icon: ENDER_EYE
+        desc:
+        - '&7&o扔出末影之眼，它会飞向要塞。'
+        - '&f扔末影之眼找到要塞'
+        conditions:
+        - type: advancement
+          key: minecraft:story/follow_ender_eye
+          text: 进入要塞
+        reward:
+          money: 2000
+      jinru:
+        name: '&e进入末地'
+        icon: END_PORTAL_FRAME
+        desc:
+        - '&7&o传送门那头，是世界的尽头。'
+        - '&f激活末地传送门'
+        conditions:
+        - type: advancement
+          key: minecraft:story/enter_the_end
+          text: 进入末地
+        reward:
+          money: 2000
+      long:
+        name: '&e屠龙者'
+        icon: DRAGON_HEAD
+        desc:
+        - '&7&o村长：资源末地两周重置一次，龙也会回来。'
+        - '&f击败末影龙（和朋友一起更稳）'
+        conditions:
+        - type: advancement
+          key: minecraft:end/kill_dragon
+          text: 击败末影龙
+        reward:
+          money: 10000
+      longxi:
+        name: '&e瓶中龙息'
+        icon: DRAGON_BREATH
+        desc:
+        - '&7&o龙吐出的紫雾，书院先生要拿来做滞留药水。'
+        - '&f用玻璃瓶装一瓶龙息'
+        conditions:
+        - type: advancement
+          key: minecraft:end/dragon_breath
+          text: 装到龙息
+        reward:
+          money: 1500
+      menkong:
+        name: '&e外岛'
+        icon: ENDER_PEARL
+        desc:
+        - '&7&o龙死后会出现折跃门，扔珍珠钻过去，外岛才是正地方。'
+        - '&f钻进末地折跃门'
+        conditions:
+        - type: advancement
+          key: minecraft:end/enter_end_gateway
+          text: 穿过折跃门
+        reward:
+          money: 1500
+      mocheng:
+        name: '&e末地城'
+        icon: PURPUR_BLOCK
+        desc:
+        - '&7&o紫色的高塔，潜影贝守着宝箱。'
+        - '&f找到末地城'
+        conditions:
+        - type: advancement
+          key: minecraft:end/find_end_city
+          text: 进入末地城
+        reward:
+          money: 3000
+      fukong:
+        name: '&e浮空'
+        icon: SHULKER_SHELL
+        desc:
+        - '&7&o被潜影贝打中会飘起来，飘高了别慌。'
+        - '&f被潜影贝打得飘起 50 格'
+        conditions:
+        - type: advancement
+          key: minecraft:end/levitate
+          text: 飘起 50 格
+        reward:
+          money: 1500
+      qiaochi:
+        name: '&e展翅'
+        icon: ELYTRA
+        desc:
+        - '&7&o末地船的船头，挂着一对翅膀。'
+        - '&f拿到鞘翅'
+        conditions:
+        - type: advancement
+          key: minecraft:end/elytra
+          text: 拿到鞘翅
+        reward:
+          money: 3000
+          items:
+          - FIREWORK_ROCKET 64
+      qianying:
+        name: '&e潜影盒的料'
+        icon: SHULKER_BOX
+        desc:
+        - '&7&o两个潜影壳加一个箱子，就是随身仓库。'
+        - '&f背包里有 8 个潜影壳'
+        - '&7只看不收'
+        conditions:
+        - type: item
+          amount: 8
+          take: false
+          text: 潜影壳
+          material: SHULKER_SHELL
+        reward:
+          money: 2000
+      feixing:
+        name: '&e翱翔'
+        icon: FEATHER
+        desc:
+        - '&7&o有了鞘翅，天就是你的路。'
+        - '&f用鞘翅飞行 10 公里'
+        conditions:
+        - type: stat
+          statistic: AVIATE_ONE_CM
+          text: 鞘翅飞行（公里）
+          min: 1000000
+          scale: 100000
+        reward:
+          money: 2000
+  shouhu:
+    name: '&6&l第五章 · 圣光守护者'
+    icon: NETHER_STAR
+    slot: 15
+    ordered: true
+    requires:
+    - modi
+    requires-count: 4
+    desc:
+    - '&7&o书院先生说：要守住这座城，得有能镇住凋灵的人。'
+    - '&7&o拿一颗下界之星来，我替你点亮圣光。'
+    - '&f凋灵、信标、下界合金、军衔与技能'
+    reward:
+      money: 50000
+      items:
+      - material: NETHER_STAR
+        amount: 1
+        name: '&6&l圣光守护者'
+        lore:
+        - '&7圣光之城的守护者'
+        - '&7通关生存主线'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+      commands:
+      - minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:mending":1}]
+      - rank admin add {player} 300
+      text:
+      - 附魔书 · 经验修补
+      - 军衔经验 300
+    broadcast: '&6[生存任务] &e{player} &f成为了圣光守护者，通关生存主线！'
+    quests:
+      zhaohuan:
+        name: '&e召唤凋灵'
+        icon: SOUL_SAND
+        desc:
+        - '&7&o三个头骨、四块灵魂沙。书院先生说：去荒郊野外召唤。'
+        - '&f召唤一只凋灵'
+        - '&c别在主城和地皮上召唤，去资源世界'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/summon_wither
+          text: 召唤凋灵
+        reward:
+          money: 5000
+      diaoling:
+        name: '&e击败凋灵'
+        icon: WITHER_SKELETON_SKULL
+        desc:
+        - '&7&o它会炸，会飞，会放黑骷髅头。打赢它。'
+        - '&f击败凋灵'
+        - '&c去资源世界打，别在城里召唤'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击败凋灵
+          min: 1
+          entities:
+          - WITHER
+        reward:
+          money: 10000
+      xinbiao:
+        name: '&e点亮信标'
+        icon: BEACON
+        desc:
+        - '&7&o下界之星做成信标，一束光直冲天上。'
+        - '&f放下并点亮一座信标'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/create_beacon
+          text: 点亮信标
+        reward:
+          money: 3000
+      manji:
+        name: '&e满级信标'
+        icon: DIAMOND_BLOCK
+        desc:
+        - '&7&o四层金字塔，满级的光。'
+        - '&f建一座满级信标'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/create_full_beacon
+          text: 满级信标
+        reward:
+          money: 10000
+      hejinjia:
+        name: '&e全身下界合金'
+        icon: NETHERITE_CHESTPLATE
+        desc:
+        - '&7&o铁匠：这身行头，城里没几个人穿得起。'
+        - '&f穿上全套下界合金盔甲'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/netherite_armor
+          text: 全套下界合金
+        reward:
+          money: 10000
+      shoulie:
+        name: '&e百怪图谱'
+        icon: ZOMBIE_HEAD
+        desc:
+        - '&7&o书院先生在编一本怪物图谱，每种都要见过。'
+        - '&f打过 30 种怪物'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:adventure/kill_all_mobs
+          min: 30
+          text: 打过的怪物种类
+        reward:
+          money: 5000
+      junxian:
+        name: '&e军中尉官'
+        icon: IRON_HELMET
+        desc:
+        - '&7&o守城要有官衔，兵才听你的。'
+        - '&f军衔到少尉'
+        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgrank_level%'
+          min: 6
+          text: 军衔等级
+        reward:
+          money: 5000
+      jineng:
+        name: '&e技艺精通'
+        icon: ENCHANTED_BOOK
+        desc:
+        - '&7&o样样都会一点，才镇得住场子。'
+        - '&f技能总等级到 120'
+        - '&7/skills 查看，技能上限看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_power%'
+          min: 120
+          text: 技能总等级
+        reward:
+          money: 5000
+      yaoshi:
+        name: '&e药剂大师'
+        icon: BREWING_STAND
+        desc:
+        - '&7&o书院先生：每一种药水都酿过，才算出师。'
+        - '&f喝过所有种类的药水效果'
+        conditions:
+        - type: advancement
+          key: minecraft:nether/all_potions
+          text: 狂乱的鸡尾酒
+        reward:
+          money: 5000
+      xianxing:
+        name: '&e献上星辰'
+        icon: NETHER_STAR
+        desc:
+        - '&7&o把凋灵留下的星星交给书院先生，圣光由此点亮。'
+        - '&f交 1 个下界之星'
+        - '&c领取时会收走'
+        conditions:
+        - type: item
+          amount: 1
+          take: true
+          text: 下界之星
+          material: NETHER_STAR
+        reward:
+          money: 10000
+  tanxian:
+    name: '&6&l大探险家'
+    icon: FILLED_MAP
+    slot: 20
+    ordered: false
+    desc:
+    - '&7&o书院先生要画一张天下地图，缺的地方，你去补上。'
+    - '&f探索各种结构和群系，随便哪个先做'
+    reward:
+      money: 10000
+      items:
+      - material: FILLED_MAP
+        amount: 1
+        name: '&6&l大探险家'
+        lore:
+        - '&7走遍了这片大陆'
+        - '&7完成支线「大探险家」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+    broadcast: '&6[生存任务] &e{player} &f完成了支线「大探险家」！'
+    quests:
+      qunxi20:
+        name: '&e行万里路'
+        icon: GRASS_BLOCK
+        desc:
+        - '&f走过 20 种生物群系'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:adventure/adventuring_time
+          min: 20
+          text: 走过的群系
+        reward:
+          money: 2000
+      qunxi40:
+        name: '&e走遍天下'
+        icon: MAP
+        desc:
+        - '&f走过 40 种生物群系'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:adventure/adventuring_time
+          min: 40
+          text: 走过的群系
+        reward:
+          money: 5000
+      zou:
+        name: '&e旅行者'
+        icon: LEATHER_BOOTS
+        desc:
+        - '&f步行 100 公里'
+        conditions:
+        - type: stat
+          statistic: WALK_ONE_CM
+          text: 步行（公里）
+          min: 10000000
+          scale: 100000
+        reward:
+          money: 1000
+      fudi:
+        name: '&e林地府邸'
+        icon: DARK_OAK_LOG
+        desc:
+        - '&f找到林地府邸'
+        conditions:
+        - type: structure
+          key: minecraft:mansion
+          text: 进入林地府邸
+        reward:
+          money: 3000
+      shamo:
+        name: '&e沙漠神殿'
+        icon: SANDSTONE
+        desc:
+        - '&f找到沙漠神殿'
+        conditions:
+        - type: structure
+          key: minecraft:desert_pyramid
+          text: 进入沙漠神殿
+        reward:
+          money: 1000
+      conglin:
+        name: '&e丛林神庙'
+        icon: MOSSY_COBBLESTONE
+        desc:
+        - '&f找到丛林神庙'
+        conditions:
+        - type: structure
+          key: minecraft:jungle_pyramid
+          text: 进入丛林神庙
+        reward:
+          money: 1000
+      chenchuan:
+        name: '&e沉船'
+        icon: OAK_BOAT
+        desc:
+        - '&f找到一艘沉船'
+        conditions:
+        - type: structure
+          key: minecraft:shipwreck
+          text: 进入沉船
+        reward:
+          money: 800
+      haidi:
+        name: '&e海底神殿'
+        icon: PRISMARINE
+        desc:
+        - '&f找到海底神殿'
+        conditions:
+        - type: structure
+          key: minecraft:ocean_monument
+          text: 进入海底神殿
+        reward:
+          money: 2000
+      shilian:
+        name: '&e试炼密室'
+        icon: TRIAL_KEY
+        desc:
+        - '&f找到试炼密室'
+        conditions:
+        - type: structure
+          key: minecraft:trial_chambers
+          text: 进入试炼密室
+        reward:
+          money: 2000
+      fanzhi:
+        name: '&e牧场主'
+        icon: WHEAT
+        desc:
+        - '&f繁殖动物 20 次'
+        conditions:
+        - type: stat
+          statistic: ANIMALS_BRED
+          text: 繁殖次数
+          min: 20
+        reward:
+          money: 500
+      xunfu:
+        name: '&e忠实伙伴'
+        icon: BONE
+        desc:
+        - '&f驯服一只动物'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/tame_an_animal
+          text: 驯服动物
+        reward:
+          money: 300
+      diaoyu:
+        name: '&e老渔翁'
+        icon: FISHING_ROD
+        desc:
+        - '&f一共钓 100 次鱼'
+        conditions:
+        - type: stat
+          statistic: FISH_CAUGHT
+          text: 钓鱼次数
+          min: 100
+        reward:
+          money: 1000
+      yingxiong:
+        name: '&e村庄英雄'
+        icon: TOTEM_OF_UNDYING
+        desc:
+        - '&f打赢一场袭击，保卫村庄'
+        conditions:
+        - type: advancement
+          key: minecraft:adventure/hero_of_the_village
+          text: 村庄英雄
+        reward:
+          money: 5000
+      cunzhuang:
+        name: '&e平原村庄'
+        icon: BELL
+        desc:
+        - '&f找到一座平原村庄'
+        conditions:
+        - type: structure
+          key: minecraft:village_plains
+          text: 进入平原村庄
+        reward:
+          money: 500
+      shaosuo:
+        name: '&e掠夺者前哨'
+        icon: CROSSBOW
+        desc:
+        - '&f找到掠夺者前哨站'
+        conditions:
+        - type: structure
+          key: minecraft:pillager_outpost
+          text: 进入掠夺者前哨站
+        reward:
+          money: 1000
+      xuewu:
+        name: '&e雪屋'
+        icon: SNOW_BLOCK
+        desc:
+        - '&f找到一座雪屋'
+        conditions:
+        - type: structure
+          key: minecraft:igloo
+          text: 进入雪屋
+        reward:
+          money: 800
+      wuwu:
+        name: '&e女巫小屋'
+        icon: CAULDRON
+        desc:
+        - '&f找到沼泽里的女巫小屋'
+        conditions:
+        - type: structure
+          key: minecraft:swamp_hut
+          text: 进入女巫小屋
+        reward:
+          money: 800
+      feixu:
+        name: '&e废弃传送门'
+        icon: CRYING_OBSIDIAN
+        desc:
+        - '&f找到一座废弃传送门'
+        conditions:
+        - type: structure
+          key: minecraft:ruined_portal
+          text: 进入废弃传送门
+        reward:
+          money: 500
+      yiji:
+        name: '&e古迹废墟'
+        icon: SUSPICIOUS_GRAVEL
+        desc:
+        - '&f找到古迹废墟'
+        conditions:
+        - type: structure
+          key: minecraft:trail_ruins
+          text: 进入古迹废墟
+        reward:
+          money: 1500
+      kaogu:
+        name: '&e考古学家'
+        icon: BRUSH
+        desc:
+        - '&f用刷子刷出一块陶片'
+        conditions:
+        - type: advancement
+          key: minecraft:adventure/salvage_sherd
+          text: 刷出陶片
+        reward:
+          money: 1000
+      qunxi50:
+        name: '&e踏遍世界'
+        icon: FILLED_MAP
+        desc:
+        - '&f走过 50 种生物群系'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:adventure/adventuring_time
+          min: 50
+          text: 走过的群系
+        reward:
+          money: 10000
+      zou500:
+        name: '&e苦行僧'
+        icon: DIAMOND_BOOTS
+        desc:
+        - '&f步行 500 公里'
+        conditions:
+        - type: stat
+          statistic: WALK_ONE_CM
+          text: 步行（公里）
+          min: 50000000
+          scale: 100000
+        reward:
+          money: 5000
+      chuan:
+        name: '&e船夫'
+        icon: OAK_BOAT
+        desc:
+        - '&f坐船 10 公里'
+        conditions:
+        - type: stat
+          statistic: BOAT_ONE_CM
+          text: 坐船（公里）
+          min: 1000000
+          scale: 100000
+        reward:
+          money: 800
+      qima:
+        name: '&e骑手'
+        icon: SADDLE
+        desc:
+        - '&f骑马 10 公里'
+        conditions:
+        - type: stat
+          statistic: HORSE_ONE_CM
+          text: 骑马（公里）
+          min: 1000000
+          scale: 100000
+        reward:
+          money: 800
+      gaochu:
+        name: '&e信仰之跃'
+        icon: WATER_BUCKET
+        desc:
+        - '&f从世界顶上一路掉到世界底部附近'
+        - '&7记得带水桶'
+        conditions:
+        - type: advancement
+          key: minecraft:adventure/fall_from_world_height
+          text: 这样不行
+        reward:
+          money: 1000
+  tianyuan:
+    name: '&a&l田园牧歌'
+    icon: HAY_BLOCK
+    slot: 21
+    ordered: false
+    requires:
+    - anjia
+    requires-count: 10
+    desc:
+    - '&7&o村里的老农说：拓荒的人光会挖矿不行，得让大家吃饱。'
+    - '&f种地、养殖、交易、钓鱼，随便哪个先做'
+    reward:
+      money: 10000
+      items:
+      - GOLDEN_CARROT 64
+      - material: WHEAT
+        amount: 1
+        name: '&a&l田园牧歌'
+        lore:
+        - '&7五谷丰登，六畜兴旺'
+        - '&7完成支线「田园牧歌」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+    broadcast: '&a[生存任务] &e{player} &f完成了支线「田园牧歌」！'
+    quests:
+      shouge:
+        name: '&e丰收'
+        icon: HAY_BLOCK
+        desc:
+        - '&7&o老农：地种好了，全城都吃得饱。'
+        - '&f收割小麦、胡萝卜、马铃薯、甜菜共 1000 株'
+        conditions:
+        - type: stat
+          statistic: MINE_BLOCK
+          text: 收割庄稼
+          min: 1000
+          materials:
+          - WHEAT
+          - CARROTS
+          - POTATOES
+          - BEETROOTS
+        reward:
+          money: 2000
+      fanzhi100:
+        name: '&e大牧场'
+        icon: WHEAT
+        desc:
+        - '&7&o牛羊成群，才叫牧场。'
+        - '&f繁殖动物 100 次'
+        conditions:
+        - type: stat
+          statistic: ANIMALS_BRED
+          text: 繁殖次数
+          min: 100
+        reward:
+          money: 1500
+      quanzhong:
+        name: '&e成双成对'
+        icon: LEAD
+        desc:
+        - '&7&o每种动物都配上对。'
+        - '&f繁殖过 10 种动物'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:husbandry/bred_all_animals
+          min: 10
+          text: 繁殖过的种类
+        reward:
+          money: 3000
+      meishi20:
+        name: '&e美食家'
+        icon: COOKED_BEEF
+        desc:
+        - '&7&o尝遍百味。'
+        - '&f吃过 20 种食物'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:husbandry/balanced_diet
+          min: 20
+          text: 吃过的食物
+        reward:
+          money: 2000
+      meishi:
+        name: '&e什么都吃'
+        icon: GOLDEN_CARROT
+        desc:
+        - '&7&o连毒马铃薯和腐肉都吃过了。'
+        - '&f完成进度「均衡饮食」'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/balanced_diet
+          text: 均衡饮食
+        reward:
+          money: 5000
+      fengmi:
+        name: '&e采蜜'
+        icon: HONEY_BOTTLE
+        desc:
+        - '&7&o蜂箱下面点堆营火，蜜蜂就不蜇人。'
+        - '&f用营火熏着采蜂蜜'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/safely_harvest_honey
+          text: 安全采蜜
+        reward:
+          money: 800
+      fengchao:
+        name: '&e搬蜂巢'
+        icon: BEE_NEST
+        desc:
+        - '&7&o精准采集的工具，能把整窝蜂搬回家。'
+        - '&f用精准采集搬走有蜜蜂的蜂巢'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/silk_touch_nest
+          text: 举巢搬迁
+        reward:
+          money: 1000
+      mao:
+        name: '&e猫奴'
+        icon: COD
+        desc:
+        - '&7&o村里的猫，花色各不相同。'
+        - '&f驯服 5 种猫'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:husbandry/complete_catalogue
+          min: 5
+          text: 驯服的猫种类
+        reward:
+          money: 1500
+      lang:
+        name: '&e狼群'
+        icon: BONE
+        desc:
+        - '&7&o不同的地方，狼也长得不一样。'
+        - '&f驯服 5 种狼'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:husbandry/whole_pack
+          min: 5
+          text: 驯服的狼种类
+        reward:
+          money: 2000
+      yuanyu:
+        name: '&e一桶六角恐龙'
+        icon: AXOLOTL_BUCKET
+        desc:
+        - '&7&o繁茂洞穴的水里，有粉色的小家伙。'
+        - '&f用桶装一只美西螈'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/axolotl_in_a_bucket
+          text: 装到美西螈
+        reward:
+          money: 800
+      xiutan:
+        name: '&e嗅探兽'
+        icon: SNIFFER_EGG
+        desc:
+        - '&7&o海底遗迹里有古老的蛋，孵出来的家伙会刨种子。'
+        - '&f拿到嗅探兽蛋，并种下一颗古种子'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/obtain_sniffer_egg
+          text: 拿到嗅探兽蛋
+        - type: advancement
+          key: minecraft:husbandry/plant_any_sniffer_seed
+          text: 种下古种子
+        reward:
+          money: 2500
+      wa:
+        name: '&e青蛙灯'
+        icon: PEARLESCENT_FROGLIGHT
+        desc:
+        - '&7&o三种青蛙吃岩浆怪，吐出三种灯。'
+        - '&f集齐三种蛙明灯'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/froglights
+          text: 集齐蛙明灯
+        reward:
+          money: 2000
+      jiaoyi50:
+        name: '&e老主顾'
+        icon: EMERALD
+        desc:
+        - '&7&o村民记得你的脸。'
+        - '&f和村民交易 50 次'
+        conditions:
+        - type: stat
+          statistic: TRADED_WITH_VILLAGER
+          text: 交易次数
+          min: 50
+        reward:
+          money: 1500
+      jiaoyi300:
+        name: '&e大商人'
+        icon: EMERALD_BLOCK
+        desc:
+        - '&7&o整个村子的生意都是你的。'
+        - '&f和村民交易 300 次'
+        conditions:
+        - type: stat
+          statistic: TRADED_WITH_VILLAGER
+          text: 交易次数
+          min: 300
+        reward:
+          money: 5000
+      zhiyu:
+        name: '&e医生'
+        icon: GOLDEN_APPLE
+        desc:
+        - '&7&o虚弱药水加金苹果，僵尸也能变回人。'
+        - '&f治好一个僵尸村民'
+        conditions:
+        - type: advancement
+          key: minecraft:story/cure_zombie_villager
+          text: 治好僵尸村民
+        reward:
+          money: 2000
+      tiekuilei:
+        name: '&e召唤铁傀儡'
+        icon: CARVED_PUMPKIN
+        desc:
+        - '&7&o四块铁块加个南瓜头，村子就有了守卫。'
+        - '&f召唤一只铁傀儡'
+        conditions:
+        - type: advancement
+          key: minecraft:adventure/summon_iron_golem
+          text: 召唤铁傀儡
+        reward:
+          money: 800
+      diaoyu500:
+        name: '&e渔王'
+        icon: FISHING_ROD
+        desc:
+        - '&7&o一竿一竿，钓出一座鱼塘。'
+        - '&f一共钓 500 次鱼'
+        conditions:
+        - type: stat
+          statistic: FISH_CAUGHT
+          text: 钓鱼次数
+          min: 500
+        reward:
+          money: 3000
+      hejinchu:
+        name: '&e认真的？'
+        icon: NETHERITE_HOE
+        desc:
+        - '&7&o老农：你拿下界合金做了把锄头？'
+        - '&f得到一把下界合金锄'
+        conditions:
+        - type: advancement
+          key: minecraft:husbandry/obtain_netherite_hoe
+          text: 终极奉献
+        reward:
+          money: 3000
+  lieren:
+    name: '&4&l猎魔人'
+    icon: IRON_SWORD
+    slot: 22
+    ordered: false
+    requires:
+    - anjia
+    requires-count: 10
+    desc:
+    - '&7&o怪越来越多。演武场的教头说：会打的人，城里才认。'
+    - '&f刷怪、刷怪塔、军衔，随便哪个先做'
+    reward:
+      money: 10000
+      items:
+      - GOLDEN_APPLE 4
+      - material: IRON_SWORD
+        amount: 1
+        name: '&4&l猎魔人'
+        lore:
+        - '&7城外的怪都怕你'
+        - '&7完成支线「猎魔人」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+    broadcast: '&4[生存任务] &e{player} &f完成了支线「猎魔人」！'
+    quests:
+      sha100:
+        name: '&e初次狩猎'
+        icon: WOODEN_SWORD
+        desc:
+        - '&7&o教头：先杀一百只，再来跟我说话。'
+        - '&f击杀怪物 100 个'
+        conditions:
+        - type: stat
+          statistic: MOB_KILLS
+          text: 击杀怪物
+          min: 100
+        reward:
+          money: 500
+      sha1000:
+        name: '&e屠夫'
+        icon: IRON_SWORD
+        desc:
+        - '&7&o刀口卷了，换一把。'
+        - '&f击杀怪物 1000 个'
+        conditions:
+        - type: stat
+          statistic: MOB_KILLS
+          text: 击杀怪物
+          min: 1000
+        reward:
+          money: 2000
+      sha5000:
+        name: '&e怪物克星'
+        icon: DIAMOND_SWORD
+        desc:
+        - '&7&o怪物见了你都绕着走。'
+        - '&f击杀怪物 5000 个'
+        conditions:
+        - type: stat
+          statistic: MOB_KILLS
+          text: 击杀怪物
+          min: 5000
+        reward:
+          money: 6000
+      jiangshi:
+        name: '&e僵尸'
+        icon: ROTTEN_FLESH
+        desc:
+        - '&f击杀 100 个僵尸'
+        - '&7刷怪塔里打的也算'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀僵尸
+          min: 100
+          entities:
+          - ZOMBIE
+        reward:
+          money: 800
+      kulou:
+        name: '&e骷髅'
+        icon: BONE
+        desc:
+        - '&f击杀 100 个骷髅'
+        - '&7刷怪塔里打的也算'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀骷髅
+          min: 100
+          entities:
+          - SKELETON
+        reward:
+          money: 800
+      zhizhu:
+        name: '&e蜘蛛'
+        icon: STRING
+        desc:
+        - '&f击杀 100 个蜘蛛'
+        - '&7刷怪塔里打的也算'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀蜘蛛
+          min: 100
+          entities:
+          - SPIDER
+        reward:
+          money: 800
+      kulipa:
+        name: '&e苦力怕'
+        icon: GUNPOWDER
+        desc:
+        - '&f击杀 50 个苦力怕'
+        - '&7刷怪塔里打的也算'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀苦力怕
+          min: 50
+          entities:
+          - CREEPER
+        reward:
+          money: 800
+      huanyi:
+        name: '&e幻翼'
+        icon: PHANTOM_MEMBRANE
+        desc:
+        - '&f击杀 20 个幻翼'
+        - '&7刷怪塔里打的也算'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀幻翼
+          min: 20
+          entities:
+          - PHANTOM
+        reward:
+          money: 800
+      nvwu:
+        name: '&e女巫'
+        icon: GLASS_BOTTLE
+        desc:
+        - '&f击杀 10 个女巫'
+        - '&7刷怪塔里打的也算'
+        conditions:
+        - type: stat
+          statistic: KILL_ENTITY
+          text: 击杀女巫
+          min: 10
+          entities:
+          - WITCH
+        reward:
+          money: 800
+      tujian20:
+        name: '&e怪物图鉴'
+        icon: SPYGLASS
+        desc:
+        - '&7&o书院先生的图谱，你先帮他填一半。'
+        - '&f打过 20 种怪物'
+        conditions:
+        - type: advancement-criteria
+          key: minecraft:adventure/kill_all_mobs
+          min: 20
+          text: 打过的怪物种类
+        reward:
+          money: 2000
+      juji:
+        name: '&e狙击手'
+        icon: BOW
+        desc:
+        - '&7&o五十格外一箭封喉。'
+        - '&f在 50 格外用箭射死一只骷髅'
+        conditions:
+        - type: advancement
+          key: minecraft:adventure/sniper_duel
+          text: 狙击手的对决
+        reward:
+          money: 1000
+      xiji:
+        name: '&e保卫者'
+        icon: WHITE_BANNER
+        desc:
+        - '&7&o掠夺者打上门来，守住村子。'
+        - '&f打赢 5 场袭击'
+        conditions:
+        - type: stat
+          statistic: RAID_WIN
+          text: 打赢袭击
+          min: 5
+        reward:
+          money: 5000
+      ta:
+        name: '&e刷怪塔'
+        icon: SPAWNER
+        desc:
+        - '&7&o教头：城外有座刷怪塔，一层比一层凶。'
+        - '&f输入 &e/ta &f去刷怪塔看看'
+        - '&7菜单里点进去的不算，要自己输入一次'
+        conditions:
+        - type: command
+          keys:
+          - ta
+          text: 输入过 /ta
+        reward:
+          money: 300
+      dh:
+        name: '&e兑换商店'
+        icon: GOLD_INGOT
+        desc:
+        - '&7&o塔里掉的战利品，可以换装备。'
+        - '&f输入 &e/dh &f打开兑换'
+        - '&7菜单里点进去的不算，要自己输入一次'
+        conditions:
+        - type: command
+          keys:
+          - dh
+          - duihuan
+          text: 输入过 /dh
+        reward:
+          money: 300
+      jx2:
+        name: '&e上等兵'
+        icon: IRON_HELMET
+        desc:
+        - '&f军衔到上等兵（技能上限 15 级）'
+        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgrank_level%'
+          min: 2
+          text: 军衔等级
+        reward:
+          money: 1000
+      jx3:
+        name: '&e下士'
+        icon: IRON_HELMET
+        desc:
+        - '&f军衔到下士（能进暗影地窟）'
+        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgrank_level%'
+          min: 3
+          text: 军衔等级
+        reward:
+          money: 2000
+      jx4:
+        name: '&e中士'
+        icon: IRON_HELMET
+        desc:
+        - '&f军衔到中士（技能上限 25 级）'
+        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgrank_level%'
+          min: 4
+          text: 军衔等级
+        reward:
+          money: 3000
+      jx5:
+        name: '&e上士'
+        icon: IRON_HELMET
+        desc:
+        - '&f军衔到上士（技能上限 30 级）'
+        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgrank_level%'
+          min: 5
+          text: 军衔等级
+        reward:
+          money: 5000
+      jx8:
+        name: '&e上尉'
+        icon: IRON_HELMET
+        desc:
+        - '&f军衔到上尉（技能上限 45 级）'
+        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgrank_level%'
+          min: 8
+          text: 军衔等级
+        reward:
+          money: 10000
+      yanwu:
+        name: '&e演武场首胜'
+        icon: TARGET
+        desc:
+        - '&7&o教头：演武场上赢一场，才算真本事。'
+        - '&f在演武场击败一名玩家'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgrank_kills%'
+          min: 1
+          text: 演武场胜场
+        reward:
+          money: 500
+  meiri:
+    name: '&2&l每日委托'
+    icon: CLOCK
+    slot: 30
+    ordered: false
+    cooldown-hours: 20
+    desc:
+    - '&f交矿石、木头、怪物掉落换取高额金币'
+    - '&f每个委托 20 小时冷却'
+    quests:
+      yuanshi:
+        name: '&e交 256 个圆石'
+        icon: COBBLESTONE
+        desc:
+        - '&f给村里修路（深板岩圆石也算）'
+        conditions:
+        - type: item
+          amount: 256
+          take: true
+          text: 圆石
+          materials:
+          - COBBLESTONE
+          - COBBLED_DEEPSLATE
+        reward:
+          money: 1150
+      mei:
+        name: '&e交 64 个煤炭'
+        icon: COAL
+        desc:
+        - '&f铁匠铺要烧炉子'
+        conditions:
+        - type: item
+          amount: 64
+          take: true
+          text: 煤炭
+          material: COAL
+        reward:
+          money: 600
+      tieding:
+        name: '&e交 32 个铁锭'
+        icon: IRON_INGOT
+        desc:
+        - '&f铁匠铺缺料'
+        conditions:
+        - type: item
+          amount: 32
+          take: true
+          text: 铁锭
+          material: IRON_INGOT
+        reward:
+          money: 450
+      jinding:
+        name: '&e交 16 个金锭'
+        icon: GOLD_INGOT
+        desc:
+        - '&f给祠堂打金器'
+        conditions:
+        - type: item
+          amount: 16
+          take: true
+          text: 金锭
+          material: GOLD_INGOT
+        reward:
+          money: 300
+      zuanshi:
+        name: '&e交 4 个钻石'
+        icon: DIAMOND
+        desc:
+        - '&f村长要打一把好剑'
+        conditions:
+        - type: item
+          amount: 4
+          take: true
+          text: 钻石
+          material: DIAMOND
+        reward:
+          money: 750
+      yuanmu:
+        name: '&e交 64 个原木'
+        icon: OAK_LOG
+        desc:
+        - '&f给村里盖房（哪种原木都行）'
+        conditions:
+        - type: item
+          amount: 64
+          take: true
+          text: 原木
+          materials: *id001
+        reward:
+          money: 900
+      furou:
+        name: '&e交 64 个腐肉'
+        icon: ROTTEN_FLESH
+        desc:
+        - '&f怪物越来越多了'
+        conditions:
+        - type: item
+          amount: 64
+          take: true
+          text: 腐肉
+          material: ROTTEN_FLESH
+        reward:
+          money: 1750
+      gutou:
+        name: '&e交 64 个骨头'
+        icon: BONE
+        desc:
+        - '&f给田里做骨粉'
+        conditions:
+        - type: item
+          amount: 64
+          take: true
+          text: 骨头
+          material: BONE
+        reward:
+          money: 1750
+      huoyao:
+        name: '&e交 32 个火药'
+        icon: GUNPOWDER
+        desc:
+        - '&f过年要放烟花'
+        conditions:
+        - type: item
+          amount: 32
+          take: true
+          text: 火药
+          material: GUNPOWDER
+        reward:
+          money: 1150
+      zhusi:
+        name: '&e交 32 个线'
+        icon: STRING
+        desc:
+        - '&f织布要用'
+        conditions:
+        - type: item
+          amount: 32
+          take: true
+          text: 线
+          material: STRING
+        reward:
+          money: 900
+      zhenzhu:
+        name: '&e交 8 个末影珍珠'
+        icon: ENDER_PEARL
+        desc:
+        - '&f书院先生要做研究'
+        conditions:
+        - type: item
+          amount: 8
+          take: true
+          text: 末影珍珠
+          material: ENDER_PEARL
+        reward:
+          money: 48
+  meizhou:
+    name: '&3&l每周大单'
+    icon: CHEST_MINECART
+    slot: 32
+    ordered: false
+    cooldown-hours: 160
+    desc:
+    - '&f交稀有材料换大笔金币'
+    - '&f每个大单 160 小时（约一周）冷却'
+    quests:
+      huoyanbang:
+        name: '&e交 16 个烈焰棒'
+        icon: BLAZE_ROD
+        desc:
+        - '&f书院先生的酿造台要烧火'
+        conditions:
+        - type: item
+          amount: 16
+          take: true
+          text: 烈焰棒
+          material: BLAZE_ROD
+        reward:
+          money: 1000
+      eyunlei:
+        name: '&e交 8 个恶魂之泪'
+        icon: GHAST_TEAR
+        desc:
+        - '&f书院先生要配再生药水'
+        conditions:
+        - type: item
+          amount: 8
+          take: true
+          text: 恶魂之泪
+          material: GHAST_TEAR
+        reward:
+          money: 1900
+      canhai:
+        name: '&e交 4 个远古残骸'
+        icon: ANCIENT_DEBRIS
+        desc:
+        - '&f铁匠要熔合金'
+        conditions:
+        - type: item
+          amount: 4
+          take: true
+          text: 远古残骸
+          material: ANCIENT_DEBRIS
+        reward:
+          money: 6400
+      qianyingke:
+        name: '&e交 16 个潜影壳'
+        icon: SHULKER_SHELL
+        desc:
+        - '&f商会要做一批潜影盒'
+        conditions:
+        - type: item
+          amount: 16
+          take: true
+          text: 潜影壳
+          material: SHULKER_SHELL
+        reward:
+          money: 6400
+      qingjin:
+        name: '&e交 64 个青金石'
+        icon: LAPIS_LAZULI
+        desc:
+        - '&f书院附魔台要用'
+        conditions:
+        - type: item
+          amount: 64
+          take: true
+          text: 青金石
+          material: LAPIS_LAZULI
+        reward:
+          money: 1500
+      zishuijing:
+        name: '&e交 32 个紫水晶碎片'
+        icon: AMETHYST_SHARD
+        desc:
+        - '&f书院先生要做望远镜'
+        conditions:
+        - type: item
+          amount: 32
+          take: true
+          text: 紫水晶碎片
+          material: AMETHYST_SHARD
+        reward:
+          money: 1300
+      kulougutou:
+        name: '&e交 1 个凋灵骷髅头'
+        icon: WITHER_SKELETON_SKULL
+        desc:
+        - '&f城里收藏家出高价'
+        conditions:
+        - type: item
+          amount: 1
+          take: true
+          text: 凋灵骷髅头
+          material: WITHER_SKELETON_SKULL
+        reward:
+          money: 4000
+      huanyimo:
+        name: '&e交 16 个幻翼膜'
+        icon: PHANTOM_MEMBRANE
+        desc:
+        - '&f修鞘翅要用'
+        conditions:
+        - type: item
+          amount: 16
+          take: true
+          text: 幻翼膜
+          material: PHANTOM_MEMBRANE
+        reward:
+          money: 1500
+  jineng:
+    name: '&e&l身怀绝技'
+    icon: ENCHANTED_BOOK
+    slot: 23
+    ordered: false
+    desc:
+    - '&7&o书院先生：一技傍身，走到哪都饿不着。'
+    - '&f全方位提升能力'
+    - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+    reward:
+      money: 10000
+      items:
+      - material: ENCHANTED_BOOK
+        amount: 1
+        name: '&e&l身怀绝技'
+        lore:
+        - '&7样样精通'
+        - '&7完成支线「身怀绝技」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+    broadcast: '&e[生存任务] &e{player} &f完成了支线「身怀绝技」！'
+    quests:
+      mining10:
+        name: '&e挖矿 10 级'
+        icon: IRON_PICKAXE
+        desc:
+        - '&fAuraSkills 挖矿技能到 10 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_mining%'
+          min: 10
+          text: 挖矿等级
+        reward:
+          money: 1000
+      mining25:
+        name: '&e挖矿 25 级'
+        icon: IRON_PICKAXE
+        desc:
+        - '&fAuraSkills 挖矿技能到 25 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_mining%'
+          min: 25
+          text: 挖矿等级
+        reward:
+          money: 3000
+      foraging10:
+        name: '&e砍伐 10 级'
+        icon: IRON_AXE
+        desc:
+        - '&fAuraSkills 砍伐技能到 10 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_foraging%'
+          min: 10
+          text: 砍伐等级
+        reward:
+          money: 1000
+      foraging25:
+        name: '&e砍伐 25 级'
+        icon: IRON_AXE
+        desc:
+        - '&fAuraSkills 砍伐技能到 25 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_foraging%'
+          min: 25
+          text: 砍伐等级
+        reward:
+          money: 3000
+      farming10:
+        name: '&e耕种 10 级'
+        icon: IRON_HOE
+        desc:
+        - '&fAuraSkills 耕种技能到 10 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_farming%'
+          min: 10
+          text: 耕种等级
+        reward:
+          money: 1000
+      farming25:
+        name: '&e耕种 25 级'
+        icon: IRON_HOE
+        desc:
+        - '&fAuraSkills 耕种技能到 25 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_farming%'
+          min: 25
+          text: 耕种等级
+        reward:
+          money: 3000
+      fishing10:
+        name: '&e钓鱼 10 级'
+        icon: FISHING_ROD
+        desc:
+        - '&fAuraSkills 钓鱼技能到 10 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_fishing%'
+          min: 10
+          text: 钓鱼等级
+        reward:
+          money: 1000
+      fishing25:
+        name: '&e钓鱼 25 级'
+        icon: FISHING_ROD
+        desc:
+        - '&fAuraSkills 钓鱼技能到 25 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_fishing%'
+          min: 25
+          text: 钓鱼等级
+        reward:
+          money: 3000
+      fighting10:
+        name: '&e战斗 10 级'
+        icon: IRON_SWORD
+        desc:
+        - '&fAuraSkills 战斗技能到 10 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_fighting%'
+          min: 10
+          text: 战斗等级
+        reward:
+          money: 1000
+      fighting25:
+        name: '&e战斗 25 级'
+        icon: IRON_SWORD
+        desc:
+        - '&fAuraSkills 战斗技能到 25 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_fighting%'
+          min: 25
+          text: 战斗等级
+        reward:
+          money: 3000
+      excavation10:
+        name: '&e挖掘 10 级'
+        icon: IRON_SHOVEL
+        desc:
+        - '&fAuraSkills 挖掘技能到 10 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_excavation%'
+          min: 10
+          text: 挖掘等级
+        reward:
+          money: 1000
+      excavation25:
+        name: '&e挖掘 25 级'
+        icon: IRON_SHOVEL
+        desc:
+        - '&fAuraSkills 挖掘技能到 25 级（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_excavation%'
+          min: 25
+          text: 挖掘等级
+        reward:
+          money: 3000
+      mining40:
+        name: '&e挖矿 40 级'
+        icon: DIAMOND_PICKAXE
+        desc:
+        - '&fAuraSkills 挖矿技能到 40 级（/skills）'
+        - '&7要军衔中尉以上'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_mining%'
+          min: 40
+          text: 挖矿等级
+        reward:
+          money: 6000
+      foraging40:
+        name: '&e砍伐 40 级'
+        icon: DIAMOND_AXE
+        desc:
+        - '&fAuraSkills 砍伐技能到 40 级（/skills）'
+        - '&7要军衔中尉以上'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_foraging%'
+          min: 40
+          text: 砍伐等级
+        reward:
+          money: 6000
+      farming40:
+        name: '&e耕种 40 级'
+        icon: DIAMOND_HOE
+        desc:
+        - '&fAuraSkills 耕种技能到 40 级（/skills）'
+        - '&7要军衔中尉以上'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_farming%'
+          min: 40
+          text: 耕种等级
+        reward:
+          money: 6000
+      fishing40:
+        name: '&e钓鱼 40 级'
+        icon: FISHING_ROD
+        desc:
+        - '&fAuraSkills 钓鱼技能到 40 级（/skills）'
+        - '&7要军衔中尉以上'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_fishing%'
+          min: 40
+          text: 钓鱼等级
+        reward:
+          money: 6000
+      fighting40:
+        name: '&e战斗 40 级'
+        icon: DIAMOND_SWORD
+        desc:
+        - '&fAuraSkills 战斗技能到 40 级（/skills）'
+        - '&7要军衔中尉以上'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_fighting%'
+          min: 40
+          text: 战斗等级
+        reward:
+          money: 6000
+      excavation40:
+        name: '&e挖掘 40 级'
+        icon: DIAMOND_SHOVEL
+        desc:
+        - '&fAuraSkills 挖掘技能到 40 级（/skills）'
+        - '&7要军衔中尉以上'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_excavation%'
+          min: 40
+          text: 挖掘等级
+        reward:
+          money: 6000
+      power50:
+        name: '&e初窥门径'
+        icon: ENCHANTED_BOOK
+        desc:
+        - '&f技能总等级到 50（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_power%'
+          min: 50
+          text: 技能总等级
+        reward:
+          money: 2000
+      power100:
+        name: '&e融会贯通'
+        icon: ENCHANTED_BOOK
+        desc:
+        - '&f技能总等级到 100（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_power%'
+          min: 100
+          text: 技能总等级
+        reward:
+          money: 5000
+      power200:
+        name: '&e登峰造极'
+        icon: ENCHANTED_BOOK
+        desc:
+        - '&f技能总等级到 200（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_power%'
+          min: 200
+          text: 技能总等级
+        reward:
+          money: 10000
+      power300:
+        name: '&e一代宗师'
+        icon: ENCHANTED_BOOK
+        desc:
+        - '&f技能总等级到 300（/skills）'
+        - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
+        conditions:
+        - type: placeholder
+          placeholder: '%auraskills_power%'
+          min: 300
+          text: 技能总等级
+        reward:
+          money: 20000
+  mingshi:
+    name: '&b&l城中名士'
+    icon: BELL
+    slot: 24
+    ordered: false
+    requires:
+    - anjia
+    requires-count: 10
+    desc:
+    - '&7&o拓荒不是一个人的事。去认识城里的人，参加城里的事。'
+    - '&f签到、地皮、公会、商店和活动'
+    reward:
+      money: 8000
+      items:
+      - material: EMERALD
+        amount: 1
+        name: '&b&l城中名士'
+        lore:
+        - '&7城里谁都认识你'
+        - '&7完成支线「城中名士」'
+        - '&8纪念品 · 不能卖给系统'
+        trophy: true
+    broadcast: '&b[生存任务] &e{player} &f完成了支线「城中名士」！'
+    quests:
+      qiandao7:
+        name: '&e常客'
+        icon: WRITABLE_BOOK
+        desc:
+        - '&7&o书院先生：天天来，名册上就有你。'
+        - '&f累计签到 7 天'
+        - '&7输入 /qd 签到'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgsign_total%'
+          min: 7
+          text: 累计签到
+        reward:
+          money: 1000
+      qiandao30:
+        name: '&e老熟人'
+        icon: BOOK
+        desc:
+        - '&7&o一个月没落下。'
+        - '&f累计签到 30 天'
+        - '&7输入 /qd 签到'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgsign_total%'
+          min: 30
+          text: 累计签到
+        reward:
+          money: 3000
+      lianqian:
+        name: '&e风雨无阻'
+        icon: CLOCK
+        desc:
+        - '&7&o一天不落，连着来。'
+        - '&f最长连续签到 7 天'
+        - '&7输入 /qd 签到'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgsign_best%'
+          min: 7
+          text: 最长连续签到
+        reward:
+          money: 1500
+      dipi2:
+        name: '&e第二块地'
+        icon: GRASS_BLOCK
+        desc:
+        - '&7&o一块地不够盖了。'
+        - '&f拥有 2 块地皮'
+        conditions:
+        - type: plots
+          min: 2
+          text: 拥有地皮
+        reward:
+          money: 2000
+      dipi4:
+        name: '&e地主'
+        icon: OAK_SIGN
+        desc:
+        - '&7&o连成片的地，城里的大户。'
+        - '&f拥有 4 块地皮'
+        conditions:
+        - type: plots
+          min: 4
+          text: 拥有地皮
+        reward:
+          money: 5000
+      lingdi:
+        name: '&e圈一块领地'
+        icon: GOLDEN_SHOVEL
+        desc:
+        - '&7&o领地世界里，自己圈的地自己做主。'
+        - '&f在领地世界圈一块领地'
+        conditions:
+        - type: placeholder
+          placeholder: '%residence_user_amount%'
+          min: 1
+          text: 拥有领地
+        reward:
+          money: 1000
+      gonghui:
+        name: '&e加入公会'
+        icon: WHITE_BANNER
+        desc:
+        - '&7&o一个人走得快，一群人走得远。'
+        - '&f加入或创建一个公会'
+        conditions:
+        - type: placeholder
+          placeholder: '%sgguild_level%'
+          min: 1
+          text: 在公会里
+        reward:
+          money: 1000
+      shangdian:
+        name: '&e逛商店'
+        icon: CHEST
+        desc:
+        - '&7&o缺什么，商店里买。'
+        - '&f输入 &e/sd'
+        - '&7菜单里点进去的不算，要自己输入一次'
+        conditions:
+        - type: command
+          keys:
+          - sd
+          - shangdian
+          - 商店
+          text: 输入过 /sd
+        reward:
+          money: 300
+      paimai:
+        name: '&e拍卖行'
+        icon: GOLD_BLOCK
+        desc:
+        - '&7&o好东西挂出来，价高者得。'
+        - '&f输入 &e/pm'
+        - '&7菜单里点进去的不算，要自己输入一次'
+        conditions:
+        - type: command
+          keys:
+          - pm
+          - zauctionhouse
+          text: 输入过 /pm
+        reward:
+          money: 300
+      qiugou:
+        name: '&e发个求购'
+        icon: PAPER
+        desc:
+        - '&7&o要什么东西，贴个求购单。'
+        - '&f输入 &e/qg'
+        - '&7菜单里点进去的不算，要自己输入一次'
+        conditions:
+        - type: command
+          keys:
+          - qg
+          - qiugou
+          - 求购
+          text: 输入过 /qg
+        reward:
+          money: 300
+      guang:
+        name: '&e串门'
+        icon: OAK_DOOR
+        desc:
+        - '&7&o去别人家看看，学学怎么盖房子。'
+        - '&f输入 &e/逛地皮'
+        - '&7菜单里点进去的不算，要自己输入一次'
+        conditions:
+        - type: command
+          keys:
+          - guangdipi
+          - 逛地皮
+          - suijidipi
+          text: 输入过 /逛地皮
+        reward:
+          money: 300
+      huodong:
+        name: '&e城里的热闹'
+        icon: FIREWORK_ROCKET
+        desc:
+        - '&7&o远征悬赏、建筑评选、钓鱼大赛，城里天天有事。'
+        - '&f输入 &e/yz&f、&e/px&f、&e/dy &f各一次'
+        - '&7菜单里点进去的不算，要自己输入一次'
+        conditions:
+        - type: command
+          keys:
+          - yz
+          - yuanzheng
+          - 远征
+          text: 输入过 /yz
+        - type: command
+          keys:
+          - px
+          - pingxuan
+          - 评选
+          text: 输入过 /px
+        - type: command
+          keys:
+          - dy
+          - diaoyu
+          - 钓鱼大赛
+          text: 输入过 /dy
+        reward:
+          money: 1000
+      zaixian10:
+        name: '&e住下来'
+        icon: CLOCK
+        desc:
+        - '&f游戏时长 10 小时'
+        conditions:
+        - type: stat
+          statistic: PLAY_ONE_MINUTE
+          text: 游戏时长（小时）
+          min: 720000
+          scale: 72000
+        reward:
+          money: 1000
+      zaixian50:
+        name: '&e常住居民'
+        icon: CLOCK
+        desc:
+        - '&f游戏时长 50 小时'
+        conditions:
+        - type: stat
+          statistic: PLAY_ONE_MINUTE
+          text: 游戏时长（小时）
+          min: 3600000
+          scale: 72000
+        reward:
+          money: 5000
+      zaixian200:
+        name: '&e城里的老人'
+        icon: CLOCK
+        desc:
+        - '&f游戏时长 200 小时'
+        conditions:
+        - type: stat
+          statistic: PLAY_ONE_MINUTE
+          text: 游戏时长（小时）
+          min: 14400000
+          scale: 72000
+        reward:
+          money: 15000
+      fumo50:
+        name: '&e附魔常客'
+        icon: ENCHANTING_TABLE
+        desc:
+        - '&7&o书院的附魔台，快被你磨平了。'
+        - '&f附魔物品 50 次'
+        conditions:
+        - type: stat
+          statistic: ITEM_ENCHANTED
+          text: 附魔次数
+          min: 50
+        reward:
+          money: 2000

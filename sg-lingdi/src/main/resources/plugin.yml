@@ -1,0 +1,14 @@
+name: SG-Lingdi
+version: '${version}'
+main: pw.mc1800.sg.lingdi.LingdiPlugin
+api-version: '${apiVersion}'
+depend: [Residence]
+description: 领地管理菜单（领地列表、单块管理）
+commands:
+  lingdiguanli:
+    description: 打开领地管理菜单
+    aliases: [ldgl, 领地管理]
+    permission: sglingdi.use
+permissions:
+  sglingdi.use:
+    default: true

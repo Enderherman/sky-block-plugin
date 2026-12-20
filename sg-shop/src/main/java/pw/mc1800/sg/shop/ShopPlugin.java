@@ -31,6 +31,7 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
     private RecycleGui recycleGui;
     private ShopMenu shopMenu;
     private Perks perks;
+    private ChatPrompt prompt;
     private final List<BukkitTask> tasks = new ArrayList<>();
 
     @Override
@@ -48,6 +49,7 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
         recycleGui = new RecycleGui(this);
         shopMenu = new ShopMenu(this);
         perks = new Perks(this);
+        prompt = new ChatPrompt(this);
         loadAll();
 
         var pm = getServer().getPluginManager();
@@ -55,6 +57,7 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
         pm.registerEvents(recycleGui, this);
         pm.registerEvents(shopMenu, this);
         pm.registerEvents(perks, this);
+        pm.registerEvents(prompt, this);
         pm.registerEvents(new Guards(this), this);
 
         store.migrate(getLogger()).whenComplete((v, err) -> {
@@ -117,6 +120,18 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
         return recycler;
     }
 
+    ShopMenu shopMenu() {
+        return shopMenu;
+    }
+
+    ChatPrompt prompt() {
+        return prompt;
+    }
+
+    RecycleGui recycleGui() {
+        return recycleGui;
+    }
+
     Perks perks() {
         return perks;
     }
@@ -171,10 +186,43 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
                 String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
                 switch (sub) {
                     case "list", "jiage", "价格", "价目表" -> recycleGui.openPrices(p, args.length > 1 ? args[1] : null);
+                    case "sell", "卖" -> {
+                        if (args.length < 2) {
+                            send(p, "&c用法：/huishou sell <回收项>");
+                        } else {
+                            prompt.askSell(p, args[1]);
+                        }
+                    }
                     default -> recycleGui.openSell(p);
                 }
             }
-            case "shangdian" -> shopMenu.open(p, args.length > 0 ? args[0] : null);
+            case "shangdian" -> {
+                if (args.length >= 2 && (args[0].equalsIgnoreCase("buy") || args[0].equals("买"))) {
+                    int times = 0;
+                    if (args.length >= 3) {
+                        try {
+                            times = Integer.parseInt(args[2]);
+                        } catch (NumberFormatException ignored) {
+                            times = 0;
+                        }
+                    }
+                    if (times > 0) {
+                        shopMenu.buyDirect(p, args[1], times);
+                    } else {
+                        prompt.askBuy(p, args[1]);
+                    }
+                } else if (args.length >= 1 && List.of("搜", "搜索", "search", "s", "find").contains(args[0].toLowerCase(Locale.ROOT))) {
+                    if (args.length < 2) {
+                        prompt.askSearch(p);
+                    } else {
+                        shopMenu.openSearch(p, String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)), 0);
+                    }
+                } else if (args.length >= 1 && shopMenu.category(args[0]) == null) {
+                    shopMenu.openSearch(p, String.join(" ", args), 0);
+                } else {
+                    shopMenu.open(p, args.length > 0 ? args[0] : null, args.length > 1 ? args[1] : null, 0);
+                }
+            }
             case "feixing" -> perks.toggleFly(p);
             default -> {
                 return false;
@@ -255,7 +303,21 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
         String name = command.getName().toLowerCase(Locale.ROOT);
         List<String> out = new ArrayList<>();
         if (name.equals("huishou") && args.length == 1) {
-            out.add("list");
+            out.addAll(List.of("list", "sell"));
+        } else if (name.equals("huishou") && args.length == 2 && args[0].equalsIgnoreCase("sell")) {
+            for (Catalog.Group g : recycler.catalog().groups()) {
+                out.add(g.id);
+            }
+        } else if (name.equals("shangdian") && args.length == 1) {
+            out.add("buy");
+            out.add("搜");
+            out.addAll(shopMenu.categoryIds());
+        } else if (name.equals("shangdian") && args.length == 2 && shopMenu.category(args[0]) != null) {
+            for (ShopMenu.Sub sb : shopMenu.category(args[0]).subs()) {
+                out.add(sb.id());
+            }
+        } else if (name.equals("shangdian") && args.length == 2 && args[0].equalsIgnoreCase("buy")) {
+            out.addAll(shopMenu.offerIds());
         } else if (name.equals("sgshop") && sender.hasPermission("sg.shop.admin")) {
             if (args.length == 1) {
                 out.addAll(List.of("status", "reload", "factor", "pause", "resume", "price"));

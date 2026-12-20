@@ -1,0 +1,21 @@
+location: zhucheng:-25.5:69.4:29.5
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 40
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&6&l远 征 悬 赏'
+  - content: '&f跟资源世界一起两周一期 · 本期还剩 &e%sgquest_bounty_left%'
+  - content: '&e① &f%sgquest_bounty_1% &7— &a%sgquest_bounty_1_top%'
+  - content: '&e② &f%sgquest_bounty_2% &7— &a%sgquest_bounty_2_top%'
+  - content: '&e③ &f%sgquest_bounty_3% &7— &a%sgquest_bounty_3_top%'
+  - content: '&e④ &f%sgquest_bounty_4% &7— &a%sgquest_bounty_4_top%'
+  - content: '&e▶ 点我查看 &f(/yz)'
+  actions:
+    LEFT:
+    - COMMAND:/yz
+    RIGHT:
+    - COMMAND:/yz

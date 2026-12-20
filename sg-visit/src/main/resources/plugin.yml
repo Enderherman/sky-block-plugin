@@ -1,0 +1,19 @@
+name: SG-Visit
+version: '${version}'
+main: pw.mc1800.sg.visit.VisitPlugin
+api-version: '${apiVersion}'
+depend: [PlotSquared]
+description: 随机参观别人的公开地皮
+commands:
+  guangdipi:
+    description: 随机去一块别人的公开地皮看看
+    aliases: [suijidipi, 逛地皮]
+    permission: sgvisit.use
+  sgvisit:
+    description: 重载配置
+    permission: sgvisit.admin
+permissions:
+  sgvisit.use:
+    default: true
+  sgvisit.admin:
+    default: op

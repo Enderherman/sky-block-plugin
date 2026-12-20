@@ -40,7 +40,11 @@ public record GuildSettings(
         int clearBlocksPerTick,
         int freeInitialSide,
         double renameCost,
-        boolean renameFromGuildFunds) {
+        boolean renameFromGuildFunds,
+        // 平地模式（生存区）：land.mode: flat
+        boolean flat,
+        int flatGroundY,
+        int roadWidth) {
 
     /** 公会等级表的一行。 */
     public record LevelInfo(int level, double cost, int maxMembers, int maxSide) {
@@ -92,7 +96,15 @@ public record GuildSettings(
                 c.getInt("land.clear-blocks-per-tick", 20000),
                 c.getInt("land.free-initial-side", 50),
                 c.getDouble("rename.cost", 100000),
-                !"player".equalsIgnoreCase(c.getString("rename.pay-from", "guild")));
+                !"player".equalsIgnoreCase(c.getString("rename.pay-from", "guild")),
+                "flat".equalsIgnoreCase(c.getString("land.mode", "island")),
+                c.getInt("land.flat.ground-y", 64),
+                c.getInt("land.flat.road-width", 20));
+    }
+
+    /** 平地模式的地形规则；空岛模式返回 null。 */
+    public pw.mc1800.sg.guild.land.FlatPattern flatPattern() {
+        return flat ? new pw.mc1800.sg.guild.land.FlatPattern(grid, flatGroundY, roadWidth, -64) : null;
     }
 
     public LevelInfo level(int level) {
