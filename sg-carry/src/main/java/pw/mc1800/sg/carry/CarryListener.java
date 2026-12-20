@@ -78,6 +78,13 @@ final class CarryListener implements Listener {
             }
             return;
         }
+        if (plugin.settings().residenceWorld(target.getWorld().getName())) {
+            if (!ResidenceHook.canCarry(plugin, p, target.getLocation())) {
+                e.setCancelled(true);
+                tell(p, plugin.settings().residenceDenied());
+            }
+            return;
+        }
         if (BentoBoxHook.hooked() && BentoBoxHook.isGameWorld(target.getLocation())) {
             BentoBoxHook.check(e, p, target.getLocation());
         }
@@ -113,9 +120,15 @@ final class CarryListener implements Listener {
         if (!isMobItem(e.getItemInHand()) || e.getPlayer().hasPermission("sg.carry.bypass")) {
             return;
         }
-        if (!plugin.settings().worldAllowed(e.getBlock().getWorld().getName())) {
+        String world = e.getBlock().getWorld().getName();
+        if (!plugin.settings().worldAllowed(world)) {
             e.setCancelled(true);
             tell(e.getPlayer(), plugin.settings().placeDenied());
+            return;
+        }
+        if (plugin.settings().residenceWorld(world) && !ResidenceHook.canCarry(plugin, e.getPlayer(), e.getBlock().getLocation())) {
+            e.setCancelled(true);
+            tell(e.getPlayer(), plugin.settings().residenceDenied());
         }
         // 岛上/公会地由 BentoBox「放置方块」和 SG-Guild 建造权限管
     }
