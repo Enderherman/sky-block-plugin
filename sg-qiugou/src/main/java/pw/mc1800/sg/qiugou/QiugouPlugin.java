@@ -39,6 +39,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
 
     double fee;
     double tax;
+    boolean taxRefund;
     double minPrice;
     double maxPrice;
     int maxQty;
@@ -80,6 +81,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         var c = getConfig();
         fee = c.getDouble("publish-fee", 50);
         tax = c.getDouble("tax-rate", 0.05);
+        taxRefund = c.getBoolean("tax-refund", true);
         minPrice = c.getDouble("min-price", 0.1);
         maxPrice = c.getDouble("max-price", 1_000_000);
         maxQty = c.getInt("max-quantity", 6400);
@@ -181,21 +183,23 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             return;
         }
         double goods = Money.round(price * qty);
-        double cost = Money.round(goods + fee);
+        double cut = Money.round(goods * tax);
+        double cost = Money.round(goods + cut + fee);
         if (!withdraw(p, cost)) {
-            tell(p, "<red>余额不够：需要 <cost>（货款 <goods> + 发布费 <fee>）",
-                    num("cost", Money.fmt(cost)), num("goods", Money.fmt(goods)), num("fee", Money.fmt(fee)));
+            tell(p, "<red>余额不够：需要 <cost>（货款 <goods> + 手续费 <cut> + 发布费 <fee>）",
+                    num("cost", Money.fmt(cost)), num("goods", Money.fmt(goods)), num("cut", Money.fmt(cut)), num("fee", Money.fmt(fee)));
             return;
         }
         ItemStack t = hand.clone();
         t.setAmount(1);
         long now = System.currentTimeMillis();
-        Order o = new Order(store.nextId(), p.getUniqueId(), p.getName(), t, price, qty, qty, now, now + expireMs);
+        Order o = new Order(store.nextId(), p.getUniqueId(), p.getName(), t, price, qty, qty, now, now + expireMs, tax, cut);
         store.orders.put(o.id, o);
         store.save();
         getLogger().info(p.getName() + " 发布求购 " + o.id + "：" + t.getType() + " ×" + qty + " 单价 " + price + "，扣 " + cost);
-        tell(p, "<green>求购已上架：<item> ×<qty>，单价 <price>。已预扣货款 <goods>，发布费 <fee>。",
-                item(t), num("qty", qty), num("price", Money.fmt(price)), num("goods", Money.fmt(goods)), num("fee", Money.fmt(fee)));
+        tell(p, "<green>求购已上架：<item> ×<qty>，单价 <price>。已预扣货款 <goods>、手续费 <cut>、发布费 <fee>。",
+                item(t), num("qty", qty), num("price", Money.fmt(price)), num("goods", Money.fmt(goods)),
+                num("cut", Money.fmt(cut)), num("fee", Money.fmt(fee)));
         if (broadcast != null && !broadcast.isBlank()) {
             Component msg = MM.deserialize(broadcast, item(t), num("qty", qty), num("price", Money.fmt(price)),
                     num("player", p.getName()));
@@ -245,10 +249,8 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             return;
         }
         double gross = Money.round(n * o.price);
-        double cut = Money.round(gross * tax);
-        double net = Money.round(gross - cut);
         removeSimilar(seller.getInventory(), o.template, n);
-        if (!deposit(seller, net)) {
+        if (!deposit(seller, gross)) {
             // 打款失败：把东西还回去
             ItemStack back = o.template.clone();
             back.setAmount(n);
@@ -256,6 +258,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             tell(seller, "<red>打款失败，物品已退回，请稍后再试");
             return;
         }
+        double cut = o.takeTax(n);
         o.remaining -= n;
         store.mail(o.buyer, o.template, n);
         boolean done = o.remaining <= 0;
@@ -263,9 +266,9 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             store.orders.remove(o.id);
         }
         store.save();
-        getLogger().info(seller.getName() + " 向 " + o.buyerName + " 的求购 " + o.id + " 交货 " + n + "，得 " + net + "（手续费 " + cut + "）");
-        tell(seller, "<green>交货 <item> ×<n>，到手 <net>（成交 <gross>，手续费 <cut>）",
-                item(o.template), num("n", n), num("net", Money.fmt(net)), num("gross", Money.fmt(gross)), num("cut", Money.fmt(cut)));
+        getLogger().info(seller.getName() + " 向 " + o.buyerName + " 的求购 " + o.id + " 交货 " + n + "，得 " + gross + "（收购人预付手续费用掉 " + cut + "）");
+        tell(seller, "<green>交货 <item> ×<n>，到手 <gross>",
+                item(o.template), num("n", n), num("gross", Money.fmt(gross)));
         Player buyer = Bukkit.getPlayer(o.buyer);
         if (buyer != null) {
             tell(buyer, "<green><seller> 给你交了 <item> ×<n><gray><done>",
@@ -285,12 +288,17 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             tell(who, "<red>只能取消自己的求购");
             return;
         }
-        refundAndRemove(o, "已取消");
-        tell(who, "<yellow>求购已取消，退回货款 <amt>（发布费不退）", num("amt", Money.fmt(o.escrow())));
+        double amt = refundAndRemove(o, "已取消");
+        tell(who, "<yellow>求购已取消，退回 <amt>（发布费不退）", num("amt", Money.fmt(amt)));
     }
 
-    private void refundAndRemove(Order o, String why) {
-        double amt = o.escrow();
+    /** 退还的钱：剩余货款，开了 tax-refund 再加上没用掉的手续费。 */
+    double refundOf(Order o) {
+        return Money.round(o.escrow() + (taxRefund ? o.taxHeld : 0));
+    }
+
+    private double refundAndRemove(Order o, String why) {
+        double amt = refundOf(o);
         store.orders.remove(o.id);
         store.save();
         OfflinePlayer buyer = Bukkit.getOfflinePlayer(o.buyer);
@@ -299,6 +307,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         } else {
             getLogger().info("求购 " + o.id + "（" + o.buyerName + "）" + why + "，退款 " + amt);
         }
+        return amt;
     }
 
     private void expireTick() {
@@ -310,11 +319,10 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             }
         }
         for (Order o : exp) {
-            double amt = o.escrow();
-            refundAndRemove(o, "到期");
+            double amt = refundAndRemove(o, "到期");
             Player p = Bukkit.getPlayer(o.buyer);
             if (p != null) {
-                tell(p, "<yellow>你的求购 <item> 到期下架了，退回货款 <amt>", item(o.template), num("amt", Money.fmt(amt)));
+                tell(p, "<yellow>你的求购 <item> 到期下架了，退回 <amt>", item(o.template), num("amt", Money.fmt(amt)));
             }
         }
     }

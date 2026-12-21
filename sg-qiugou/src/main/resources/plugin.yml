@@ -2,7 +2,7 @@ name: SG-Qiugou
 version: '${version}'
 main: pw.mc1800.sg.qiugou.QiugouPlugin
 api-version: '${apiVersion}'
-description: 圣光之城 · 拍卖行求购（预扣货款，交货抽手续费）
+description: 圣光之城 · 拍卖行求购（预扣货款和手续费）
 authors: [shengguang]
 depend: [Vault]
 commands:

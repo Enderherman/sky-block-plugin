@@ -46,7 +46,8 @@ final class Store {
                 }
                 orders.put(id, new Order(id, UUID.fromString(s.getString("buyer")), s.getString("buyer-name"), t,
                         s.getDouble("price"), s.getInt("total"), s.getInt("remaining"),
-                        s.getLong("created"), s.getLong("expires")));
+                        s.getLong("created"), s.getLong("expires"),
+                        s.getDouble("tax-rate", 0), s.getDouble("tax-held", 0)));
             }
         }
         ConfigurationSection ms = y.getConfigurationSection("mailbox");
@@ -78,6 +79,8 @@ final class Store {
             y.set(p + "remaining", o.remaining);
             y.set(p + "created", o.created);
             y.set(p + "expires", o.expires);
+            y.set(p + "tax-rate", o.taxRate);
+            y.set(p + "tax-held", o.taxHeld);
         }
         for (Map.Entry<UUID, List<ItemStack>> e : mailbox.entrySet()) {
             if (!e.getValue().isEmpty()) {
