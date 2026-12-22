@@ -15,17 +15,22 @@ import java.util.Random;
 
 /**
  * 塔里的房间。房间形状在启动时算好，由世界生成器直接写进区块，所以不用搭建、也不用存盘。
- * 每个名额（slot）一条，沿 z 方向排 12 间：3 种场景 × 3 种摆设 + 3 个首领大厅。
+ * 每个名额（slot）一条，沿 z 方向排 28 间：6 种场景 × 3 种摆设 + 6 个首领大厅 + 宝箱、商人、营地、奇遇各一间。
+ * 改了房间的样子就要换 Z0：以前跑过的区块可能已经存进世界文件，不会重新生成。
  */
 final class Arena extends ChunkGenerator {
 
     static final int LAYOUTS = 3;
-    static final int NORMAL = 9;
-    static final int ROOMS = 12;
-    static final String[] SCENES = {"荒废墓园", "熔火锻场", "霜寒冰窟"};
+    static final String[] SCENES = {"荒废墓园", "熔火锻场", "霜寒冰窟", "幽匿深窟", "沉没神殿", "裂隙回廊"};
+    static final int NORMAL = SCENES.length * LAYOUTS;
+    /** 从这里开始是不打怪的房间，顺序和 QUIET 一致。 */
+    static final int UTIL = NORMAL + SCENES.length;
+    static final List<Room> QUIET = List.of(Room.CHEST, Room.SHOP, Room.CAMP, Room.EVENT);
+    static final int ROOMS = UTIL + QUIET.size();
 
     private static final int SLOT_GAP = 256;
     private static final int ROOM_GAP = 96;
+    private static final int Z0 = 8192;      // 第一间房中心的 z，1.0 起用
     private static final int H = 20;          // 数组半宽
     private static final int R = 17;          // 可活动半径
     private static final int Y0 = 60;
@@ -44,22 +49,22 @@ final class Arena extends ChunkGenerator {
     // ---------- 坐标 ----------
 
     static Location center(World w, int slot, int room) {
-        return new Location(w, slot * SLOT_GAP + 0.5, FLOOR + 1, room * ROOM_GAP + 0.5);
+        return new Location(w, slot * SLOT_GAP + 0.5, FLOOR + 1, Z0 + room * ROOM_GAP + 0.5);
     }
 
     static Location entry(World w, int slot, int room) {
-        return center(w, slot, room).add(0, 0, -13);
+        return center(w, slot, room).add(0, 0, room >= UTIL ? -6 : -13);
     }
 
     /** 点是不是在这间房的活动范围里。 */
     static boolean inside(Location l, int slot, int room) {
         double dx = l.getX() - slot * SLOT_GAP - 0.5;
-        double dz = l.getZ() - room * ROOM_GAP - 0.5;
+        double dz = l.getZ() - Z0 - room * ROOM_GAP - 0.5;
         return Math.abs(dx) <= R + 1 && Math.abs(dz) <= R + 1 && l.getY() >= FLOOR && l.getY() < CEIL;
     }
 
     static int scene(int room) {
-        return room < NORMAL ? room / LAYOUTS : room - NORMAL;
+        return room < NORMAL ? room / LAYOUTS : room < UTIL ? room - NORMAL : SCENES.length;
     }
 
     /** 离 from 至少 min 格、能站人的随机点。 */
@@ -92,8 +97,8 @@ final class Arena extends ChunkGenerator {
             }
             for (int z = 0; z < 16; z++) {
                 int wz = chunkZ * 16 + z;
-                int room = Math.floorDiv(wz + ROOM_GAP / 2, ROOM_GAP);
-                int dz = wz - room * ROOM_GAP;
+                int room = Math.floorDiv(wz - Z0 + ROOM_GAP / 2, ROOM_GAP);
+                int dz = wz - Z0 - room * ROOM_GAP;
                 if (room < 0 || room >= ROOMS || Math.abs(dz) > H) {
                     continue;
                 }
@@ -155,10 +160,13 @@ final class Arena extends ChunkGenerator {
     }
 
     private static boolean in(int scene, int x, int z) {
-        if (scene == 0) {
+        if (scene == SCENES.length) {
+            return x * x + z * z <= 9.5 * 9.5;
+        }
+        if (scene == 0 || scene == 4) {
             return Math.abs(x) <= R && Math.abs(z) <= R;
         }
-        if (scene == 1) {
+        if (scene == 1 || scene == 5) {
             return Math.abs(x) <= R && Math.abs(z) <= R && Math.abs(x) + Math.abs(z) <= R + 8;
         }
         return x * x + z * z <= (R + 0.5) * (R + 0.5);
@@ -167,16 +175,26 @@ final class Arena extends ChunkGenerator {
     private static final Material[][] WALL = {
             {Material.DEEPSLATE_BRICKS, Material.DEEPSLATE_BRICKS, Material.CRACKED_DEEPSLATE_BRICKS, Material.DEEPSLATE_TILES},
             {Material.POLISHED_BLACKSTONE_BRICKS, Material.POLISHED_BLACKSTONE_BRICKS, Material.CRACKED_POLISHED_BLACKSTONE_BRICKS, Material.NETHER_BRICKS},
-            {Material.PACKED_ICE, Material.PACKED_ICE, Material.BLUE_ICE, Material.SNOW_BLOCK}};
+            {Material.PACKED_ICE, Material.PACKED_ICE, Material.BLUE_ICE, Material.SNOW_BLOCK},
+            {Material.DEEPSLATE, Material.COBBLED_DEEPSLATE, Material.SCULK, Material.DEEPSLATE},
+            {Material.PRISMARINE_BRICKS, Material.PRISMARINE, Material.PRISMARINE_BRICKS, Material.DARK_PRISMARINE},
+            {Material.END_STONE_BRICKS, Material.PURPUR_BLOCK, Material.PURPUR_BLOCK, Material.OBSIDIAN},
+            {Material.STRIPPED_SPRUCE_LOG, Material.SPRUCE_PLANKS, Material.STONE_BRICKS, Material.SPRUCE_PLANKS}};
     private static final Material[][] GROUND = {
             {Material.PODZOL, Material.COARSE_DIRT, Material.COARSE_DIRT, Material.ROOTED_DIRT, Material.GRAVEL},
             {Material.BLACKSTONE, Material.BLACKSTONE, Material.BASALT, Material.POLISHED_BLACKSTONE},
-            {Material.SNOW_BLOCK, Material.SNOW_BLOCK, Material.SNOW_BLOCK, Material.CALCITE, Material.DIORITE}};
-    private static final Material[] BOSS_RING = {Material.POLISHED_DEEPSLATE, Material.GILDED_BLACKSTONE, Material.LAPIS_BLOCK};
-    private static final Material[] LAMP = {Material.SOUL_LANTERN, Material.SHROOMLIGHT, Material.SEA_LANTERN};
+            {Material.SNOW_BLOCK, Material.SNOW_BLOCK, Material.SNOW_BLOCK, Material.CALCITE, Material.DIORITE},
+            {Material.SCULK, Material.SCULK, Material.DEEPSLATE_TILES, Material.COBBLED_DEEPSLATE, Material.SMOOTH_BASALT},
+            {Material.DARK_PRISMARINE, Material.PRISMARINE_BRICKS, Material.PRISMARINE_BRICKS, Material.SMOOTH_SANDSTONE},
+            {Material.END_STONE, Material.END_STONE, Material.END_STONE_BRICKS, Material.PURPUR_BLOCK},
+            {Material.SPRUCE_PLANKS, Material.SPRUCE_PLANKS, Material.STRIPPED_SPRUCE_WOOD}};
+    private static final Material[] BOSS_RING = {Material.POLISHED_DEEPSLATE, Material.GILDED_BLACKSTONE, Material.LAPIS_BLOCK,
+            Material.SMOOTH_QUARTZ, Material.GOLD_BLOCK, Material.CRYING_OBSIDIAN};
+    private static final Material[] LAMP = {Material.SOUL_LANTERN, Material.SHROOMLIGHT, Material.SEA_LANTERN,
+            Material.OCHRE_FROGLIGHT, Material.SEA_LANTERN, Material.PEARLESCENT_FROGLIGHT, Material.SHROOMLIGHT};
 
     private static BlockData[][][] build(int room) {
-        boolean boss = room >= NORMAL;
+        boolean boss = room >= NORMAL && room < UTIL;
         int s = scene(room);
         B b = new B(1800L + room);
         for (int x = -H; x <= H; x++) {
@@ -195,15 +213,25 @@ final class Arena extends ChunkGenerator {
                 }
             }
         }
-        lights(b, s);
-        if (boss) {
+        if (room < UTIL) {
+            lights(b, s);
+        }
+        if (room >= UTIL) {
+            quiet(b, QUIET.get(room - UTIL));
+        } else if (boss) {
             bossHall(b, s);
         } else if (s == 0) {
             graves(b, room % LAYOUTS);
         } else if (s == 1) {
             forge(b, room % LAYOUTS);
-        } else {
+        } else if (s == 2) {
             ice(b, room % LAYOUTS);
+        } else if (s == 3) {
+            sculk(b, room % LAYOUTS);
+        } else if (s == 4) {
+            temple(b, room % LAYOUTS);
+        } else {
+            rift(b, room % LAYOUTS);
         }
         return b.a;
     }
@@ -352,6 +380,154 @@ final class Arena extends ChunkGenerator {
                 for (int y = 0; y < h; y++) {
                     b.set(x, CEIL - 1 - y, z, Material.PACKED_ICE);
                 }
+            }
+        }
+    }
+
+    /** 幽匿深窟：石笋、骨架和幽匿脉络。 */
+    private static void sculk(B b, int layout) {
+        int n = 9 + layout * 2;
+        for (int i = 0; i < n; i++) {
+            double ang = Math.PI * 2 * i / n + layout * 0.7;
+            double rad = i % 3 == 0 ? 7 : 12;
+            int cx = (int) Math.round(Math.cos(ang) * rad);
+            int cz = (int) Math.round(Math.sin(ang) * rad);
+            if (!free(cx, cz)) {
+                continue;
+            }
+            int h = 2 + b.rnd.nextInt(5);
+            for (int y = 1; y <= h; y++) {
+                b.set(cx, FLOOR + y, cz, Material.DEEPSLATE, Material.SCULK);
+                if (y <= h / 2) {
+                    b.set(cx + 1, FLOOR + y, cz, Material.DEEPSLATE, Material.SCULK);
+                    b.set(cx, FLOOR + y, cz + 1, Material.DEEPSLATE);
+                }
+            }
+            if (i % 4 == 1) {
+                b.set(cx, FLOOR + h + 1, cz, Material.OCHRE_FROGLIGHT);
+            }
+        }
+        if (layout == 1) {
+            // 一排巨兽肋骨
+            for (int z = 0; z <= 12; z += 4) {
+                for (int side = -1; side <= 1; side += 2) {
+                    for (int y = 1; y <= 5; y++) {
+                        b.set(side * 9, FLOOR + y, z, Material.BONE_BLOCK);
+                    }
+                    b.set(side * 8, FLOOR + 6, z, Material.BONE_BLOCK);
+                    b.set(side * 7, FLOOR + 7, z, Material.BONE_BLOCK);
+                }
+            }
+        }
+    }
+
+    /** 沉没神殿：玻璃下的水渠和海晶石柱。 */
+    private static void temple(B b, int layout) {
+        BlockData water = Material.WATER.createBlockData();
+        for (int i = -R; i <= R; i++) {
+            for (int w = -1; w <= 1; w++) {
+                int[][] at = layout == 0 ? new int[][]{{i, 9 + w}, {i, -6 + w}} : layout == 1 ? new int[][]{{9 + w, i}, {-9 + w, i}}
+                        : new int[][]{{i, w}, {w, i}};
+                for (int[] q : at) {
+                    if (in(4, q[0], q[1])) {
+                        b.set(q[0], FLOOR - 1, q[1], water);
+                        b.set(q[0], FLOOR, q[1], Material.LIGHT_BLUE_STAINED_GLASS);
+                    }
+                }
+            }
+        }
+        int[][][] pillars = {{{-11, 2}, {11, 2}, {-5, 13}, {5, 13}, {-11, -11}, {11, -11}},
+                {{-5, 5}, {5, 5}, {-5, -5}, {5, -5}, {0, 13}},
+                {{-8, 8}, {8, 8}, {-8, -8}, {8, -8}, {-13, 0}, {13, 0}}};
+        for (int[] p : pillars[layout]) {
+            for (int y = 1; y < CEIL - FLOOR; y++) {
+                for (int x = 0; x < 2; x++) {
+                    for (int z = 0; z < 2; z++) {
+                        b.set(p[0] + x, FLOOR + y, p[1] + z, y == 1 || y == CEIL - FLOOR - 1 ? Material.DARK_PRISMARINE
+                                : y == 5 ? Material.SEA_LANTERN : Material.PRISMARINE_BRICKS);
+                    }
+                }
+            }
+        }
+    }
+
+    /** 裂隙回廊：紫珀矮墙、末地烛和黑曜石碎块。 */
+    private static void rift(B b, int layout) {
+        BlockData rod = Material.END_ROD.createBlockData();
+        int[][][] walls = {{{-10, 4, 6, 0}, {5, 4, 6, 0}, {-3, 12, 7, 0}, {-10, -6, 4, 0}, {7, -6, 4, 0}},
+                {{-7, 0, 0, 7}, {7, 0, 0, 7}, {-12, -4, 0, 5}, {12, -4, 0, 5}},
+                {{-9, 9, 5, 0}, {-9, 9, 0, 5}, {5, 9, 5, 0}, {9, 9, 0, 5}, {-10, -3, 4, 0}, {7, -3, 4, 0}}};
+        for (int[] q : walls[layout]) {
+            int len = Math.max(q[2], q[3]);
+            for (int i = 0; i < len; i++) {
+                int x = q[0] + (q[2] > 0 ? i : 0);
+                int z = q[1] + (q[3] > 0 ? i : 0);
+                if (!in(5, x, z) || !free(x, z)) {
+                    continue;
+                }
+                int h = i == 0 || i == len - 1 ? 4 : 2;
+                for (int y = 1; y <= h; y++) {
+                    b.set(x, FLOOR + y, z, h == 4 ? Material.PURPUR_PILLAR : Material.PURPUR_BLOCK);
+                }
+                if (h == 4) {
+                    b.set(x, FLOOR + 5, z, rod);
+                }
+            }
+        }
+        for (int i = 0; i < 8; i++) {
+            int x = b.rnd.nextInt(-14, 15);
+            int z = b.rnd.nextInt(-14, 15);
+            if (in(5, x, z) && free(x, z)) {
+                b.set(x, FLOOR, z, Material.CRYING_OBSIDIAN);
+            }
+        }
+    }
+
+    /** 不打怪的小房间，正中的东西右键能再打开界面。 */
+    private static void quiet(B b, Room type) {
+        for (int i = 0; i < 8; i++) {
+            double ang = Math.PI * 2 * i / 8 + Math.PI / 8;
+            int px = (int) Math.round(Math.cos(ang) * 8.5);
+            int pz = (int) Math.round(Math.sin(ang) * 8.5);
+            for (int y = 1; y < CEIL - FLOOR; y++) {
+                b.set(px, FLOOR + y, pz, y == 3 ? Material.SHROOMLIGHT : Material.STRIPPED_SPRUCE_LOG);
+            }
+        }
+        b.set(0, CEIL - 1, 0, Material.SHROOMLIGHT);
+        for (int x = -2; x <= 2; x++) {
+            for (int z = 0; z <= 4; z++) {
+                b.set(x, FLOOR, z, type == Room.EVENT ? Material.CRYING_OBSIDIAN : Material.POLISHED_ANDESITE);
+            }
+        }
+        BlockData north = Bukkit.createBlockData("minecraft:chest[facing=north]");
+        switch (type) {
+            case CHEST -> {
+                b.set(-2, FLOOR + 1, 3, north);
+                b.set(0, FLOOR + 1, 4, north);
+                b.set(2, FLOOR + 1, 3, north);
+            }
+            case SHOP -> {
+                for (int x = -2; x <= 2; x++) {
+                    b.set(x, FLOOR + 1, 2, Material.BARREL);
+                    b.set(x, FLOOR + 4, 3, x % 2 == 0 ? Material.RED_WOOL : Material.WHITE_WOOL);
+                }
+                for (int y = 1; y <= 3; y++) {
+                    b.set(-3, FLOOR + y, 3, Material.SPRUCE_FENCE);
+                    b.set(3, FLOOR + y, 3, Material.SPRUCE_FENCE);
+                }
+            }
+            case CAMP -> {
+                b.set(0, FLOOR + 1, 2, Material.CAMPFIRE);
+                b.set(-2, FLOOR + 1, 2, Bukkit.createBlockData("minecraft:spruce_log[axis=z]"));
+                b.set(2, FLOOR + 1, 2, Bukkit.createBlockData("minecraft:spruce_log[axis=z]"));
+                b.set(0, FLOOR + 1, 4, Bukkit.createBlockData("minecraft:spruce_log[axis=x]"));
+            }
+            default -> {
+                b.set(0, FLOOR + 1, 2, Material.ENCHANTING_TABLE);
+                b.set(-2, FLOOR + 1, 4, Material.CHISELED_DEEPSLATE);
+                b.set(2, FLOOR + 1, 4, Material.CHISELED_DEEPSLATE);
+                b.set(-2, FLOOR + 2, 4, Material.SOUL_LANTERN);
+                b.set(2, FLOOR + 2, 4, Material.SOUL_LANTERN);
             }
         }
     }

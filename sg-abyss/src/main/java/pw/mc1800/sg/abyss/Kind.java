@@ -30,11 +30,31 @@ enum Kind {
     BINGSHI(2, "冰虱", EntityType.SILVERFISH, 0.4, 0.6, 1.1, 1, 2),
     SHUANGFU(2, "霜斧卫", EntityType.VINDICATOR, 1.4, 1.2, 0.85, 4, 1),
 
-    BOSS_JUEMU(3, "掘墓领主", EntityType.HUSK, 1, 1, 1.05, 5, 0),
-    BOSS_RONGLU(3, "熔炉之心", EntityType.WITHER_SKELETON, 1, 1, 1.0, 10, 0),
-    BOSS_SHUANGYU(3, "霜语者", EntityType.STRAY, 1, 1, 1.0, 15, 0);
+    YOUNI(3, "幽匿行尸", EntityType.ZOMBIE, 1.0, 1.0, 1.0, 1, 3),
+    HUIXIANG(3, "回响弓手", EntityType.BOGGED, 0.7, 0.8, 1.0, 1, 2),
+    YOUCHONG(3, "幽匿虫", EntityType.SILVERFISH, 0.4, 0.6, 1.15, 1, 2),
+    SHENAN(3, "深暗卫士", EntityType.HUSK, 1.7, 1.3, 0.85, 4, 1),
 
-    /** 0~2 场景，3 首领。 */
+    NISHUI(4, "溺水者", EntityType.DROWNED, 1.0, 1.0, 1.05, 1, 3),
+    TOUJI(4, "投戟海卒", EntityType.DROWNED, 0.8, 0.9, 1.0, 1, 2),
+    HAIYAO(4, "神殿弩手", EntityType.PILLAGER, 0.7, 0.8, 1.0, 1, 2),
+    SHENWEI(4, "神殿重卫", EntityType.VINDICATOR, 1.5, 1.2, 0.85, 4, 1),
+
+    MOYING(5, "裂隙螨", EntityType.ENDERMITE, 0.4, 0.6, 1.2, 1, 2),
+    LIEJIAN(5, "裂隙剑士", EntityType.WITHER_SKELETON, 1.1, 1.0, 1.0, 1, 3),
+    LIEGONG(5, "裂隙射手", EntityType.SKELETON, 0.7, 0.8, 1.0, 1, 2),
+    XUKONG(5, "虚空蛮兵", EntityType.PIGLIN_BRUTE, 1.6, 1.3, 0.95, 4, 1),
+
+    BOSS_JUEMU(9, "掘墓领主", EntityType.HUSK, 1, 1, 1.05, 5, 0),
+    BOSS_RONGLU(9, "熔炉之心", EntityType.WITHER_SKELETON, 1, 1, 1.0, 10, 0),
+    BOSS_SHUANGYU(9, "霜语者", EntityType.STRAY, 1, 1, 1.0, 15, 0),
+    BOSS_SHOUWANG(9, "幽匿守望者", EntityType.HUSK, 1.05, 1, 1.0, 20, 0),
+    BOSS_NIHAI(9, "溺海女妖", EntityType.DROWNED, 1.05, 1, 1.05, 25, 0),
+    BOSS_LIEXI(9, "裂隙君主", EntityType.WITHER_SKELETON, 1.1, 1, 1.1, 30, 0);
+
+    static final int BOSS = 9;
+
+    /** 0~5 场景，9 首领。 */
     final int scene;
     final String title;
     final EntityType type;
@@ -56,7 +76,7 @@ enum Kind {
     }
 
     boolean boss() {
-        return scene == 3;
+        return scene == BOSS;
     }
 
     /** 外形：装备、体型、不变成别的东西。 */
@@ -93,6 +113,31 @@ enum Kind {
                 wear(q, Material.BOW, Color.fromRGB(0xd8f4ff), false);
                 scale(m, 1.6);
             }
+            case YOUNI -> hat(q, Material.SCULK, Material.AIR, Color.fromRGB(0x0b3b46));
+            case HUIXIANG -> q.setItemInMainHand(new ItemStack(Material.BOW));
+            case SHENAN -> {
+                hat(q, Material.SCULK_CATALYST, Material.STONE_AXE, Color.fromRGB(0x062a33));
+                scale(m, 1.2);
+            }
+            case NISHUI -> wear(q, Material.AIR, Color.fromRGB(0x2f7f7a), false);
+            case TOUJI -> q.setItemInMainHand(new ItemStack(Material.TRIDENT));
+            case HAIYAO -> q.setItemInMainHand(new ItemStack(Material.CROSSBOW));
+            case SHENWEI -> hat(q, Material.PRISMARINE_BRICKS, Material.IRON_AXE, Color.fromRGB(0x2f7f7a));
+            case LIEJIAN -> hat(q, Material.PURPUR_BLOCK, Material.STONE_SWORD, Color.fromRGB(0x5b2d7a));
+            case LIEGONG -> wear(q, Material.BOW, Color.fromRGB(0x5b2d7a), false);
+            case XUKONG -> q.setItemInMainHand(new ItemStack(Material.GOLDEN_AXE));
+            case BOSS_SHOUWANG -> {
+                hat(q, Material.SCULK_SHRIEKER, Material.NETHERITE_AXE, Color.fromRGB(0x062a33));
+                scale(m, 1.8);
+            }
+            case BOSS_NIHAI -> {
+                hat(q, Material.BRAIN_CORAL_BLOCK, Material.TRIDENT, Color.fromRGB(0x1c5fa8));
+                scale(m, 1.6);
+            }
+            case BOSS_LIEXI -> {
+                hat(q, Material.DRAGON_HEAD, Material.NETHERITE_SWORD, Color.fromRGB(0x2a0a40));
+                scale(m, 1.5);
+            }
             default -> {
             }
         }
@@ -102,6 +147,12 @@ enum Kind {
         q.setBootsDropChance(0);
         q.setItemInMainHandDropChance(0);
         q.setItemInOffHandDropChance(0);
+    }
+
+    /** 头上顶一块方块当头盔。 */
+    private static void hat(EntityEquipment q, Material hat, Material hand, Color color) {
+        wear(q, hand, color, false);
+        q.setHelmet(new ItemStack(hat));
     }
 
     private static void scale(Mob m, double s) {

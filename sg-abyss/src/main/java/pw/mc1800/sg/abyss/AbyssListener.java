@@ -26,6 +26,7 @@ import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
@@ -38,7 +39,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.HashMap;
@@ -63,7 +63,12 @@ final class AbyssListener implements Listener {
     }
 
     private Run run(Entity p) {
-        return plugin.runs().get(p.getUniqueId());
+        return plugin.run(p);
+    }
+
+    private Member member(Entity p) {
+        Run r = run(p);
+        return r == null ? null : r.member(p);
     }
 
     private boolean here(Entity e) {
@@ -71,7 +76,7 @@ final class AbyssListener implements Listener {
     }
 
     private Run owner(Entity foe) {
-        for (Run r : plugin.runs().values()) {
+        for (Run r : plugin.active()) {
             if (r.foe(foe) != null) {
                 return r;
             }
@@ -112,24 +117,30 @@ final class AbyssListener implements Listener {
         if (!here(e.getEntity())) {
             return;
         }
+        Entity src = e instanceof EntityDamageByEntityEvent by ? source(by.getDamager()) : null;
         if (e.getEntity() instanceof Player p) {
             Run r = run(p);
             if (r == null) {
                 return;
             }
-            if (e.getCause() == EntityDamageEvent.DamageCause.FALL || r.state() != Run.State.FIGHT) {
+            Member m = r.member(p);
+            // 队友之间不掉血
+            if (m.down || e.getCause() == EntityDamageEvent.DamageCause.FALL || r.state() != Run.State.FIGHT || src instanceof Player) {
                 e.setCancelled(true);
                 return;
             }
-            int cut = r.value(Bless.JIANJIA);
-            if (cut > 0) {
-                e.setDamage(e.getDamage() * (1 - cut / 100.0));
+            double d = m.onHurt(src == null ? null : r.foe(src), e.getDamage());
+            if (d < 0) {
+                e.setCancelled(true);
+                return;
             }
+            e.setDamage(d);
             if (e.getFinalDamage() >= p.getHealth()) {
                 // 不走真正的死亡：不掉落、不消耗图腾、不影响 /back
                 e.setCancelled(true);
-                plugin.getServer().getScheduler().runTask(plugin, () -> plugin.finish(r, AbyssPlugin.End.DEATH));
-                r.down();
+                if (!m.survive() && r.down(m)) {
+                    plugin.getServer().getScheduler().runTask(plugin, () -> plugin.wipe(r));
+                }
             }
             return;
         }
@@ -139,10 +150,12 @@ final class AbyssListener implements Listener {
         }
         Run.Foe f = r.foe(e.getEntity());
         double real = e.getDamage();
-        if (e instanceof EntityDamageByEntityEvent by && source(by.getDamager()) == r.player) {
-            real = r.onHit(f, real, e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
+        Member by = src instanceof Player ? r.member(src) : null;
+        if (by != null) {
+            f.last = by;
+            real = by.onHit(f, real, e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
         }
-        e.setDamage(real / f.scale);
+        e.setDamage(real * f.armor() / f.scale);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -156,17 +169,17 @@ final class AbyssListener implements Listener {
         if (!here(e.getEntity()) || src == null) {
             return;
         }
-        if (src instanceof Player p) {
-            Run r = run(p);
-            Run.Foe f = r == null ? null : r.foe(e.getEntity());
+        if (src instanceof Player) {
+            Member m = member(src);
+            Run.Foe f = m == null ? null : m.run.foe(e.getEntity());
             if (f != null) {
-                r.lifesteal(Math.min(e.getFinalDamage(), f.mob.getHealth()) * f.scale);
+                m.lifesteal(Math.min(e.getFinalDamage(), f.mob.getHealth()) * f.scale);
             }
-        } else if (e.getEntity() instanceof Player p && run(p) != null) {
-            Run r = run(p);
-            Run.Foe f = r.foe(src);
+        } else if (e.getEntity() instanceof Player p) {
+            Member m = member(p);
+            Run.Foe f = m == null ? null : m.run.foe(src);
             if (f != null) {
-                r.thorns(f);
+                m.afterHurt(f);
             }
         }
     }
@@ -186,13 +199,13 @@ final class AbyssListener implements Listener {
     /** 正常不会走到这里（/kill 之类）。 */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDeath(PlayerDeathEvent e) {
-        Run r = run(e.getEntity());
-        if (r != null) {
+        Member m = member(e.getEntity());
+        if (m != null) {
             e.setKeepInventory(true);
             e.getDrops().clear();
             e.setKeepLevel(true);
             e.setDroppedExp(0);
-            plugin.finish(r, AbyssPlugin.End.DEATH);
+            plugin.leave(m, AbyssPlugin.End.DEATH);
         }
     }
 
@@ -200,10 +213,12 @@ final class AbyssListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent e) {
-        Run r = run(e.getPlayer());
-        if (r != null) {
-            plugin.finish(r, AbyssPlugin.End.QUIT);
+        Member m = member(e.getPlayer());
+        if (m != null) {
+            plugin.leave(m, AbyssPlugin.End.QUIT);
         }
+        plugin.parties().quit(e.getPlayer());
+        Menus.forget(e.getPlayer().getUniqueId());
         PVP.remove(e.getPlayer().getUniqueId());
     }
 
@@ -228,9 +243,9 @@ final class AbyssListener implements Listener {
     /** 被别的插件硬拉走，就当离开。 */
     @EventHandler
     public void onWorld(PlayerChangedWorldEvent e) {
-        Run r = run(e.getPlayer());
-        if (r != null && e.getFrom().equals(plugin.world())) {
-            plugin.finish(r, AbyssPlugin.End.LEAVE);
+        Member m = member(e.getPlayer());
+        if (m != null && e.getFrom().equals(plugin.world())) {
+            plugin.leave(m, AbyssPlugin.End.LEAVE);
         }
     }
 
@@ -252,38 +267,24 @@ final class AbyssListener implements Listener {
 
     @EventHandler
     public void onClick(InventoryClickEvent e) {
-        InventoryHolder h = e.getInventory().getHolder(false);
-        if (!(e.getWhoClicked() instanceof Player p) || !(h instanceof Menus.Home || h instanceof Menus.Choose)) {
+        if (!(e.getInventory().getHolder(false) instanceof Menus.Page g)) {
             return;
         }
         e.setCancelled(true);
-        if (e.getClickedInventory() != e.getInventory()) {
-            return;
-        }
-        int s = e.getSlot();
-        if (h instanceof Menus.Choose c) {
-            for (int i = 0; i < Menus.PICK.length; i++) {
-                if (s == Menus.PICK[i] && run(p) == c.run && c.run.offer() == c.offer) {
-                    c.run.pick(i);
+        Runnable r = e.getClickedInventory() == e.getInventory() ? g.clicks.get(e.getSlot()) : null;
+        if (r != null && e.getClick() != ClickType.DOUBLE_CLICK) {
+            // 下一 tick 再做：点击事件里直接开关界面会出问题
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (e.getWhoClicked().getOpenInventory().getTopInventory() == e.getInventory()) {
+                    r.run();
                 }
-            }
-            return;
-        }
-        if (s == Menus.CLOSE) {
-            p.closeInventory();
-        } else if (s == Menus.BACK && run(p) == null) {
-            p.closeInventory();
-            p.performCommand("caidan");
-        } else if (s == Menus.START) {
-            p.closeInventory();
-            p.performCommand(run(p) == null ? "shenyuan start" : "shenyuan likai");
+            });
         }
     }
 
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
-        InventoryHolder h = e.getInventory().getHolder(false);
-        if (h instanceof Menus.Home || h instanceof Menus.Choose) {
+        if (e.getInventory().getHolder(false) instanceof Menus.Page) {
             e.setCancelled(true);
         }
     }
@@ -342,6 +343,10 @@ final class AbyssListener implements Listener {
         if (e.getAction() == Action.RIGHT_CLICK_BLOCK && here(e.getPlayer()) && e.getClickedBlock() != null
                 && e.getClickedBlock().getType().isInteractable()) {
             e.setUseInteractedBlock(Event.Result.DENY);
+            Member m = member(e.getPlayer());
+            if (m != null && !m.run.type().fight() && m.current != null) {
+                Menus.choice(m);   // 右键宝箱、柜台、营火、祭坛重新打开选择
+            }
         }
     }
 
