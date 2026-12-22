@@ -584,7 +584,7 @@ final class PlotPanel {
         PlotExpression e = area == null ? null : area.getPrices().get("merge");
         double price = e == null ? 0 : e.evaluate(x.getConnectedPlots().size());
         String cost = price > 0 && PlotSquared.platform().econHandler().isEnabled(area) ? String.format("%,.0f 金币", price) : "免费";
-        g.put(22, Material.GRASS_BLOCK, "&a&l你站的这块", List.of("四个方向绿色的可以合并", "合并一次：&6" + cost, "&7合并后中间的路也变成你的，不能自己拆开"), null);
+        g.put(22, Material.GRASS_BLOCK, "&a&l你站的这块", List.of("四个方向绿色的可以合并", "合并一次：&6" + cost, "&7合并后中间的路也变成你的，想拆开输入 /p unlink，不退钱"), null);
         side(g, 13, at, Direction.NORTH, "北边", "north", k, p, cost);
         side(g, 31, at, Direction.SOUTH, "南边", "south", k, p, cost);
         side(g, 23, at, Direction.EAST, "东边", "east", k, p, cost);
@@ -598,6 +598,6 @@ final class PlotPanel {
         boolean ok = !merged && o != null && o.isOwner(p.getUniqueId());
         String why = merged ? "&7已经合在一起了" : ok ? "&a也是你的，可以合并" : o != null && o.hasOwner() ? "&c是 " + nameOf(o.getOwnerAbs()) + " 的" : "&7还没人领，领下来才能合并";
         g.put(slot, ok ? Material.LIME_CONCRETE : merged ? Material.LIGHT_GRAY_CONCRETE : Material.RED_CONCRETE, (ok ? "&a&l" : "&7&l") + name, ok ? List.of(why, "&e▶ 点击合并") : List.of(why),
-                !ok ? null : q -> Panel.confirm(q, "&2合并" + name + "的地皮", List.of("价格：&6" + cost, "&7合并后不能自己拆开"), q2 -> inside(q2, k, y -> run(q2, "plot merge " + arg)), q2 -> with(q2, k, y -> one(q2, y))));
+                !ok ? null : q -> Panel.confirm(q, "&2合并" + name + "的地皮", List.of("价格：&6" + cost, "&7想拆开输入 /p unlink，不退钱"), q2 -> inside(q2, k, y -> run(q2, "plot merge " + arg)), q2 -> with(q2, k, y -> one(q2, y))));
     }
 }

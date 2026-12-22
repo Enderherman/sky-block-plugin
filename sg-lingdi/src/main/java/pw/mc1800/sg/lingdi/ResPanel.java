@@ -220,11 +220,14 @@ final class ResPanel {
         g.put(21, Material.OAK_SIGN, "&f&l进来时的提示", message(r.getEnterMessage()), q -> askMessage(q, n, true));
         g.put(22, Material.OAK_HANGING_SIGN, "&f&l离开时的提示", message(r.getLeaveMessage()), q -> askMessage(q, n, false));
         g.put(23, Material.COMPARATOR, "&f&l全部权限", List.of("Residence 自带的完整权限表，项目很多", "常用的在「外人能做什么」和「环境设置」里都有"), q -> run(q, "res set " + n));
-        g.put(24, Material.BUNDLE, "&f&l送给别人", List.of("把整块领地转给另一个人", "转走后你就不能管了"), q -> Panel.pick(q, "&2把「" + n + "」送给谁", Set.of(q.getUniqueId()), (q2, o) ->
-                Panel.confirm(q2, "&4送出领地", List.of("把 &a" + n + " &f送给 &a" + o.getName(), "&c送出后要不回来，除非他再送给你"), q3 -> with(q3, n, x -> {
-                    q3.closeInventory();
-                    Residence.getInstance().getResidenceManager().giveResidence(q3, o.getName(), n, false);
-                }), q3 -> with(q3, n, x -> one(q3, x))), q2 -> with(q2, n, x -> one(q2, x))));
+        // 转让默认关着（residence.command.give），免得绕开对方的领地数量上限
+        if (p.hasPermission("residence.command.give")) {
+            g.put(24, Material.BUNDLE, "&f&l送给别人", List.of("把整块领地转给另一个人", "转走后你就不能管了"), q -> Panel.pick(q, "&2把「" + n + "」送给谁", Set.of(q.getUniqueId()), (q2, o) ->
+                    Panel.confirm(q2, "&4送出领地", List.of("把 &a" + n + " &f送给 &a" + o.getName(), "&c送出后要不回来，除非他再送给你"), q3 -> with(q3, n, x -> {
+                        q3.closeInventory();
+                        Residence.getInstance().getResidenceManager().giveResidence(q3, o.getName(), n, false);
+                    }), q3 -> with(q3, n, x -> one(q3, x))), q2 -> with(q2, n, x -> one(q2, x))));
+        }
         g.put(34, Material.TNT, "&c&l删除领地", List.of("退回一半的钱", "&c建筑会留在原地，但谁都能拆"), q -> Panel.confirm(q, "&4删除领地", List.of("删除 &a" + n, "退回一半的钱", "&c建筑会留在原地，但不再受保护"),
                 q2 -> with(q2, n, x -> {
                     Residence.getInstance().getResidenceManager().removeResidence(q2, x, false);
