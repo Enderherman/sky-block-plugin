@@ -1,0 +1,656 @@
+execute in minecraft:overworld run forceload add 29 -16 68 37
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=sg_market]
+execute in minecraft:overworld run kill @e[type=minecraft:glow_item_frame,x=31,y=64,z=-16,dx=37,dy=5,dz=32]
+execute in minecraft:overworld run kill @e[type=minecraft:item,x=31,y=60,z=-16,dx=37,dy=30,dz=40]
+execute in minecraft:overworld run fill 31 65 -16 68 74 24 minecraft:air
+execute in minecraft:overworld run fill 31 75 -16 68 84 24 minecraft:air
+execute in minecraft:overworld run fill 31 64 -16 68 64 24 minecraft:grass_block
+execute in minecraft:overworld run fill 31 64 -3 68 64 -2 minecraft:stone_bricks
+execute in minecraft:overworld run fill 31 64 -1 68 64 -1 minecraft:stripped_spruce_log[axis=x]
+execute in minecraft:overworld run fill 31 64 -4 68 64 -4 minecraft:polished_andesite
+execute in minecraft:overworld run fill 31 64 2 68 64 3 minecraft:stone_bricks
+execute in minecraft:overworld run fill 31 64 1 68 64 1 minecraft:stripped_spruce_log[axis=x]
+execute in minecraft:overworld run fill 31 64 4 68 64 4 minecraft:polished_andesite
+execute in minecraft:overworld run fill 31 64 0 68 64 0 minecraft:spruce_planks
+execute in minecraft:overworld run fill 47 64 -16 48 64 -5 minecraft:stone_bricks
+execute in minecraft:overworld run fill 49 64 -16 49 64 -5 minecraft:stripped_spruce_log[axis=z]
+execute in minecraft:overworld run fill 46 64 -16 46 64 -5 minecraft:polished_andesite
+execute in minecraft:overworld run fill 52 64 -16 53 64 -5 minecraft:stone_bricks
+execute in minecraft:overworld run fill 51 64 -16 51 64 -5 minecraft:stripped_spruce_log[axis=z]
+execute in minecraft:overworld run fill 54 64 -16 54 64 -5 minecraft:polished_andesite
+execute in minecraft:overworld run fill 50 64 -16 50 64 -5 minecraft:spruce_planks
+execute in minecraft:overworld run fill 47 64 5 48 64 24 minecraft:stone_bricks
+execute in minecraft:overworld run fill 49 64 5 49 64 24 minecraft:stripped_spruce_log[axis=z]
+execute in minecraft:overworld run fill 46 64 5 46 64 24 minecraft:polished_andesite
+execute in minecraft:overworld run fill 52 64 5 53 64 24 minecraft:stone_bricks
+execute in minecraft:overworld run fill 51 64 5 51 64 24 minecraft:stripped_spruce_log[axis=z]
+execute in minecraft:overworld run fill 54 64 5 54 64 24 minecraft:polished_andesite
+execute in minecraft:overworld run fill 50 64 5 50 64 24 minecraft:spruce_planks
+execute in minecraft:overworld run fill 43 64 -4 57 64 4 minecraft:stone_bricks
+execute in minecraft:overworld run fill 46 64 -4 54 64 4 minecraft:polished_andesite
+execute in minecraft:overworld run fill 48 64 -2 52 64 2 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 49 64 -1 51 64 1 minecraft:gold_block
+execute in minecraft:overworld run setblock 50 64 0 minecraft:sea_lantern
+execute in minecraft:overworld run fill 32 64 -10 36 64 -5 minecraft:spruce_planks
+execute in minecraft:overworld run fill 33 64 -4 35 64 -4 minecraft:white_concrete
+execute in minecraft:overworld run setblock 32 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 32 66 -5 32 68 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 32 65 -10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 32 66 -10 32 68 -10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 32 65 -9 32 65 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 32 66 -9 32 66 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 36 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 36 66 -5 36 68 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 36 65 -10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 36 66 -10 36 68 -10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 36 65 -9 36 65 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 36 66 -9 36 66 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run fill 33 65 -10 35 68 -10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 33 66 -10 35 67 -10 minecraft:white_terracotta
+execute in minecraft:overworld run setblock 33 65 -9 minecraft:bookshelf
+execute in minecraft:overworld run setblock 34 65 -9 minecraft:chiseled_bookshelf
+execute in minecraft:overworld run setblock 35 65 -9 minecraft:bookshelf
+execute in minecraft:overworld run setblock 34 66 -9 minecraft:lantern
+execute in minecraft:overworld run setblock 33 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 34 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 35 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run fill 32 69 -10 36 69 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 32 69 -11 36 69 -11 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 32 70 -10 36 70 -10 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 32 70 -9 36 70 -7 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 32 71 -9 36 71 -9 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 32 71 -8 36 71 -8 minecraft:deepslate_tiles
+execute in minecraft:overworld run fill 32 71 -7 36 71 -7 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 32 70 -6 36 70 -6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 32 68 -4 minecraft:white_wool
+execute in minecraft:overworld run setblock 33 68 -4 minecraft:light_gray_wool
+execute in minecraft:overworld run setblock 34 68 -4 minecraft:white_wool
+execute in minecraft:overworld run setblock 35 68 -4 minecraft:light_gray_wool
+execute in minecraft:overworld run setblock 36 68 -4 minecraft:white_wool
+execute in minecraft:overworld run fill 32 69 -5 36 70 -5 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 32 69 -4 32 71 -4 minecraft:stripped_dark_oak_log
+execute in minecraft:overworld run setblock 32 72 -4 minecraft:lantern
+execute in minecraft:overworld run fill 38 64 -10 42 64 -5 minecraft:spruce_planks
+execute in minecraft:overworld run fill 39 64 -4 41 64 -4 minecraft:orange_concrete
+execute in minecraft:overworld run setblock 38 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 38 66 -5 38 68 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 38 65 -10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 38 66 -10 38 68 -10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 38 65 -9 38 65 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 38 66 -9 38 66 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 42 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 42 66 -5 42 68 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 42 65 -10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 42 66 -10 42 68 -10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 42 65 -9 42 65 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 42 66 -9 42 66 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run fill 39 65 -10 41 68 -10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 39 66 -10 41 67 -10 minecraft:orange_terracotta
+execute in minecraft:overworld run setblock 39 65 -9 minecraft:smithing_table
+execute in minecraft:overworld run setblock 40 65 -9 minecraft:crafting_table
+execute in minecraft:overworld run setblock 41 65 -9 minecraft:blast_furnace
+execute in minecraft:overworld run setblock 40 66 -9 minecraft:lantern
+execute in minecraft:overworld run setblock 39 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 40 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 41 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run fill 38 69 -10 42 69 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 38 69 -11 42 69 -11 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 38 70 -10 42 70 -10 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 38 70 -9 42 70 -7 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 38 71 -9 42 71 -9 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 38 71 -8 42 71 -8 minecraft:deepslate_tiles
+execute in minecraft:overworld run fill 38 71 -7 42 71 -7 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 38 70 -6 42 70 -6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 38 68 -4 minecraft:orange_wool
+execute in minecraft:overworld run setblock 39 68 -4 minecraft:white_wool
+execute in minecraft:overworld run setblock 40 68 -4 minecraft:orange_wool
+execute in minecraft:overworld run setblock 41 68 -4 minecraft:white_wool
+execute in minecraft:overworld run setblock 42 68 -4 minecraft:orange_wool
+execute in minecraft:overworld run fill 38 69 -5 42 70 -5 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 38 69 -4 38 71 -4 minecraft:stripped_dark_oak_log
+execute in minecraft:overworld run setblock 38 72 -4 minecraft:lantern
+execute in minecraft:overworld run fill 32 64 5 36 64 10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 33 64 4 35 64 4 minecraft:lime_concrete
+execute in minecraft:overworld run setblock 32 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 32 66 5 32 68 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 32 65 10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 32 66 10 32 68 10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 32 65 6 32 65 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 32 66 6 32 66 9 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 36 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 36 66 5 36 68 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 36 65 10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 36 66 10 36 68 10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 36 65 6 36 65 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 36 66 6 36 66 9 minecraft:dark_oak_fence
+execute in minecraft:overworld run fill 33 65 10 35 68 10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 33 66 10 35 67 10 minecraft:lime_terracotta
+execute in minecraft:overworld run setblock 33 65 9 minecraft:hay_block
+execute in minecraft:overworld run setblock 34 65 9 minecraft:composter
+execute in minecraft:overworld run setblock 35 65 9 minecraft:pumpkin
+execute in minecraft:overworld run setblock 34 66 9 minecraft:lantern
+execute in minecraft:overworld run setblock 33 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 34 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 35 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run fill 32 69 6 36 69 10 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 32 69 11 36 69 11 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 32 70 10 36 70 10 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 32 70 7 36 70 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 32 71 9 36 71 9 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 32 71 8 36 71 8 minecraft:deepslate_tiles
+execute in minecraft:overworld run fill 32 71 7 36 71 7 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 32 70 6 36 70 6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 32 68 4 minecraft:lime_wool
+execute in minecraft:overworld run setblock 33 68 4 minecraft:white_wool
+execute in minecraft:overworld run setblock 34 68 4 minecraft:lime_wool
+execute in minecraft:overworld run setblock 35 68 4 minecraft:white_wool
+execute in minecraft:overworld run setblock 36 68 4 minecraft:lime_wool
+execute in minecraft:overworld run fill 32 69 5 36 70 5 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 32 69 4 32 71 4 minecraft:stripped_dark_oak_log
+execute in minecraft:overworld run setblock 32 72 4 minecraft:lantern
+execute in minecraft:overworld run fill 38 64 5 42 64 10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 39 64 4 41 64 4 minecraft:red_concrete
+execute in minecraft:overworld run setblock 38 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 38 66 5 38 68 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 38 65 10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 38 66 10 38 68 10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 38 65 6 38 65 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 38 66 6 38 66 9 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 42 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 42 66 5 42 68 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 42 65 10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 42 66 10 42 68 10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 42 65 6 42 65 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 42 66 6 42 66 9 minecraft:dark_oak_fence
+execute in minecraft:overworld run fill 39 65 10 41 68 10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 39 66 10 41 67 10 minecraft:red_terracotta
+execute in minecraft:overworld run setblock 39 65 9 minecraft:target
+execute in minecraft:overworld run setblock 40 65 9 minecraft:bee_nest
+execute in minecraft:overworld run setblock 41 65 9 minecraft:target
+execute in minecraft:overworld run setblock 40 66 9 minecraft:lantern
+execute in minecraft:overworld run setblock 39 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 40 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 41 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run fill 38 69 6 42 69 10 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 38 69 11 42 69 11 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 38 70 10 42 70 10 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 38 70 7 42 70 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 38 71 9 42 71 9 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 38 71 8 42 71 8 minecraft:deepslate_tiles
+execute in minecraft:overworld run fill 38 71 7 42 71 7 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 38 70 6 42 70 6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 38 68 4 minecraft:red_wool
+execute in minecraft:overworld run setblock 39 68 4 minecraft:white_wool
+execute in minecraft:overworld run setblock 40 68 4 minecraft:red_wool
+execute in minecraft:overworld run setblock 41 68 4 minecraft:white_wool
+execute in minecraft:overworld run setblock 42 68 4 minecraft:red_wool
+execute in minecraft:overworld run fill 38 69 5 42 70 5 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 38 69 4 38 71 4 minecraft:stripped_dark_oak_log
+execute in minecraft:overworld run setblock 38 72 4 minecraft:lantern
+execute in minecraft:overworld run fill 58 64 -10 62 64 -5 minecraft:spruce_planks
+execute in minecraft:overworld run fill 59 64 -4 61 64 -4 minecraft:brown_concrete
+execute in minecraft:overworld run setblock 58 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 58 66 -5 58 68 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 58 65 -10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 58 66 -10 58 68 -10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 58 65 -9 58 65 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 58 66 -9 58 66 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 62 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 62 66 -5 62 68 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 62 65 -10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 62 66 -10 62 68 -10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 62 65 -9 62 65 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 62 66 -9 62 66 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run fill 59 65 -10 61 68 -10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 59 66 -10 61 67 -10 minecraft:brown_terracotta
+execute in minecraft:overworld run setblock 59 65 -9 minecraft:mossy_cobblestone
+execute in minecraft:overworld run setblock 60 65 -9 minecraft:glass
+execute in minecraft:overworld run setblock 61 65 -9 minecraft:clay
+execute in minecraft:overworld run setblock 60 66 -9 minecraft:lantern
+execute in minecraft:overworld run setblock 59 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 60 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 61 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run fill 58 69 -10 62 69 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 58 69 -11 62 69 -11 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 58 70 -10 62 70 -10 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 58 70 -9 62 70 -7 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 58 71 -9 62 71 -9 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 58 71 -8 62 71 -8 minecraft:deepslate_tiles
+execute in minecraft:overworld run fill 58 71 -7 62 71 -7 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 58 70 -6 62 70 -6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 58 68 -4 minecraft:brown_wool
+execute in minecraft:overworld run setblock 59 68 -4 minecraft:white_wool
+execute in minecraft:overworld run setblock 60 68 -4 minecraft:brown_wool
+execute in minecraft:overworld run setblock 61 68 -4 minecraft:white_wool
+execute in minecraft:overworld run setblock 62 68 -4 minecraft:brown_wool
+execute in minecraft:overworld run fill 58 69 -5 62 70 -5 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 58 69 -4 58 71 -4 minecraft:stripped_dark_oak_log
+execute in minecraft:overworld run setblock 58 72 -4 minecraft:lantern
+execute in minecraft:overworld run fill 64 64 -10 68 64 -5 minecraft:spruce_planks
+execute in minecraft:overworld run fill 65 64 -4 67 64 -4 minecraft:light_gray_concrete
+execute in minecraft:overworld run setblock 64 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 64 66 -5 64 68 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 64 65 -10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 64 66 -10 64 68 -10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 64 65 -9 64 65 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 64 66 -9 64 66 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 68 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 68 66 -5 68 68 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 68 65 -10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 68 66 -10 68 68 -10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 68 65 -9 68 65 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 68 66 -9 68 66 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run fill 65 65 -10 67 68 -10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 65 66 -10 67 67 -10 minecraft:light_gray_terracotta
+execute in minecraft:overworld run setblock 65 65 -9 minecraft:quartz_block
+execute in minecraft:overworld run setblock 66 65 -9 minecraft:stone_bricks
+execute in minecraft:overworld run setblock 67 65 -9 minecraft:polished_diorite
+execute in minecraft:overworld run setblock 66 66 -9 minecraft:lantern
+execute in minecraft:overworld run setblock 65 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 66 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 67 65 -5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run fill 64 69 -10 68 69 -6 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 64 69 -11 68 69 -11 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 64 70 -10 68 70 -10 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 64 70 -9 68 70 -7 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 64 71 -9 68 71 -9 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 64 71 -8 68 71 -8 minecraft:deepslate_tiles
+execute in minecraft:overworld run fill 64 71 -7 68 71 -7 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 64 70 -6 68 70 -6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 64 68 -4 minecraft:light_gray_wool
+execute in minecraft:overworld run setblock 65 68 -4 minecraft:white_wool
+execute in minecraft:overworld run setblock 66 68 -4 minecraft:light_gray_wool
+execute in minecraft:overworld run setblock 67 68 -4 minecraft:white_wool
+execute in minecraft:overworld run setblock 68 68 -4 minecraft:light_gray_wool
+execute in minecraft:overworld run fill 64 69 -5 68 70 -5 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 64 69 -4 64 71 -4 minecraft:stripped_dark_oak_log
+execute in minecraft:overworld run setblock 64 72 -4 minecraft:lantern
+execute in minecraft:overworld run fill 58 64 5 62 64 10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 59 64 4 61 64 4 minecraft:magenta_concrete
+execute in minecraft:overworld run setblock 58 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 58 66 5 58 68 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 58 65 10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 58 66 10 58 68 10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 58 65 6 58 65 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 58 66 6 58 66 9 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 62 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 62 66 5 62 68 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 62 65 10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 62 66 10 62 68 10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 62 65 6 62 65 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 62 66 6 62 66 9 minecraft:dark_oak_fence
+execute in minecraft:overworld run fill 59 65 10 61 68 10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 59 66 10 61 67 10 minecraft:magenta_terracotta
+execute in minecraft:overworld run setblock 59 65 9 minecraft:magenta_glazed_terracotta
+execute in minecraft:overworld run setblock 60 65 9 minecraft:light_blue_concrete
+execute in minecraft:overworld run setblock 61 65 9 minecraft:yellow_wool
+execute in minecraft:overworld run setblock 60 66 9 minecraft:lantern
+execute in minecraft:overworld run setblock 59 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 60 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 61 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run fill 58 69 6 62 69 10 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 58 69 11 62 69 11 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 58 70 10 62 70 10 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 58 70 7 62 70 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 58 71 9 62 71 9 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 58 71 8 62 71 8 minecraft:deepslate_tiles
+execute in minecraft:overworld run fill 58 71 7 62 71 7 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 58 70 6 62 70 6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 58 68 4 minecraft:magenta_wool
+execute in minecraft:overworld run setblock 59 68 4 minecraft:white_wool
+execute in minecraft:overworld run setblock 60 68 4 minecraft:magenta_wool
+execute in minecraft:overworld run setblock 61 68 4 minecraft:white_wool
+execute in minecraft:overworld run setblock 62 68 4 minecraft:magenta_wool
+execute in minecraft:overworld run fill 58 69 5 62 70 5 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 58 69 4 58 71 4 minecraft:stripped_dark_oak_log
+execute in minecraft:overworld run setblock 58 72 4 minecraft:lantern
+execute in minecraft:overworld run fill 64 64 5 68 64 10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 65 64 4 67 64 4 minecraft:light_blue_concrete
+execute in minecraft:overworld run setblock 64 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 64 66 5 64 68 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 64 65 10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 64 66 10 64 68 10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 64 65 6 64 65 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 64 66 6 64 66 9 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 68 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 68 66 5 68 68 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 68 65 10 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 68 66 10 68 68 10 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 68 65 6 68 65 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 68 66 6 68 66 9 minecraft:dark_oak_fence
+execute in minecraft:overworld run fill 65 65 10 67 68 10 minecraft:spruce_planks
+execute in minecraft:overworld run fill 65 66 10 67 67 10 minecraft:light_blue_terracotta
+execute in minecraft:overworld run setblock 65 65 9 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 66 65 9 minecraft:redstone_lamp
+execute in minecraft:overworld run setblock 67 65 9 minecraft:prismarine_bricks
+execute in minecraft:overworld run setblock 66 66 9 minecraft:lantern
+execute in minecraft:overworld run setblock 65 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 66 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run setblock 67 65 5 minecraft:spruce_slab[type=top]
+execute in minecraft:overworld run fill 64 69 6 68 69 10 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 64 69 11 68 69 11 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 64 70 10 68 70 10 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 64 70 7 68 70 9 minecraft:dark_oak_planks
+execute in minecraft:overworld run fill 64 71 9 68 71 9 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 64 71 8 68 71 8 minecraft:deepslate_tiles
+execute in minecraft:overworld run fill 64 71 7 68 71 7 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 64 70 6 68 70 6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 64 68 4 minecraft:light_blue_wool
+execute in minecraft:overworld run setblock 65 68 4 minecraft:white_wool
+execute in minecraft:overworld run setblock 66 68 4 minecraft:light_blue_wool
+execute in minecraft:overworld run setblock 67 68 4 minecraft:white_wool
+execute in minecraft:overworld run setblock 68 68 4 minecraft:light_blue_wool
+execute in minecraft:overworld run fill 64 69 5 68 70 5 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 64 69 4 64 71 4 minecraft:stripped_dark_oak_log
+execute in minecraft:overworld run setblock 64 72 4 minecraft:lantern
+execute in minecraft:overworld run setblock 44 64 -6 minecraft:stone_bricks
+execute in minecraft:overworld run fill 44 65 -6 44 67 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 44 68 -6 minecraft:lantern
+execute in minecraft:overworld run setblock 44 65 -7 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 -8 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 -9 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 -10 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 64 -11 minecraft:stone_bricks
+execute in minecraft:overworld run fill 44 65 -11 44 67 -11 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 44 68 -11 minecraft:lantern
+execute in minecraft:overworld run setblock 44 65 -12 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 -13 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 -14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 64 -16 minecraft:stone_bricks
+execute in minecraft:overworld run fill 44 65 -16 44 67 -16 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 44 68 -16 minecraft:lantern
+execute in minecraft:overworld run setblock 56 64 -6 minecraft:stone_bricks
+execute in minecraft:overworld run fill 56 65 -6 56 67 -6 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 56 68 -6 minecraft:lantern
+execute in minecraft:overworld run setblock 56 65 -7 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 -8 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 -9 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 -10 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 64 -11 minecraft:stone_bricks
+execute in minecraft:overworld run fill 56 65 -11 56 67 -11 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 56 68 -11 minecraft:lantern
+execute in minecraft:overworld run setblock 56 65 -12 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 -13 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 -14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 -15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 64 -16 minecraft:stone_bricks
+execute in minecraft:overworld run fill 56 65 -16 56 67 -16 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 56 68 -16 minecraft:lantern
+execute in minecraft:overworld run setblock 44 64 6 minecraft:stone_bricks
+execute in minecraft:overworld run fill 44 65 6 44 67 6 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 44 68 6 minecraft:lantern
+execute in minecraft:overworld run setblock 44 65 7 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 8 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 9 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 10 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 64 11 minecraft:stone_bricks
+execute in minecraft:overworld run fill 44 65 11 44 67 11 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 44 68 11 minecraft:lantern
+execute in minecraft:overworld run setblock 44 65 12 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 13 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 64 16 minecraft:stone_bricks
+execute in minecraft:overworld run fill 44 65 16 44 67 16 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 44 68 16 minecraft:lantern
+execute in minecraft:overworld run setblock 44 65 17 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 18 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 19 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 20 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 64 21 minecraft:stone_bricks
+execute in minecraft:overworld run fill 44 65 21 44 67 21 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 44 68 21 minecraft:lantern
+execute in minecraft:overworld run setblock 44 65 22 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 23 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 44 65 24 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 64 6 minecraft:stone_bricks
+execute in minecraft:overworld run fill 56 65 6 56 67 6 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 56 68 6 minecraft:lantern
+execute in minecraft:overworld run setblock 56 65 7 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 8 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 9 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 10 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 64 11 minecraft:stone_bricks
+execute in minecraft:overworld run fill 56 65 11 56 67 11 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 56 68 11 minecraft:lantern
+execute in minecraft:overworld run setblock 56 65 12 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 13 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 14 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 15 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 64 16 minecraft:stone_bricks
+execute in minecraft:overworld run fill 56 65 16 56 67 16 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 56 68 16 minecraft:lantern
+execute in minecraft:overworld run setblock 56 65 17 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 18 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 19 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 20 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 64 21 minecraft:stone_bricks
+execute in minecraft:overworld run fill 56 65 21 56 67 21 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 56 68 21 minecraft:lantern
+execute in minecraft:overworld run setblock 56 65 22 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 23 minecraft:azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 56 65 24 minecraft:flowering_azalea_leaves[persistent=true]
+execute in minecraft:overworld run setblock 31 65 -16 minecraft:short_grass
+execute in minecraft:overworld run setblock 33 65 -15 minecraft:allium
+execute in minecraft:overworld run setblock 33 65 -16 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 34 65 -16 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 36 65 -14 minecraft:pink_petals
+execute in minecraft:overworld run setblock 36 65 -15 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 37 65 -16 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 38 65 -14 minecraft:allium
+execute in minecraft:overworld run setblock 39 65 -15 minecraft:short_grass
+execute in minecraft:overworld run setblock 41 65 -16 minecraft:short_grass
+execute in minecraft:overworld run setblock 43 65 -13 minecraft:allium
+execute in minecraft:overworld run setblock 59 65 -14 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 60 65 -13 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 61 65 -13 minecraft:pink_petals
+execute in minecraft:overworld run setblock 61 65 -15 minecraft:cornflower
+execute in minecraft:overworld run setblock 62 65 -16 minecraft:cornflower
+execute in minecraft:overworld run setblock 66 65 -16 minecraft:cornflower
+execute in minecraft:overworld run setblock 67 65 -15 minecraft:short_grass
+execute in minecraft:overworld run setblock 67 65 -16 minecraft:pink_petals
+execute in minecraft:overworld run setblock 68 65 -14 minecraft:allium
+execute in minecraft:overworld run setblock 68 65 -15 minecraft:short_grass
+execute in minecraft:overworld run setblock 31 65 17 minecraft:short_grass
+execute in minecraft:overworld run setblock 31 65 22 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 31 65 24 minecraft:allium
+execute in minecraft:overworld run setblock 32 65 22 minecraft:allium
+execute in minecraft:overworld run setblock 32 65 23 minecraft:short_grass
+execute in minecraft:overworld run setblock 33 65 21 minecraft:pink_petals
+execute in minecraft:overworld run setblock 33 65 22 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 34 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 35 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 35 65 17 minecraft:cornflower
+execute in minecraft:overworld run setblock 35 65 18 minecraft:short_grass
+execute in minecraft:overworld run setblock 36 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 36 65 23 minecraft:short_grass
+execute in minecraft:overworld run setblock 37 65 13 minecraft:short_grass
+execute in minecraft:overworld run setblock 37 65 17 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 37 65 19 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 37 65 20 minecraft:short_grass
+execute in minecraft:overworld run setblock 37 65 24 minecraft:short_grass
+execute in minecraft:overworld run setblock 38 65 21 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 38 65 24 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 39 65 21 minecraft:allium
+execute in minecraft:overworld run setblock 40 65 17 minecraft:allium
+execute in minecraft:overworld run setblock 41 65 14 minecraft:cornflower
+execute in minecraft:overworld run setblock 41 65 16 minecraft:pink_petals
+execute in minecraft:overworld run setblock 42 65 16 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 42 65 22 minecraft:short_grass
+execute in minecraft:overworld run setblock 42 65 24 minecraft:pink_petals
+execute in minecraft:overworld run setblock 43 65 14 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 43 65 18 minecraft:cornflower
+execute in minecraft:overworld run setblock 43 65 19 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 43 65 24 minecraft:cornflower
+execute in minecraft:overworld run setblock 57 65 17 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 58 65 16 minecraft:short_grass
+execute in minecraft:overworld run setblock 58 65 19 minecraft:pink_petals
+execute in minecraft:overworld run setblock 58 65 20 minecraft:short_grass
+execute in minecraft:overworld run setblock 58 65 22 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 58 65 23 minecraft:allium
+execute in minecraft:overworld run setblock 59 65 14 minecraft:pink_petals
+execute in minecraft:overworld run setblock 59 65 16 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 60 65 13 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 60 65 14 minecraft:pink_petals
+execute in minecraft:overworld run setblock 60 65 15 minecraft:cornflower
+execute in minecraft:overworld run setblock 60 65 21 minecraft:short_grass
+execute in minecraft:overworld run setblock 61 65 20 minecraft:allium
+execute in minecraft:overworld run setblock 63 65 17 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 63 65 19 minecraft:short_grass
+execute in minecraft:overworld run setblock 63 65 20 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 64 65 13 minecraft:oxeye_daisy
+execute in minecraft:overworld run setblock 64 65 16 minecraft:cornflower
+execute in minecraft:overworld run setblock 65 65 18 minecraft:allium
+execute in minecraft:overworld run setblock 65 65 21 minecraft:pink_petals
+execute in minecraft:overworld run setblock 67 65 20 minecraft:allium
+execute in minecraft:overworld run setblock 67 65 23 minecraft:azure_bluet
+execute in minecraft:overworld run setblock 68 65 13 minecraft:short_grass
+execute in minecraft:overworld run setblock 68 65 18 minecraft:cornflower
+execute in minecraft:overworld run setblock 68 65 19 minecraft:short_grass
+execute in minecraft:overworld run setblock 31 64 -5 minecraft:stone_bricks
+execute in minecraft:overworld run fill 31 65 -5 31 67 -5 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 31 68 -5 minecraft:lantern
+execute in minecraft:overworld run setblock 31 64 5 minecraft:stone_bricks
+execute in minecraft:overworld run fill 31 65 5 31 67 5 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 31 68 5 minecraft:lantern
+execute in minecraft:overworld run setblock 37 64 -5 minecraft:stone_bricks
+execute in minecraft:overworld run fill 37 65 -5 37 67 -5 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 37 68 -5 minecraft:lantern
+execute in minecraft:overworld run setblock 37 64 5 minecraft:stone_bricks
+execute in minecraft:overworld run fill 37 65 5 37 67 5 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 37 68 5 minecraft:lantern
+execute in minecraft:overworld run setblock 63 64 -5 minecraft:stone_bricks
+execute in minecraft:overworld run fill 63 65 -5 63 67 -5 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 63 68 -5 minecraft:lantern
+execute in minecraft:overworld run setblock 63 64 5 minecraft:stone_bricks
+execute in minecraft:overworld run fill 63 65 5 63 67 5 minecraft:dark_oak_fence
+execute in minecraft:overworld run setblock 63 68 5 minecraft:lantern
+execute in minecraft:overworld run fill 44 65 -5 44 66 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 44 67 -6 44 68 -4 minecraft:stripped_dark_oak_log[axis=z]
+execute in minecraft:overworld run setblock 44 69 -5 minecraft:lantern
+execute in minecraft:overworld run fill 44 65 5 44 66 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 44 67 4 44 68 6 minecraft:stripped_dark_oak_log[axis=z]
+execute in minecraft:overworld run setblock 44 69 5 minecraft:lantern
+execute in minecraft:overworld run fill 56 65 -5 56 66 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 56 67 -6 56 68 -4 minecraft:stripped_dark_oak_log[axis=z]
+execute in minecraft:overworld run setblock 56 69 -5 minecraft:lantern
+execute in minecraft:overworld run fill 56 65 5 56 66 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 56 67 4 56 68 6 minecraft:stripped_dark_oak_log[axis=z]
+execute in minecraft:overworld run setblock 56 69 5 minecraft:lantern
+execute in minecraft:overworld run fill 29 65 -8 29 68 -4 minecraft:stripped_dark_oak_log[axis=z]
+execute in minecraft:overworld run fill 29 69 -8 29 69 -4 minecraft:deepslate_tile_slab[type=bottom]
+execute in minecraft:overworld run fill 29 65 -4 29 69 -4 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 29 70 -4 minecraft:lantern
+execute in minecraft:overworld run fill 29 65 -8 29 69 -8 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 29 70 -8 minecraft:lantern
+execute in minecraft:overworld run fill 29 65 4 29 68 8 minecraft:stripped_dark_oak_log[axis=z]
+execute in minecraft:overworld run fill 29 69 4 29 69 8 minecraft:deepslate_tile_slab[type=bottom]
+execute in minecraft:overworld run fill 29 65 4 29 69 4 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 29 70 4 minecraft:lantern
+execute in minecraft:overworld run fill 29 65 8 29 69 8 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 29 70 8 minecraft:lantern
+execute in minecraft:overworld run setblock 44 65 24 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 44 66 24 44 71 24 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 56 65 24 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 56 66 24 56 71 24 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 45 69 24 55 71 24 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 43 72 23 57 72 23 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 43 72 25 57 72 25 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 43 72 24 57 73 24 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 45 68 24 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 55 68 24 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 44 65 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 44 66 -16 44 71 -16 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 56 65 -16 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 56 66 -16 56 71 -16 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 45 69 -16 55 71 -16 minecraft:stripped_dark_oak_log[axis=x]
+execute in minecraft:overworld run fill 43 72 -17 57 72 -17 minecraft:deepslate_tile_stairs[facing=south]
+execute in minecraft:overworld run fill 43 72 -15 57 72 -15 minecraft:deepslate_tile_stairs[facing=north]
+execute in minecraft:overworld run fill 43 72 -16 57 73 -16 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 45 68 -16 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 55 68 -16 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 68 65 -5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 68 66 -5 68 71 -5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run setblock 68 65 5 minecraft:chiseled_stone_bricks
+execute in minecraft:overworld run fill 68 66 5 68 71 5 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 68 69 -4 68 71 4 minecraft:stripped_dark_oak_log[axis=z]
+execute in minecraft:overworld run fill 67 72 -6 67 72 6 minecraft:deepslate_tile_stairs[facing=east]
+execute in minecraft:overworld run fill 69 72 -6 69 72 6 minecraft:deepslate_tile_stairs[facing=west]
+execute in minecraft:overworld run fill 68 72 -6 68 73 6 minecraft:deepslate_tiles
+execute in minecraft:overworld run setblock 68 68 -4 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run setblock 68 68 4 minecraft:lantern[hanging=true]
+execute in minecraft:overworld run fill 34 65 26 34 68 26 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 34 65 36 34 68 36 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 38 65 26 38 68 26 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 38 65 36 38 68 36 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 42 65 26 42 68 26 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 42 65 36 42 68 36 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 46 65 26 46 68 26 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 46 65 36 46 68 36 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 54 65 26 54 68 26 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 54 65 36 54 68 36 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 58 65 26 58 68 26 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 58 65 36 58 68 36 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 62 65 26 62 68 26 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 62 65 36 62 68 36 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 66 65 26 66 68 26 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run fill 66 65 36 66 68 36 minecraft:stripped_mangrove_log
+execute in minecraft:overworld run summon minecraft:text_display 34.5 69.6 -3.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "商店总目录", "color": "#FFFFFF", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.9f,2.9f,2.9f]}}
+execute in minecraft:overworld run summon minecraft:text_display 34.5 69.15 -3.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "不知道买什么，先看这里", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.15f,1.15f,1.15f]}}
+execute in minecraft:overworld run summon minecraft:text_display 31.98 69.53 -3.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "总", "color": "#FFFFFF", "bold": true}, {"text": "\n目", "color": "#FFFFFF", "bold": true}, {"text": "\n录", "color": "#FFFFFF", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 33.02 69.53 -3.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "总", "color": "#FFFFFF", "bold": true}, {"text": "\n目", "color": "#FFFFFF", "bold": true}, {"text": "\n录", "color": "#FFFFFF", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 40.5 69.6 -3.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "工具与药水", "color": "#FFB84D", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.9f,2.9f,2.9f]}}
+execute in minecraft:overworld run summon minecraft:text_display 40.5 69.15 -3.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "工具 · 鞘翅烟花 · 增益", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.15f,1.15f,1.15f]}}
+execute in minecraft:overworld run summon minecraft:text_display 37.98 69.85 -3.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "工", "color": "#FFB84D", "bold": true}, {"text": "\n具", "color": "#FFB84D", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 39.02 69.85 -3.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "工", "color": "#FFB84D", "bold": true}, {"text": "\n具", "color": "#FFB84D", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 34.5 69.6 4.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "农业种子", "color": "#9BE34A", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[3.2f,3.2f,3.2f]}}
+execute in minecraft:overworld run summon minecraft:text_display 34.5 69.15 4.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "种子 · 树苗 · 花", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.15f,1.15f,1.15f]}}
+execute in minecraft:overworld run summon minecraft:text_display 31.98 69.85 4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "种", "color": "#9BE34A", "bold": true}, {"text": "\n子", "color": "#9BE34A", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 33.02 69.85 4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "种", "color": "#9BE34A", "bold": true}, {"text": "\n子", "color": "#9BE34A", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 40.5 69.6 4.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "生物刷怪蛋", "color": "#FF7B6B", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.9f,2.9f,2.9f]}}
+execute in minecraft:overworld run summon minecraft:text_display 40.5 69.15 4.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "友好生物 · 生电用", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.15f,1.15f,1.15f]}}
+execute in minecraft:overworld run summon minecraft:text_display 37.98 69.53 4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "刷", "color": "#FF7B6B", "bold": true}, {"text": "\n怪", "color": "#FF7B6B", "bold": true}, {"text": "\n蛋", "color": "#FF7B6B", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 39.02 69.53 4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "刷", "color": "#FF7B6B", "bold": true}, {"text": "\n怪", "color": "#FF7B6B", "bold": true}, {"text": "\n蛋", "color": "#FF7B6B", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 60.5 69.6 -3.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "基础方块", "color": "#E0B88A", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[3.2f,3.2f,3.2f]}}
+execute in minecraft:overworld run summon minecraft:text_display 60.5 69.15 -3.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "泥土 · 玻璃 · 树叶", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.15f,1.15f,1.15f]}}
+execute in minecraft:overworld run summon minecraft:text_display 57.98 69.85 -3.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "方", "color": "#E0B88A", "bold": true}, {"text": "\n块", "color": "#E0B88A", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 59.02 69.85 -3.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "方", "color": "#E0B88A", "bold": true}, {"text": "\n块", "color": "#E0B88A", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 66.5 69.6 -3.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "建筑石材", "color": "#DADADA", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[3.2f,3.2f,3.2f]}}
+execute in minecraft:overworld run summon minecraft:text_display 66.5 69.15 -3.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "石砖 · 石英 · 装饰", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.15f,1.15f,1.15f]}}
+execute in minecraft:overworld run summon minecraft:text_display 63.98 69.85 -3.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "石", "color": "#DADADA", "bold": true}, {"text": "\n材", "color": "#DADADA", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 65.02 69.85 -3.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "石", "color": "#DADADA", "bold": true}, {"text": "\n材", "color": "#DADADA", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 60.5 69.6 4.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "染色方块", "color": "#F28AE8", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[3.2f,3.2f,3.2f]}}
+execute in minecraft:overworld run summon minecraft:text_display 60.5 69.15 4.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "羊毛 · 混凝土 · 玻璃", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.15f,1.15f,1.15f]}}
+execute in minecraft:overworld run summon minecraft:text_display 57.98 69.85 4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "染", "color": "#F28AE8", "bold": true}, {"text": "\n色", "color": "#F28AE8", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 59.02 69.85 4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "染", "color": "#F28AE8", "bold": true}, {"text": "\n色", "color": "#F28AE8", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 66.5 69.6 4.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "稀缺材料", "color": "#7FD4FF", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[3.2f,3.2f,3.2f]}}
+execute in minecraft:overworld run summon minecraft:text_display 66.5 69.15 4.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "红石件 · 合成杂项", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.15f,1.15f,1.15f]}}
+execute in minecraft:overworld run summon minecraft:text_display 63.98 69.85 4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "材", "color": "#7FD4FF", "bold": true}, {"text": "\n料", "color": "#7FD4FF", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 65.02 69.85 4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "材", "color": "#7FD4FF", "bold": true}, {"text": "\n料", "color": "#7FD4FF", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.6f,2.6f,2.6f]}}
+execute in minecraft:overworld run summon minecraft:text_display 43.98 67.35 -4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "← 领地公告栏", "color": "#FFD966", "bold": true}, {"text": "\n直走 回收站", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.7f,1.7f,1.7f]}}
+execute in minecraft:overworld run summon minecraft:text_display 45.02 67.35 -4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "领地公告栏 →", "color": "#FFD966", "bold": true}, {"text": "\n直走 出口", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.7f,1.7f,1.7f]}}
+execute in minecraft:overworld run summon minecraft:text_display 43.98 67.35 5.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "村民交易所 →", "color": "#7FE0A0", "bold": true}, {"text": "\n直走 回收站", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.7f,1.7f,1.7f]}}
+execute in minecraft:overworld run summon minecraft:text_display 45.02 67.35 5.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "← 村民交易所", "color": "#7FE0A0", "bold": true}, {"text": "\n直走 出口", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.7f,1.7f,1.7f]}}
+execute in minecraft:overworld run summon minecraft:text_display 55.98 67.35 -4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "← 领地公告栏", "color": "#FFD966", "bold": true}, {"text": "\n直走 回收站", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.7f,1.7f,1.7f]}}
+execute in minecraft:overworld run summon minecraft:text_display 57.02 67.35 -4.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "领地公告栏 →", "color": "#FFD966", "bold": true}, {"text": "\n直走 出口", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.7f,1.7f,1.7f]}}
+execute in minecraft:overworld run summon minecraft:text_display 55.98 67.35 5.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "村民交易所 →", "color": "#7FE0A0", "bold": true}, {"text": "\n直走 回收站", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.7f,1.7f,1.7f]}}
+execute in minecraft:overworld run summon minecraft:text_display 57.02 67.35 5.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[-90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "← 村民交易所", "color": "#7FE0A0", "bold": true}, {"text": "\n直走 出口", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.7f,1.7f,1.7f]}}
+execute in minecraft:overworld run summon minecraft:text_display 28.98 65.45 -5.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "左手边", "color": "#FFD966", "bold": true}, {"text": "\n总目录 · 工具与药水", "color": "#FFFFFF", "bold": false}, {"text": "\n基础方块 · 建筑石材", "color": "#FFFFFF", "bold": false}, {"text": "\n路口左转 → 领地公告栏", "color": "#7FD4FF", "bold": false}, {"text": "\n一直走到头：回收站", "color": "#9BE34A", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.75f,1.75f,1.75f]}}
+execute in minecraft:overworld run summon minecraft:text_display 28.98 65.45 6.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "右手边", "color": "#FFD966", "bold": true}, {"text": "\n农业种子 · 生物刷怪蛋", "color": "#FFFFFF", "bold": false}, {"text": "\n染色方块 · 稀缺材料", "color": "#FFFFFF", "bold": false}, {"text": "\n路口右转 → 村民交易所", "color": "#7FD4FF", "bold": false}, {"text": "\n一直走到头：回收站", "color": "#9BE34A", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.75f,1.75f,1.75f]}}
+execute in minecraft:overworld run summon minecraft:text_display 50.5 70.05 23.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "村民交易所", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[5f,5f,5f]}}
+execute in minecraft:overworld run summon minecraft:text_display 50.5 69.3 23.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "拿东西跟村民换稀有货", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.8f,1.8f,1.8f]}}
+execute in minecraft:overworld run summon minecraft:text_display 50.5 70.05 -14.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "领地公告栏", "color": "#FFD966", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[5f,5f,5f]}}
+execute in minecraft:overworld run summon minecraft:text_display 50.5 69.3 -14.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[0f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "看店铺 · 传送 · 租牌子打广告", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.8f,1.8f,1.8f]}}
+execute in minecraft:overworld run summon minecraft:text_display 67.98 70.05 0.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "回收站", "color": "#9BE34A", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[5f,5f,5f]}}
+execute in minecraft:overworld run summon minecraft:text_display 67.98 69.3 0.5 {Tags:["sg_market"],billboard:"fixed",Rotation:[90f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "手里的东西卖成金币", "color": "#FFFFFF", "bold": false}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.8f,1.8f,1.8f]}}
+execute in minecraft:overworld run summon minecraft:text_display 36.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "海洋之心", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
+execute in minecraft:overworld run summon minecraft:text_display 40.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "锻造模板", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
+execute in minecraft:overworld run summon minecraft:text_display 44.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "经验修补", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
+execute in minecraft:overworld run summon minecraft:text_display 48.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "效率·时运", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
+execute in minecraft:overworld run summon minecraft:text_display 52.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "鞘翅", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
+execute in minecraft:overworld run summon minecraft:text_display 56.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "稀有工具", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
+execute in minecraft:overworld run summon minecraft:text_display 60.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "稀有唱片", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
+execute in minecraft:overworld run summon minecraft:text_display 64.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "刷怪蛋", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
+execute in minecraft:overworld run kill @e[type=minecraft:item,x=31,y=60,z=-16,dx=37,dy=30,dz=40]
+execute in minecraft:overworld run forceload remove 29 -16 68 37
