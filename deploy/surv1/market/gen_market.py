@@ -249,12 +249,12 @@ def main(out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     w = World()
     head = [f"execute in {DIM} run forceload add {BOARD_X} {-Z} {X2} 37",
-            f"execute in {DIM} run kill @e[type=minecraft:text_display,tag={TAG}]",
+            f"execute in {DIM} run minecraft:kill @e[type=minecraft:text_display,tag={TAG}]",
             # 旧摊位后墙上的展示框
-            f"execute in {DIM} run kill @e[type=minecraft:glow_item_frame,x={X1},y=64,z={-Z},dx={X2 - X1},dy=5,dz={2 * Z}]"]
+            f"execute in {DIM} run minecraft:kill @e[type=minecraft:glow_item_frame,x={X1},y=64,z={-Z},dx={X2 - X1},dy=5,dz={2 * Z}]"]
     for y in range(Y + 1, Y + 21, 10):
         w.fill(X1, y, -Z, X2, y + 9, ZS, "air")
-    head.append(f"execute in {DIM} run kill @e[type=minecraft:item,x={X1},y=60,z={-Z},dx={X2 - X1},dy=30,dz={Z + ZS}]")
+    head.append(f"execute in {DIM} run minecraft:kill @e[type=minecraft:item,x={X1},y=60,z={-Z},dx={X2 - X1},dy=30,dz={Z + ZS}]")
     ground(w)
     for cx, side, name, sub, color, _, npc_id, wares in SHOPS:
         shop(w, cx, side, name, sub, color, wares)
@@ -262,11 +262,11 @@ def main(out):
     garden(w)
     signs(w)
     landmarks(w)
-    tail = [f"execute in {DIM} run kill @e[type=minecraft:item,x={X1},y=60,z={-Z},dx={X2 - X1},dy=30,dz={Z + ZS}]",
+    tail = [f"execute in {DIM} run minecraft:kill @e[type=minecraft:item,x={X1},y=60,z={-Z},dx={X2 - X1},dy=30,dz={Z + ZS}]",
             f"execute in {DIM} run forceload remove {BOARD_X} {-Z} {X2} 37"]
     cmds = head + w.cmds + w.after + tail
     (out / "build.txt").write_text("\n".join(cmds) + "\n", encoding="utf-8")
-    (out / "remove.txt").write_text(f"execute in {DIM} run kill @e[type=minecraft:text_display,tag={TAG}]\n", encoding="utf-8")
+    (out / "remove.txt").write_text(f"execute in {DIM} run minecraft:kill @e[type=minecraft:text_display,tag={TAG}]\n", encoding="utf-8")
     npc = ["# 村民新位置（FancyNpcs，世界 zhucheng）：站在柜台后面，脸朝主街"]
     for cx, side, name, _, _, cmd, npc_id, _ in SHOPS:
         npc.append(f"{npc_id}: {{x: {cx + 0.5}, y: {Y + 1}.0, z: {side * 7 + 0.5}, yaw: {0 if side < 0 else 180}, command: \"/{cmd}\", shop: {name}}}")

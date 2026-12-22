@@ -1,7 +1,7 @@
 execute in minecraft:overworld run forceload add 29 -16 68 37
-execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=sg_market]
-execute in minecraft:overworld run kill @e[type=minecraft:glow_item_frame,x=31,y=64,z=-16,dx=37,dy=5,dz=32]
-execute in minecraft:overworld run kill @e[type=minecraft:item,x=31,y=60,z=-16,dx=37,dy=30,dz=40]
+execute in minecraft:overworld run minecraft:kill @e[type=minecraft:text_display,tag=sg_market]
+execute in minecraft:overworld run minecraft:kill @e[type=minecraft:glow_item_frame,x=31,y=64,z=-16,dx=37,dy=5,dz=32]
+execute in minecraft:overworld run minecraft:kill @e[type=minecraft:item,x=31,y=60,z=-16,dx=37,dy=30,dz=40]
 execute in minecraft:overworld run fill 31 65 -16 68 74 24 minecraft:air
 execute in minecraft:overworld run fill 31 75 -16 68 84 24 minecraft:air
 execute in minecraft:overworld run fill 31 64 -16 68 64 24 minecraft:grass_block
@@ -652,5 +652,5 @@ execute in minecraft:overworld run summon minecraft:text_display 52.5 68.2 34.98
 execute in minecraft:overworld run summon minecraft:text_display 56.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "稀有工具", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
 execute in minecraft:overworld run summon minecraft:text_display 60.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "稀有唱片", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
 execute in minecraft:overworld run summon minecraft:text_display 64.5 68.2 34.98 {Tags:["sg_market"],billboard:"fixed",Rotation:[180f,0f],background:0,shadow:1b,line_width:400,brightness:{sky:15,block:15},view_range:1.5f,text:[{"text": "刷怪蛋", "color": "#7FE0A0", "bold": true}],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.4f,2.4f,2.4f]}}
-execute in minecraft:overworld run kill @e[type=minecraft:item,x=31,y=60,z=-16,dx=37,dy=30,dz=40]
+execute in minecraft:overworld run minecraft:kill @e[type=minecraft:item,x=31,y=60,z=-16,dx=37,dy=30,dz=40]
 execute in minecraft:overworld run forceload remove 29 -16 68 37
