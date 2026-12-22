@@ -63,6 +63,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
     Fishing fishing;
     BuildContest contest;
     Daily daily;
+    Treasure treasure;
 
     /** 界面标记 */
     static final class Holder implements InventoryHolder {
@@ -91,6 +92,9 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         if (!new File(getDataFolder(), "daily.yml").exists() && getConfig().contains("daily", true) && getConfig().getBoolean("daily")) {
             saveResource("daily.yml", false);
         }
+        if (!new File(getDataFolder(), "treasure.yml").exists() && getConfig().contains("treasure", true) && getConfig().getBoolean("treasure")) {
+            saveResource("treasure.yml", false);
+        }
         dataDir = new File(getDataFolder(), "data");
         stateFile = new File(getDataFolder(), "state.yml");
         state = YamlConfiguration.loadConfiguration(stateFile);
@@ -105,10 +109,12 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         bounty = new Bounty(this);
         fishing = new Fishing(this);
         contest = new BuildContest(this);
+        treasure = new Treasure(this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(fishing, this);
         getServer().getPluginManager().registerEvents(contest, this);
         getServer().getPluginManager().registerEvents(daily, this);
+        getServer().getPluginManager().registerEvents(treasure, this);
         for (Player p : Bukkit.getOnlinePlayers()) {
             data(p).worlds.add(p.getWorld().getName().toLowerCase(Locale.ROOT));
         }
@@ -117,6 +123,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskTimer(this, fishing::tick, 40L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, contest::tick, 20L * 30, 20L * 60);
         Bukkit.getScheduler().runTaskTimer(this, contest::watch, 20L * 5, 20L);
+        Bukkit.getScheduler().runTaskTimer(this, treasure::tick, 60L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, bounty::tick, 20L * 10, 20L * 60);
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new Papi(this).register();
@@ -127,12 +134,13 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         }
         getLogger().info("任务 " + chapters.size() + " 章 " + n + " 个；远征悬赏 " + bounty.poolSize()
                 + " 个题库；钓鱼大赛 " + (fishing.enabled() ? "开" : "关") + "；建筑评选 " + (contest.enabled() ? "开" : "关")
-                + "；" + daily.summary());
+                + "；" + daily.summary() + "；" + treasure.summary());
     }
 
     @Override
     public void onDisable() {
         fishing.shutdown();
+        treasure.shutdown();
         contest.save();
         saveAll();
         saveState();
@@ -712,17 +720,22 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         }
         inv.setItem(8, Text.icon(Text.mat(getConfig().getString("gui.help-icon", "KNOWLEDGE_BOOK"), Material.BOOK),
                 "&b&l怎么做任务", help, false));
+        int[] act = treasure.enabled() ? new int[]{37, 39, 41, 43} : new int[]{38, 40, 42, 43};
         if (bounty.enabled()) {
-            inv.setItem(38, bounty.icon(p));
-            h.slots.put(38, "bounty");
+            inv.setItem(act[0], bounty.icon(p));
+            h.slots.put(act[0], "bounty");
         }
         if (contest.enabled()) {
-            inv.setItem(40, contest.icon(p));
-            h.slots.put(40, "contest");
+            inv.setItem(act[1], contest.icon(p));
+            h.slots.put(act[1], "contest");
         }
         if (fishing.enabled()) {
-            inv.setItem(42, fishing.icon(p));
-            h.slots.put(42, "fishing");
+            inv.setItem(act[2], fishing.icon(p));
+            h.slots.put(act[2], "fishing");
+        }
+        if (treasure.enabled()) {
+            inv.setItem(act[3], treasure.icon(p));
+            h.slots.put(act[3], "treasure");
         }
         bottomBar(inv, h, "&f&l返回主菜单", "menu");
         p.openInventory(inv);
@@ -905,6 +918,10 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             contest.open(p);
         } else if (act.equals("fishing")) {
             fishing.open(p);
+        } else if (act.equals("treasure")) {
+            treasure.open(p);
+        } else if (h.kind.equals("treasure")) {
+            treasure.click(p, act);
         } else if (h.kind.equals("bounty")) {
             bounty.click(p, act);
         } else if (h.kind.equals("contest")) {
@@ -1003,19 +1020,21 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 case "pingxuan" -> contest.command(p, args);
                 case "diaoyu" -> fishing.open(p);
                 case "weituo" -> daily.show(p, args.length > 0 && args[0].equals("zhou") ? Daily.WEEK : Daily.DAY);
+                case "cangbaotu" -> treasure.open(p);
                 case "xinshou" -> openNewbie(p);
                 default -> openMain(p);
             }
             return true;
         }
         if (args.length == 0) {
-            sender.sendMessage("/sgquest reload | check <玩家> | daily [玩家] [daily|weekly] [委托id] | fish start [分钟] | fish stop | contest settle | contest preview | bounty info | reset <玩家> [任务id]");
+            sender.sendMessage("/sgquest reload | check <玩家> | daily [玩家] [daily|weekly] [委托id] | fish start [分钟] | fish stop | contest settle | contest preview | treasure piece|map <玩家> | bounty info | reset <玩家> [任务id]");
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload" -> {
                 reloadConfig();
                 daily.reload();
+                treasure.reload();
                 loadQuests();
                 bounty.reload();
                 fishing.reload();
@@ -1044,6 +1063,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 sender.sendMessage(t != null && args.length > 2
                         ? daily.force(t, args[2].equals(Daily.WEEK) ? Daily.WEEK : Daily.DAY, args.length > 3 ? args[3] : null) : daily.info(t));
             }
+            case "treasure" -> sender.sendMessage(treasure.admin(args));
             case "bounty" -> sender.sendMessage(bounty.info());
             case "check" -> {
                 Player t = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : null;

@@ -26,6 +26,9 @@ gui:
 # 每日委托：true = 没有 daily.yml 时自动生成一份。daily.yml 存在就启用，不要就删掉它
 daily: true
 
+# 藏宝图：true = 没有 treasure.yml 时自动生成一份。不要就写 false 并删掉 treasure.yml
+treasure: true
+
 # 新手引导：chapter 写 quests.yml 里的章节 id，留空不启用。/xinshou 直接打开这一章
 newbie:
   chapter: ""

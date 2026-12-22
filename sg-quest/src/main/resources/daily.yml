@@ -32,6 +32,7 @@ daily:
     - {weight: 22, name: '&e一大袋金币', money: 3000}
     - {weight: 14, name: '&a食物篮', items: [GOLDEN_CARROT 32, GOLDEN_APPLE 2]}
     - {weight: 12, name: '&b技能经验券·小', commands: ['dh giveticket {player} xiao 1'], text: ['技能经验券·小 ×1']}
+    - {weight: 12, name: '&6两张藏宝图残片', commands: ['sgquest treasure piece {player} 2'], text: ['藏宝图残片 ×2']}
     - {weight: 8, name: '&b三颗钻石', items: [DIAMOND 3]}
     - {weight: 6, name: '&d经验瓶', items: [EXPERIENCE_BOTTLE 32]}
     - {weight: 4, name: '&6满箱金币', money: 10000, broadcast: true}
