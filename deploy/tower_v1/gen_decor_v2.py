@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""杀戮尖塔 5F~8F 主题重铺 + 首领房机制地形 + 9F 世界首领「圣光审判庭」（2026-12-22 重做）。
+"""杀戮尖塔 1F~8F 主题重铺 + 首领房机制地形 + 9F 世界首领「圣光审判庭」（2026-12-22 重做）。
 python3 gen_decor_v2.py <输出目录>
 写出：
+  装饰v2-1到4F.txt     1F~4F 四个房间、大厅、2F 首领房（按每间房的怪物定主题，2026-12-23 用户要求）
   装饰v2-5到8F.txt     5F~8F 四个房间、大厅、首领房（4F/6F/8F 首领房也在这里）
   装饰v2-9F审判庭.txt   拆掉 9F 方盒子，建直径约 81 格的圆厅
 开着服用控制台/RCON 逐条执行即可，不用停服；执行前先备份塔区（部署说明里有）。
@@ -18,7 +19,11 @@ ROOM_BOX = {'N': (-13, 261, 13, 287), 'S': (-13, 313, 13, 339), 'W': (-39, 287, 
 HALL_BOX = (-9, 291, 9, 309)
 BOSS_C = (34, 270)
 BOSS_BOX = (19, 255, 49, 285)
-OLD_THEME = {5: ('polished_blackstone_bricks', 'polished_blackstone', 'verdant_froglight'),
+OLD_THEME = {1: ('mossy_stone_bricks', 'podzol', 'shroomlight'),
+             2: ('bone_block', 'packed_mud', 'glowstone'),
+             3: ('mossy_cobblestone', 'moss_block', 'ochre_froglight'),
+             4: ('nether_bricks', 'netherrack', 'glowstone'),
+             5: ('polished_blackstone_bricks', 'polished_blackstone', 'verdant_froglight'),
              6: ('deepslate_tiles', 'sculk', 'pearlescent_froglight'),
              7: ('purpur_block', 'end_stone_bricks', 'sea_lantern'),
              8: ('quartz_bricks', 'smooth_quartz', 'glowstone')}
@@ -58,6 +63,33 @@ def in_strips(x, z, strips, pad=0):
 # ---------- 主题 ----------
 # floor: [(方块, 权重)] 地面随机；wall 墙；trim 墙脚/柱；light 天花板灯；relief 地形方块；props 摆件函数
 TH = {
+ (1, 'A'): dict(name='荒芜墓地', wall='mossy_stone_bricks', trim='stripped_dark_oak_log', light='shroomlight',
+                floor=[('podzol', 5), ('coarse_dirt', 3), ('rooted_dirt', 2), ('moss_block', 1)], relief='podzol',
+                carpet=None, props='grave'),
+ (1, 'B'): dict(name='蛛网洞窟', wall='stone', trim='mossy_cobblestone', light='shroomlight',
+                floor=[('stone', 4), ('andesite', 3), ('moss_block', 2), ('cobblestone', 2)], relief='andesite',
+                carpet=None, props='cave'),
+ (2, 'A'): dict(name='枯骨礼堂', wall='bone_block', trim='chiseled_tuff_bricks', light='sea_lantern',
+                floor=[('tuff_bricks', 4), ('calcite', 3), ('polished_diorite', 2), ('tuff', 2)], relief='tuff',
+                carpet=None, props='ossuary'),
+ (2, 'B'): dict(name='火药矿库', wall='spruce_planks', trim='stripped_spruce_log', light='glowstone',
+                floor=[('packed_mud', 3), ('cobblestone', 3), ('spruce_planks', 3), ('coarse_dirt', 2)], relief='cobblestone',
+                carpet=None, props='powder'),
+ (3, 'A'): dict(name='黄沙古冢', wall='cut_sandstone', trim='chiseled_sandstone', light='ochre_froglight',
+                floor=[('smooth_sandstone', 4), ('sandstone', 4), ('cut_sandstone', 2), ('packed_mud', 1)], relief='sandstone',
+                carpet=None, props='tomb'),
+ (3, 'B'): dict(name='剧毒蛛巢', wall='mossy_cobblestone', trim='warped_stem', light='verdant_froglight',
+                floor=[('moss_block', 4), ('green_terracotta', 3), ('warped_nylium', 2), ('mossy_cobblestone', 2)], relief='moss_block',
+                carpet=None, props='nest'),
+ (3, 'C'): dict(name='霜蛛冰窟', wall='packed_ice', trim='blue_ice', light='sea_lantern',
+                floor=[('snow_block', 6), ('light_blue_terracotta', 1), ('calcite', 2), ('packed_ice', 1)], relief='snow_block',
+                carpet=None, props='ice'),
+ (4, 'A'): dict(name='熔火圣殿', wall='red_nether_bricks', trim='polished_basalt[axis=y]', light='shroomlight',
+                floor=[('blackstone', 4), ('netherrack', 4), ('nether_bricks', 3), ('crimson_nylium', 1)], relief='blackstone',
+                carpet=None, props='forge'),
+ (4, 'B'): dict(name='掠夺者营地', wall='dark_oak_planks', trim='dark_oak_log', light='glowstone',
+                floor=[('coarse_dirt', 4), ('packed_mud', 3), ('dark_oak_planks', 2), ('rooted_dirt', 2)], relief='coarse_dirt',
+                carpet=None, props='camp'),
  (5, 'A'): dict(name='苍白林地', wall='stripped_pale_oak_wood', trim='pale_oak_log', light='pearlescent_froglight',
                 floor=[('pale_moss_block', 6), ('moss_block', 1), ('coarse_dirt', 1), ('podzol', 1)], relief='pale_moss_block',
                 carpet='pale_moss_carpet', props='pale'),
@@ -83,7 +115,11 @@ TH = {
                 floor=[('polished_blackstone', 4), ('quartz_bricks', 4)], relief='polished_blackstone',
                 carpet='red_carpet', props='archer', checker=('polished_blackstone', 'quartz_bricks')),
 }
-HALL = {5: ('stripped_pale_oak_wood', ['pale_moss_block', 'mud'], 'pearlescent_froglight'),
+HALL = {1: ('mossy_stone_bricks', ['stone_bricks', 'podzol'], 'shroomlight'),
+        2: ('bone_block', ['tuff_bricks', 'packed_mud'], 'glowstone'),
+        3: ('mossy_cobblestone', ['moss_block', 'smooth_sandstone'], 'ochre_froglight'),
+        4: ('red_nether_bricks', ['blackstone', 'nether_bricks'], 'shroomlight'),
+        5: ('stripped_pale_oak_wood', ['pale_moss_block', 'mud'], 'pearlescent_froglight'),
         6: ('cut_red_sandstone', ['red_sandstone', 'smooth_red_sandstone'], 'ochre_froglight'),
         7: ('tuff_bricks', ['polished_tuff', 'chiseled_tuff'], 'waxed_copper_bulb[lit=true]'),
         8: ('polished_blackstone_bricks', ['polished_blackstone', 'quartz_bricks'], 'glowstone')}
@@ -142,7 +178,7 @@ def prop(kind, x, y, z, rnd, maxh):
         k = rnd.random()
         if k < 0.3: sb(x, y, z, 'waxed_copper_grate')
         elif k < 0.45: sb(x, y, z, 'decorated_pot')
-        elif k < 0.6: fill(x, y, z, x, y + 2, z, 'waxed_oxidized_cut_copper'); sb(x, y + 3, z, 'lightning_rod')
+        elif k < 0.6: fill(x, y, z, x, y + 2, z, 'waxed_oxidized_cut_copper'); sb(x, y + 3, z, 'waxed_lightning_rod')
         else: sb(x, y, z, 'chiseled_tuff')
     elif kind == 'float':
         k = rnd.random()
@@ -153,6 +189,152 @@ def prop(kind, x, y, z, rnd, maxh):
         if k < 0.3: sb(x, y, z, 'gold_block')
         elif k < 0.5: sb(x, y, z, 'polished_blackstone_brick_wall'); sb(x, y + 1, z, 'lantern')
         else: sb(x, y, z, 'red_carpet')
+
+def prop14(kind, x, y, z, rnd):
+    """1F~4F 的小摆件，占一格。"""
+    k = rnd.random()
+    if kind == 'grave':
+        if k < 0.35: sb(x, y - 1, z, 'coarse_dirt'); sb(x, y, z, 'dead_bush')
+        elif k < 0.6: sb(x, y, z, 'cobblestone_wall'); sb(x, y + 1, z, 'lantern')
+        elif k < 0.8: sb(x, y, z, 'mossy_cobblestone_slab')
+        else: sb(x, y, z, 'zombie_head[rotation=%d]' % rnd.randint(0, 15))
+    elif kind == 'cave':
+        if k < 0.45: sb(x, y, z, 'cobweb')
+        elif k < 0.75: fill(x, y, z, x, y + rnd.randint(1, 3), z, 'andesite_wall')
+        else: sb(x, y, z, 'mossy_cobblestone')
+    elif kind == 'ossuary':
+        if k < 0.35: sb(x, y, z, 'skeleton_skull[rotation=%d]' % rnd.randint(0, 15))
+        elif k < 0.6: fill(x, y, z, x, y + 1, z, 'bone_block'); sb(x, y + 2, z, 'skeleton_skull[rotation=%d]' % rnd.randint(0, 15))
+        elif k < 0.8: sb(x, y, z, 'diorite_wall'); sb(x, y + 1, z, 'soul_lantern')
+        else: sb(x, y, z, 'bone_block[axis=%s]' % rnd.choice('xz'))
+    elif kind == 'powder':
+        if k < 0.5: fill(x, y, z, x, y + rnd.randint(0, 1), z, 'barrel[facing=up]')
+        elif k < 0.7: sb(x, y, z, 'spruce_fence'); sb(x, y + 1, z, 'lantern')
+        elif k < 0.85: sb(x, y, z, 'creeper_head[rotation=%d]' % rnd.randint(0, 15))
+        else: sb(x, y, z, 'coal_block')
+    elif kind == 'tomb':
+        if k < 0.35: sb(x, y, z, 'decorated_pot')
+        elif k < 0.6: fill(x, y, z, x, y + rnd.randint(1, 3), z, 'cut_sandstone')
+        elif k < 0.8: sb(x, y - 1, z, 'terracotta'); sb(x, y, z, 'dead_bush')
+        else: sb(x, y, z, 'sandstone_slab')
+    elif kind == 'nest':
+        if k < 0.5: sb(x, y, z, 'cobweb')
+        elif k < 0.75: sb(x, y, z, 'white_wool'); sb(x, y + 1, z, 'cobweb')
+        else: sb(x, y - 1, z, 'moss_block'); sb(x, y, z, 'azalea')
+    elif kind == 'ice':
+        if k < 0.5: h = rnd.randint(2, 5); fill(x, y, z, x, y + h - 1, z, 'packed_ice'); sb(x, y + h, z, 'blue_ice')
+        elif k < 0.8: sb(x, y, z, 'snow[layers=%d]' % rnd.randint(2, 5))
+        else: sb(x, y, z, 'cobweb')
+    elif kind == 'forge':
+        if k < 0.4: h = rnd.randint(1, 4); fill(x, y, z, x, y + h, z, 'basalt[axis=y]')
+        elif k < 0.65: sb(x, y, z, 'nether_brick_fence'); sb(x, y + 1, z, 'lantern')
+        elif k < 0.85: sb(x, y, z, 'magma_block')
+        else: sb(x, y, z, 'chiseled_nether_bricks')
+    elif kind == 'camp':
+        if k < 0.3: sb(x, y, z, 'hay_block')
+        elif k < 0.55: sb(x, y, z, 'barrel[facing=up]')
+        elif k < 0.75: sb(x, y, z, 'dark_oak_fence'); sb(x, y + 1, z, 'lantern')
+        elif k < 0.9: sb(x, y, z, 'dark_oak_fence'); sb(x, y + 1, z, 'target')
+        else: sb(x, y, z, 'cartography_table')
+
+KIND14 = ('grave', 'cave', 'ossuary', 'powder', 'tomb', 'nest', 'ice', 'forge', 'camp')
+
+def feature14(n, r, kind, cx, cz, y, strips, rnd):
+    """1F~4F 每间房两三个大件，放在离中心 9 格以外的角落和墙边，不挡门。"""
+    def ok(x1, z1, x2, z2):
+        return not any(in_strips(x, z, strips, 1) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1))
+    def base(x1, z1, x2, z2, b):  # 大件脚下铲平
+        fill(x1, y, z1, x2, y + 8, z2, 'air'); fill(x1, y - 1, z1, x2, y - 1, z2, b)
+    corners = [(-9, -9), (9, -9), (-9, 9), (9, 9)]
+    corners = [(cx + a, cz + b) for a, b in corners if ok(cx + a - 1, cz + b - 1, cx + a + 1, cz + b + 1)]
+    if kind == 'grave':
+        # 墓碑排 + 两棵枯树
+        for (x, z) in corners[:2]:
+            base(x - 1, z - 1, x + 1, z + 1, 'podzol')
+            fill(x, y, z, x, y + 5, z, 'stripped_dark_oak_log')
+            for (dx, dz, dy, ax) in [(1, 0, 3, 'x'), (2, 0, 4, 'x'), (-1, 0, 4, 'x'), (0, 1, 5, 'z'), (0, -1, 4, 'z')]:
+                if abs(x + dx - cx) <= 12 and abs(z + dz - cz) <= 12: sb(x + dx, y + dy, z + dz, f'stripped_dark_oak_wood[axis={ax}]')
+        for d in (-7, -4, 4, 7):
+            for s in (-1, 1):
+                x, z = (cx + d, cz + 10 * s) if r in 'WE' else (cx + 10 * s, cz + d)
+                a = (0, 1) if r in 'NS' else (1, 0)
+                if not ok(x - 1, z - 1, x + 1, z + 1): continue
+                fill(x, y, z, x + a[1], y + 3, z + a[0], 'air')
+                sb(x, y - 1, z, 'stone_bricks'); sb(x, y, z, 'chiseled_stone_bricks'); sb(x, y + 1, z, 'stone_brick_slab')
+    elif kind in ('cave', 'nest'):
+        # 天花板四角大蛛网 + 蛛卵堆
+        for (sx, sz) in [(-1, -1), (1, -1), (-1, 1), (1, 1)]:
+            for i in range(5):
+                for j in range(5 - i):
+                    sb(cx + sx * (12 - i), y + 9 - min(i, j), cz + sz * (12 - j), 'cobweb') if (i, j) != (1, 1) else None
+        for (x, z) in corners[:3]:
+            base(x - 1, z - 1, x + 1, z + 1, 'mossy_cobblestone')
+            egg = 'white_wool' if kind == 'nest' else 'cobblestone'
+            fill(x - 1, y, z, x + 1, y + 1, z, egg); fill(x, y, z - 1, x, y + 1, z + 1, egg); sb(x, y + 2, z, egg)
+            sb(x - 1, y, z - 1, 'cobweb'); sb(x + 1, y, z + 1, 'cobweb')
+            if kind == 'nest': sb(x, y + 1, z, 'verdant_froglight')
+    elif kind == 'ossuary':
+        # 巨兽肋骨拱 + 骨塔
+        for d in (-6, 0, 6):
+            for s in (-1, 1):
+                x, z = (cx + d, cz + 11 * s) if r in 'WE' else (cx + 11 * s, cz + d)
+                if not ok(x - 1, z - 1, x + 1, z + 1): continue
+                fill(x, y, z, x, y + 5, z, 'bone_block')
+                ix, iz = (0, -s) if r in 'WE' else (-s, 0)
+                ax = 'z' if r in 'WE' else 'x'
+                fill(*sorted((x + ix, x + 3 * ix))[:1], y + 6, sorted((z + iz, z + 3 * iz))[0], sorted((x + ix, x + 3 * ix))[1], y + 6, sorted((z + iz, z + 3 * iz))[1], f'bone_block[axis={ax}]')
+                sb(x, y + 6, z, 'bone_block')
+        for (x, z) in corners[:2]:
+            base(x - 1, z - 1, x + 1, z + 1, 'tuff_bricks')
+            fill(x - 1, y, z - 1, x + 1, y + 2, z + 1, 'bone_block'); sb(x, y + 3, z, 'skeleton_skull')
+    elif kind == 'powder':
+        # 木桶垛 + 矿道支架 + 铁轨
+        for (x, z) in corners[:3]:
+            base(x - 1, z - 1, x + 1, z + 1, 'spruce_planks')
+            fill(x - 1, y, z - 1, x + 1, y + 1, z + 1, 'barrel[facing=up]'); fill(x - 1, y + 2, z, x + 1, y + 2, z, 'barrel[facing=up]')
+            sb(x, y + 3, z, 'creeper_head')
+        for d in (-6, 6):
+            fill(cx - 12, y + 9, cz + d, cx + 12, y + 9, cz + d, 'stripped_spruce_log[axis=x]')
+            for s in (-1, 1): sb(cx + 6 * s, y + 8, cz + d, 'lantern[hanging=true]')
+    elif kind == 'tomb':
+        # 石棺 + 方尖碑
+        for i, (x, z) in enumerate(corners):
+            base(x - 1, z - 1, x + 1, z + 1, 'chiseled_sandstone')
+            if i % 2 == 0:
+                fill(x - 1, y, z, x + 1, y, z, 'gold_block'); fill(x - 1, y + 1, z, x + 1, y + 1, z, 'smooth_sandstone_slab'); sb(x - 1, y, z, 'lapis_block')
+            else:
+                fill(x, y, z, x, y + 5, z, 'cut_sandstone'); sb(x, y + 6, z, 'gold_block')
+                for (a, b) in [(1, 0), (-1, 0), (0, 1), (0, -1)]: sb(x + a, y, z + b, 'sandstone_wall')
+    elif kind == 'ice':
+        # 大冰锥 + 倒挂冰棱
+        for (x, z) in corners[:3]:
+            base(x - 1, z - 1, x + 1, z + 1, 'packed_ice')
+            fill(x - 1, y, z, x + 1, y + 1, z, 'packed_ice'); fill(x, y, z - 1, x, y + 1, z + 1, 'packed_ice'); fill(x, y + 2, z, x, y + 5, z, 'blue_ice')
+        for _ in range(16):
+            x, z = cx + rnd.randint(-11, 11), cz + rnd.randint(-11, 11); h = rnd.randint(1, 2)
+            fill(x, y + 10 - h, z, x, y + 9, z, 'packed_ice')
+    elif kind == 'forge':
+        # 熔炉：岩浆块炉心 + 橙玻璃，不放真岩浆
+        for (x, z) in corners[:3]:
+            base(x - 1, z - 1, x + 1, z + 1, 'nether_bricks')
+            fill(x - 1, y, z - 1, x + 1, y + 3, z + 1, 'polished_blackstone_bricks'); fill(x, y + 1, z, x, y + 3, z, 'shroomlight')
+            for (a, b) in [(1, 0), (-1, 0), (0, 1), (0, -1)]: fill(x + a, y + 1, z + b, x + a, y + 2, z + b, 'orange_stained_glass')
+            fill(x, y + 4, z, x, y + 9, z, 'polished_basalt[axis=y]')
+        for d in (-6, 6):
+            for s in (-1, 1): fill(cx + d, y + 7, cz + 6 * s, cx + d, y + 9, cz + 6 * s, 'iron_chain'); sb(cx + d, y + 6, cz + 6 * s, 'lantern[hanging=true]')
+    elif kind == 'camp':
+        # 帐篷 + 熄灭的营火 + 旗杆
+        for i, (x, z) in enumerate(corners):
+            base(x - 1, z - 1, x + 1, z + 1, 'coarse_dirt')
+            if i < 2:
+                for (a, h) in [(-2, 0), (-1, 1), (0, 2), (1, 1), (2, 0)]:
+                    fill(x + a, y, z - 1, x + a, y + h, z + 1, 'air'); fill(x + a, y + h, z - 1, x + a, y + h, z + 1, 'gray_wool' if a else 'red_wool')
+                sb(x, y, z, 'red_bed[part=foot,facing=north]'); sb(x, y, z - 1, 'red_bed[part=head,facing=north]')
+            elif i == 2:
+                fill(x, y, z, x, y + 5, z, 'dark_oak_fence'); sb(x, y + 6, z, 'black_banner')
+            else:
+                sb(x, y, z, 'campfire[lit=false]')
+                for (a, b) in [(1, 0), (-1, 0)]: sb(x + a, y, z + b, 'dark_oak_stairs[facing=%s]' % ('east' if a > 0 else 'west'))
 
 # ---------- 房间 ----------
 def decorate_room(n, r, th, rnd):
@@ -203,12 +385,14 @@ def decorate_room(n, r, th, rnd):
         top = y
         h = int(nz(x, z) * 4.2 - 0.6 + (max(abs(x - cx), abs(z - cz)) - 9) * 0.35)
         top = y + max(0, min(3, h)) if th['props'] != 'float' else y + max(0, min(1, h))
-        prop(th['props'], x, top, z, rnd, y + 9 - top)
+        if th['props'] in KIND14: prop14(th['props'], x, top, z, rnd)
+        else: prop(th['props'], x, top, z, rnd, y + 9 - top)
     inner = [(x, z) for x in range(cx - 8, cx + 9) for z in range(cz - 8, cz + 9) if max(abs(x - cx), abs(z - cz)) >= 4]
     if th['carpet']:
         for (x, z) in rnd.sample(inner, 14):
             sb(x, y, z, th['carpet'])
     # 7) 特色
+    if th['props'] in KIND14: feature14(n, r, th['props'], cx, cz, y, strips, rnd)
     if th['props'] == 'float':
         # 风暴浮岛：半空 3 块小浮岛（旋风人爱在上面跳），离地 4~6 格
         for (dx, dz) in [(-9, -9), (9, 9), (-9, 9)]:
@@ -255,7 +439,7 @@ def decorate_hall(n, rnd):
     # 走廊：墙换材质、地面换大厅材质
     cors = [((-3, 287, 3, 291), (-2, 287, 2, 291)), ((-3, 309, 3, 313), (-2, 309, 2, 313)),
             ((-13, 297, -9, 303), (-13, 298, -9, 302)), ((9, 297, 13, 303), (9, 298, 13, 302))]
-    if n in (6, 8): cors.append(((13, 267, 19, 273), (13, 268, 19, 272)))
+    if n in (2, 4, 6, 8): cors.append(((13, 267, 19, 273), (13, 268, 19, 272)))
     for (a1, b1) in cors:
         fill(a1[0], y - 1, a1[1], a1[2], y + 5, a1[3], wall, f'replace minecraft:{old_wall}')
         fill(b1[0], y - 1, b1[1], b1[2], y - 1, b1[3], floors[0])
@@ -270,12 +454,28 @@ def boss_room(n, rnd):
     y = FY(n); cx, cz = BOSS_C; x1, z1, x2, z2 = BOSS_BOX
     old_wall = OLD_THEME[n][0] if n in OLD_THEME else None
     fill(x1 + 1, y, z1 + 1, x2 - 1, y + 9, z2 - 1, 'air')
-    if n == 4:
+    if n == 2:
+        # 尸骨祭坛：三位首领轮换（尸王/骸骨君主/剧毒母巢），中间留空，四角骨柱，墙边一圈起伏
+        for x in range(x1 + 1, x2):
+            for z in range(z1 + 1, z2):
+                d = math.hypot(x - cx, z - cz)
+                if d < 2.5: b = 'chiseled_tuff_bricks'
+                elif 6.5 <= d <= 7.5: b = 'bone_block'
+                elif d < 6.5: b = 'tuff_bricks' if rnd.random() < 0.7 else 'polished_tuff'
+                else: b = rnd.choice(['packed_mud', 'coarse_dirt', 'tuff', 'moss_block'])
+                sb(x, y - 1, z, b)
+        for (dx, dz) in [(-10, -10), (10, -10), (-10, 10), (10, 10)]:
+            fill(cx + dx, y, cz + dz, cx + dx, y + 8, cz + dz, 'bone_block'); sb(cx + dx, y + 9, cz + dz, 'glowstone')
+            for (a, b) in [(1, 0), (-1, 0), (0, 1), (0, -1)]: sb(cx + dx + a, y, cz + dz + b, 'skeleton_skull')
+        for d in (-6, 0, 6):  # 东墙前三口石棺，对应三位首领
+            fill(46, y, cz + d - 1, 47, y, cz + d + 1, 'chiseled_stone_bricks'); fill(46, y + 1, cz + d - 1, 47, y + 1, cz + d + 1, 'stone_brick_slab')
+        light = 'glowstone'
+    elif n == 4:
         # 熔狱：中间一圈岩浆槽（盖玻璃）、四角高台给火灵
         for x in range(x1 + 1, x2):
             for z in range(z1 + 1, z2):
                 d = math.hypot(x - cx, z - cz)
-                b = 'blackstone' if rnd.random() < 0.6 else 'magma_block'
+                b = 'blackstone' if rnd.random() < 0.6 else 'nether_bricks'  # 地面不用岩浆块，踩上去一直掉血
                 if 10.5 <= d <= 11.5: b = 'orange_stained_glass'
                 sb(x, y - 1, z, b)
         for x in range(x1 + 1, x2):
@@ -292,7 +492,7 @@ def boss_room(n, rnd):
         for x in range(x1 + 1, x2):
             for z in range(z1 + 1, z2):
                 k = rnd.random()
-                sb(x, y - 1, z, 'sculk' if k < 0.45 else 'deepslate_bricks' if k < 0.8 else 'cracked_deepslate_tiles' if k < 0.92 else 'sculk_vein')
+                sb(x, y - 1, z, 'sculk' if k < 0.45 else 'deepslate_bricks' if k < 0.8 else 'cracked_deepslate_tiles' if k < 0.92 else 'cracked_deepslate_bricks')
         for (dx, dz) in [(-6, -6), (6, -6), (-6, 6), (6, 6)]:
             px, pz = cx + dx, cz + dz
             fill(px, y, pz, px + 1, y + 9, pz + 1, 'deepslate_tiles')
@@ -446,6 +646,19 @@ if __name__ == '__main__':
         boss_room(n, rnd)
     ex('forceload remove -48 240 64 352')
     open(os.path.join(OUT, '装饰v2-5到8F.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(cmd) + '\n')
+    n58 = len(cmd); cmd.clear()
+    # 1F~4F 用单独的随机种子，不影响已经给用户看过的 5F~8F
+    r14 = random.Random(20261223)
+    ex('forceload add -48 240 64 352')
+    for n in (1, 2, 3, 4):
+        for r in 'NSWE':
+            t = {'N': 'A', 'S': 'B', 'W': 'C', 'E': 'C'}[r] if n == 3 else ('A' if r in 'NS' else 'B')
+            decorate_room(n, r, TH[(n, t)], r14)
+        decorate_hall(n, r14)
+    boss_room(2, r14)
+    ex('forceload remove -48 240 64 352')
+    open(os.path.join(OUT, '装饰v2-1到4F.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(cmd) + '\n')
+    print('1~4F', len(cmd), '条')
     a9 = arena9()
     open(os.path.join(OUT, '装饰v2-9F审判庭.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(a9) + '\n')
-    print('5~8F', len(cmd), '条；9F', len(a9), '条')
+    print('5~8F', n58, '条；9F', len(a9), '条')
