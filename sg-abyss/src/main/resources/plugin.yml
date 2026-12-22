@@ -1,0 +1,19 @@
+name: SG-Abyss
+version: '${version}'
+main: pw.mc1800.sg.abyss.AbyssPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 深渊之塔（随机场景 + 祝福三选一的爬塔玩法）
+authors: [shengguang]
+softdepend: [Vault, MythicMobs, SG-Rank, SG-RPG]
+loadbefore: [Multiverse-Core]
+commands:
+  shenyuan:
+    description: 深渊之塔
+    usage: /shenyuan（打开界面）、/shenyuan likai（离开）
+    aliases: [syt, abyss, 深渊之塔]
+    permission: sg.abyss.use
+permissions:
+  sg.abyss.use:
+    default: true
+  sg.abyss.admin:
+    default: op

@@ -1,0 +1,54 @@
+# SG-Abyss 深渊之塔。改完 /shenyuan reload 生效（正在打的那一局从下一层起生效）
+world: shenyuan
+# 同时最多几个人在塔里（每人一套独立房间）
+max-runs: 4
+
+# 难度：第 n 层 = 基础 × 每层倍率^(n-1)
+difficulty:
+  hp: 20.0
+  hp-growth: 1.13
+  damage: 4.0
+  damage-growth: 1.15
+  # 首领 = 同层小怪的多少倍
+  boss-hp: 12.0
+  boss-damage: 1.4
+  # 每波怪数 = base + 层数/step，最多 max；到 third-wave-floor 层起每层 3 波，之前 2 波
+  wave-base: 3
+  wave-step: 3
+  wave-max: 7
+  third-wave-floor: 8
+
+# 势如破竹：这么多秒内清完一层（首领层不算），直接跳过下一层，奖励和祝福照给。0 = 关
+skip-seconds: 20
+# 每清一层回复最大生命的比例
+heal-per-floor: 0.15
+# 祝福多少秒不选就随机给一个
+choose-seconds: 45
+
+rewards:
+  # 第 n 层金币 = gold-base + gold-per-floor × n
+  gold-base: 100
+  gold-per-floor: 20
+  # 今天已经打到过的层再打，金币只给这个比例，材料和军衔经验不再给（每天 day-start-hour 点重新算）
+  repeat-ratio: 0.3
+  day-start-hour: 4
+  # 首领层奖励：今天第一次打过才给。没写到的首领层用比它低的最近一档。{player} = 玩家名，text 是给玩家看的说明
+  boss:
+    5:
+      text: "精英徽记 ×2、军衔经验 ×20"
+      commands: ["mm items give {player} SG_HuiJi 2", "rank admin add {player} 20"]
+    10:
+      text: "进阶徽记 ×1、军衔经验 ×40"
+      commands: ["mm items give {player} SG_HuiJi_JJ 1", "rank admin add {player} 40"]
+    15:
+      text: "进阶徽记 ×2、军衔经验 ×60"
+      commands: ["mm items give {player} SG_HuiJi_JJ 2", "rank admin add {player} 60"]
+    20:
+      text: "深渊之核 ×1、军衔经验 ×80"
+      commands: ["mm items give {player} SG_ShenYuanHe 1", "rank admin add {player} 80"]
+
+# 打破自己的最高纪录、而且到了这一层以上，全服播报。0 = 关
+broadcast-floor: 10
+
+# 塔里能用的指令（第一个词），其余拦下；有 sg.abyss.admin 的人不拦
+allowed-commands: [shenyuan, syt, abyss, msg, tell, w, r, m, g, gonghui, jineng, skills, stats, xiaoxi]
