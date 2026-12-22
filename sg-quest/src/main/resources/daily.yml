@@ -94,7 +94,7 @@ pool:
   kongshou: {name: 空手入白刃, icon: RABBIT_HIDE, level: normal, tag: fight, desc: ['&7&o教头：刀丢了怎么办？用拳头。', '&f空手打死 8 只怪'], event: kill, hand: [AIR], hostile: true, goal: 8, unit: 只}
   zhongzhong: {name: 见一个打一个, icon: IRON_SWORD, level: normal, tag: fight, desc: ['&7&o先生要补全怪物图谱。', '&f打死 6 种不同的怪'], event: kill, hostile: true, distinct: true, goal: 6, unit: 种}
   kulipa: {name: 拆弹专家, icon: CREEPER_HEAD, level: normal, tag: fight, desc: ['&7&o村长：再炸一次城墙，我就搬家。', '&f打死 12 只苦力怕'], stat: KILL_ENTITY, entities: [CREEPER], goal: 12, unit: 只}
-  ta50: {name: 塔里走一遭, icon: LODESTONE, level: normal, tag: fight, needs-world: shuaguai, desc: ['&7&o教头：刷怪塔里练胆最快。', '&f在刷怪塔打死 60 只怪', '&7输入 /ta 去刷怪塔'], event: kill, worlds: [shuaguai], goal: 60, unit: 只}
+  ta50: {name: 塔里走一遭, icon: LODESTONE, level: normal, tag: fight, needs-world: shuaguai, desc: ['&7&o教头：杀戮尖塔里练胆最快。', '&f在杀戮尖塔打死 60 只怪', '&7输入 /ta 去杀戮尖塔'], event: kill, worlds: [shuaguai], goal: 60, unit: 只}
   shayu: {name: 换换口味, icon: COOKED_BEEF, level: normal, tag: play, desc: ['&7&o先生：天天吃面包，难怪没精神。', '&f吃 6 种不同的食物'], event: eat, distinct: true, goal: 6, unit: 种}
   yuzhong: {name: 鱼市开张, icon: TROPICAL_FISH, level: normal, tag: fish, desc: ['&7&o渔夫：摊子上不能只摆一种鱼。', '&f钓到 3 种不同的鱼'], event: fish, keys: [COD, SALMON, TROPICAL_FISH, PUFFERFISH], distinct: true, goal: 3, unit: 种}
   diaoyu40: {name: 满载而归, icon: COD_BUCKET, level: normal, tag: fish, desc: ['&7&o渔夫：今天酒楼摆席，要的多。', '&f钓上来 40 次东西'], stat: FISH_CAUGHT, goal: 40, unit: 次}
@@ -113,7 +113,7 @@ pool:
   # ---- 挑战 ----
   zuanshi: {name: 深处的光, icon: DIAMOND, level: hard, tag: mine, desc: ['&7&o铁匠：有人出高价订了一套钻石甲。', '&f挖 10 个钻石矿'], stat: MINE_BLOCK, materials: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE], goal: 10, unit: 个}
   canhai: {name: 古老的合金, icon: ANCIENT_DEBRIS, level: hard, tag: mine, needs-world: ziyuan_nether, desc: ['&7&o铁匠：这辈子想再打一把好剑。', '&f挖 3 块远古残骸'], stat: MINE_BLOCK, materials: [ANCIENT_DEBRIS], goal: 3, unit: 块}
-  ta200: {name: 一夫当关, icon: NETHERITE_SWORD, level: hard, tag: fight, needs-world: shuaguai, desc: ['&7&o教头：今天你守塔。', '&f在刷怪塔打死 250 只怪', '&7输入 /ta 去刷怪塔'], event: kill, worlds: [shuaguai], goal: 250, unit: 只}
+  ta200: {name: 一夫当关, icon: NETHERITE_SWORD, level: hard, tag: fight, needs-world: shuaguai, desc: ['&7&o教头：今天你守塔。', '&f在杀戮尖塔打死 250 只怪', '&7输入 /ta 去杀戮尖塔'], event: kill, worlds: [shuaguai], goal: 250, unit: 只}
   juji: {name: 一箭之地, icon: SPECTRAL_ARROW, level: hard, tag: fight, desc: ['&7&o教头：这个距离，我年轻时也只中过一次。', '&f在 45 格以外射死 3 只怪'], event: kill, distance: 45, goal: 3, unit: 只}
   zhongzhong10: {name: 图谱收尾, icon: WRITABLE_BOOK, level: hard, tag: fight, desc: ['&7&o先生：就差最后几页了。', '&f打死 10 种不同的怪'], event: kill, hostile: true, distinct: true, goal: 10, unit: 种}
   qunxi12: {name: 走遍四方, icon: FILLED_MAP, level: hard, tag: explore, desc: ['&7&o先生：把这一带全画下来。', '&f在资源世界走过 10 种不同的群系'], event: biome, worlds: [ziyuan], distinct: true, goal: 10, unit: 种}

@@ -1,5 +1,5 @@
 // SG-Quest：生存一区任务树 + 远征悬赏 + 每周地皮评选 + 每日钓鱼大赛。数据存插件目录 yml，不连数据库
-version = "1.3.0"
+version = "1.3.1"
 
 repositories {
     maven("https://repo1.maven.org/maven2/")

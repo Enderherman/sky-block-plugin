@@ -76,7 +76,7 @@ final class SkillAbilities implements Listener {
         timberFever = make("timber_fever", "伐木狂热", "用斧砍原木时有 {value}% 概率获得 8 秒急迫 II", "{value}% 砍原木触发急迫 ", 5, 2, 5, 0);
         digSprint = make("dig_sprint", "土行", "手里拿铲时移动速度提升 {value}%", "+{value}% 持铲移动速度 ", 4, 1, 5, 0);
         farmRange = make("farm_range", "连片收割", "收成熟作物时有 {value}% 概率把周围 3×3 的同种成熟作物一起收了", "{value}% 连片收割 ", 10, 5, 4, 19);
-        towerHunter = make("tower_hunter", "塔中猎手", "对刷怪塔怪物的伤害提升 {value}%", "+{value}% 刷怪塔怪物伤害 ", 3, 1.5, 5, 0);
+        towerHunter = make("tower_hunter", "塔中猎手", "对杀戮尖塔怪物的伤害提升 {value}%", "+{value}% 杀戮尖塔怪物伤害 ", 3, 1.5, 5, 0);
         for (CustomAbility a : List.of(pickSpeed, shovelSpeed, axeSpeed, quickHook, towerCatch, breath, pickSave, shovelSave,
                 axeSave, oreFever, timberFever, digSprint, farmRange, towerHunter)) reg.registerAbility(a);
     }

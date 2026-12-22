@@ -35,7 +35,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 技能经验券：/dh「技能」页用刷怪塔战利品换，拿在手里右键选一个技能加经验。
+ * 技能经验券：/dh「技能」页用杀戮尖塔战利品换，拿在手里右键选一个技能加经验。
  * 券的经验是实数，不吃经验倍率；受军衔技能上限限制，超过上限的部分不会扣券白费（只扣用得上的张数）。
  * 配置在 skill-tickets.yml，/sgrpg reload 生效。
  */
@@ -203,7 +203,7 @@ final class SkillTickets implements Listener {
             h.recipes.put(r.slot(), r);
         }
         h.inv.setItem(49, ExchangeMenu.icon(Material.BOOK, "&2&l技能经验券说明", List.of(
-                "&7多出来的刷怪塔战利品可以换成券", "&7券拿在手里右键，选想升的技能",
+                "&7多出来的杀戮尖塔战利品可以换成券", "&7券拿在手里右键，选想升的技能",
                 "&7技能到了军衔上限就用不了，先升军衔", "&7券不吃经验倍率，可以交易")));
         ExchangeMenu.border(h.inv, Material.GREEN_STAINED_GLASS_PANE);
         p.openInventory(h.inv);

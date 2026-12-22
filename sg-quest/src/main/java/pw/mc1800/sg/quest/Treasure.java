@@ -64,7 +64,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * 藏宝图（treasure.yml）：钓鱼和刷怪塔掉残片，四张拼一张图，到资源世界按图找到红叉往下挖，打完守卫开宝箱。
+ * 藏宝图（treasure.yml）：钓鱼和杀戮尖塔掉残片，四张拼一张图，到资源世界按图找到红叉往下挖，打完守卫开宝箱。
  * 不改动世界方块：红叉是粒子，宝箱是展示实体；守卫和宝箱都不存盘，重启就没了，图还在。
  */
 final class Treasure implements Listener {
@@ -898,7 +898,7 @@ final class Treasure implements Listener {
 
     ItemStack icon(Player p) {
         int[] n = pieces(p);
-        return Text.icon(Material.FILLED_MAP, "&6&l藏宝图", List.of("&f钓鱼、刷怪塔会掉残片，拼齐四张得一张图",
+        return Text.icon(Material.FILLED_MAP, "&6&l藏宝图", List.of("&f钓鱼、杀戮尖塔会掉残片，拼齐四张得一张图",
                 "&f到资源世界按图找到红叉，挖出宝藏", "", "&f我的残片：&e" + describe(n), "&e▶ 点击打开"), n[0] > 0 && n[1] > 0 && n[2] > 0 && n[3] > 0);
     }
 
@@ -940,7 +940,7 @@ final class Treasure implements Listener {
         inv.setItem(25, Text.icon(Material.HOPPER, "&b多余的换缺的", List.of("&f每 &e" + need + " &f张多余的残片换 1 张缺的", "&f现在多余：&e" + spare + " &f张",
                 "", spare >= need ? "&e▶ 点击兑换" : "&c还不够"), spare >= need));
         h.slots.put(25, "tr:exchange");
-        List<String> odds = new ArrayList<>(List.of("&71. 钓鱼、打刷怪塔的怪会掉残片，精英掉得多", "&72. 东南西北四张拼成一张图",
+        List<String> odds = new ArrayList<>(List.of("&71. 钓鱼、打杀戮尖塔的怪会掉残片，精英掉得多", "&72. 东南西北四张拼成一张图",
                 "&73. 到资源世界拿着图右键，宝藏就在几百格内", "&74. 走到红叉往下挖，打完守卫开箱", "", "&f图分三档："));
         int sum = tiers.values().stream().mapToInt(Tier::weight).sum();
         for (Tier t : tiers.values()) {

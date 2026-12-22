@@ -25,8 +25,8 @@ DROP = {"label_paihang"}
 HEAD = """# 生存一区总菜单（2026-12-22 按服主同意的演示重排，relayout_caidan.py 生成）。Shift+F、右键时钟或 /caidan（/cd）打开
 # 第一行 签到 · 个人信息 · 回大厅
 # 第二行「传送」：我的地皮 领地世界 圣光主城 资源世界 免费附魔
-# 第三行「战斗」：分层刷怪塔 深渊之塔 悬赏板 怪物图鉴 PVP 试炼场
-# 第四行「交易」：系统商店 系统回收 花园市集 拍卖行 道具兑换
+# 第三行「战斗」：杀戮尖塔 深渊之塔 悬赏板 怪物图鉴 PVP 试炼场
+# 第四行「交易」：系统商店 系统回收 花园市集 拍卖行 神器商店-道具兑换
 # 第五行「功能」：我的技能 地皮管理 领地管理 我的公会 公告栏
 # 最后一行：排行榜（paihang.yml）· 生存任务 · 经济指南 · 关闭。每日委托、藏宝图在生存任务里，不放主菜单。改完 /zm reload
 """
@@ -126,7 +126,7 @@ want = set(SLOT) | set(LABEL) | set(TOPS) | DROP
 if parts[0].strip() or set(blocks) != want or set(old["items"]) != want:
     sys.exit(f"按钮和预期不一样，没有改：多 {set(blocks) - want}，少 {want - set(blocks)}")
 
-blocks["duihuan"] = swap(blocks["duihuan"], "神器商店", "道具兑换")
+blocks["duihuan"] = swap(blocks["duihuan"], "神器商店", "神器商店-道具兑换")
 blocks["jingji"] = swap(blocks["jingji"], "在别处用 /hs 收 5%", "在别处用 /hs 收 6%")
 blocks["label_jiaoyi"] = swap(blocks["label_jiaoyi"], "买、卖、兑换、拍卖、悬赏", "买、卖、兑换、拍卖")
 

@@ -1032,7 +1032,7 @@ chapters:
         desc:
         - '&7&o守城要有官衔，兵才听你的。'
         - '&f军衔到少尉'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1659,7 +1659,7 @@ chapters:
     requires-count: 10
     desc:
     - '&7&o怪越来越多。演武场的教头说：会打的人，城里才认。'
-    - '&f刷怪、刷怪塔、军衔，随便哪个先做'
+    - '&f刷怪、杀戮尖塔、军衔，随便哪个先做'
     reward:
       money: 10000
       items:
@@ -1718,7 +1718,7 @@ chapters:
         icon: ROTTEN_FLESH
         desc:
         - '&f击杀 100 个僵尸'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1733,7 +1733,7 @@ chapters:
         icon: BONE
         desc:
         - '&f击杀 100 个骷髅'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1748,7 +1748,7 @@ chapters:
         icon: STRING
         desc:
         - '&f击杀 100 个蜘蛛'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1763,7 +1763,7 @@ chapters:
         icon: GUNPOWDER
         desc:
         - '&f击杀 50 个苦力怕'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1778,7 +1778,7 @@ chapters:
         icon: PHANTOM_MEMBRANE
         desc:
         - '&f击杀 20 个幻翼'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1793,7 +1793,7 @@ chapters:
         icon: GLASS_BOTTLE
         desc:
         - '&f击杀 10 个女巫'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1842,11 +1842,11 @@ chapters:
         reward:
           money: 5000
       ta:
-        name: '&e刷怪塔'
+        name: '&e杀戮尖塔'
         icon: SPAWNER
         desc:
-        - '&7&o教头：城外有座刷怪塔，一层比一层凶。'
-        - '&f输入 &e/ta &f去刷怪塔看看'
+        - '&7&o教头：城外有座杀戮尖塔，一层比一层凶。'
+        - '&f输入 &e/ta &f去杀戮尖塔看看'
         - '&7菜单里点进去的不算，要自己输入一次'
         conditions:
         - type: command
@@ -1875,7 +1875,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到上等兵（技能上限 15 级）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1888,7 +1888,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到下士（能进暗影地窟）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1901,7 +1901,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到中士（技能上限 25 级）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1914,7 +1914,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到上士（技能上限 30 级）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1927,7 +1927,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到上尉（技能上限 45 级）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'

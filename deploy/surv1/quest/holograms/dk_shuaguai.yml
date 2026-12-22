@@ -7,7 +7,7 @@ facing: 0.0
 down-origin: false
 pages:
 - lines:
-  - content: '&c&l⛵ 分层刷怪塔'
+  - content: '&c&l⛵ 杀戮尖塔'
   - content: '&f8 层 PvE · 战利品换装备'
   - content: '&e▶ 点我打开电梯'
   actions:

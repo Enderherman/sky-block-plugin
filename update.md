@@ -11,9 +11,9 @@
 
 | 插件 | 最新版本 | 最后更新 | 所在分支 |
 |---|---|---|---|
-| SG-Quest | 1.3.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
+| SG-Quest | 1.3.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
 | SG-Abyss | 0.1.0 | 2026-12-22 | `claude/project-thread-4nkbod` |
-| SG-RPG | 1.8.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
+| SG-RPG | 1.8.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
 | SG-Shop | 1.3.4 | 2026-12-17 | 默认分支 |
 | SG-Qiugou | 1.2.0 | 2026-12-21 | `claude/qiugou-tax-on-post` |
 | SG-Carry | 1.3.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
@@ -27,7 +27,7 @@
 | SG-Mini | 1.0.7 | 2026-12-09 | `claude/project-thread-aj3yyr` |
 | SG-Surv | 1.0.0 | 2026-12-08 | 默认分支 |
 | SG-Respawn | 1.0.1 | 2026-12-06 | 默认分支 |
-| SG-PvE | 1.0.0 | 2026-12-06 | `claude/project-thread-bdx6c4` |
+| SG-PvE | 1.0.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
 | SG-Island | 1.0.0 | 2026-12-05 | `claude/project-thread-q18m3o` |
 | SG-Hub | 1.0.4 | 2026-12-05 | `claude/project-thread-rq3bu9` |
 | SG-Sign | 1.0.1 | 2026-12-04 | 默认分支 |
@@ -53,6 +53,10 @@
 ---
 
 ## SG-Quest（生存任务）
+
+### [1.3.1] - 2026-12-22
+#### 变更
+- 玩家看到的「刷怪塔」改名「杀戮尖塔」（只改文字，指令和内部 id 不变）。
 
 ### [1.3.0] - 2026-12-22
 #### 新增
@@ -150,6 +154,10 @@
 ---
 
 ## SG-RPG（刷怪奖励与兑换装备）
+
+### [1.8.1] - 2026-12-22
+#### 变更
+- 玩家看到的「刷怪塔」改名「杀戮尖塔」（只改文字，指令和内部 id 不变）。
 
 ### [1.8.0] - 2026-12-22
 
@@ -552,6 +560,10 @@
 ---
 
 ## SG-PvE（刷怪玩法）
+
+### [1.0.1] - 2026-12-22
+#### 变更
+- 玩家看到的「刷怪塔」改名「杀戮尖塔」（只改文字，指令和内部 id 不变）。
 
 ### [1.0.0] - 2026-12-06
 #### 新增

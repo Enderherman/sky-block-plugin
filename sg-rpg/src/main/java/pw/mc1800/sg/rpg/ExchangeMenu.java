@@ -142,7 +142,7 @@ final class ExchangeMenu implements Listener {
                 }
                 row++;
             }
-            h.inv.setItem(36, icon(Material.ORANGE_STAINED_GLASS_PANE, "&6&l不可损坏镐", List.of("&7要刷怪塔材料，没有等级门槛")));
+            h.inv.setItem(36, icon(Material.ORANGE_STAINED_GLASS_PANE, "&6&l不可损坏镐", List.of("&7要杀戮尖塔材料，没有等级门槛")));
             int col = 1;
             for (GearCatalog.Piece pc : cat.pieces().values()) {
                 if (pc.slot() == GearCatalog.Slot.PICKAXE && col <= 7) {
@@ -187,7 +187,7 @@ final class ExchangeMenu implements Listener {
                             + " &7补发一件，旧的那件立刻作废", "&7每件 24 小时只能找回一次")));
             h.inv.setItem(INFO_SLOT + 13, icon(Material.BOOK, "&e&l神器说明", List.of(
                     "&7只用金币买，没有门槛，不加战斗属性", "&7买后绑定给你：别人拿着没效果",
-                    "&7不能丢弃、上架拍卖、卖给系统；每人每种一件", "&7主城、刷怪塔里不生效（百宝袋除外）")));
+                    "&7不能丢弃、上架拍卖、卖给系统；每人每种一件", "&7主城、杀戮尖塔里不生效（百宝袋除外）")));
         }
         border(h.inv, pane(combat ? "&c" : "&e"));
         p.openInventory(h.inv);
@@ -197,7 +197,7 @@ final class ExchangeMenu implements Listener {
     static void tabs(Inventory inv, int page) {
         tab(inv, TAB_COMBAT, Material.NETHERITE_SWORD, "&c", "战斗", "&7猎魔、暗影、王者三档装备和不可损坏镐", page == PAGE_COMBAT);
         tab(inv, TAB_SHENQI, Material.NETHER_STAR, "&e", "神器", "&7只用金币买的神器和特殊物品", page == PAGE_SHENQI);
-        tab(inv, TAB_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用刷怪塔战利品换技能经验券", page == PAGE_SKILL);
+        tab(inv, TAB_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用杀戮尖塔战利品换技能经验券", page == PAGE_SKILL);
     }
 
     private static void tab(Inventory inv, int slot, Material m, String color, String name, String desc, boolean on) {

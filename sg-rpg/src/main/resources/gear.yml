@@ -112,7 +112,7 @@ pieces:
   wz_legs:    { tier: 3, slot: LEGGINGS,   material: NETHERITE_LEGGINGS,   name: 王者护腿, upgrade-from: ay_legs,   gold: 30000, cost: { SG_ShenYuanHe: 18, SG_HuiJi_JJ: 10, SG_CanRen: 120 } }
   wz_boots:   { tier: 3, slot: BOOTS,      material: NETHERITE_BOOTS,      name: 王者战靴, upgrade-from: ay_boots,  gold: 30000, cost: { SG_ShenYuanHe: 12, SG_HuiJi_JJ: 8, SG_YuJin: 60 } }
 
-  # 不可损坏工具（先只做镐）。2026-12-05 用户要求放进「特殊」档、不要等级门槛。暗影镐的「4F/5F 材料」先用残刃/药渣占位，等刷怪塔 4F/5F 新战利品定了再换。
+  # 不可损坏工具（先只做镐）。2026-12-05 用户要求放进「特殊」档、不要等级门槛。暗影镐的「4F/5F 材料」先用残刃/药渣占位，等杀戮尖塔 4F/5F 新战利品定了再换。
   ay_pickaxe: { tier: 4, slot: PICKAXE, material: DIAMOND_PICKAXE,   name: 暗影之镐, gold: 50000,
                 cost: { SG_HuiJi_JJ: 6, SG_CanRen: 20, SG_YaoZha: 20, "minecraft:diamond_pickaxe": 1 },
                 enchants: { efficiency: 5 } }
