@@ -60,8 +60,10 @@ final class ExchangeMenu implements Listener {
 
     static final int PAGE_COMBAT = 0;
     static final int PAGE_SHENQI = 1;
-    private static final int TAB_COMBAT = 3;
-    private static final int TAB_SHENQI = 5;
+    static final int PAGE_SKILL = 2;
+    private static final int TAB_COMBAT = 2;
+    private static final int TAB_SHENQI = 4;
+    private static final int TAB_SKILL = 6;
     static final int RECOVER_SLOT = 49;
 
     private static Material pane(String color) {
@@ -91,25 +93,20 @@ final class ExchangeMenu implements Listener {
             plugin.send(p, "<red>兑换还没配置（gear.yml）");
             return;
         }
+        if (page == PAGE_SKILL && plugin.tickets().enabled()) {
+            plugin.tickets().openExchange(p);
+            return;
+        }
         page = page == PAGE_SHENQI ? PAGE_SHENQI : PAGE_COMBAT;
         GearItems.refresh(cat, p);
         Holder h = new Holder();
         h.tier = page;
         boolean combat = page == PAGE_COMBAT;
         h.inv = Bukkit.createInventory(h, 54, GearItems.c(combat ? "&8战利品兑换 · &c战斗" : "&8战利品兑换 · &e神器"));
-        ItemStack tabC = icon(Material.NETHERITE_SWORD, combat ? "&c&l▶ 战斗 ◀" : "&c战斗",
-                List.of("&7猎魔、暗影、王者三档装备和不可损坏镐", combat ? "&a▲ 正在查看" : "&e点击切换"));
-        ItemStack tabS = icon(Material.NETHER_STAR, combat ? "&e神器" : "&e&l▶ 神器 ◀",
-                List.of("&7只用金币买的神器和特殊物品", combat ? "&e点击切换" : "&a▲ 正在查看"));
-        if (combat) {
-            glint(tabC);
-        } else {
-            glint(tabS);
+        tabs(h.inv, page);
+        for (int tab : new int[]{TAB_COMBAT, TAB_SHENQI, TAB_SKILL}) {
+            h.tierSlots.put(tab, tabPage(tab));
         }
-        h.inv.setItem(TAB_COMBAT, tabC);
-        h.inv.setItem(TAB_SHENQI, tabS);
-        h.tierSlots.put(TAB_COMBAT, PAGE_COMBAT);
-        h.tierSlots.put(TAB_SHENQI, PAGE_SHENQI);
         if (combat) {
             h.inv.setItem(SALVAGE_SLOT, icon(Material.GRINDSTONE, "&6&l分解装备",
                     List.of("&7把要分解的兑换装备&f拿在主手&7，点这里",
@@ -192,22 +189,45 @@ final class ExchangeMenu implements Listener {
                     "&7只用金币买，没有门槛，不加战斗属性", "&7买后绑定给你：别人拿着没效果",
                     "&7不能丢弃、上架拍卖、卖给系统；每人每种一件", "&7主城、刷怪塔里不生效（百宝袋除外）")));
         }
-        ItemStack border = icon(pane(combat ? "&c" : "&e"), " ", List.of());
-        ItemStack gray = icon(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
-        for (int s2 = 0; s2 < 54; s2++) {
-            if (h.inv.getItem(s2) != null) {
-                continue;
-            }
-            int row = s2 / 9;
-            h.inv.setItem(s2, row == 0 || row == 5 ? border : gray);
-        }
+        border(h.inv, pane(combat ? "&c" : "&e"));
         p.openInventory(h.inv);
     }
 
-    private static void glint(ItemStack it) {
-        ItemMeta m = it.getItemMeta();
-        m.setEnchantmentGlintOverride(true);
-        it.setItemMeta(m);
+    /** 上面一排页签（战斗 / 神器 / 技能），当前页发光。 */
+    static void tabs(Inventory inv, int page) {
+        tab(inv, TAB_COMBAT, Material.NETHERITE_SWORD, "&c", "战斗", "&7猎魔、暗影、王者三档装备和不可损坏镐", page == PAGE_COMBAT);
+        tab(inv, TAB_SHENQI, Material.NETHER_STAR, "&e", "神器", "&7只用金币买的神器和特殊物品", page == PAGE_SHENQI);
+        tab(inv, TAB_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用刷怪塔战利品换技能经验券", page == PAGE_SKILL);
+    }
+
+    private static void tab(Inventory inv, int slot, Material m, String color, String name, String desc, boolean on) {
+        ItemStack it = icon(m, on ? color + "&l▶ " + name + " ◀" : color + name,
+                List.of(desc, on ? "&a▲ 正在查看" : "&e点击切换"));
+        ItemMeta meta = it.getItemMeta();
+        meta.setEnchantmentGlintOverride(on);
+        it.setItemMeta(meta);
+        inv.setItem(slot, it);
+    }
+
+    static Integer tabPage(int slot) {
+        return switch (slot) {
+            case TAB_COMBAT -> PAGE_COMBAT;
+            case TAB_SHENQI -> PAGE_SHENQI;
+            case TAB_SKILL -> PAGE_SKILL;
+            default -> null;
+        };
+    }
+
+    /** 空格补玻璃：首尾两行用 edge，中间用灰色。 */
+    static void border(Inventory inv, Material edge) {
+        ItemStack border = icon(edge, " ", List.of());
+        ItemStack gray = icon(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
+        int last = inv.getSize() / 9 - 1;
+        for (int i = 0; i < inv.getSize(); i++) {
+            if (inv.getItem(i) == null) {
+                inv.setItem(i, i / 9 == 0 || i / 9 == last ? border : gray);
+            }
+        }
     }
 
     private ItemStack display(Player p, GearCatalog.Piece piece, boolean gateOk) {

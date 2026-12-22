@@ -1,0 +1,21 @@
+# 技能经验券（/dh「技能」页，指令 /dh jineng）。改完 /sgrpg reload 生效。
+# 券的经验是实数，不吃经验倍率；技能到军衔上限就用不了。
+enabled: true
+# 券 id: 名字、材质、每张经验。已经发出去的券按 id 认，改 xp 对老券也生效；不要删还有人拿着的 id
+tickets:
+  xiao:  { name: "&a&l技能经验券·小", material: PAPER, xp: 2000 }
+  zhong: { name: "&5&l技能经验券·中", material: PAPER, xp: 10000 }
+  da:    { name: "&9&l技能经验券·大", material: PAPER, xp: 40000 }
+# 配方：slot 界面位置 9~44；cost 材料内部名（见 gear.yml materials）: 数量；gold 另收金币（可不写）；amount 一次给几张（默认 1）
+recipes:
+  xiao_yachi:    { ticket: xiao,  slot: 11, cost: { SG_YaChi: 16 } }
+  xiao_gupian:   { ticket: xiao,  slot: 12, cost: { SG_GuPian: 12 } }
+  xiao_xiannang: { ticket: xiao,  slot: 13, cost: { SG_XianNang: 16 } }
+  xiao_huoyao:   { ticket: xiao,  slot: 14, cost: { SG_HuoYaoHe: 15 } }
+  xiao_huiji:    { ticket: xiao,  slot: 15, cost: { SG_HuiJi: 3 } }
+  zhong_canren:  { ticket: zhong, slot: 20, cost: { SG_CanRen: 30 } }
+  zhong_yujin:   { ticket: zhong, slot: 21, cost: { SG_YuJin: 26 } }
+  zhong_yaozha:  { ticket: zhong, slot: 22, cost: { SG_YaoZha: 24 } }
+  zhong_huizhang: { ticket: zhong, slot: 23, cost: { SG_HuiZhang: 30 } }
+  zhong_jinjie:  { ticket: zhong, slot: 24, cost: { SG_HuiJi_JJ: 6 } }
+  da_shenyuan:   { ticket: da,    slot: 31, cost: { SG_ShenYuanHe: 10 } }

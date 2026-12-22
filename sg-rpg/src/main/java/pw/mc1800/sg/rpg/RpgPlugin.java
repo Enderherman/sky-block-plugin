@@ -27,6 +27,20 @@ public final class RpgPlugin extends JavaPlugin {
     private FishingLoot fishing;
     private ChestSell chestSell;
     private ShenqiStore shenqiStore;
+    private SkillTickets tickets;
+    private SkillAbilities abilities;
+
+    SkillAbilities abilities() {
+        return abilities;
+    }
+
+    SkillTickets tickets() {
+        return tickets;
+    }
+
+    ExchangeMenu exchange() {
+        return exchange;
+    }
 
     ShenqiStore shenqiStore() {
         return shenqiStore;
@@ -37,7 +51,7 @@ public final class RpgPlugin extends JavaPlugin {
         saveDefaultConfig();
         settings = RpgSettings.load(getConfig(), getLogger());
         getServer().getPluginManager().registerEvents(new SkillCapListener(this), this);
-        SkillAbilities abilities = new SkillAbilities(this);
+        abilities = new SkillAbilities(this);
         abilities.register();
         getServer().getPluginManager().registerEvents(abilities, this);
         getServer().getScheduler().runTaskTimer(this, abilities::tick, 40L, 10L);
@@ -55,6 +69,9 @@ public final class RpgPlugin extends JavaPlugin {
             fishing = new FishingLoot(this);
             loadGear();
             getServer().getPluginManager().registerEvents(fishing, this);
+            tickets = new SkillTickets(this);
+            tickets.load();
+            getServer().getPluginManager().registerEvents(tickets, this);
             exchange = new ExchangeMenu(this);
             gearListener = new GearListener(this);
             GearGuard guard = new GearGuard(this);
@@ -76,7 +93,7 @@ public final class RpgPlugin extends JavaPlugin {
                 + "，区域门槛 " + zoneGate.size() + " 个"
                 + "，MythicMobs " + (mythic ? "已找到，" + settings.mobs().size() + " 种怪有奖励，世界 BOSS "
                 + (worldBoss.enabled() ? "开 " + worldBoss.times() : "关")
-                + "，兑换装备 " + gear.pieces().size() + " 件，钓鱼掉落 " + fishing.size() + " 种" : "未安装（击杀奖励、世界 BOSS、兑换装备不生效）"));
+                + "，兑换装备 " + gear.pieces().size() + " 件，技能券配方 " + tickets.size() + " 条，钓鱼掉落 " + fishing.size() + " 种" : "未安装（击杀奖励、世界 BOSS、兑换装备不生效）"));
     }
 
     @Override
@@ -209,8 +226,9 @@ public final class RpgPlugin extends JavaPlugin {
             if (mobRewards != null) {
                 worldBoss.load(getConfig().getConfigurationSection("world-boss"));
                 loadGear();
+                tickets.load();
             }
-            send(sender, "<green>SG-RPG 配置已重载（含 gear.yml）");
+            send(sender, "<green>SG-RPG 配置已重载（含 gear.yml、skill-tickets.yml）");
             return true;
         }
         if (args.length > 0 && args[0].equalsIgnoreCase("worldboss")) {
@@ -269,6 +287,27 @@ public final class RpgPlugin extends JavaPlugin {
             send(sender, "<green>已给 " + t.getName() + " " + piece.name());
             return true;
         }
+        if (args.length >= 3 && args[0].equalsIgnoreCase("giveticket")) {
+            if (!sender.hasPermission("sg.rpg.admin")) {
+                send(sender, "<red>没有权限");
+                return true;
+            }
+            Player t = getServer().getPlayerExact(args[1]);
+            int n = 1;
+            try {
+                n = args.length > 3 ? Math.clamp(Integer.parseInt(args[3]), 1, 64) : 1;
+            } catch (NumberFormatException ignored) {
+                // 按 1 张
+            }
+            ItemStack made = tickets.create(args[2], n);
+            if (t == null || made == null) {
+                send(sender, "<red>/dh giveticket <玩家> <券id> [张数]，券 id：" + String.join("、", tickets.ids()));
+                return true;
+            }
+            GearItems.give(t, made);
+            send(sender, "<green>已给 " + t.getName() + " 技能经验券 " + args[2] + " ×" + n);
+            return true;
+        }
         if (args.length >= 2 && args[0].equalsIgnoreCase("sellchest") && sender instanceof Player sp) {
             chestSell.confirm(sp, args[1]);
             return true;
@@ -280,6 +319,10 @@ public final class RpgPlugin extends JavaPlugin {
         int tier = 1;
         if (args.length > 0 && (args[0].equalsIgnoreCase("shenqi") || args[0].equalsIgnoreCase("jinbi"))) {
             exchange.open(p, ExchangeMenu.PAGE_SHENQI);
+            return true;
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase("jineng")) {
+            exchange.open(p, ExchangeMenu.PAGE_SKILL);
             return true;
         }
         if (args.length > 0 && args[0].equalsIgnoreCase("zhaohui")) {
@@ -306,7 +349,10 @@ public final class RpgPlugin extends JavaPlugin {
                 return List.of();
             }
             if (args.length == 1) {
-                return List.of("give");
+                return List.of("give", "giveticket");
+            }
+            if (args.length == 3 && args[0].equalsIgnoreCase("giveticket") && tickets != null) {
+                return List.copyOf(tickets.ids());
             }
             if (args.length == 3 && gear != null) {
                 return List.copyOf(gear.pieces().keySet());
