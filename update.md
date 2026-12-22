@@ -12,7 +12,7 @@
 | 插件 | 最新版本 | 最后更新 | 所在分支 |
 |---|---|---|---|
 | SG-Quest | 1.3.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
-| SG-Abyss | 0.1.0 | 2026-12-22 | `claude/project-thread-4nkbod` |
+| SG-Abyss | 0.1.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
 | SG-RPG | 1.8.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
 | SG-Shop | 1.3.4 | 2026-12-17 | 默认分支 |
 | SG-Qiugou | 1.2.0 | 2026-12-21 | `claude/qiugou-tax-on-post` |
@@ -37,6 +37,10 @@
 ---
 
 ## SG-Abyss（深渊之塔）
+
+### [0.1.1] - 2026-12-22
+#### 修复
+- 生存一区装了 0.1.0 后开不了服：0.1.0 既要求排在 Multiverse-Core 前面，又声明依赖 MythicMobs、SG-RPG 等，形成循环依赖，Paper 会按插件读取顺序时而拒绝启动。去掉全部可选依赖声明，只保留 `loadbefore: Multiverse-Core`；金币和经验照常发放。
 
 ### [0.1.0] - 2026-12-22
 单人试玩版，新插件，只装生存一区。

@@ -4,7 +4,9 @@ main: pw.mc1800.sg.abyss.AbyssPlugin
 api-version: '${apiVersion}'
 description: 圣光之城 · 深渊之塔（随机场景 + 祝福三选一的爬塔玩法）
 authors: [shengguang]
-softdepend: [Vault, MythicMobs, SG-Rank, SG-RPG]
+# 要比 Multiverse 先建好 shenyuan 世界，所以排在它前面。
+# 这里绝对不要写 depend / softdepend：很多插件间接依赖 Multiverse，一写就成环，Paper 会拒绝启动（0.1.0 出过事）。
+# Vault、MythicMobs、SG-Rank 都是玩家结算时才用到，不需要声明先后。
 loadbefore: [Multiverse-Core]
 commands:
   shenyuan:
