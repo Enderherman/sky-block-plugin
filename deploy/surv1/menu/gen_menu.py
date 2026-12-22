@@ -163,7 +163,7 @@ parts.append(item("shuaguai", 16, "IRON_SWORD", "&6&l分层刷怪塔 · PvE",
 parts.append(item("sd", 19, "EMERALD", "&a&l系统商店",
     ["&f种子、建材、彩色方块、材料、功能……", "&f输入 &e/sd 名字 &f直接搜索，比如 &e/sd 陶瓦", "", "&e点击打开商店界面"], cmd("sd")))
 parts.append(item("huishou", 20, "HOPPER", "&6&l系统回收",
-    ["&f看看什么东西能卖多少钱，点物品直接卖", "&f在主城回收免手续费，在别处收 5%"], cmd("hs list")))
+    ["&f看看什么东西能卖多少钱，点物品直接卖", "&f在主城回收免手续费，在别处收 6%"], cmd("hs list")))
 parts.append(item("duihuan", 21, "NETHERITE_SWORD", "&5&l兑换商店",
     ["&f用刷怪塔战利品 + 金币兑换猎魔 / 暗影 / 王者装备", "&f还有不可损坏的镐、辣条、闪烁、旋风棒等神器", "&f也可以输入 /dh", "",
      "&e点击打开兑换界面" if FULL else "&e下次重启后开放"],
@@ -177,7 +177,7 @@ jj = ["&f货币：&e金币 &f（新人起步 666）",
       "&f回收价固定，卖多少都是原价",
       "&b花钱：&f系统商店 &e/sd &f· 拍卖行 &e/pm &f· 地皮 · 兑换装备",
       "&d转账：&e/pay 玩家 金额 &f（收 2% 手续费）"]
-parts.append(item("jingji", 24, "BOOK", "&6&l经济指南", jj, msg(*jj, "&f在主城回收免手续费，在别处用 /hs 收 5%")))
+parts.append(item("jingji", 24, "BOOK", "&6&l经济指南", jj, msg(*jj, "&f在主城回收免手续费，在别处用 /hs 收 6%")))
 
 # ---- 第四行：功能 ----
 parts.append(item("ziyuan", 28, "DIAMOND_PICKAXE", "&a&l资源世界 · 随机传送",

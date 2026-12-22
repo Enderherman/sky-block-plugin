@@ -46,6 +46,8 @@ final class ShopStore {
             "CREATE TABLE IF NOT EXISTS sg_shop_paused ("
                     + " grp VARCHAR(32) NOT NULL PRIMARY KEY, reason VARCHAR(255) NOT NULL,"
                     + " ts DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    ), List.of(
+            "ALTER TABLE sg_shop_spend_log ADD COLUMN fee DOUBLE NOT NULL DEFAULT 0"
     ));
 
     record Fat(double fatigue, long updatedMs) {
@@ -155,15 +157,20 @@ final class ShopStore {
     }
 
     CompletableFuture<Void> logSpend(UUID id, String name, String kind, String item, int amount, double price) {
+        return logSpend(id, name, kind, item, amount, price, 0);
+    }
+
+    CompletableFuture<Void> logSpend(UUID id, String name, String kind, String item, int amount, double price, double fee) {
         return db.update(c -> {
             try (PreparedStatement ps = c.prepareStatement(
-                    "INSERT INTO sg_shop_spend_log (uuid, name, kind, item, amount, price) VALUES (?, ?, ?, ?, ?, ?)")) {
+                    "INSERT INTO sg_shop_spend_log (uuid, name, kind, item, amount, price, fee) VALUES (?, ?, ?, ?, ?, ?, ?)")) {
                 ps.setString(1, id.toString());
                 ps.setString(2, name);
                 ps.setString(3, kind);
                 ps.setString(4, item.length() > 64 ? item.substring(0, 64) : item);
                 ps.setInt(5, amount);
                 ps.setDouble(6, price);
+                ps.setDouble(7, fee);
                 ps.executeUpdate();
             }
         });

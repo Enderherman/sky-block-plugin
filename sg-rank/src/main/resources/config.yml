@@ -15,8 +15,8 @@ server-id: sky1
 rank:
   # 只有这些世界里的击杀算军衔
   worlds: [pvp]
-  exp-per-kill: 200
-  exp-lost-on-death: 15
+  exp-per-kill: 25
+  exp-lost-on-death: 3
   # false = 被杀扣经验也不会掉到当前军衔门槛以下
   allow-demote: false
   # 累计经验门槛；prefix 是 MiniMessage 格式
@@ -36,7 +36,7 @@ rank:
     - { id: 13, name: 少将,   exp: 18000, prefix: "<gold>[少将]" }
     - { id: 14, name: 中将,   exp: 25000, prefix: "<gold>[中将]" }
     - { id: 15, name: 上将,   exp: 35000, prefix: "<red>[上将]" }
-    - { id: 16, name: 元帅,   exp: 50000, prefix: "<dark_red><bold>[元帅]" }
+    - { id: 16, name: 海陆空大元帅, exp: 50000, prefix: "<dark_red><bold>[海陆空大元帅]" }
   # 晋升时由控制台执行（每升一级执行一遍）。可用 {player} {rank} {rank_id}。留空 = 不执行
   on-promote-commands: []
   #  - "lp user {player} permission set sg.rank.{rank_id}"
@@ -67,3 +67,10 @@ broadcast:
 top:
   cache: 5m
   page-size: 10
+
+# 侧边栏实时刷新（需要 TAB）。在 TAB 的侧边栏里用这三个变量，数值一变立刻刷新，不靠定时轮询：
+#   %sgrank-name% 军衔名  %sgrank-jindu% 军衔经验进度（如 50/150）  %sgrank-jinbi% 金币
+sidebar:
+  enabled: true
+  # 兜底：每隔这么多秒检查一次金币（防止有插件改钱时不发事件）。正常靠经济插件的事件立刻刷新
+  money-fallback-seconds: 5

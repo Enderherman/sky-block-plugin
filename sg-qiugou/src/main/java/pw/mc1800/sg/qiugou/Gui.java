@@ -67,12 +67,12 @@ final class Gui implements InventoryHolder {
                 : button(Material.WRITABLE_BOOK, "<yellow>我的求购", "<gray>查看、取消自己发布的求购"));
         g.inv.setItem(49, button(Material.OAK_SIGN, "<gold>怎么发布求购",
                 "<gray>1. 手持你想收的物品",
-                "<gray>2. 输入 <white>/qg fabu <单价> <数量>",
-                "<gray>   例如 <white>/qg fabu 3 640",
+                "<gray>2. 输入 <white>/pm buy <单价> <数量>",
+                "<gray>   例如 <white>/pm buy 3 640",
                 "",
-                "<gray>发布时预扣全部货款，另收发布费 <white>" + Money.fmt(plugin.fee),
-                "<gray>有人交货时，对方拿到货款并扣 <white>" + Math.round(plugin.tax * 100) + "%</white> 手续费",
-                "<gray>取消或到期退还剩余货款，发布费不退"));
+                "<gray>发布时预扣全部货款和 <white>" + Money.fmt(plugin.tax * 100) + "%</white> 手续费，另收发布费 <white>" + Money.fmt(plugin.fee),
+                "<gray>交货的人拿全额货款",
+                plugin.taxRefund ? "<gray>取消或到期退还剩余货款和对应手续费，发布费不退" : "<gray>取消或到期退还剩余货款，手续费和发布费不退"));
         int mail = plugin.store.mailCount(p.getUniqueId());
         g.inv.setItem(51, button(mail > 0 ? Material.ENDER_CHEST : Material.BARREL,
                 "<green>领取收购到的货" + (mail > 0 ? " <white>(" + mail + ")" : ""),
@@ -110,16 +110,15 @@ final class Gui implements InventoryHolder {
             l.addAll(old);
             l.add(Component.empty());
         }
-        double net = Money.round(o.price * (1 - plugin.tax));
         l.add(line("<dark_gray>――――――――――――"));
         l.add(line("<gray>收购人：<white>" + o.buyerName));
-        l.add(line("<gray>单价：<gold>" + Money.fmt(o.price) + "</gold> <dark_gray>(到手 " + Money.fmt(net) + ")"));
+        l.add(line("<gray>单价：<gold>" + Money.fmt(o.price)));
         l.add(line("<gray>还收：<white>" + o.remaining + "</white> / " + o.total));
         l.add(line("<gray>到期：<white>" + new SimpleDateFormat("MM-dd HH:mm").format(new Date(o.expires))));
         l.add(Component.empty());
         if (o.buyer.equals(viewer.getUniqueId())) {
             l.add(line("<aqua>这是你的求购"));
-            l.add(line("<red>Shift + 右键 取消并退回剩余货款"));
+            l.add(line("<red>Shift + 右键 取消并退款"));
         } else {
             int have = QiugouPlugin.countSimilar(viewer.getInventory(), o.template);
             l.add(line("<gray>你背包里有 <white>" + have + "</white> 个"));

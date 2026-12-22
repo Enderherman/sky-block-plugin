@@ -39,6 +39,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
 
     double fee;
     double tax;
+    boolean taxRefund;
     double minPrice;
     double maxPrice;
     int maxQty;
@@ -48,6 +49,8 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
     String broadcast;
     String title;
     String prefix;
+    String auctionCmd;
+    String auctionPrefix;
 
     @Override
     public void onEnable() {
@@ -78,6 +81,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         var c = getConfig();
         fee = c.getDouble("publish-fee", 50);
         tax = c.getDouble("tax-rate", 0.05);
+        taxRefund = c.getBoolean("tax-refund", true);
         minPrice = c.getDouble("min-price", 0.1);
         maxPrice = c.getDouble("max-price", 1_000_000);
         maxQty = c.getInt("max-quantity", 6400);
@@ -93,6 +97,8 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         broadcast = c.getString("broadcast", "");
         title = c.getString("gui-title", "求购市场");
         prefix = c.getString("prefix", "<dark_purple>[求购]</dark_purple> ");
+        auctionCmd = c.getString("auction-command", "zauctionhouse");
+        auctionPrefix = c.getString("auction-prefix", "<gold>[拍卖]</gold> ");
     }
 
     // ---------- 文字 ----------
@@ -145,14 +151,14 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
 
     // ---------- 业务 ----------
 
-    void publish(Player p, double price, int qty) {
+    void publish(Player p, double price, int qty, String usage) {
         if (eco == null) {
             tell(p, "<red>经济系统没连上，暂时不能发布求购");
             return;
         }
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (hand.getType().isAir()) {
-            tell(p, "<red>请先把要收购的物品拿在手上，再输入 <white>/qg fabu <单价> <数量>");
+            tell(p, "<red>请先把要收购的物品拿在手上，再输入 <white>" + usage + " <单价> <数量>");
             return;
         }
         if (blocked.contains(hand.getType())) {
@@ -177,21 +183,23 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             return;
         }
         double goods = Money.round(price * qty);
-        double cost = Money.round(goods + fee);
+        double cut = Money.round(goods * tax);
+        double cost = Money.round(goods + cut + fee);
         if (!withdraw(p, cost)) {
-            tell(p, "<red>余额不够：需要 <cost>（货款 <goods> + 发布费 <fee>）",
-                    num("cost", Money.fmt(cost)), num("goods", Money.fmt(goods)), num("fee", Money.fmt(fee)));
+            tell(p, "<red>余额不够：需要 <cost>（货款 <goods> + 手续费 <cut> + 发布费 <fee>）",
+                    num("cost", Money.fmt(cost)), num("goods", Money.fmt(goods)), num("cut", Money.fmt(cut)), num("fee", Money.fmt(fee)));
             return;
         }
         ItemStack t = hand.clone();
         t.setAmount(1);
         long now = System.currentTimeMillis();
-        Order o = new Order(store.nextId(), p.getUniqueId(), p.getName(), t, price, qty, qty, now, now + expireMs);
+        Order o = new Order(store.nextId(), p.getUniqueId(), p.getName(), t, price, qty, qty, now, now + expireMs, tax, cut);
         store.orders.put(o.id, o);
         store.save();
         getLogger().info(p.getName() + " 发布求购 " + o.id + "：" + t.getType() + " ×" + qty + " 单价 " + price + "，扣 " + cost);
-        tell(p, "<green>求购已上架：<item> ×<qty>，单价 <price>。已预扣货款 <goods>，发布费 <fee>。",
-                item(t), num("qty", qty), num("price", Money.fmt(price)), num("goods", Money.fmt(goods)), num("fee", Money.fmt(fee)));
+        tell(p, "<green>求购已上架：<item> ×<qty>，单价 <price>。已预扣货款 <goods>、手续费 <cut>、发布费 <fee>。",
+                item(t), num("qty", qty), num("price", Money.fmt(price)), num("goods", Money.fmt(goods)),
+                num("cut", Money.fmt(cut)), num("fee", Money.fmt(fee)));
         if (broadcast != null && !broadcast.isBlank()) {
             Component msg = MM.deserialize(broadcast, item(t), num("qty", qty), num("price", Money.fmt(price)),
                     num("player", p.getName()));
@@ -241,10 +249,8 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             return;
         }
         double gross = Money.round(n * o.price);
-        double cut = Money.round(gross * tax);
-        double net = Money.round(gross - cut);
         removeSimilar(seller.getInventory(), o.template, n);
-        if (!deposit(seller, net)) {
+        if (!deposit(seller, gross)) {
             // 打款失败：把东西还回去
             ItemStack back = o.template.clone();
             back.setAmount(n);
@@ -252,6 +258,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             tell(seller, "<red>打款失败，物品已退回，请稍后再试");
             return;
         }
+        double cut = o.takeTax(n);
         o.remaining -= n;
         store.mail(o.buyer, o.template, n);
         boolean done = o.remaining <= 0;
@@ -259,9 +266,9 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             store.orders.remove(o.id);
         }
         store.save();
-        getLogger().info(seller.getName() + " 向 " + o.buyerName + " 的求购 " + o.id + " 交货 " + n + "，得 " + net + "（手续费 " + cut + "）");
-        tell(seller, "<green>交货 <item> ×<n>，到手 <net>（成交 <gross>，手续费 <cut>）",
-                item(o.template), num("n", n), num("net", Money.fmt(net)), num("gross", Money.fmt(gross)), num("cut", Money.fmt(cut)));
+        getLogger().info(seller.getName() + " 向 " + o.buyerName + " 的求购 " + o.id + " 交货 " + n + "，得 " + gross + "（收购人预付手续费用掉 " + cut + "）");
+        tell(seller, "<green>交货 <item> ×<n>，到手 <gross>",
+                item(o.template), num("n", n), num("gross", Money.fmt(gross)));
         Player buyer = Bukkit.getPlayer(o.buyer);
         if (buyer != null) {
             tell(buyer, "<green><seller> 给你交了 <item> ×<n><gray><done>",
@@ -281,12 +288,17 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             tell(who, "<red>只能取消自己的求购");
             return;
         }
-        refundAndRemove(o, "已取消");
-        tell(who, "<yellow>求购已取消，退回货款 <amt>（发布费不退）", num("amt", Money.fmt(o.escrow())));
+        double amt = refundAndRemove(o, "已取消");
+        tell(who, "<yellow>求购已取消，退回 <amt>（发布费不退）", num("amt", Money.fmt(amt)));
     }
 
-    private void refundAndRemove(Order o, String why) {
-        double amt = o.escrow();
+    /** 退还的钱：剩余货款，开了 tax-refund 再加上没用掉的手续费。 */
+    double refundOf(Order o) {
+        return Money.round(o.escrow() + (taxRefund ? o.taxHeld : 0));
+    }
+
+    private double refundAndRemove(Order o, String why) {
+        double amt = refundOf(o);
         store.orders.remove(o.id);
         store.save();
         OfflinePlayer buyer = Bukkit.getOfflinePlayer(o.buyer);
@@ -295,6 +307,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         } else {
             getLogger().info("求购 " + o.id + "（" + o.buyerName + "）" + why + "，退款 " + amt);
         }
+        return amt;
     }
 
     private void expireTick() {
@@ -306,11 +319,10 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             }
         }
         for (Order o : exp) {
-            double amt = o.escrow();
-            refundAndRemove(o, "到期");
+            double amt = refundAndRemove(o, "到期");
             Player p = Bukkit.getPlayer(o.buyer);
             if (p != null) {
-                tell(p, "<yellow>你的求购 <item> 到期下架了，退回货款 <amt>", item(o.template), num("amt", Money.fmt(amt)));
+                tell(p, "<yellow>你的求购 <item> 到期下架了，退回 <amt>", item(o.template), num("amt", Money.fmt(amt)));
             }
         }
     }
@@ -361,8 +373,53 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
 
     // ---------- 命令 ----------
 
+    /** 发布求购，/qg fabu 和 /pm buy 共用。usage 是玩家输入的指令前缀，提示里照着写。 */
+    private void post(Player p, String[] args, String usage) {
+        if (args.length < 3) {
+            tell(p, "<yellow>手持要收购的物品，输入 <white>" + usage + " <单价> <数量></white>，例如 <white>" + usage + " 3 640");
+            return;
+        }
+        double price;
+        int qty;
+        try {
+            price = Double.parseDouble(args[1]);
+            qty = Integer.parseInt(args[2]);
+        } catch (NumberFormatException ex) {
+            tell(p, "<red>单价和数量要写数字，例如 <white>" + usage + " 3 640");
+            return;
+        }
+        publish(p, price, qty, usage);
+    }
+
+    /** /pm：不带参数打开拍卖行，sell 转给拍卖行上架，buy 发布求购，其余原样转给拍卖行。 */
+    private void pm(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player p)) {
+            sender.sendMessage("只能玩家使用");
+            return;
+        }
+        String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "" -> p.performCommand(auctionCmd);
+            case "buy" -> post(p, args, "/pm buy");
+            case "sell" -> {
+                if (p.getInventory().getItemInMainHand().getType().isAir()) {
+                    p.sendMessage(MM.deserialize(auctionPrefix + "<red>请先把要卖的物品拿在手上，再输入 <white>/pm sell <价格> <数量>"));
+                } else if (args.length < 2) {
+                    p.sendMessage(MM.deserialize(auctionPrefix + "<yellow>手持要卖的物品，输入 <white>/pm sell <价格> <数量></white>，例如 <white>/pm sell 100 16</white>，数量不写就卖整组"));
+                } else {
+                    p.performCommand(auctionCmd + " sell " + String.join(" ", List.of(args).subList(1, args.length)));
+                }
+            }
+            default -> p.performCommand(auctionCmd + " " + String.join(" ", args));
+        }
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equalsIgnoreCase("pm")) {
+            pm(sender, args);
+            return true;
+        }
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("reload")) {
             if (!sender.hasPermission("sg.qiugou.admin")) {
@@ -385,29 +442,30 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             case "", "open", "list" -> Gui.open(this, p, 0, false);
             case "wode", "my" -> Gui.open(this, p, 0, true);
             case "ling", "claim" -> claim(p, false);
-            case "fabu", "post", "发布" -> {
-                if (args.length < 3) {
-                    tell(p, "<yellow>手持要收购的物品，输入 <white>/qg fabu <单价> <数量></white>，例如 <white>/qg fabu 3 640");
-                    return true;
-                }
-                double price;
-                int qty;
-                try {
-                    price = Double.parseDouble(args[1]);
-                    qty = Integer.parseInt(args[2]);
-                } catch (NumberFormatException ex) {
-                    tell(p, "<red>单价和数量要写数字，例如 <white>/qg fabu 3 640");
-                    return true;
-                }
-                publish(p, price, qty);
-            }
-            default -> tell(p, "<yellow>/qg 打开求购市场 · /qg fabu <单价> <数量> 发布 · /qg ling 领货 · /qg wode 我的求购");
+            case "fabu", "post", "发布" -> post(p, args, "/" + label.toLowerCase(Locale.ROOT) + " " + sub);
+            default -> tell(p, "<yellow>/qg 打开求购市场 · /pm buy <单价> <数量> 发布 · /qg ling 领货 · /qg wode 我的求购");
         }
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (command.getName().equalsIgnoreCase("pm")) {
+            if (args.length == 1) {
+                return List.of("sell", "buy").stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+            }
+            boolean sell = args[0].equalsIgnoreCase("sell");
+            if (!sell && !args[0].equalsIgnoreCase("buy")) {
+                return List.of();
+            }
+            if (args.length == 2) {
+                return List.of(sell ? "<价格>" : "<单价>");
+            }
+            if (args.length == 3) {
+                return List.of("<数量>");
+            }
+            return List.of();
+        }
         if (args.length == 1) {
             List<String> l = new ArrayList<>(List.of("fabu", "ling", "wode"));
             if (sender.hasPermission("sg.qiugou.admin")) {

@@ -9,6 +9,14 @@ allowed-worlds:
 # 地皮世界（PlotSquared）：只有地皮主人、被 /p trust 或 /p add 的人能抱这块地皮上的生物；路上的谁都不能抱
 plot-worlds: []
 
+# 领地世界（Residence）：领地主人能抱；别人要在这块领地有 residence-flag 标记才能抱
+# （/res padd 给的 trusted 组里就有 animalkilling）。放下生物也按放下的位置查。没装 Residence 时这些世界一律不能抱
+residence-worlds: []
+# 用哪个 Residence 标记表示「能抱这块领地上的生物」
+residence-flag: animalkilling
+# 领地外面（野外）能不能抱、放
+residence-wild: true
+
 # 抱起后把物品名改成中文（客户端按自己语言显示生物名）
 chinese-names: true
 
@@ -17,4 +25,5 @@ messages:
   place-denied: "<red>这里不能放下生物</red>"
   plot-denied: "<red>只能抱自己地皮上的生物（或被 trust/add 的地皮）</red>"
   mythic-denied: "<red>这只生物抱不起来</red>"
+  residence-denied: "<red>只能在自己的领地（或被 /res padd 信任的领地）里抱、放生物</red>"
   picked-up: "<green>你抱起了</green> <yellow><mob></yellow>"

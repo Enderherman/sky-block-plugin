@@ -2,11 +2,26 @@
 # 任务界面「返回菜单」执行的指令
 menu-command: caidan
 
-# 任务主界面标题和顶部说明（不写就是生存一区的默认文字）
+# 任务界面样式（1.0.7 起）。不写的项用默认值
 gui:
-  title: "&8生存任务"
+  title: "&8圣光之城 · 生存任务"
   header-name: "&e&l生存任务"
-  header-lore: []
+  header-lore:
+    - "&f安家落户 → 深入地下 → 下界远征 → 终末之地 → 圣光守护者"
+  # 「怎么做任务」那本书的说明，留空用默认
+  help-lore: []
+  # 空格用的玻璃板（第一行和最后一行）、没解锁的任务图标
+  filler: GRAY_STAINED_GLASS_PANE
+  # 中间 4 行（两端行标之间）的空格：AIR = 留空；想要玻璃板就写 GRAY_STAINED_GLASS_PANE
+  inner-filler: AIR
+  locked-icon: GRAY_DYE
+  # 每一行两端的行标（行号 0~5）。章节放在哪一行由 quests.yml 的 slot 决定，
+  # 章节界面两侧的颜色默认跟它所在那一行一样（quests.yml 里写 pane: 可以单独改）
+  rows:
+    1: {pane: LIGHT_BLUE_STAINED_GLASS_PANE, name: "&b&l主线", lore: ["&f安家落户 → 圣光守护者", "&f按顺序做，做完一部分就解锁下一章"]}
+    2: {pane: YELLOW_STAINED_GLASS_PANE, name: "&e&l支线", lore: ["&f探险、种田、猎魔、技能、名声", "&f不分先后，想做哪个做哪个"]}
+    3: {pane: LIME_STAINED_GLASS_PANE, name: "&a&l委托", lore: ["&f每天、每周都能重新接", "&f交物品换金币"]}
+    4: {pane: ORANGE_STAINED_GLASS_PANE, name: "&6&l活动", lore: ["&f远征悬赏、建筑评选、钓鱼大赛"]}
 
 # 新手引导：chapter 写 quests.yml 里的章节 id，留空不启用。/xinshou 直接打开这一章
 newbie:

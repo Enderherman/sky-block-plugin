@@ -121,7 +121,7 @@ final class ChatPrompt implements Listener {
                     "{minutes}", String.valueOf(o.minutes()), "{max}", String.valueOf(o.maxMinutes())));
         }
         nameRow(p, Text.fill(t("price-buy", "每{unit}{name}价格{price} 金币"), "{unit}", unit,
-                "{price}", Catalog.fmt(o.price())), name, net.kyori.adventure.text.format.NamedTextColor.YELLOW);
+                "{price}", Catalog.fmt(menu.unitPrice(p, o))), name, net.kyori.adventure.text.format.NamedTextColor.YELLOW);
         row(p, Text.fill(t("balance", "你的余额：{balance} 金币"), "{balance}", Catalog.fmt(Math.floor(plugin.economy().balance(p)))));
         row(p, t("selling", "这个商店现在正在&d出售&r物品。"));
         border(p);
@@ -285,7 +285,8 @@ final class ChatPrompt implements Listener {
             n = g == null ? 0 : countBase(p, g);
         } else if (all) {
             ShopMenu.Offer o = plugin.shopMenu().find(pd.id());
-            int afford = o == null || o.price() <= 0 ? 0 : (int) Math.floor(plugin.economy().balance(p) / o.price() + 1e-9);
+            double unit = o == null ? 0 : plugin.shopMenu().unitPrice(p, o);
+            int afford = unit <= 0 ? 0 : (int) Math.floor(plugin.economy().balance(p) / unit + 1e-9);
             n = o == null ? 0 : Math.min(plugin.shopMenu().maxTimes(o), afford);
             if (n < 1) {
                 pending.remove(p.getUniqueId());

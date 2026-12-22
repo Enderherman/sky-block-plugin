@@ -11,6 +11,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  *   <li>只有 allowed-worlds 里的世界能抱/放生物（主城、PVP、刷怪区不行）</li>
  *   <li>空岛世界走 BentoBox 岛屿权限（自定义岛屿设置「抱起生物」，默认成员及以上）</li>
  *   <li>公会世界由 SG-Guild 自己的保护拦截外人</li>
+ *   <li>地皮世界走 PlotSquared，领地世界走 Residence（主人和被信任的人）</li>
  *   <li>MythicMobs 怪一律不能抱</li>
  *   <li>抱起后的物品名改成中文</li>
  * </ul>
@@ -34,6 +35,7 @@ public final class CarryPlugin extends JavaPlugin {
         } else {
             getLogger().warning("没找到 BentoBox，空岛世界不做岛屿权限检查！");
         }
+        ResidenceHook.init(this);
     }
 
     CarrySettings settings() {
@@ -45,6 +47,7 @@ public final class CarryPlugin extends JavaPlugin {
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
             reloadConfig();
             settings = new CarrySettings(getConfig());
+            ResidenceHook.init(this);
             sender.sendMessage("SG-Carry 配置已重载");
             return true;
         }

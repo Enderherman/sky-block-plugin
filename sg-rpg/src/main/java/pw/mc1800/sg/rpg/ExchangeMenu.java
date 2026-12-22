@@ -14,6 +14,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
@@ -441,6 +442,9 @@ final class ExchangeMenu implements Listener {
                             && m.getEnchantLevel(en.getKey()) < en.getValue()) {
                         m.addEnchant(en.getKey(), en.getValue(), true);
                     }
+                }
+                if (m instanceof ArmorMeta am && prev.getItemMeta() instanceof ArmorMeta pm && pm.hasTrim()) {
+                    am.setTrim(pm.getTrim());   // 升级时纹饰跟着走
                 }
                 made.setItemMeta(m);
             }
