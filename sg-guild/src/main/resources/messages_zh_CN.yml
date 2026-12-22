@@ -37,6 +37,7 @@ help: |-
   <yellow>/g donate <金额></yellow> <gray>捐献 · <yellow>/g signin</yellow> <gray>签到 · <yellow>/g upgrade</yellow> <gray>升级
   <yellow>/g land</yellow> <gray>公会岛信息 · <yellow>/g land buy</yellow> <gray>买地/扩地
   <yellow>/g home</yellow> <gray>回公会岛 · <yellow>/g sethome</yellow> <gray>设传送点
+  <yellow>/g warp</yellow> <gray>对外开放/关闭传送点 · <yellow>/g visit <公会></yellow> <gray>去别的公会参观 · <yellow>/g top</yellow> <gray>排行界面
   <yellow>/g c [消息]</yellow> <gray>公会聊天（不带消息 = 切换聊天模式）
   <yellow>/g info [公会]</yellow> · <yellow>/g list</yellow> · <yellow>/g top [funds|members|land]</yellow>
   <yellow>/g notice <内容></yellow> <gray>公告 · <yellow>/g ff</yellow> <gray>友伤开关 · <yellow>/g build</yellow> <gray>成员建造开关
@@ -113,6 +114,13 @@ notice:
 ff:
   "on": "<prefix><red>友伤已开启"
   "off": "<prefix><green>友伤已关闭"
+
+warp:
+  "on": "<prefix><green>公会传送点已对外开放，别人可以在公会排行里点击传送过来"
+  "off": "<prefix><yellow>公会传送点已关闭，只有本公会成员能传送"
+  closed: "<prefix><red>公会 <name> 没有开放传送点"
+  no-land: "<prefix><red>公会 <name> 还没有公会岛"
+  done: "<prefix><green>欢迎来到公会 <name> 的公会岛"
 
 build:
   "on": "<prefix><green>普通成员可以在公会岛建造"

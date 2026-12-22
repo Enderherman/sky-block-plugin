@@ -1,0 +1,21 @@
+# 只在这些世界里挑地皮（留空 = 所有地皮世界）
+worlds: [jianzhu]
+# 刷铁塔：这些世界里，有主人的地皮上村民召唤的铁傀儡照常生成（PlotSquared 默认当自然刷怪拦掉）
+village-golem-worlds: [jianzhu]
+# 两次使用间隔（秒）
+cooldown-seconds: 5
+messages:
+  prefix: "<gray>[<gold>逛地皮</gold>]</gray> "
+  none: "<yellow>现在还没有可以参观的公开地皮。</yellow>"
+  cooldown: "<red>别急，<sec> 秒后再逛吧。</red>"
+  going: "<green>正在前往 <gold><owner></gold> 的地皮 <gray>(<id>)</gray>…</green>"
+  failed: "<red>传送失败，再试一次吧。</red>"
+  arrived-title: "<gold><owner></gold>"
+  arrived-subtitle: "<gray>的地皮，欢迎参观</gray>"
+  reloaded: "<green>已重载。</green>"
+# 路面下的草径换泥土（PlotSquared 整列铺草径，地下全是草径会卡客户端）。区块加载时处理，处理过的打标记不再扫
+road-fix:
+  enabled: true
+  worlds: [jianzhu]
+  road-top-y: 64          # 路面那层的高度（PlotSquared road.height），这一层及以上不动
+  chunks-per-tick: 2

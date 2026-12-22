@@ -20,7 +20,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 圣光之城 · 刷怪塔玩法：连杀、悬赏板、随机事件、怪物词缀、图鉴、组队加成。 */
+/** 圣光之城 · 杀戮尖塔玩法：连杀、悬赏板、随机事件、怪物词缀、图鉴、组队加成。 */
 public final class PvePlugin extends JavaPlugin {
 
     static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
@@ -225,7 +225,7 @@ public final class PvePlugin extends JavaPlugin {
     }
 
     String prefix() {
-        return getConfig().getString("prefix", "&6&l[刷怪塔] &r");
+        return getConfig().getString("prefix", "&6&l[杀戮尖塔] &r");
     }
 
     void msg(CommandSender s, String text) {

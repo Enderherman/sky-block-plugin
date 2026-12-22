@@ -1,0 +1,54 @@
+# 生存一区 surv1 领地组设定（按《领地世界与公告栏 第3稿》A4.2）
+Groups:
+    Default:
+       Residence:
+           CanCreate: true
+           MaxResidences: 4
+           MaxAreasPerResidence: 1
+           MaxEastWest: 200
+           MinEastWest: 10
+           MaxNorthSouth: 200
+           MinNorthSouth: 10
+           MaxUpDown: 384
+           MinUpDown: 3
+           MinHeight: -64
+           MaxHeight: 320
+           MaxSubzonesInArea: 3
+           SubzoneDepth: 1
+           SubzoneMaxEastWest: 200
+           SubzoneMinEastWest: 3
+           SubzoneMaxNorthSouth: 200
+           SubzoneMinNorthSouth: 3
+           SubzoneMaxUpDown: 384
+           SubzoneMinUpDown: 3
+           CanTeleport: true
+           Unstuck: true
+           Kick: false
+           SelectCommandAccess: true
+           ItemListAccess: true
+       Messaging:
+           CanChange: true
+           DefaultEnter: "进入 %residence（%owner 的领地）"
+           DefaultLeave: "离开 %residence"
+       Lease:
+          MaxDays: 16
+          RenewIncrement: 14
+       Rent:
+           MaxRents: 0
+           MaxRentables: 0
+           MaxRentDays: 0
+       Economy:
+          CanBuy: false
+          CanSell: false
+          IgnoreLimits: false
+          BuyCost: 3
+          SellCost: 1.5
+          RenewCost: 0
+       Flags:
+          Permission:
+          Default:
+          CreatorDefault:
+          GroupDefault:
+          World:
+
+GroupAssignments: {}

@@ -99,6 +99,7 @@ world-boss:
   # 伤害排名前 3：同时要求伤害占比 > 5%
   top-min-share: 0.03
   top:
+    # 可选 commands：发奖时控制台逐条执行，{player} = 玩家名，例如 commands: ["mm items give {player} SG_ShenYuanHe 4"]
     - { gold: 20000, rank-exp: 800 }
     - { gold: 12000, rank-exp: 400 }
     - { gold: 8000,  rank-exp: 200 }
@@ -107,6 +108,7 @@ world-boss:
   join:
     gold: 2000
     rank-exp: 15
+    commands: []
   messages:
     announce: "<gold><bold>[世界BOSS]</bold></gold> <yellow>堕落圣骑士</yellow> 将在 <white><minutes></white> 分钟后降临刷怪区竞技场！<click:run_command:'/sgrpg go'><hover:show_text:'传送到世界 BOSS 竞技场'><green>[点击前往]</green></hover></click>"
     spawned: "<gold><bold>[世界BOSS]</bold></gold> <yellow>堕落圣骑士</yellow> 已经降临！10000 血，30 分钟内击败它，按伤害排名发奖。<click:run_command:'/sgrpg go'><hover:show_text:'传送到世界 BOSS 竞技场'><green>[点击前往]</green></hover></click>"

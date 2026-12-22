@@ -1,0 +1,1 @@
+execute in minecraft:overworld run minecraft:kill @e[type=minecraft:text_display,tag=sg_market]

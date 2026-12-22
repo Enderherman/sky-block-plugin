@@ -1,0 +1,16 @@
+# SG-Lingdi 配置（/ldgl reload 重载，要 sglingdi.admin）
+
+# 领地世界飞行：/fly、/feixing 开关，只能在自己有权限的领地里飞
+#   有权限 = 主人、/res padd 信任的人、或者 /res pset 领地 玩家 fly true 单独给的人
+#   领地设了 nofly 就谁都不能飞；飞出去马上停（给缓降），飞回来自动恢复
+fly:
+  worlds: [lingdi, lingdi_nether, lingdi_the_end]
+  # 别的世界输 /feixing 时转成这条指令
+  other-command: "essentials:fly"
+  slow-falling-seconds: 15
+  messages:
+    enabled: "&6[领地] &a飞行已开启，双击空格起飞。飞出自己的领地会停，回来自动恢复；再输一次 /fly 关闭"
+    disabled: "&6[领地] &f飞行已关闭"
+    denied: "&6[领地] &c只能在自己的领地（或被信任的领地）里飞行"
+    left: "&6[领地] &e这里不是你有权限的领地，飞行已停，回到自己领地自动恢复"
+    resumed: "&6[领地] &a回到有权限的领地，飞行已恢复"

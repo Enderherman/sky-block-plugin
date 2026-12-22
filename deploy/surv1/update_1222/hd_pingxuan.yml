@@ -1,0 +1,22 @@
+location: zhucheng:-14.5:69.6:-10.5
+enabled: true
+display-range: 64
+update-range: 64
+update-interval: 40
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&d&l每 周 地 皮 评 选'
+  - content: '&f本周主题 &d%sgquest_build_theme% &7· &f还剩 &e%sgquest_build_next%'
+  - content: '&6&l1. &f%sgquest_build_top_1% &7（奖 10 万）'
+  - content: '&e&l2. &f%sgquest_build_top_2% &7（奖 6 万）'
+  - content: '&c&l3. &f%sgquest_build_top_3% &7（奖 4 万）'
+  - content: '&f4. %sgquest_build_top_4%   5. %sgquest_build_top_5%'
+  - content: '&d上周冠军：&f%sgquest_build_last_1%'
+  - content: '&a&l▶ 点我看排行、开始逛'
+  actions:
+    LEFT:
+    - COMMAND:/px
+    RIGHT:
+    - COMMAND:/px

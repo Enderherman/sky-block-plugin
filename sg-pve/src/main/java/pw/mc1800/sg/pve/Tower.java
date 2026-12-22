@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** 刷怪塔几何：哪层、哪个房间、门槛。 */
+/** 杀戮尖塔几何：哪层、哪个房间、门槛。 */
 final class Tower {
     record Floor(int n, int y, String name, int rank, int fighting) {
     }

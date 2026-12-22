@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** F 怪物图鉴 /tujian：首次击杀解锁，集齐一组给奖励和刷怪塔内永久生命加成。 */
+/** F 怪物图鉴 /tujian：首次击杀解锁，集齐一组给奖励和杀戮尖塔内永久生命加成。 */
 final class CodexManager implements Listener {
 
     record Entry(String id, String name, int hp, int damage, String drops) {
@@ -151,7 +151,7 @@ final class CodexManager implements Listener {
             plugin.giveRankExp(p, g.rankExp());
             plugin.broadcast(plugin.message("codex-group").replace("{player}", p.getName()).replace("{group}", g.name()));
             plugin.msg(p, "&f图鉴奖励：金币 &6" + (long) g.gold() + " &f军衔经验 &a" + g.rankExp()
-                    + (g.health() > 0 ? " &f刷怪塔内生命上限 &c+" + g.health() : ""));
+                    + (g.health() > 0 ? " &f杀戮尖塔内生命上限 &c+" + g.health() : ""));
             applied.remove(p.getUniqueId()); // 下一秒重新套用
         }
     }
@@ -233,7 +233,7 @@ final class CodexManager implements Listener {
             List<String> lore = new ArrayList<>(List.of("&f已解锁 &e" + have + "&7/&e" + g.entries().size(), "",
                     "&6集齐奖励：", "&f· 金币 &6" + (long) g.gold(), "&f· 军衔经验 &a" + g.rankExp()));
             if (g.health() > 0) {
-                lore.add("&f· 刷怪塔内生命上限 &c+" + (g.health() % 1 == 0 ? String.valueOf((long) g.health()) : String.valueOf(g.health())));
+                lore.add("&f· 杀戮尖塔内生命上限 &c+" + (g.health() % 1 == 0 ? String.valueOf((long) g.health()) : String.valueOf(g.health())));
             }
             lore.add("");
             lore.add(r.contains(g.key()) ? "&a已集齐" : "&7未集齐");

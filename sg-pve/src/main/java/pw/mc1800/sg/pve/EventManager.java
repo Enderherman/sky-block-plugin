@@ -209,7 +209,7 @@ final class EventManager implements Listener {
         endAt = startAt + dur;
         currentTitle = t.getString("name", key);
         bar = BossBar.bossBar(PvePlugin.c(currentTitle + " &f" + desc), 1f, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
-        plugin.broadcast("&6&l[刷怪塔事件] " + currentTitle + " &f开始了！" + desc + "&7（" + (dur / 60000 > 0 ? dur / 60000 + " 分钟" : dur / 1000 + " 秒") + "）");
+        plugin.broadcast("&6&l[杀戮尖塔事件] " + currentTitle + " &f开始了！" + desc + "&7（" + (dur / 60000 > 0 ? dur / 60000 + " 分钟" : dur / 1000 + " 秒") + "）");
         updateBar(startAt);
         return true;
     }
@@ -250,7 +250,7 @@ final class EventManager implements Listener {
         if (now >= goblinDeadline) {
             g.remove();
             goblin = null;
-            plugin.broadcast("&6&l[刷怪塔事件] &f宝藏哥布林逃走了……");
+            plugin.broadcast("&6&l[杀戮尖塔事件] &f宝藏哥布林逃走了……");
             stopCurrent();
             return;
         }
@@ -272,7 +272,7 @@ final class EventManager implements Listener {
             }
         }
         String who = e.getKiller() instanceof Player p ? p.getName() : "有人";
-        plugin.broadcast("&6&l[刷怪塔事件] &e" + who + " &f打倒了宝藏哥布林，战利品撒了一地！");
+        plugin.broadcast("&6&l[杀戮尖塔事件] &e" + who + " &f打倒了宝藏哥布林，战利品撒了一地！");
         stopCurrent();
     }
 
@@ -323,7 +323,7 @@ final class EventManager implements Listener {
         viewers.clear();
         bar = null;
         if (System.currentTimeMillis() >= endAt) {
-            plugin.broadcast("&6&l[刷怪塔事件] " + currentTitle + " &f结束了。");
+            plugin.broadcast("&6&l[杀戮尖塔事件] " + currentTitle + " &f结束了。");
         }
         current = null;
     }

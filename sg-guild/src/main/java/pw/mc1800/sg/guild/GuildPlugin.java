@@ -15,6 +15,8 @@ import java.util.List;
 /** SG-Guild 公会插件入口（每区一份，连本区的库）。 */
 public final class GuildPlugin extends JavaPlugin {
 
+    private GuildTopGui topGui;
+
     private volatile GuildSettings settings;
     private Messages messages;
     private Database database;
@@ -50,7 +52,11 @@ public final class GuildPlugin extends JavaPlugin {
         if (!ready) {
             return;
         }
+        getServer().getServicesManager().register(pw.mc1800.sg.guild.api.GuildLandApi.class,
+                new GuildLandApiImpl(manager), this, org.bukkit.plugin.ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new GuildListener(this), this);
+        topGui = new GuildTopGui(this);
+        getServer().getPluginManager().registerEvents(topGui, this);
         GuildCommand command = new GuildCommand(this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(command.build(), "公会", List.of("g", "公会")));
@@ -61,9 +67,11 @@ public final class GuildPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskLater(this, service::backfillFreeLands, 40L);
         // 每 10 分钟检查一次冻结期满的公会岛
         getServer().getScheduler().runTaskTimer(this, service::tickFrozenLands, 20L * 60, 20L * 600);
-        if (getServer().getWorld(settings.worldName()) == null) {
-            getLogger().warning("找不到公会世界 " + settings.worldName() + "（用 Multiverse + VoidGen 建），买地功能暂不可用");
-        }
+        getServer().getScheduler().runTaskLater(this, () -> {
+            if (getServer().getWorld(settings.worldName()) == null) {
+                getLogger().warning("找不到公会世界 " + settings.worldName() + "（空岛模式用 Multiverse + VoidGen 建，平地模式用 -g SG-Guild），买地功能暂不可用");
+            }
+        }, 40L);
     }
 
     @Override
@@ -91,6 +99,10 @@ public final class GuildPlugin extends JavaPlugin {
         return database;
     }
 
+    GuildTopGui topGui() {
+        return topGui;
+    }
+
     EconomyHook economy() {
         return economy;
     }
@@ -101,6 +113,17 @@ public final class GuildPlugin extends JavaPlugin {
 
     GuildService service() {
         return service;
+    }
+
+    /** 平地模式下给 Multiverse 用的世界生成器：mv create gonghui normal -g SG-Guild */
+    @Override
+    public org.bukkit.generator.ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
+        GuildSettings s = settings != null ? settings : GuildSettings.load(getConfig());
+        pw.mc1800.sg.guild.land.FlatPattern fp = s.flatPattern();
+        if (fp == null) {
+            fp = new pw.mc1800.sg.guild.land.FlatPattern(s.grid(), 64, 20, -64);
+        }
+        return new pw.mc1800.sg.guild.land.FlatGenerator(fp);
     }
 
     IslandBuilder islandBuilder() {

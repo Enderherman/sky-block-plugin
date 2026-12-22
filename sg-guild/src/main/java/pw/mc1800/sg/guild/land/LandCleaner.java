@@ -25,8 +25,15 @@ public final class LandCleaner extends BukkitRunnable {
     private final int budgetPerTick;
     private final Runnable onDone;
     private final Deque<int[]> chunks = new ArrayDeque<>();
+    /** null = 全部清成空气（空岛模式）；否则恢复成平地 */
+    private final FlatPattern flat;
 
     public LandCleaner(World world, int minX, int maxX, int minZ, int maxZ, int budgetPerTick, Runnable onDone) {
+        this(world, minX, maxX, minZ, maxZ, budgetPerTick, onDone, null);
+    }
+
+    public LandCleaner(World world, int minX, int maxX, int minZ, int maxZ, int budgetPerTick, Runnable onDone, FlatPattern flat) {
+        this.flat = flat;
         this.world = world;
         this.minX = minX;
         this.maxX = maxX;
@@ -63,7 +70,7 @@ public final class LandCleaner extends BukkitRunnable {
         int minY = world.getMinHeight();
         int maxY = world.getMaxHeight();
         for (int sy = minY >> 4; sy < (maxY + 15) >> 4; sy++) {
-            if (snap.isSectionEmpty(sy)) {
+            if (snap.isSectionEmpty(sy - (minY >> 4)) && (flat == null || (sy << 4) > flat.topSolid())) {
                 continue;
             }
             cost += 4096;
@@ -78,8 +85,9 @@ public final class LandCleaner extends BukkitRunnable {
                         if (wz < minZ || wz > maxZ) {
                             continue;
                         }
-                        if (!snap.getBlockType(x, y, z).isAir()) {
-                            chunk.getBlock(x, y, z).setType(Material.AIR, false);
+                        Material want = flat == null ? Material.AIR : flat.at(wx, y, wz);
+                        if (snap.getBlockType(x, y, z) != want) {
+                            chunk.getBlock(x, y, z).setType(want, false);
                         }
                     }
                 }

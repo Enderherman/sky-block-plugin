@@ -1,0 +1,17 @@
+location: zhucheng:-45.5:67.2:43.5
+enabled: true
+display-range: 48
+update-range: 48
+update-interval: 40
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&6&l⛵ 公会世界'
+  - content: '&f公会一起建城 · &e/g create 名字'
+  - content: '&e▶ 点我前往'
+  actions:
+    LEFT:
+    - COMMAND:/warp gonghui
+    RIGHT:
+    - COMMAND:/warp gonghui

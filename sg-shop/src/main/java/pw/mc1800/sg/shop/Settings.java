@@ -21,6 +21,7 @@ final class Settings {
     double recoverHours;
     double globalFactor;
     double remoteFee;
+    double buyFee;
     List<String> freeWorlds;
 
     boolean dynamicEnabled;
@@ -68,7 +69,8 @@ final class Settings {
         }
         s.recoverHours = c.getDouble("recycle.recover-hours", 24);
         s.globalFactor = c.getDouble("recycle.global-factor", 1.0);
-        s.remoteFee = c.getDouble("recycle.remote-fee", 0.05);
+        s.remoteFee = c.getDouble("recycle.remote-fee", 0.06);
+        s.buyFee = c.getDouble("shop.remote-fee", 0.06);
         s.freeWorlds = c.getStringList("recycle.free-worlds");
 
         ConfigurationSection d = c.getConfigurationSection("recycle.dynamic");

@@ -1,0 +1,19 @@
+name: SG-Thirst
+version: '${version}'
+main: pw.mc1800.sg.thirst.ThirstPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 酸岛口渴值（喝净化水补充）
+authors: [shengguang]
+softdepend: [BentoBox, PlaceholderAPI]
+commands:
+  shuifen:
+    description: 查看水分
+    aliases: [thirst, kouke]
+  sgthirst:
+    description: 口渴值管理
+    permission: sgthirst.admin
+permissions:
+  sgthirst.admin:
+    default: op
+  sgthirst.bypass:
+    default: false

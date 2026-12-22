@@ -129,7 +129,7 @@ final class Recycler {
 
     /** 满价还能卖多少「单位」；不递减的组返回 -1。 */
     double fullLeftUnits(UUID id, Catalog.Group g) {
-        if (!g.decay) {
+        if (!g.decay || pricing.isFlat()) {
             return -1;
         }
         double f = fatigueNow(players.get(id), g, System.currentTimeMillis());

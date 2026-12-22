@@ -1,0 +1,25 @@
+name: SG-Surv
+version: '${version}'
+main: pw.mc1800.sg.surv.SurvPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 生存一区（PVP 区域、资源世界复活、随机传送、传送点、资源世界重置）
+authors: [shengguang]
+softdepend: [Essentials, EssentialsSpawn, Multiverse-Core]
+commands:
+  rtp:
+    description: 随机传送到资源世界
+    aliases: [ziyuan, wild, suiji]
+  jianzhu:
+    description: 前往建筑世界
+    aliases: [dipi]
+  yanwu:
+    description: 前往演武场（PVP）
+    aliases: [pvp]
+  sgsurv:
+    description: 生存一区管理
+    permission: sgsurv.admin
+permissions:
+  sgsurv.admin:
+    default: op
+  sgsurv.rtp.bypass:
+    default: op

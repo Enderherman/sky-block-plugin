@@ -5,7 +5,7 @@ world: shuaguai
 mob-peace: true
 # 掉落加成只作用于这些刷怪战利品（MythicMobs 物品 ID）
 loot-items: [SG_YaChi, SG_GuPian, SG_XianNang, SG_HuoYaoHe, SG_HuiJi, SG_WangGuan, SG_CanRen, SG_YuJin, SG_YaoZha, SG_HuiZhang, SG_HuiJi_JJ, SG_ShenYuanHe]
-prefix: "&6&l[刷怪塔] &r"
+prefix: "&6&l[杀戮尖塔] &r"
 
 # 塔的范围（判断玩家在哪层、随机事件刷在哪）
 tower:
@@ -33,7 +33,7 @@ streak:
     - { min: 50, loot-chance: 0.20 }
   broadcast-every: 50
   actionbar: "&c&l🔥 连杀 ×{n}{bonus}"
-  broadcast: "&6&l[刷怪塔] &e{player} &f达成了 &c&l{n} 连杀&f！"
+  broadcast: "&6&l[杀戮尖塔] &e{player} &f达成了 &c&l{n} 连杀&f！"
 
 # ---------- H 组队加成 ----------
 party:
@@ -136,7 +136,7 @@ bounty:
     - { id: w8_jy, floor: 8, type: kill, name: "击杀 20 只 8F 层精英", mobs: [SG_T8_JY], amount: 20, reward: { gold: 36000, rank-exp: 280, items: ["SG_ShenYuanHe 1"] } }
 
 # ---------- F 图鉴 /tujian ----------
-# 首次击杀解锁；集齐一组给一次奖励，并在刷怪塔里永久 +health 点生命上限（2 点 = 1 颗心）
+# 首次击杀解锁；集齐一组给一次奖励，并在杀戮尖塔里永久 +health 点生命上限（2 点 = 1 颗心）
 codex:
   enabled: true
   groups:

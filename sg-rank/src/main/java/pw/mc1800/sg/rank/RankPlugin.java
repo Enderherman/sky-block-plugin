@@ -22,6 +22,7 @@ public final class RankPlugin extends JavaPlugin {
     private RankService service;
     private PrefixHook prefixHook;
     private ProxyBroadcaster broadcaster;
+    private SidebarSync sidebar;
 
     @Override
     public void onEnable() {
@@ -48,6 +49,13 @@ public final class RankPlugin extends JavaPlugin {
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new RankExpansion(this).register();
         }
+        if (getConfig().getBoolean("sidebar.enabled", true)) {
+            SidebarSync s = new SidebarSync(this);
+            if (s.start()) {
+                sidebar = s;
+                getLogger().info("侧边栏实时刷新已启用：%sgrank-name% %sgrank-jindu% %sgrank-jinbi%");
+            }
+        }
         // /reload 或插件热加载时，已在线玩家也要加载
         for (Player p : getServer().getOnlinePlayers()) {
             service.loadPlayer(p);
@@ -56,6 +64,9 @@ public final class RankPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (sidebar != null) {
+            sidebar.stop();
+        }
         if (broadcaster != null) {
             broadcaster.close();
         }
@@ -95,6 +106,13 @@ public final class RankPlugin extends JavaPlugin {
 
     PrefixHook prefixHook() {
         return prefixHook;
+    }
+
+    /** 军衔经验变了，通知侧边栏（没装 TAB 时什么都不做）。 */
+    void rankChanged(java.util.UUID uuid) {
+        if (sidebar != null) {
+            sidebar.rankChanged(uuid);
+        }
     }
 
     ProxyBroadcaster broadcaster() {

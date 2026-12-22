@@ -41,6 +41,12 @@ levels:
 land:
   # 公会世界（Multiverse + VoidGen 建的虚空世界）
   world: gonghui
+  # island = 空岛式虚空世界（买地时生成初始岛）；flat = 平地世界（生存区用：mv create gonghui normal -g SG-Guild，
+  # 本插件生成平地 + 格子之间的公路和路灯；解散后恢复成平地）
+  mode: island
+  flat:
+    ground-y: 64
+    road-width: 20
   # 格子中心 = 格子号 × spacing + offset。spacing 1024 + offset 256：满级 500×500 的岛之间至少隔 500 多格，
   # 每座岛仍然只在一个 region 文件里；格子 (0,0) 的中心 (256, 256) 和旧版 512 间距时一样。
   # 有了第二座公会岛之后不要再改！
