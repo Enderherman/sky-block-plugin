@@ -3,6 +3,7 @@ version: '${version}'
 main: pw.mc1800.sg.lingdi.LingdiPlugin
 api-version: '${apiVersion}'
 depend: [Residence]
+softdepend: [Essentials]
 description: 领地管理菜单（领地列表、单块管理）
 commands:
   lingdiguanli:
@@ -12,3 +13,8 @@ commands:
 permissions:
   sglingdi.use:
     default: true
+  sglingdi.admin:
+    default: op
+  sglingdi.fly.bypass:
+    description: 领地世界里不受飞行限制
+    default: op

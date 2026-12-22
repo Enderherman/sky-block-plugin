@@ -32,6 +32,8 @@ public final class LingdiPlugin extends JavaPlugin implements Listener {
     private static final int LIST = 0;
     private static final int ONE = 1;
 
+    private Flight flight;
+
     /** 菜单的持有者，记住是哪种菜单、哪块领地。 */
     private static final class Holder implements InventoryHolder {
         final int kind;
@@ -51,11 +53,28 @@ public final class LingdiPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
         Bukkit.getPluginManager().registerEvents(this, this);
+        flight = new Flight(this);
+        Bukkit.getPluginManager().registerEvents(flight, this);
+        flight.start();
+        getLogger().info("领地飞行已启用：" + getConfig().getStringList("fly.worlds"));
+    }
+
+    @Override
+    public void onDisable() {
+        if (flight != null) {
+            flight.stop();
+        }
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 1 && args[0].equalsIgnoreCase("reload") && sender.hasPermission("sglingdi.admin")) {
+            reloadConfig();
+            sender.sendMessage("SG-Lingdi 配置已重载");
+            return true;
+        }
         if (!(sender instanceof Player p)) {
             sender.sendMessage("只有玩家能用");
             return true;
@@ -204,6 +223,7 @@ public final class LingdiPlugin extends JavaPlugin implements Listener {
                 "别人进入/离开时聊天框显示的话", "点了在聊天栏填"));
         inv.setItem(15, item(Material.BOOK, "领地信息", NamedTextColor.WHITE, "在聊天框显示详细信息"));
         inv.setItem(16, item(Material.NAME_TAG, "改名", NamedTextColor.WHITE, "点了在聊天栏填新名字"));
+        inv.setItem(19, item(Material.FEATHER, "飞行开关", NamedTextColor.AQUA, "站在自己的领地里点一下就能飞", "和输 /fly 一样，飞出领地会停"));
         inv.setItem(20, item(Material.TNT, "删除领地", NamedTextColor.RED,
                 "退回一半的钱", "点了在聊天栏确认，不会马上删"));
         inv.setItem(31, item(Material.ARROW, "返回领地列表", NamedTextColor.YELLOW));
@@ -273,6 +293,7 @@ public final class LingdiPlugin extends JavaPlugin implements Listener {
             case 14 -> { p.closeInventory(); suggest(p, "进入提示（leave 是离开提示）：", "/res message " + n + " enter "); }
             case 15 -> { p.closeInventory(); p.performCommand("res info " + n); }
             case 16 -> { p.closeInventory(); suggest(p, "把「新名字」改掉再回车：", "/res rename " + n + " 新名字"); }
+            case 19 -> { p.closeInventory(); flight.toggle(p); }
             case 20 -> { p.closeInventory(); suggest(p, "删除后退一半钱，确认请回车，然后再输 /res confirm：", "/res remove " + n); }
             case 31 -> openList(p);
             case 35 -> p.closeInventory();

@@ -151,8 +151,9 @@ pieces:
                   enchants: { fortune: 3 }, params: { fortune: 3, switch-cooldown-ms: 1000 },
                   description: ["&e自带时运 III", "&e潜行+右键：在时运 III 和精准采集之间切换", "&7自己加的效率等附魔切换时保留"] }
   famu_fu:      { tier: 5, slot: TRINKET, material: NETHERITE_AXE, name: 伐木斧, gold: 200000, cost: {}, menu-slot: 28, ability: TREE_FELL,
-                  params: { broadcast: true, max-logs: 128, radius: 8, height: 32, blocks-per-tick: 16, cooldown-ms: 2000, replant: true },
-                  description: ["&e砍一下倒整棵树，自动补种", "&7只砍自然生成的树（要连着自然树叶）", "&7潜行时只砍一块；一棵最多 128 块，冷却 2 秒"] }
+                  params: { broadcast: true, max-logs: 1024, radius: 16, height: 48, min-leaves: 5, blocks-per-tick: 128, cooldown-ms: 500, replant: true,
+                            fast-leaves: true, leaf-start-ticks: 5, leaf-step-ticks: 2 },
+                  description: ["&e砍一下倒整棵树，自动补种", "&7只砍自然生成的树（要连着自然树叶）", "&7树叶几秒内掉光；潜行时只砍一块"] }
   kaishan_gao:  { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 开山镐, gold: 300000, cost: {}, menu-slot: 29, ability: AREA_MINE,
                   params: { break-speed: -0.5, cooldown-ms: 200, max-hardness-ratio: 2.0, broadcast: true,
                             side-no-drop: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, ANDESITE, DIORITE, GRANITE, TUFF,

@@ -47,7 +47,7 @@ import java.util.UUID;
  * 生存一区 SG-Quest：
  * 1. 生存任务树（quests.yml：章节 → 任务，按原版统计/进度/PAPI/地皮数判断，点击领奖）；
  * 2. 远征悬赏（Bounty，跟资源世界两周一期）；
- * 3. 每周地皮建筑评选（BuildContest，PlotSquared 评分）；
+ * 3. 每周地皮评选（BuildContest，走进地皮就能打分）；
  * 4. 每日钓鱼大赛（Fishing）。
  */
 public final class QuestPlugin extends JavaPlugin implements Listener {
@@ -104,6 +104,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         contest = new BuildContest(this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(fishing, this);
+        getServer().getPluginManager().registerEvents(contest, this);
         for (Player p : Bukkit.getOnlinePlayers()) {
             data(p).worlds.add(p.getWorld().getName().toLowerCase(Locale.ROOT));
         }
@@ -111,6 +112,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskTimer(this, this::saveAll, 20L * 300, 20L * 300);
         Bukkit.getScheduler().runTaskTimer(this, fishing::tick, 40L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, contest::tick, 20L * 30, 20L * 60);
+        Bukkit.getScheduler().runTaskTimer(this, contest::watch, 20L * 5, 20L);
         Bukkit.getScheduler().runTaskTimer(this, bounty::tick, 20L * 10, 20L * 60);
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new Papi(this).register();
@@ -126,6 +128,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         fishing.shutdown();
+        contest.save();
         saveAll();
         saveState();
     }
@@ -963,7 +966,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             }
             switch (name) {
                 case "yuanzheng" -> bounty.open(p);
-                case "pingxuan" -> contest.open(p);
+                case "pingxuan" -> contest.command(p, args);
                 case "diaoyu" -> fishing.open(p);
                 case "xinshou" -> openNewbie(p);
                 default -> openMain(p);

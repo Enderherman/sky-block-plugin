@@ -67,7 +67,8 @@ bounty:
     beike: {name: 带回 4 个潜影壳, icon: SHULKER_SHELL, type: item, material: SHULKER_SHELL, amount: 4, desc: ["&f末地城的潜影贝"]}
     xingxing: {name: 带回 1 个凋灵骷髅头, icon: WITHER_SKELETON_SKULL, type: item, material: WITHER_SKELETON_SKULL, amount: 1, desc: ["&f下界要塞的凋灵骷髅"]}
 
-# ---------------- 每周地皮建筑评选 ----------------
+# ---------------- 每周地皮评选 ----------------
+# 走进别人的地皮，聊天框弹 1~10 分，点一下就打；/px 看排行，/px next 去下一块。分数存 contest.yml
 build-contest:
   enabled: true
   world: jianzhu
@@ -75,13 +76,38 @@ build-contest:
   settle-day: SUNDAY
   settle-time: "20:00"
   # 至少几个人打过分才上榜
-  min-raters: 3
-  # 结算后清空这个世界所有地皮的评分，下周重新打
-  clear-ratings: true
+  min-raters: 2
+  # 没打过分的地皮，几分钟内再进不重复弹；打过分的隔 60 分钟再弹
+  prompt-gap-minutes: 3
+  prompt-again-minutes: 60
+  # 综合分 =（总分 + pull-count × pull-to）÷（人数 + pull-count）
+  score: {pull-count: 2, pull-to: 6}
+  # 名次奖励，写几名就发几名
   rewards:
-    "1": {money: 30000}
-    "2": {money: 15000}
-    "3": {money: 8000}
+    "1": {money: 100000}
+    "2": {money: 60000}
+    "3": {money: 40000}
+    "4": {money: 20000}
+    "5": {money: 20000}
+    "6": {money: 10000}
+    "7": {money: 10000}
+    "8": {money: 10000}
+    "9": {money: 10000}
+    "10": {money: 10000}
+  # 有足够的人打分、但没进奖励名次的，每人给这么多
+  participation: 3000
+  # 打分的人
+  rater:
+    per-plot: 200            # 每块地皮每周一次
+    max-paid: 30             # 每周最多给几块的钱
+    milestones: {5: 2000, 10: 5000, 20: 10000}   # 打满几块另给
+    min-stay-seconds: 15     # 先在地皮里待这么久
+    min-play-minutes: 60     # 在本服玩满这么久才能打分（防小号）
+  # 主题每周按顺序换一个；切题票最多的拿主题奖
+  themes: [中式庭院, 海边小屋, 童话蘑菇屋, 蒸汽工坊, 田园农庄, 地下城, 高空浮岛, 现代别墅, 冰雪王国, 市集小街]
+  theme-reward: {money: 30000, min-votes: 2}
+  # 冠军：地皮休赛几周；称号（SG-Title 的 id，空 = 不发，下一届冠军产生时收回）；给冠军打高分的人得伯乐奖
+  champion: {rest-weeks: 2, title: luban, scout-score: 9, scout-money: 3000}
 
 # ---------------- 每日钓鱼大赛 ----------------
 fishing:

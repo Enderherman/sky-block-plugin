@@ -363,9 +363,10 @@ categories:
     name: '&c&l生物'
     icon: COW_SPAWN_EGG
     color: RED
-    desc: ['刷怪蛋、刷怪笼', '刷怪笼开服第 30 天开放']
+    desc: ['友好生物、生电用的刷怪蛋']
     groups:
-      egg: {name: '刷怪蛋', icon: COW_SPAWN_EGG}
+      egg: {name: '友好生物', icon: COW_SPAWN_EGG}
+      shengdian: {name: '生电用', icon: VILLAGER_SPAWN_EGG}
     items:
       - {id: cow_egg, group: egg, material: COW_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f牛刷怪蛋'}
       - {id: pig_egg, group: egg, material: PIG_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f猪刷怪蛋'}
@@ -391,3 +392,34 @@ categories:
       - {id: allay_egg, group: egg, material: ALLAY_SPAWN_EGG, amount: 1, price: 10000, bulk: false, name: '&f悦灵刷怪蛋'}
       - {id: sniffer_egg, group: egg, material: SNIFFER_SPAWN_EGG, amount: 1, price: 30000, bulk: false, name: '&f嗅探兽刷怪蛋'}
       - {id: bee_nest, group: egg, material: BEE_NEST, amount: 1, price: 8000, bulk: false, name: '&f蜂巢（空，自己放蜜蜂）'}
+      - {id: mule_egg, group: egg, material: MULE_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f骡刷怪蛋'}
+      - {id: trader_llama_egg, group: egg, material: TRADER_LLAMA_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f行商羊驼刷怪蛋'}
+      - {id: ocelot_egg, group: egg, material: OCELOT_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f豹猫刷怪蛋'}
+      - {id: polar_bear_egg, group: egg, material: POLAR_BEAR_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f北极熊刷怪蛋'}
+      - {id: bat_egg, group: egg, material: BAT_SPAWN_EGG, amount: 1, price: 1500, bulk: false, name: '&f蝙蝠刷怪蛋'}
+      - {id: strider_egg, group: egg, material: STRIDER_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f炽足兽刷怪蛋'}
+      - {id: skeleton_horse_egg, group: egg, material: SKELETON_HORSE_SPAWN_EGG, amount: 1, price: 10000, bulk: false, name: '&f骷髅马刷怪蛋'}
+      - {id: zombie_horse_egg, group: egg, material: ZOMBIE_HORSE_SPAWN_EGG, amount: 1, price: 10000, bulk: false, name: '&f僵尸马刷怪蛋'}
+      - {id: happy_ghast_egg, group: egg, material: HAPPY_GHAST_SPAWN_EGG, amount: 1, price: 20000, bulk: false, name: '&f快乐恶魂刷怪蛋'}
+      - {id: cod_egg, group: egg, material: COD_SPAWN_EGG, amount: 1, price: 1500, bulk: false, name: '&f鳕鱼刷怪蛋'}
+      - {id: salmon_egg, group: egg, material: SALMON_SPAWN_EGG, amount: 1, price: 1500, bulk: false, name: '&f鲑鱼刷怪蛋'}
+      - {id: tropical_fish_egg, group: egg, material: TROPICAL_FISH_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f热带鱼刷怪蛋'}
+      - {id: pufferfish_egg, group: egg, material: PUFFERFISH_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f河豚刷怪蛋'}
+      - {id: tadpole_egg, group: egg, material: TADPOLE_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f蝌蚪刷怪蛋'}
+      - {id: squid_egg, group: egg, material: SQUID_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f鱿鱼刷怪蛋'}
+      - {id: glow_squid_egg, group: egg, material: GLOW_SQUID_SPAWN_EGG, amount: 1, price: 3000, bulk: false, name: '&f发光鱿鱼刷怪蛋'}
+      - {id: dolphin_egg, group: egg, material: DOLPHIN_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f海豚刷怪蛋'}
+      - {id: nautilus_egg, group: egg, material: NAUTILUS_SPAWN_EGG, amount: 1, price: 6000, bulk: false, name: '&f鹦鹉螺刷怪蛋'}
+      - {id: villager_egg, group: shengdian, material: VILLAGER_SPAWN_EGG, amount: 1, price: 15000, bulk: false, name: '&f村民刷怪蛋', lore: ['&7刷铁塔、交易所、自动农田']}
+      - {id: zombie_villager_egg, group: shengdian, material: ZOMBIE_VILLAGER_SPAWN_EGG, amount: 1, price: 12000, bulk: false, name: '&f僵尸村民刷怪蛋', lore: ['&7治好就是打折村民']}
+      - {id: zombie_egg, group: shengdian, material: ZOMBIE_SPAWN_EGG, amount: 1, price: 6000, bulk: false, name: '&f僵尸刷怪蛋', lore: ['&7刷铁塔里吓唬村民用']}
+      - {id: iron_golem_egg, group: shengdian, material: IRON_GOLEM_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f铁傀儡刷怪蛋', lore: ['&7看家']}
+      - {id: snow_golem_egg, group: shengdian, material: SNOW_GOLEM_SPAWN_EGG, amount: 1, price: 3000, bulk: false, name: '&f雪傀儡刷怪蛋', lore: ['&7雪球机、引怪']}
+      - {id: copper_golem_egg, group: shengdian, material: COPPER_GOLEM_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f铜傀儡刷怪蛋', lore: ['&7自动分拣箱子']}
+      - {id: piglin_egg, group: shengdian, material: PIGLIN_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f猪灵刷怪蛋', lore: ['&7以物易物机，放在下界才不会僵尸化']}
+      - {id: hoglin_egg, group: shengdian, material: HOGLIN_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f疣猪兽刷怪蛋', lore: ['&7猪肉机，放在下界才不会僵尸化']}
+      - {id: slime_egg, group: shengdian, material: SLIME_SPAWN_EGG, amount: 1, price: 8000, bulk: false, name: '&f史莱姆刷怪蛋', lore: ['&7粘液球、展示']}
+      - {id: magma_cube_egg, group: shengdian, material: MAGMA_CUBE_SPAWN_EGG, amount: 1, price: 8000, bulk: false, name: '&f岩浆怪刷怪蛋', lore: ['&7蛙明灯机']}
+      - {id: endermite_egg, group: shengdian, material: ENDERMITE_SPAWN_EGG, amount: 1, price: 3000, bulk: false, name: '&f末影螨刷怪蛋', lore: ['&7引末影人']}
+      - {id: skeleton_egg, group: shengdian, material: SKELETON_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f骷髅刷怪蛋', lore: ['&7唱片机']}
+      - {id: creeper_egg, group: shengdian, material: CREEPER_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f苦力怕刷怪蛋', lore: ['&7唱片机、猫防苦力怕']}

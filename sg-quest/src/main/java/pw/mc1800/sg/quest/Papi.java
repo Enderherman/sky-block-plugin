@@ -64,6 +64,12 @@ final class Papi extends PlaceholderExpansion {
             if (p.equals("build_next")) {
                 return Text.dur(pl.contest.nextSettle() - System.currentTimeMillis());
             }
+            if (p.equals("build_theme")) {
+                return pl.contest.theme();
+            }
+            if (p.equals("build_raters")) {
+                return String.valueOf(pl.contest.raterCount());
+            }
             if (p.equals("bounty_left")) {
                 return Text.dur(pl.bounty.endsAt() - System.currentTimeMillis());
             }

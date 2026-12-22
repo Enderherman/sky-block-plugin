@@ -126,11 +126,26 @@ final class CarryListener implements Listener {
             tell(e.getPlayer(), plugin.settings().placeDenied());
             return;
         }
+        if (plugin.settings().plotWorld(world)) {
+            if (!Bukkit.getPluginManager().isPluginEnabled("PlotSquared") || !PlotHook.canCarry(e.getPlayer(), e.getBlock().getLocation())) {
+                e.setCancelled(true);
+                tell(e.getPlayer(), plugin.settings().plotDenied());
+            }
+            return;
+        }
         if (plugin.settings().residenceWorld(world) && !ResidenceHook.canCarry(plugin, e.getPlayer(), e.getBlock().getLocation())) {
             e.setCancelled(true);
             tell(e.getPlayer(), plugin.settings().residenceDenied());
         }
         // 岛上/公会地由 BentoBox「放置方块」和 SG-Guild 建造权限管
+    }
+
+    /** 发射器也能放出抱着的生物：不许抱、放的世界一律不行，免得绕过上面的检查。 */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onDispense(org.bukkit.event.block.BlockDispenseEvent e) {
+        if (isMobItem(e.getItem()) && !plugin.settings().worldAllowed(e.getBlock().getWorld().getName())) {
+            e.setCancelled(true);
+        }
     }
 
     // ---------- 工具 ----------
