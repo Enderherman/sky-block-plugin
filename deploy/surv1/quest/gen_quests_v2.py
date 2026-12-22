@@ -332,7 +332,7 @@ shouhu = {
 t = {}
 for k, v in live["tanxian"]["quests"].items():
     t[k] = copy.deepcopy(v)
-t["cunzhuang"] = q("平原村庄", "BELL", None, "找到一座平原村庄", struct("village_plains", "进入平原村庄"), reward(500))
+t["cunzhuang"] = q("村庄", "BELL", None, "找到一座村庄", struct("village", "进入村庄"), reward(500))
 t["shaosuo"] = q("掠夺者前哨", "CROSSBOW", None, "找到掠夺者前哨站", struct("pillager_outpost", "进入掠夺者前哨站"), reward(1000))
 t["xuewu"] = q("雪屋", "SNOW_BLOCK", None, "找到一座雪屋", struct("igloo", "进入雪屋"), reward(800))
 t["wuwu"] = q("女巫小屋", "CAULDRON", None, "找到沼泽里的女巫小屋", struct("swamp_hut", "进入女巫小屋"), reward(800))

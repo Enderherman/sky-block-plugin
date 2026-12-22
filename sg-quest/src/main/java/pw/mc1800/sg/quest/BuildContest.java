@@ -439,6 +439,7 @@ final class BuildContest implements Listener {
         if (!done.add(key)) {
             return;
         }
+        pl.daily.rated(p);
         int n = done.size();
         long each = cfg().getLong("rater.per-plot", 200);
         if (each > 0 && n <= cfg().getInt("rater.max-paid", 30)) {

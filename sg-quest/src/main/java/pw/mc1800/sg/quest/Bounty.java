@@ -144,7 +144,7 @@ final class Bounty {
         }
         for (Def d : active) {
             boolean hit = switch (d.type) {
-                case "structure" -> structures.contains(d.key);
+                case "structure" -> Structures.any(d.key, structures);
                 case "biome" -> biome.equals(d.key);
                 case "reach" -> (d.world.isEmpty() || d.world.equalsIgnoreCase(w))
                         && Math.hypot(l.getX(), l.getZ()) >= d.distance;

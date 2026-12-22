@@ -23,6 +23,9 @@ gui:
     3: {pane: LIME_STAINED_GLASS_PANE, name: "&a&l委托", lore: ["&f每天、每周都能重新接", "&f交物品换金币"]}
     4: {pane: ORANGE_STAINED_GLASS_PANE, name: "&6&l活动", lore: ["&f远征悬赏、建筑评选、钓鱼大赛"]}
 
+# 每日委托：true = 没有 daily.yml 时自动生成一份。daily.yml 存在就启用，不要就删掉它
+daily: true
+
 # 新手引导：chapter 写 quests.yml 里的章节 id，留空不启用。/xinshou 直接打开这一章
 newbie:
   chapter: ""
@@ -52,7 +55,7 @@ bounty:
   pool:
     gucheng: {name: 找到古代城市, icon: SCULK_CATALYST, type: structure, key: ancient_city, desc: ["&f深暗之域里的古城，小心监守者"]}
     fudi: {name: 找到林地府邸, icon: DARK_OAK_LOG, type: structure, key: mansion, desc: ["&f黑森林深处的大宅子"]}
-    haidi: {name: 找到海底神殿, icon: PRISMARINE, type: structure, key: ocean_monument, desc: ["&f深海里，有守卫者"]}
+    haidi: {name: 找到海底神殿, icon: PRISMARINE, type: structure, key: monument, desc: ["&f深海里，有守卫者"]}
     shilian: {name: 找到试炼密室, icon: TRIAL_KEY, type: structure, key: trial_chambers, desc: ["&f地下的铜色迷宫"]}
     baolei: {name: 找到堡垒遗迹, icon: GILDED_BLACKSTONE, type: structure, key: bastion_remnant, desc: ["&f资源下界里，猪灵的老窝"]}
     mocheng: {name: 找到末地城, icon: PURPUR_BLOCK, type: structure, key: end_city, desc: ["&f资源末地外岛"]}

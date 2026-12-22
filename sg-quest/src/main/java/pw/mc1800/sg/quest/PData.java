@@ -22,6 +22,8 @@ final class PData {
     final Set<String> commands = new HashSet<>();
     /** 已经领过章节奖励的章节 id（1.0.5 起记账，章节加了任务也不会重发） */
     final Set<String> chapterRewards = new HashSet<>();
+    /** 委托板：daily / weekly / city */
+    final Map<String, Daily.Board> boards = new HashMap<>();
     int lowestY = Integer.MAX_VALUE;
     /** 进过服（新手引导只在第一次弹界面） */
     boolean seen;
@@ -58,6 +60,12 @@ final class PData {
         d.chapterRewards.addAll(y.getStringList("chapter-rewards"));
         d.lowestY = y.getInt("lowest-y", Integer.MAX_VALUE);
         d.seen = y.getBoolean("seen", false);
+        ConfigurationSection bs = y.getConfigurationSection("boards");
+        if (bs != null) {
+            for (String k : bs.getKeys(false)) {
+                d.boards.put(k, Daily.Board.load(bs.getConfigurationSection(k)));
+            }
+        }
         d.mergeRestore(dir);
         return d;
     }
@@ -105,6 +113,9 @@ final class PData {
         y.set("chapter-rewards", chapterRewards.stream().sorted().toList());
         y.set("lowest-y", lowestY);
         y.set("seen", seen);
+        for (Map.Entry<String, Daily.Board> e : boards.entrySet()) {
+            y.createSection("boards." + e.getKey(), e.getValue().save());
+        }
         try {
             dir.mkdirs();
             y.save(new File(dir, id + ".yml"));

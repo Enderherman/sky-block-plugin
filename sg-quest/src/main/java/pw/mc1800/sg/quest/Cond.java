@@ -78,6 +78,12 @@ final class Cond {
         if (keys.isEmpty() && !key.isEmpty()) {
             keys.add(key.toLowerCase(Locale.ROOT));
         }
+        if (type.equals("structure") && !Structures.known(key)) {
+            Bukkit.getLogger().warning("[SG-Quest] 没有这种结构 " + key + "（" + text + "）");
+        }
+        if (type.startsWith("advancement") && adv(key) == null) {
+            Bukkit.getLogger().warning("[SG-Quest] 没有这个进度 " + key + "（" + text + "）");
+        }
     }
 
     /** 当前进度（≥ need 即完成）。 */
@@ -135,7 +141,7 @@ final class Cond {
             case "world":
                 return d.worlds.contains(key.toLowerCase(Locale.ROOT)) ? 1 : 0;
             case "structure":
-                return d.structures.contains(normKey(key)) ? 1 : 0;
+                return Structures.any(key, d.structures) ? 1 : 0;
             case "depth":
                 return d.lowestY <= min ? 1 : 0;
             case "level":
@@ -200,10 +206,6 @@ final class Cond {
     static Advancement adv(String k) {
         NamespacedKey nk = NamespacedKey.fromString(k);
         return nk == null ? null : Bukkit.getAdvancement(nk);
-    }
-
-    static String normKey(String k) {
-        return k.contains(":") ? k.toLowerCase(Locale.ROOT) : "minecraft:" + k.toLowerCase(Locale.ROOT);
     }
 
     static int count(Player p, Material m) {

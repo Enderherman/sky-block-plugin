@@ -22,13 +22,10 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.generator.structure.GeneratedStructure;
-import org.bukkit.generator.structure.Structure;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.util.BoundingBox;
 
 import java.io.File;
 import java.io.IOException;
@@ -48,7 +45,8 @@ import java.util.UUID;
  * 1. 生存任务树（quests.yml：章节 → 任务，按原版统计/进度/PAPI/地皮数判断，点击领奖）；
  * 2. 远征悬赏（Bounty，跟资源世界两周一期）；
  * 3. 每周地皮评选（BuildContest，走进地皮就能打分）；
- * 4. 每日钓鱼大赛（Fishing）。
+ * 4. 每日钓鱼大赛（Fishing）；
+ * 5. 每日委托、每周大单、全城委托（Daily，daily.yml）。
  */
 public final class QuestPlugin extends JavaPlugin implements Listener {
 
@@ -64,6 +62,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
     Bounty bounty;
     Fishing fishing;
     BuildContest contest;
+    Daily daily;
 
     /** 界面标记 */
     static final class Holder implements InventoryHolder {
@@ -89,6 +88,9 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         if (!new File(getDataFolder(), "quests.yml").exists()) {
             saveResource("quests.yml", false);
         }
+        if (!new File(getDataFolder(), "daily.yml").exists() && getConfig().contains("daily", true) && getConfig().getBoolean("daily")) {
+            saveResource("daily.yml", false);
+        }
         dataDir = new File(getDataFolder(), "data");
         stateFile = new File(getDataFolder(), "state.yml");
         state = YamlConfiguration.loadConfiguration(stateFile);
@@ -98,6 +100,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             saveState();
         }
         legacyCutoff = state.getLong("chapter-reward-cutoff");
+        daily = new Daily(this);
         loadQuests();
         bounty = new Bounty(this);
         fishing = new Fishing(this);
@@ -105,6 +108,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(fishing, this);
         getServer().getPluginManager().registerEvents(contest, this);
+        getServer().getPluginManager().registerEvents(daily, this);
         for (Player p : Bukkit.getOnlinePlayers()) {
             data(p).worlds.add(p.getWorld().getName().toLowerCase(Locale.ROOT));
         }
@@ -122,7 +126,8 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             n += c.quests.size();
         }
         getLogger().info("任务 " + chapters.size() + " 章 " + n + " 个；远征悬赏 " + bounty.poolSize()
-                + " 个题库；钓鱼大赛 " + (fishing.enabled() ? "开" : "关") + "；建筑评选 " + (contest.enabled() ? "开" : "关"));
+                + " 个题库；钓鱼大赛 " + (fishing.enabled() ? "开" : "关") + "；建筑评选 " + (contest.enabled() ? "开" : "关")
+                + "；" + daily.summary());
     }
 
     @Override
@@ -143,6 +148,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         for (PData d : cache.values()) {
             d.save(dataDir);
         }
+        saveState();   // 全城委托的进度
         cache.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
     }
 
@@ -164,6 +170,9 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             return;
         }
         for (String cid : root.getKeys(false)) {
+            if (daily.replaces(cid)) {
+                continue;
+            }
             ConfigurationSection cs = root.getConfigurationSection(cid);
             Chapter c = new Chapter();
             c.id = cid;
@@ -272,35 +281,46 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 d.lowestY = y;
                 d.dirty = true;
             }
-            Set<String> here = structuresAt(l);
+            Set<String> here = Structures.at(l);
             for (String k : here) {
                 if (d.structures.add(k)) {
                     d.dirty = true;
+                    tellReached(p, d, k);
                 }
             }
-            bounty.onScan(p, l, here, biomeAt(l));
+            String biome = biomeAt(l);
+            bounty.onScan(p, l, here, biome);
+            daily.scan(p, l, here, biome);
         }
     }
 
-    static Set<String> structuresAt(Location l) {
-        Set<String> out = new HashSet<>();
-        try {
-            var reg = RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE);
-            for (GeneratedStructure gs : l.getChunk().getStructures()) {
-                BoundingBox bb = gs.getBoundingBox();
-                if (!bb.clone().expand(1).contains(l.getX(), l.getY(), l.getZ())) {
-                    continue;
-                }
-                Structure s = gs.getStructure();
-                NamespacedKey k = reg.getKey(s);
-                if (k != null) {
-                    out.add(k.toString());
-                }
+    /** 刚走进一种没去过的结构：有任务因此做到了就提醒去领奖（奖励要自己点）。 */
+    private void tellReached(Player p, PData d, String structure) {
+        for (Quest q : quests.values()) {
+            if (q.conds.stream().noneMatch(c -> c.type.equals("structure") && Structures.same(c.key, structure)) || status(q, d) != St.OPEN
+                    || q.conds.stream().anyMatch(c -> !c.met(this, p, d))) {
+                continue;
             }
-        } catch (Throwable ignored) {
-            // 区块没加载等情况，下次再扫
+            p.sendMessage(Text.c("&a✔ 任务「" + strip(q.name) + "」做到了！ &6&l[点我领奖]")
+                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/renwu"))
+                    .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(Text.c("&f打开生存任务"))));
+            p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.4f);
         }
-        return out;
+    }
+
+    /** 上线时数一下有几个任务做到了还没领。 */
+    private void tellWaiting(Player p) {
+        PData d = data(p);
+        int n = 0;
+        for (Quest q : quests.values()) {
+            if (!q.repeatable() && status(q, d) == St.OPEN && q.conds.stream().allMatch(c -> c.met(this, p, d))) {
+                n++;
+            }
+        }
+        if (n > 0) {
+            p.sendMessage(Text.c("&a[生存任务] &f有 &e" + n + " &f个任务做到了，奖励还没领 &6&l[点我领奖]")
+                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/renwu")));
+        }
     }
 
     static String biomeAt(Location l) {
@@ -344,6 +364,12 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             d.dirty = true;
         }
         newbieOnJoin(e.getPlayer(), d);
+        Player who = e.getPlayer();
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (who.isOnline()) {
+                tellWaiting(who);
+            }
+        }, 160L);
     }
 
     // ------------------------------------------------------------------ 新手引导
@@ -650,6 +676,10 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                     lore, n > 0 && done == n));
             h.slots.put(c.slot, "ch:" + c.id);
         }
+        if (daily.enabled()) {
+            daily.mainIcons(p, inv, h.slots);
+            todayLeft += daily.open(p, Daily.DAY) + daily.open(p, Daily.WEEK);
+        }
         // 左上：我的进度
         List<String> me = new ArrayList<>();
         me.add("");
@@ -659,7 +689,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             int[] t = e.getValue();
             me.add(label + "&r&f：" + (t[0] == t[1] ? "&a" : "&e") + t[0] + "&7/" + t[1] + " " + bar(t[0], t[1]));
         }
-        me.add("&f委托现在能接：&e" + todayLeft + " &f个");
+        me.add("&f委托还没做：&e" + todayLeft + " &f个");
         me.add("");
         me.add("&f总进度：&a" + fin + "&7/" + total);
         inv.setItem(0, Text.icon(Text.mat(getConfig().getString("gui.progress-icon", "EXPERIENCE_BOTTLE"), Material.PAPER),
@@ -865,6 +895,10 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 claim(p, q);
                 openChapter(p, q.chapter);
             }
+        } else if (act.equals("daily") || act.equals("weekly")) {
+            daily.show(p, act);
+        } else if (h.kind.equals("daily") || h.kind.equals("weekly")) {
+            daily.click(p, h.kind, act, e.isRightClick());
         } else if (act.equals("bounty")) {
             bounty.open(p);
         } else if (act.equals("contest")) {
@@ -968,18 +1002,20 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 case "yuanzheng" -> bounty.open(p);
                 case "pingxuan" -> contest.command(p, args);
                 case "diaoyu" -> fishing.open(p);
+                case "weituo" -> daily.show(p, args.length > 0 && args[0].equals("zhou") ? Daily.WEEK : Daily.DAY);
                 case "xinshou" -> openNewbie(p);
                 default -> openMain(p);
             }
             return true;
         }
         if (args.length == 0) {
-            sender.sendMessage("/sgquest reload | check <玩家> | fish start [分钟] | fish stop | contest settle | contest preview | bounty info | reset <玩家> [任务id]");
+            sender.sendMessage("/sgquest reload | check <玩家> | daily [玩家] [daily|weekly] [委托id] | fish start [分钟] | fish stop | contest settle | contest preview | bounty info | reset <玩家> [任务id]");
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload" -> {
                 reloadConfig();
+                daily.reload();
                 loadQuests();
                 bounty.reload();
                 fishing.reload();
@@ -1002,6 +1038,11 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 } else {
                     sender.sendMessage(contest.preview());
                 }
+            }
+            case "daily" -> {
+                Player t = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : null;
+                sender.sendMessage(t != null && args.length > 2
+                        ? daily.force(t, args[2].equals(Daily.WEEK) ? Daily.WEEK : Daily.DAY, args.length > 3 ? args[3] : null) : daily.info(t));
             }
             case "bounty" -> sender.sendMessage(bounty.info());
             case "check" -> {
