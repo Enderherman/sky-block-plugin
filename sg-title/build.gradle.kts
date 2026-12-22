@@ -3,7 +3,7 @@ plugins {
 }
 
 // SG-Title：全服称号（MySQL sg_global，各区通用）
-version = "1.0.1"
+version = "1.1.0"
 
 dependencies {
     implementation(project(":sg-common"))

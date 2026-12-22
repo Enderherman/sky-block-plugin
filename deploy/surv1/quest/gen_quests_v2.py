@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 注意：quests.yml 后来又用脚本改过（杀戮尖塔改名；12-22 章节纪念品换成称号，见 deploy/title/update_1222b/apply.py），别直接重跑覆盖
 """生存一区任务树 v2（2026-12-17 扩展版）生成脚本。
 
 用法：python3 gen_quests_v2.py  →  在同目录写出 quests.yml（CRLF），放到 plugins/SG-Quest/quests.yml。

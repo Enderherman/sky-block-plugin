@@ -1,0 +1,66 @@
+# 称号效果在这些地方不生效：跑酷有计时榜，PVP 要公平，深渊之塔有自己的强化。区域写「世界 x1 z1 x2 z2」
+effect-disabled-worlds: [pvp, pk_spiral, pk_rooms, shenyuan]
+effect-disabled-regions: ["zhucheng 969 -31 1031 31"]
+
+# 所有称号（id: 显示样子 + 获得方式 + 佩戴效果）。加新称号就在这里照抄一段，各区的 config 保持一致。
+# 发称号：控制台 sgtitle give <玩家> <id>
+# effect: 常驻药水「名字 等级」；attributes: 属性「名字 数值」，数值带 % 按百分比；effect-text: 界面和聊天悬停里的说明
+titles:
+  baiwu:
+    display: "&6&l[百屋传说]"
+    how: "通关小游戏「百屋跑酷」"
+    effect: speed 1
+    effect-text: "常驻速度 I"
+  luban:
+    display: "&d&l[鲁班再世]"
+    how: "生存一区每周地皮评选的本届冠军（下一届冠军产生时交接）"
+  tuohuang:
+    display: "&a&l[拓荒先锋]"
+    how: "生存一区任务做完整章「第一章 · 安家落户」"
+    attributes: ["safe_fall_distance 3"]
+    effect-text: "多摔 3 格不掉血"
+  shenkuang:
+    display: "&b&l[深渊矿工]"
+    how: "生存一区任务做完整章「第二章 · 深入地下」"
+    attributes: ["block_break_speed 10%"]
+    effect-text: "挖掘速度 +10%"
+  lieyan:
+    display: "&c&l[烈焰远征]"
+    how: "生存一区任务做完整章「第三章 · 下界远征」"
+    attributes: ["burning_time -50%"]
+    effect-text: "着火时间减半"
+  tulong:
+    display: "&d&l[屠龙勇士]"
+    how: "生存一区任务做完整章「第四章 · 终末之地」"
+    attributes: ["attack_damage 1"]
+    effect-text: "攻击力 +1"
+  shouhu:
+    display: "&6&l[圣光守护者]"
+    how: "生存一区任务做完整章「第五章 · 圣光守护者」"
+    attributes: ["max_health 4"]
+    effect-text: "生命上限 +2 颗心"
+  tanxian:
+    display: "&e&l[大探险家]"
+    how: "生存一区任务做完整章「大探险家」"
+    attributes: ["step_height 0.5"]
+    effect-text: "一格高的台阶直接走上去"
+  tianyuan:
+    display: "&2&l[田园牧歌]"
+    how: "生存一区任务做完整章「田园牧歌」"
+    attributes: ["luck 1"]
+    effect-text: "钓鱼运气 +1"
+  liemo:
+    display: "&4&l[猎魔人]"
+    how: "生存一区任务做完整章「猎魔人」"
+    attributes: ["armor 2"]
+    effect-text: "护甲 +2"
+  jueji:
+    display: "&e&l[身怀绝技]"
+    how: "生存一区任务做完整章「身怀绝技」"
+    attributes: ["attack_speed 5%"]
+    effect-text: "攻击速度 +5%"
+  mingshi:
+    display: "&3&l[城中名士]"
+    how: "生存一区任务做完整章「城中名士」"
+    attributes: ["block_interaction_range 1"]
+    effect-text: "放方块、挖方块远 1 格"

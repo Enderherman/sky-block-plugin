@@ -126,7 +126,7 @@ final class Bounty {
                 return true;
             }
         }
-        return false;
+        return pl.state.getStringList("bounty.makeup." + d.id).contains(id.toString());
     }
 
     static String nameOf(String entry) {
@@ -145,7 +145,7 @@ final class Bounty {
         for (Def d : active) {
             boolean hit = switch (d.type) {
                 case "structure" -> Structures.any(d.key, structures);
-                case "biome" -> biome.equals(d.key);
+                case "biome" -> sameBiome(d.key, biome);
                 case "reach" -> (d.world.isEmpty() || d.world.equalsIgnoreCase(w))
                         && Math.hypot(l.getX(), l.getZ()) >= d.distance;
                 default -> false;
@@ -154,6 +154,30 @@ final class Bounty {
                 complete(p, d);
             }
         }
+    }
+
+    /** 某一期某个目标因为判定出错没记上：任务记录里去过这个结构的人，进服时补记补钱，不占前三名。 */
+    void makeup(Player p) {
+        ConfigurationSection m = cfg().getConfigurationSection("makeup");
+        if (!enabled() || m == null || m.getLong("period", -1) != period) {
+            return;
+        }
+        for (Def d : active) {
+            long money = m.getLong(d.id);
+            if (money > 0 && !doneBy(d, p.getUniqueId()) && Structures.any(d.key, pl.data(p).structures)) {
+                List<String> l = new ArrayList<>(pl.state.getStringList("bounty.makeup." + d.id));
+                l.add(p.getUniqueId().toString());
+                pl.state.set("bounty.makeup." + d.id, l);
+                pl.saveState();
+                pl.deposit(p, money);
+                p.sendMessage(Text.c("&6[远征悬赏] &f之前「&e" + d.name + "&f」的判定有问题，没给你记上。现在补记，补 &6" + Text.num(money) + " &f金币。"));
+            }
+        }
+    }
+
+    /** 恶地算上疏林恶地、风蚀恶地这类变种（badlands 对 wooded_badlands）。 */
+    static boolean sameBiome(String want, String have) {
+        return have.equals(want) || have.endsWith("_" + want.substring(want.indexOf(':') + 1));
     }
 
     private void complete(Player p, Def d) {

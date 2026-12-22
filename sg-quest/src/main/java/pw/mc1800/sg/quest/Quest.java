@@ -37,6 +37,8 @@ final class Chapter {
     List<Quest> quests = new ArrayList<>();
     Reward reward;
     String broadcast;
+    /** 整章做完给的称号（SG-Title 的 id）；领过章节奖励的老玩家进服时补发。 */
+    String title;
     /** 老版本里这一章的任务（章节内 id）。这些在升级前就全做完的人，当年已经领过章节奖励，不再发。 */
     List<String> legacy = new ArrayList<>();
 }

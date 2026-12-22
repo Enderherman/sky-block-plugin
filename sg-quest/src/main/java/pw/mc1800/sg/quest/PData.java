@@ -22,6 +22,8 @@ final class PData {
     final Set<String> commands = new HashSet<>();
     /** 已经领过章节奖励的章节 id（1.0.5 起记账，章节加了任务也不会重发） */
     final Set<String> chapterRewards = new HashSet<>();
+    /** 已经发过的章节称号 */
+    final Set<String> titles = new HashSet<>();
     /** 委托板：daily / weekly / city */
     final Map<String, Daily.Board> boards = new HashMap<>();
     int lowestY = Integer.MAX_VALUE;
@@ -58,6 +60,7 @@ final class PData {
         d.structures.addAll(y.getStringList("structures"));
         d.commands.addAll(y.getStringList("commands"));
         d.chapterRewards.addAll(y.getStringList("chapter-rewards"));
+        d.titles.addAll(y.getStringList("titles"));
         d.lowestY = y.getInt("lowest-y", Integer.MAX_VALUE);
         d.seen = y.getBoolean("seen", false);
         ConfigurationSection bs = y.getConfigurationSection("boards");
@@ -111,6 +114,7 @@ final class PData {
         y.set("structures", structures.stream().sorted().toList());
         y.set("commands", commands.stream().sorted().toList());
         y.set("chapter-rewards", chapterRewards.stream().sorted().toList());
+        y.set("titles", new java.util.ArrayList<>(titles));
         y.set("lowest-y", lowestY);
         y.set("seen", seen);
         for (Map.Entry<String, Daily.Board> e : boards.entrySet()) {

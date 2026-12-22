@@ -54,8 +54,6 @@ categories:
       - {id: red_mushroom, group: flower, material: RED_MUSHROOM, amount: 1, price: 200, name: '&f红色蘑菇'}
       - {id: brown_mushroom, group: flower, material: BROWN_MUSHROOM, amount: 1, price: 200, name: '&f棕色蘑菇'}
       - {id: sea_pickle, group: flower, material: SEA_PICKLE, amount: 1, price: 200, name: '&f海泡菜'}
-      - {id: torchflower_seeds, group: flower, material: TORCHFLOWER_SEEDS, amount: 1, price: 2000, name: '&f火把花种子'}
-      - {id: pitcher_pod, group: flower, material: PITCHER_POD, amount: 1, price: 2000, name: '&f瓶子草荚果'}
       - {id: nether_wart, group: nether, material: NETHER_WART, amount: 1, price: 500, name: '&f下界疣'}
       - {id: crimson_fungus, group: nether, material: CRIMSON_FUNGUS, amount: 1, price: 300, name: '&f绯红菌'}
       - {id: warped_fungus, group: nether, material: WARPED_FUNGUS, amount: 1, price: 300, name: '&f诡异菌'}
@@ -533,7 +531,6 @@ categories:
       - {id: slime_ball, group: mob, material: SLIME_BALL, amount: 1, price: 20, name: '&f黏液球'}
       - {id: phantom_membrane, group: mob, material: PHANTOM_MEMBRANE, amount: 1, price: 60, name: '&f幻翼膜'}
       - {id: prismarine_crystals, group: mob, material: PRISMARINE_CRYSTALS, amount: 1, price: 25, name: '&f海晶砂粒'}
-      - {id: shulker_shell, group: mob, material: SHULKER_SHELL, amount: 1, price: 2000, name: '&f潜影壳'}
       - {id: quartz, group: misc, material: QUARTZ, amount: 1, price: 15, name: '&f下界石英'}
       - {id: glowstone_dust, group: misc, material: GLOWSTONE_DUST, amount: 1, price: 15, name: '&f荧石粉'}
       - {id: paper, group: misc, material: PAPER, amount: 1, price: 5, name: '&f纸'}
@@ -566,8 +563,6 @@ categories:
       - {id: saddle, group: tool, material: SADDLE, amount: 1, price: 5000, bulk: false, name: '&f鞍'}
       - {id: sponge, group: tool, material: SPONGE, amount: 1, price: 2000, name: '&f海绵'}
       - {id: experience_bottle, group: tool, material: EXPERIENCE_BOTTLE, amount: 1, price: 50, name: '&f附魔之瓶'}
-      - {id: shulker_box, group: tool, material: SHULKER_BOX, amount: 1, price: 5000, bulk: false, name: '&f潜影盒'}
-      - {id: beacon, group: tool, material: BEACON, amount: 1, price: 50000, bulk: false, name: '&f信标'}
       - {id: ominous_bottle, group: tool, material: OMINOUS_BOTTLE, amount: 1, price: 1000, name: '&f不祥之瓶', lore: ['&f喝下得到「不祥之兆」', '&f带着它走进村庄就会触发袭击']}
       - {id: haste, group: perk, type: haste, minutes: 30, max-minutes: 180, price: 1500, name: '&e急迫 II（30 分钟）', lore: ['&f挖得更快']}
       - {id: xpboost, group: perk, type: xpboost, minutes: 60, max-minutes: 300, price: 2000, name: '&e经验加成 1.5 倍（1 小时）', lore: ['&f下线也照样计时']}

@@ -40,7 +40,8 @@ final class ChatHover implements Listener {
         }
         Component hover = LEGACY.deserialize(d.display())
                 .append(Component.newline())
-                .append(LEGACY.deserialize("&f获得方式：&e" + d.how()));
+                .append(LEGACY.deserialize("&f获得方式：&e" + d.how()))
+                .append(LEGACY.deserialize(d.effectText().isEmpty() ? "" : "\n&f佩戴效果：&b" + d.effectText()));
         TextReplacementConfig cfg = TextReplacementConfig.builder()
                 .matchLiteral(plain)
                 .once()

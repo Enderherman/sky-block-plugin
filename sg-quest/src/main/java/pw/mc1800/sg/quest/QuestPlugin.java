@@ -191,6 +191,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             c.ordered = cs.getBoolean("ordered", true);
             c.requires = cs.getStringList("requires");
             c.requiresCount = cs.getInt("requires-count", 0);
+            c.title = cs.getString("title", "");
             c.pane = cs.getString("pane");
             c.reward = new Reward(cs.getConfigurationSection("reward"));
             c.broadcast = cs.getString("broadcast");
@@ -376,6 +377,8 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (who.isOnline()) {
                 tellWaiting(who);
+                giveTitles(who, data(who));
+                bounty.makeup(who);
             }
         }, 160L);
     }
@@ -994,10 +997,24 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         d.save(dataDir);
     }
 
+    /** 领过章节奖励、还没给称号的，补上（新领的和老玩家都走这里）。 */
+    private void giveTitles(Player p, PData d) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("SG-Title")) {
+            return;
+        }
+        for (Chapter c : chapters.values()) {
+            if (!c.title.isBlank() && chapterRewardClaimed(c, d) && d.titles.add(c.title)) {
+                d.dirty = true;
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "sgtitle give " + p.getName() + " " + c.title);
+            }
+        }
+    }
+
     private void giveChapterReward(Player p, Chapter c, PData d) {
         d.chapterRewards.add(c.id);
         d.dirty = true;
         c.reward.give(this, p);
+        giveTitles(p, d);
         p.sendMessage(Text.c("&6✔ 领取「" + strip(c.name) + "」章节奖励！"));
         if (c.broadcast != null) {
             broadcast(c.broadcast.replace("{player}", p.getName()));
