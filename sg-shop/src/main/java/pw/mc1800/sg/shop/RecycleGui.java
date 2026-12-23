@@ -211,7 +211,7 @@ final class RecycleGui implements Listener {
                 "", "&e▶ 点击打开")));
         h.inv.setItem(49, icon(Material.GOLD_INGOT, "&6你的余额",
                 List.of("&e" + Catalog.fmt(Math.floor(plugin.economy().balance(p))) + " &f金币", "",
-                        "&f点回收物，在聊天框输入数量出售", "&f同一种卖得越多价格越低，24 小时恢复")));
+                        "&f点回收物，在聊天框输入数量出售", "&f回收价固定，不限量")));
         h.inv.setItem(51, icon(Material.EMERALD, "&b&l系统商店", List.of("&f买东西去这里", "", "&e▶ 点击打开 &f(/sd)")));
         p.openInventory(h.inv);
     }

@@ -37,6 +37,28 @@ newbie:
   welcome: []
   remind: []
 
+# ---------------- 新人引导：第一次进服给几个能点的按钮，做完一步说下一步 ----------------
+guide:
+  enabled: true
+  # 跟着哪一章走；只管进服不到 new-days 天、这一章没做完的人
+  chapter: anjia
+  new-days: 7
+  delay-ticks: 100
+  welcome:
+    - "&a&m                                                  "
+    - "&e{player}&f，欢迎来到 &a生存一区&f！先做这三件事，点下面的字就行："
+  buttons:
+    - {text: "&a&l[① 领一块地皮]", command: "/p auto", hover: "&f第一块免费，在上面盖家"}
+    - {text: "&6&l[② 去资源世界]", command: "/rtp", hover: "&f砍树挖矿，两周重置一次，别在那盖家"}
+    - {text: "&b&l[③ 看第一章任务]", command: "/renwu", hover: "&f跟着做，每一步都有奖励"}
+  # 下一步提示后面的按钮：任务 id -> 按钮。没写的给「看任务」
+  steps:
+    dipi: {text: "&a&l[领地皮]", command: "/p auto", hover: "&f第一块免费"}
+    chuang: {text: "&a&l[回我的地皮]", command: "/p home", hover: "&f放张床，右键睡一下"}
+    qiandao: {text: "&a&l[签到]", command: "/qd", hover: "&f每天来一次"}
+    rtp: {text: "&6&l[去资源世界]", command: "/rtp", hover: "&f随机传送到资源世界"}
+    maimai: {text: "&a&l[打开回收]", command: "/hs", hover: "&f把用不完的东西卖掉"}
+
 # ---------------- 远征悬赏：跟资源世界一起两周一期 ----------------
 bounty:
   enabled: true

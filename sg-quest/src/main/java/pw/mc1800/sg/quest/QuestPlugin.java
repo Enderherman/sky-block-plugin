@@ -64,6 +64,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
     BuildContest contest;
     Daily daily;
     Treasure treasure;
+    Guide guide;
 
     /** 界面标记 */
     static final class Holder implements InventoryHolder {
@@ -110,6 +111,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         fishing = new Fishing(this);
         contest = new BuildContest(this);
         treasure = new Treasure(this);
+        guide = new Guide(this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(fishing, this);
         getServer().getPluginManager().registerEvents(contest, this);
@@ -300,6 +302,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             String biome = biomeAt(l);
             bounty.onScan(p, l, here, biome);
             daily.scan(p, l, here, biome);
+            guide.tick(p);
         }
     }
 
@@ -373,6 +376,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             d.dirty = true;
         }
         newbieOnJoin(e.getPlayer(), d);
+        guide.join(e.getPlayer());
         Player who = e.getPlayer();
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (who.isOnline()) {
@@ -458,6 +462,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             d.save(dataDir);
         }
         fishing.quit(e.getPlayer());
+        guide.quit(e.getPlayer());
     }
 
     // ------------------------------------------------------------------ 任务状态
@@ -965,6 +970,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         if (!q.repeatable() && chapterDone(q.chapter, d) && !chapterRewardClaimed(q.chapter, d)) {
             giveChapterReward(p, q.chapter, d);
         }
+        guide.claimed(p, q);
         d.save(dataDir);
     }
 

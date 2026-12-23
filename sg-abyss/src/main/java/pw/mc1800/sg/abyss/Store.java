@@ -259,6 +259,16 @@ final class Store {
         return y.getStringList("last-week");
     }
 
+    /** 现在拿着周冠军称号的人，没有就是空。 */
+    String titleHolder() {
+        return y.getString("title-holder", "");
+    }
+
+    void titleHolder(String name) {
+        y.set("title-holder", name);
+        save();
+    }
+
     /** 换周了返回 true：先结算 board()，再调 newWeek。第一次运行只记下周次。 */
     boolean weekOver() {
         String now = week();

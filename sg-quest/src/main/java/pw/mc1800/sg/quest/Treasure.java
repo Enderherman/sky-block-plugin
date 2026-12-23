@@ -109,7 +109,8 @@ final class Treasure implements Listener {
         int wave;
         final Set<UUID> alive = new HashSet<>();
         int waveSize;
-        final Set<UUID> helpers = new HashSet<>();
+        /** 每个人（含主人）打掉守卫多少血，帮手奖按它算 */
+        final Map<UUID, Double> damage = new HashMap<>();
         BossBar bar;
         final Set<UUID> viewers = new HashSet<>();
         long deadline;
@@ -738,9 +739,15 @@ final class Treasure implements Listener {
             d.getPersistentDataContainer().set(GUARD, PersistentDataType.STRING, h.owner.toString());
         }));
         w.playSound(c, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
-        for (UUID id : h.helpers) {
-            Player q = Bukkit.getPlayer(id);
-            if (q != null && h.tier.helper > 0) {
+        double need = h.damage.values().stream().mapToDouble(Double::doubleValue).sum() * cfg.getDouble("helper-min-share", 0.1);
+        for (Map.Entry<UUID, Double> en : h.damage.entrySet()) {
+            Player q = en.getKey().equals(h.owner) ? null : Bukkit.getPlayer(en.getKey());
+            if (q == null || h.tier.helper <= 0) {
+                continue;
+            }
+            if (en.getValue() < need) {
+                q.sendMessage(Text.c("&6[藏宝图] &7这次出力太少，没有帮手奖金"));
+            } else {
                 pl.deposit(q, h.tier.helper);
                 q.sendMessage(Text.c("&6[藏宝图] &f帮忙打守卫，分到 &6" + Text.num(h.tier.helper) + " &f金币"));
             }
@@ -853,8 +860,9 @@ final class Treasure implements Listener {
             return;
         }
         Entity by = e.getDamager() instanceof Projectile pr && pr.getShooter() instanceof Entity s ? s : e.getDamager();
-        if (by instanceof Player p && !p.getUniqueId().equals(h.owner)) {
-            h.helpers.add(p.getUniqueId());
+        if (by instanceof Player p && e.getEntity() instanceof LivingEntity v) {
+            // 只算实际打掉的血，最后一下溢出的不算
+            h.damage.merge(p.getUniqueId(), Math.min(e.getFinalDamage(), v.getHealth()), Double::sum);
         }
     }
 

@@ -28,6 +28,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.projectiles.ProjectileSource;
@@ -37,6 +38,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -48,28 +50,34 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 生存一区专用：
- * 1. 演武场以外不能 PVP；
+ * 1. 演武场以外不能 PVP；演武场里打起来后一小段时间不能传送走；
  * 2. 资源世界死亡：资源世界有床/锚回床，否则回主城；其它世界死亡：床在建筑/公会世界回床，否则回主城；
  * 3. /rtp 随机传送到资源世界（环形范围、冷却）；
  * 4. /jianzhu /yanwu 传送点；
- * 5. 资源世界每两周定时重置（MV regen），重置后还在资源世界里下线的玩家上线时送回主城。
+ * 5. 资源世界每两周定时重置（MV regen），提前几天公告、进服也提醒；重置后还在资源世界里下线的玩家上线时送回主城。
  */
 public final class SurvPlugin extends JavaPlugin implements Listener {
 
     private final Map<UUID, Long> rtpCooldown = new HashMap<>();
     private final Set<UUID> rtpBusy = new HashSet<>();
+    /** 演武场里最后一次打人或被打的时间 */
+    private final Map<UUID, Long> fighting = new HashMap<>();
     private NamespacedKey seenResetKey;
     private File dataFile;
     private long lastReset;
     private long lastWarnFor = -1;
     private int lastWarnMinute = -1;
+    /** 发过的提前几天公告：「重置时间:天数」 */
+    private String lastNotice;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         seenResetKey = new NamespacedKey(this, "seen_reset");
         dataFile = new File(getDataFolder(), "data.yml");
-        lastReset = YamlConfiguration.loadConfiguration(dataFile).getLong("last-reset", 0L);
+        YamlConfiguration data = YamlConfiguration.loadConfiguration(dataFile);
+        lastReset = data.getLong("last-reset", 0L);
+        lastNotice = data.getString("last-notice", "");
         getServer().getPluginManager().registerEvents(this, this);
         Bukkit.getScheduler().runTaskTimer(this, this::tickReset, 20L * 30, 20L * 20);
     }
@@ -135,7 +143,12 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
         if (!(e.getEntity() instanceof Player victim)) return;
         Player att = attackerOf(e.getDamager());
         if (att == null || att.equals(victim)) return;
-        if (inArena(victim.getLocation()) && inArena(att.getLocation())) return;
+        if (inArena(victim.getLocation()) && inArena(att.getLocation())) {
+            long now = System.currentTimeMillis();
+            fighting.put(victim.getUniqueId(), now);
+            fighting.put(att.getUniqueId(), now);
+            return;
+        }
         e.setCancelled(true);
         att.sendActionBar(color(getConfig().getString("messages.pvp-denied", "")));
     }
@@ -148,6 +161,27 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
                     && !(inArena(v.getLocation()) && inArena(att.getLocation()))) {
                 e.setIntensity(le, 0);
             }
+        }
+    }
+
+    /** 刚打过架还要等几秒才能传送；0 = 可以走。 */
+    private long fightLeft(Player p) {
+        Long t = fighting.get(p.getUniqueId());
+        if (t == null || !inArena(p.getLocation())) return 0;
+        long left = t + getConfig().getLong("pvp-arena.no-teleport-seconds", 10) * 1000L - System.currentTimeMillis();
+        return left <= 0 ? 0 : (left + 999) / 1000;
+    }
+
+    /** 演武场打架时不能用指令或菜单传送出去；走出去、末影珍珠、死亡复活不受影响。 */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEscape(PlayerTeleportEvent e) {
+        if (e.getCause() != PlayerTeleportEvent.TeleportCause.COMMAND
+                && e.getCause() != PlayerTeleportEvent.TeleportCause.PLUGIN) return;
+        if (inArena(e.getTo())) return;
+        long left = fightLeft(e.getPlayer());
+        if (left > 0) {
+            e.setCancelled(true);
+            e.getPlayer().sendMessage(msg("fight-no-teleport").replace("{s}", String.valueOf(left)));
         }
     }
 
@@ -186,6 +220,8 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
         ConfigurationSection c = getConfig().getConfigurationSection("rtp");
         World w = Bukkit.getWorld(c.getString("world", "ziyuan"));
         if (w == null) { p.sendMessage(msg("rtp-failed")); return; }
+        long fight = fightLeft(p);
+        if (fight > 0) { p.sendMessage(msg("fight-no-teleport").replace("{s}", String.valueOf(fight))); return; }
         long now = System.currentTimeMillis();
         long until = rtpCooldown.getOrDefault(p.getUniqueId(), 0L);
         if (until > now && !p.hasPermission("sgsurv.rtp.bypass")) {
@@ -234,6 +270,7 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         rtpBusy.remove(e.getPlayer().getUniqueId());
+        fighting.remove(e.getPlayer().getUniqueId());
     }
 
     // ------------------------------------------------------------------ 资源世界重置
@@ -286,12 +323,41 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
                 Bukkit.broadcastMessage(msg("reset-warn").replace("{m}", String.valueOf(w)));
             }
         }
+        dayNotice(c, now, next);
+    }
+
+    /** 提前几天的公告：那天 notice-hour 点发一次。那时没人在线或服务器没开，之后有人在线时补发。 */
+    private void dayNotice(ConfigurationSection c, ZonedDateTime now, ZonedDateTime next) {
+        int due = -1;
+        for (int d : c.getIntegerList("notice-days")) {
+            ZonedDateTime at = next.toLocalDate().minusDays(d).atTime(c.getInt("notice-hour", 20), 0).atZone(now.getZone());
+            if (!now.isBefore(at) && at.isBefore(next) && (due < 0 || d < due)) due = d;
+        }
+        String key = next.toInstant().toEpochMilli() + ":" + due;
+        if (due < 0 || key.equals(lastNotice) || Bukkit.getOnlinePlayers().isEmpty()) return;
+        lastNotice = key;
+        save("last-notice", key);
+        Bukkit.broadcastMessage(resetText(now, next));
+    }
+
+    /** 「资源世界将在 12 月 28 日（周一）凌晨 4 点重置」。 */
+    private String resetText(ZonedDateTime now, ZonedDateTime next) {
+        long days = ChronoUnit.DAYS.between(now.toLocalDate(), next.toLocalDate());
+        String when = days == 0 ? "今天" : days == 1 ? "明天"
+                : next.getMonthValue() + " 月 " + next.getDayOfMonth() + " 日（周" + "一二三四五六日".charAt(next.getDayOfWeek().getValue() - 1) + "）";
+        int h = next.getHour();
+        String hour = h < 6 ? "凌晨 " + h : h < 12 ? "早上 " + h : h == 12 ? "中午 12" : h < 18 ? "下午 " + (h - 12) : "晚上 " + (h - 12);
+        return msg("reset-notice").replace("{when}", when + hour + " 点");
     }
 
     private void saveLastReset(long t) {
         lastReset = t;
+        save("last-reset", t);
+    }
+
+    private void save(String key, Object value) {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(dataFile);
-        y.set("last-reset", t);
+        y.set(key, value);
         try { y.save(dataFile); } catch (IOException ex) { getLogger().warning("data.yml 保存失败: " + ex.getMessage()); }
     }
 
@@ -340,6 +406,18 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
                     p.sendMessage(msg("reset-kicked"));
                 }
             }, 10L);
+        }
+        Bukkit.getScheduler().runTaskLater(this, () -> joinNotice(p), 100L);
+    }
+
+    /** 快重置了：进服时单独说一声。 */
+    private void joinNotice(Player p) {
+        ConfigurationSection c = getConfig().getConfigurationSection("reset");
+        if (!p.isOnline() || c == null || !c.getBoolean("enabled", false)) return;
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.of(c.getString("timezone", "Asia/Shanghai")));
+        ZonedDateTime next = nextDue(now);
+        if (ChronoUnit.DAYS.between(now.toLocalDate(), next.toLocalDate()) <= c.getInt("join-notice-days", 0)) {
+            p.sendMessage(resetText(now, next));
         }
     }
 
