@@ -50,7 +50,7 @@ final class ShopBridge {
                 loadedM = acc(rec.getDeclaredMethod("loaded", UUID.class));
                 dynamicM = acc(rec.getDeclaredMethod("dynamicOf", grp));
                 globalM = acc(rec.getDeclaredMethod("globalFactor"));
-                feeM = acc(rec.getDeclaredMethod("remoteFee"));
+                feeM = acc(feeMethod(rec));
                 matchM = acc(cat.getDeclaredMethod("match", ItemStack.class));
                 mGroup = acc(match.getDeclaredMethod("group"));
                 mCount = acc(match.getDeclaredMethod("count"));
@@ -66,6 +66,15 @@ final class ShopBridge {
             }
         }
         ok = good;
+    }
+
+    /** SG-Shop 1.3.6 起手续费按玩家算（公会减免），更早的版本所有人一样。 */
+    private static Method feeMethod(Class<?> rec) throws NoSuchMethodException {
+        try {
+            return rec.getDeclaredMethod("remoteFee", Player.class);
+        } catch (NoSuchMethodException e) {
+            return rec.getDeclaredMethod("remoteFee");
+        }
     }
 
     private static Method acc(Method m) {
@@ -100,9 +109,9 @@ final class ShopBridge {
         }
     }
 
-    double remoteFee() {
+    double remoteFee(Player p) {
         try {
-            return (double) feeM.invoke(recycler());
+            return (double) (feeM.getParameterCount() == 0 ? feeM.invoke(recycler()) : feeM.invoke(recycler(), p));
         } catch (ReflectiveOperationException e) {
             return 0;
         }

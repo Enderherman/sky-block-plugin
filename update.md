@@ -14,7 +14,7 @@
 | SG-Yewai | 1.0.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Quest | 1.5.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Abyss | 1.0.2 | 2026-12-23 | `claude/project-thread-uu54ua` |
-| SG-RPG | 1.8.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
+| SG-RPG | 1.9.2 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Shop | 1.3.6 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Qiugou | 1.2.0 | 2026-12-21 | `claude/qiugou-tax-on-post` |
 | SG-Carry | 1.3.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
@@ -211,6 +211,10 @@
 ---
 
 ## SG-RPG（刷怪奖励与兑换装备）
+
+### [1.9.2] - 2026-12-23
+#### 修复
+- 换上 SG-Shop 1.3.6 后旋风棒卖箱子不可用：改按玩家取手续费，公会减免也算进报价；旧版 SG-Shop 仍能用。
 
 ### [1.8.1] - 2026-12-22
 #### 变更
