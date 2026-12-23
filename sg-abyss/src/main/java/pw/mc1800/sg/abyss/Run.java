@@ -1011,9 +1011,7 @@ final class Run {
                 doors = false;   // 走的可能是正在挑门的队长，换人重新挑
                 members.forEach(x -> x.current = null);
             }
-            if (plugin.isEnabled()) {   // 关服时不能再排任务，剩下的人马上也会离队
-                Bukkit.getScheduler().runTask(plugin, this::advance);
-            }
+            Bukkit.getScheduler().runTask(plugin, this::advance);
         }
     }
 
