@@ -3,9 +3,11 @@
 world: shuaguai
 # 刷怪世界里怪物之间不互相伤害、不互相仇恨（女巫药水误伤等）
 mob-peace: true
-# 把塔里的怪关在自己房间：取消瞬移到房间外；跑到墙外/地板下/天花板上/卡进方块的放回房间中间。/sgpve contain 看次数
+# 把塔里的怪关在自己房间：在房间里随便跑，走出房门才放回房间中间；瞬移到房间外的取消，穿墙/掉到地板下/卡进方块的放回。/sgpve contain 看次数
 tower-contain:
   enabled: true
+  # 走出房门被放回时，回复已损失血量的比例（0 = 不回血）
+  door-heal: 0.5
   debug: false
 # 掉落加成只作用于这些刷怪战利品（MythicMobs 物品 ID）
 loot-items: [SG_YaChi, SG_GuPian, SG_XianNang, SG_HuoYaoHe, SG_HuiJi, SG_WangGuan, SG_CanRen, SG_YuJin, SG_YaoZha, SG_HuiZhang, SG_HuiJi_JJ, SG_ShenYuanHe]
