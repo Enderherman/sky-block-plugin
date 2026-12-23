@@ -1,0 +1,12 @@
+location: shuaguai:12.6:139.9:270.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&4&l☠ 首领房 ▶'
+  - content: '&c熔狱之主'
+  - content: '&f15 分钟一只 &8· &7掉落 &f进阶徽记 ×4、熔火余烬、掠夺者徽章'

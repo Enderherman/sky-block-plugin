@@ -58,12 +58,14 @@ final class ExchangeMenu implements Listener {
 
     // ---------- 主界面 ----------
 
-    static final int PAGE_COMBAT = 0;
+    static final int PAGE_WEAPON = 0;
     static final int PAGE_SHENQI = 1;
     static final int PAGE_SKILL = 2;
-    private static final int TAB_COMBAT = 2;
-    private static final int TAB_SHENQI = 4;
-    private static final int TAB_SKILL = 6;
+    static final int PAGE_ARMOR = 3;
+    private static final int TAB_WEAPON = 1;
+    private static final int TAB_ARMOR = 3;
+    private static final int TAB_SHENQI = 5;
+    private static final int TAB_SKILL = 7;
     static final int RECOVER_SLOT = 49;
 
     private static Material pane(String color) {
@@ -79,14 +81,14 @@ final class ExchangeMenu implements Listener {
         };
     }
 
-    /** 这件是不是「战斗」页的：三档装备 + 镐。其余（辣条、闪烁、旋风棒、神器）都在「神器」页。 */
+    /** 这件是不是「武器」「护甲」页的：三档装备 + 镐。其余（辣条、闪烁、旋风棒、神器）都在「神器」页。 */
     private static boolean combatPiece(GearCatalog cat, GearCatalog.Piece pc) {
         GearCatalog.Tier t = cat.tier(pc.tier());
         boolean combatTier = t != null && (t.damageBonus() > 0 || t.reduction() > 0);
         return combatTier || pc.slot() == GearCatalog.Slot.PICKAXE;
     }
 
-    /** 兼容旧写法：/dh <档位数字>。神器档、特殊档进「神器」页，其余进「战斗」页。 */
+    /** 兼容旧写法：/dh <档位数字>。神器档、特殊档进「神器」页，其余进「武器」页。 */
     void open(Player p, int page) {
         GearCatalog cat = cat();
         if (cat.tiers().isEmpty()) {
@@ -97,14 +99,15 @@ final class ExchangeMenu implements Listener {
             plugin.tickets().openExchange(p);
             return;
         }
-        page = page == PAGE_SHENQI ? PAGE_SHENQI : PAGE_COMBAT;
+        page = page == PAGE_SHENQI || page == PAGE_ARMOR ? page : PAGE_WEAPON;
         GearItems.refresh(cat, p);
         Holder h = new Holder();
         h.tier = page;
-        boolean combat = page == PAGE_COMBAT;
-        h.inv = Bukkit.createInventory(h, 54, GearItems.c(combat ? "&8战利品兑换 · &c战斗" : "&8战利品兑换 · &e神器"));
+        boolean combat = page != PAGE_SHENQI;
+        boolean weapon = page == PAGE_WEAPON;
+        h.inv = Bukkit.createInventory(h, 54, GearItems.c(weapon ? "&8战利品兑换 · &c武器" : combat ? "&8战利品兑换 · &9护甲" : "&8战利品兑换 · &e神器"));
         tabs(h.inv, page);
-        for (int tab : new int[]{TAB_COMBAT, TAB_SHENQI, TAB_SKILL}) {
+        for (int tab : new int[]{TAB_WEAPON, TAB_ARMOR, TAB_SHENQI, TAB_SKILL}) {
             h.tierSlots.put(tab, tabPage(tab));
         }
         if (combat) {
@@ -120,37 +123,47 @@ final class ExchangeMenu implements Listener {
                 boolean ok = plugin.meets(p, t.minRank(), t.minFighting());
                 List<String> info = new ArrayList<>();
                 info.add("&7门槛：&f" + t.requireText() + (ok ? " &a✔" : " &c✘"));
-                info.add("&7武器对怪物伤害 &c+" + GearItems.pct(t.damageBonus()));
-                if (t.swordLifesteal() > 0) {
-                    info.add("&7剑吸血 &c" + GearItems.pct(t.swordLifesteal()));
+                if (weapon) {
+                    info.add("&7每件武器的加成见武器说明");
+                    if (t.swordLifesteal() > 0) {
+                        info.add("&7剑吸血 &c" + GearItems.pct(t.swordLifesteal()));
+                    }
+                } else {
+                    info.add("&7每件甲减少怪物伤害 &a" + GearItems.pct(t.reduction()));
+                    info.add("&74 件甲套装（武器不算）：");
+                    info.addAll(GearItems.setEffects(cat, t.level()));
                 }
-                info.add("&7每件甲减少怪物伤害 &a" + GearItems.pct(t.reduction()));
-                info.add("&74 件甲套装（武器不算）：");
-                info.addAll(GearItems.setEffects(cat, t.level()));
                 ItemStack label = icon(pane(t.color()), t.color() + "&l" + t.name(), info);
                 h.inv.setItem(row * 9, label);
                 List<GearCatalog.Piece> list = new ArrayList<>(cat.piecesOf(t.level()));
                 list.sort(java.util.Comparator.comparingInt(pc -> pc.slot().ordinal()));
                 int col = 1;
                 for (GearCatalog.Piece pc : list) {
-                    if (col > 7) {
-                        break;
+                    if (pc.slot().weapon() != weapon || (!weapon && !pc.slot().armor())) {
+                        continue;
                     }
-                    int slot = row * 9 + col++;
+                    // 武器每种固定一列（剑 弓 矛 重锤 三叉戟），护甲挨着排
+                    int slot = row * 9 + (weapon ? 2 + pc.slot().ordinal() : col++);
+                    if (slot > row * 9 + 7 || h.pieces.containsKey(slot)) {
+                        plugin.getLogger().warning("兑换界面放不下 " + pc.id());
+                        continue;
+                    }
                     h.inv.setItem(slot, display(p, pc, ok));
                     h.pieces.put(slot, pc);
                 }
                 row++;
             }
-            h.inv.setItem(36, icon(Material.ORANGE_STAINED_GLASS_PANE, "&6&l不可损坏镐", List.of("&7要杀戮尖塔材料，没有等级门槛")));
-            int col = 1;
-            for (GearCatalog.Piece pc : cat.pieces().values()) {
-                if (pc.slot() == GearCatalog.Slot.PICKAXE && col <= 7) {
-                    GearCatalog.Tier t = cat.tier(pc.tier());
-                    boolean ok = plugin.meets(p, t.minRank(), t.minFighting());
-                    h.inv.setItem(36 + col, display(p, pc, ok));
-                    h.pieces.put(36 + col, pc);
-                    col++;
+            if (!weapon) {
+                h.inv.setItem(36, icon(Material.ORANGE_STAINED_GLASS_PANE, "&6&l不可损坏镐", List.of("&7要杀戮尖塔材料，没有等级门槛")));
+                int col = 1;
+                for (GearCatalog.Piece pc : cat.pieces().values()) {
+                    if (pc.slot() == GearCatalog.Slot.PICKAXE && col <= 7) {
+                        GearCatalog.Tier t = cat.tier(pc.tier());
+                        boolean ok = plugin.meets(p, t.minRank(), t.minFighting());
+                        h.inv.setItem(36 + col, display(p, pc, ok));
+                        h.pieces.put(36 + col, pc);
+                        col++;
+                    }
                 }
             }
         } else {
@@ -189,13 +202,14 @@ final class ExchangeMenu implements Listener {
                     "&7只用金币买，没有门槛，不加战斗属性", "&7买后绑定给你：别人拿着没效果",
                     "&7不能丢弃、上架拍卖、卖给系统；每人每种一件", "&7主城、杀戮尖塔里不生效（百宝袋除外）")));
         }
-        border(h.inv, pane(combat ? "&c" : "&e"));
+        border(h.inv, pane(weapon ? "&c" : combat ? "&9" : "&e"));
         p.openInventory(h.inv);
     }
 
-    /** 上面一排页签（战斗 / 神器 / 技能），当前页发光。 */
+    /** 上面一排页签（武器 / 护甲 / 神器 / 技能），当前页发光。 */
     static void tabs(Inventory inv, int page) {
-        tab(inv, TAB_COMBAT, Material.NETHERITE_SWORD, "&c", "战斗", "&7猎魔、暗影、王者三档装备和不可损坏镐", page == PAGE_COMBAT);
+        tab(inv, TAB_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7猎魔、暗影、王者三档：剑、弓、矛、重锤、三叉戟", page == PAGE_WEAPON);
+        tab(inv, TAB_ARMOR, Material.NETHERITE_CHESTPLATE, "&9", "护甲", "&7猎魔、暗影、王者三档护甲和不可损坏镐", page == PAGE_ARMOR);
         tab(inv, TAB_SHENQI, Material.NETHER_STAR, "&e", "神器", "&7只用金币买的神器和特殊物品", page == PAGE_SHENQI);
         tab(inv, TAB_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用杀戮尖塔战利品换技能经验券", page == PAGE_SKILL);
     }
@@ -211,7 +225,8 @@ final class ExchangeMenu implements Listener {
 
     static Integer tabPage(int slot) {
         return switch (slot) {
-            case TAB_COMBAT -> PAGE_COMBAT;
+            case TAB_WEAPON -> PAGE_WEAPON;
+            case TAB_ARMOR -> PAGE_ARMOR;
             case TAB_SHENQI -> PAGE_SHENQI;
             case TAB_SKILL -> PAGE_SKILL;
             default -> null;
@@ -351,7 +366,7 @@ final class ExchangeMenu implements Listener {
                     later(() -> plugin.shenqiStore().openRecover(p));
                     return;
                 }
-                if (s == SALVAGE_SLOT && h.tier == PAGE_COMBAT) {
+                if (s == SALVAGE_SLOT && (h.tier == PAGE_WEAPON || h.tier == PAGE_ARMOR)) {
                     later(() -> openConfirmSalvage(p, h.tier));
                     return;
                 }

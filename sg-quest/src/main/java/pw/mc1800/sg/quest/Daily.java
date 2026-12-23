@@ -391,6 +391,9 @@ final class Daily implements Listener {
             if (t != null && !t.item && !e.claimed && (e.done || progress(p, t, e) >= t.goal)) {
                 e.claimed = true;
                 t.reward.give(pl, p);
+                if (kind.equals(DAY)) {
+                    GuildHook.activity(p, "weituo", 1);
+                }
                 p.sendMessage(Text.c("&a上次的委托「&e" + t.name + "&a」做完没领，奖励补给你了。"));
             }
         }
@@ -1038,6 +1041,7 @@ final class Daily implements Listener {
         p.sendMessage(Text.c("&a✔ 完成委托「&e" + t.name + "&a」！"));
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
         if (kind.equals(DAY)) {
+            GuildHook.activity(p, "weituo", 1);
             streak(p, b);
         }
         pl.data(p).save(pl.dataDir);

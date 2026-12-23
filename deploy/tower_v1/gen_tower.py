@@ -25,7 +25,7 @@ ROOM_NAME = {'N': '北', 'S': '南', 'W': '西', 'E': '东'}
 PULL_ROOM, PULL_BOSS = 17, 21
 
 # 武器给伤害加的值（最终伤害 = MM Damage + 武器加成）
-WEAP = {'STONE_SWORD': 4, 'IRON_SWORD': 5, 'DIAMOND_SWORD': 6, 'NETHERITE_SWORD': 7, 'GOLDEN_AXE': 6, 'IRON_AXE': 8, 'IRON_SPEAR': 3, 'NETHERITE_SPEAR': 5}
+WEAP = {'STONE_SWORD': 4, 'IRON_SWORD': 5, 'DIAMOND_SWORD': 6, 'NETHERITE_SWORD': 7, 'GOLDEN_AXE': 6, 'IRON_AXE': 8, 'IRON_SPEAR': 3, 'NETHERITE_SPEAR': 5, 'NETHERITE_AXE': 10, 'GOLDEN_SWORD': 4}
 
 RANKS = {2: '上等兵', 3: '下士', 4: '中士', 5: '上士', 6: '少尉', 8: '上尉', 9: '少校'}
 
@@ -103,13 +103,15 @@ F[8] = dict(name='王者之座', color='&6', gear='王者全套', theme=('quartz
     mobs={'A': ('SG_T8_WeiShi', 'PIGLIN_BRUTE', '&6王座斧卫', 175, 18, 'GOLDEN_AXE', ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST'],
                 {'PreventRandomEquipment': 'true', 'PreventConversion': 'true', 'PreventTransformation': 'true'},
                 ['skill{s=SG_T8_ZhongPi} @self ~onTimer:160'], [('fix', 'SG_ShenYuanHe', 1, 0.08), ('fix', 'SG_HuiJi_JJ', 1, 0.08)], 22),
-          'B': ('SG_T8_FaShi', 'ILLUSIONER', '&9虚空法师', 175, 0, None, ['SG_T_Gong_3 HAND'],
-                {'_AIGoalSelectors': ['clear', 'float', 'bowattack', 'randomstroll', 'lookatplayers'], '_AITargetSelectors': ['clear', 'hurtbytarget', 'players']},
-                ['skill{s=SG_T_XuKongDan} @target ~onTimer:100'], [('fix', 'SG_HuiJi_JJ', 1, 0.25)], 22)},
-    elite=('SG_T8_JY', 'WITHER_SKELETON', '&6&l王座近卫长', 700, 32, 'NETHERITE_SWORD',
-           ['NETHERITE_HELMET HEAD', 'NETHERITE_CHESTPLATE CHEST', 'NETHERITE_LEGGINGS LEGS', 'NETHERITE_BOOTS FEET'], {'KnockbackResistance': '0.8'},
-           ['setvariable{var=caster.dun;value=0;type=INTEGER} @self ~onSpawn', 'skill{s=SG_T8_JY_JuDun} @self ~onTimer:300',
-            'skill{s=SG_T8_JY_FanTan;sync=true} @trigger ~onDamaged'],
+          'B': ('SG_T8_FaShi', 'PILLAGER', '&9王庭弩手', 175, 0, None, ['SG_T_Nu_8 HAND'],
+                {'PreventRandomEquipment': 'true'},
+                ['arrowvolley{amount=7;spread=20;velocity=2.2;removeDelay=60} @target ~onTimer:140', 'potion{type=SLOWNESS;duration=40;level=0} @target ~onAttack 0.5'],
+                [('fix', 'SG_HuiJi_JJ', 1, 0.25)], 22)},
+    elite=('SG_T8_JY', 'ZOMBIE', '&6&l王座骑士长', 700, 32, 'NETHERITE_SPEAR',
+           ['NETHERITE_HELMET HEAD', 'NETHERITE_CHESTPLATE CHEST', 'NETHERITE_LEGGINGS LEGS', 'NETHERITE_BOOTS FEET'],
+           {'KnockbackResistance': '0.8', 'PreventRandomEquipment': 'true', 'PreventSunburn': 'true', 'PreventConversion': 'true', '_mount': 'SG_T8_JY_MA'},
+           ['skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:200', 'setvariable{var=caster.dun;value=0;type=INTEGER} @self ~onSpawn',
+            'skill{s=SG_T8_JY_JuDun} @self ~onTimer:300', 'skill{s=SG_T8_JY_FanTan;sync=true} @trigger ~onDamaged'],
            [('fix', 'SG_ShenYuanHe', 1, 1), ('fix', 'SG_HuiJi_JJ', 2, 1)], 80),
     reward=(6, 22), ereward=(60, 400), maxmobs=1, cd=20)
 
@@ -210,6 +212,10 @@ for n in range(1, 9):
         if '_mount' in eo: eo['_Mount'] = f"{eo.pop('_mount')}_{r}"
         mobs.append(mob_block(f'{mid}_{r}', typ, disp, ec['hp'], ec['damage'], weap, equip, eo, sk, f'SG_T_Drop_{mid}', hf_name(n, r),
                               {'AlwaysShowName': 'true', 'KnockbackResistance': opts.get('KnockbackResistance', '0.5')}))
+        if n == 8:
+            mobs.append(mob_block(f'SG_T8_JY_MA_{r}', 'ZOMBIE_HORSE', '&6王座战马', 250, 0, None, [], {'PreventRandomEquipment': 'true', 'KnockbackResistance': '0.6', 'MovementSpeed': '0.3'},
+                                  ['summon{type=SG_T8_Boss_ShiWei;amount=2;noise=2} @self ~onDeath', 'potion{type=SPEED;duration=12000;level=0} @Passenger ~onDeath'],
+                                  None, hf_name(n, r)).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
         if n == 6:
             mobs.append(mob_block(f'SG_T6_JY_LT_{r}', 'CAMEL_HUSK', '&5深渊骆驼', 200, 0, None, [], {'PreventRandomEquipment': 'true', 'KnockbackResistance': '0.5'},
                                   ['potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath'], None, hf_name(n, r)).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
@@ -284,18 +290,14 @@ mobs.append(minion('SG_T2_Boss_XiaoGu', 'SKELETON', '&c君主侍从', 20, 3, Non
 mobs.append(minion('SG_T2_Boss_XiaoZhu', 'CAVE_SPIDER', '&c母巢幼蛛', 12, 2, None, [], 2, 2))
 
 s, k = bmsg(4, '熔狱之主')
-mobs.append('# 4F 熔狱之主（新）：烈焰新星（点燃 + 伤害）、挨打召唤熔狱火灵\nSG_T4_Boss_RongYu:\n' + boss_common(4, '&6&l熔狱之主', 'RED', *bhd(4, 'SG_T4_Boss_RongYu', 3000, 14), 'NETHERITE_SWORD',
+mobs.append('# 4F 熔狱之主：大招和火灵护盾在 SG-PvE bosses.yml\nSG_T4_Boss_RongYu:\n' + boss_common(4, '&6&l熔狱之主', 'RED', *bhd(4, 'SG_T4_Boss_RongYu', 3000, 14), 'NETHERITE_SWORD',
     ['NETHERITE_HELMET HEAD', 'NETHERITE_CHESTPLATE CHEST'], 'WITHER_SKELETON',
-    ['skill{s=SG_T4_RongYu_XinXing} @self ~onTimer:200', 'skill{s=SG_T4_RongYu_ZhaoHuan} @self ~onDamaged 0.06', 'ignite{ticks=80} @target ~onAttack 0.5',
-     'throw{velocity=10;velocityY=3} @target ~onAttack 0.2'], 'SG_T_Drop_Boss4', s, k + '下一只 15 分钟内出现。', {'KnockbackResistance': '1'}))
-mobs.append(minion('SG_T4_Boss_HuoLing', 'BLAZE', '&6熔狱火灵', 30, 6, None, [], 4, 5, ['velocity{m=add;x=0;y=-0.3;z=0} @self ~onTimer:2']))
+    ['ignite{ticks=80} @target ~onAttack 0.5', 'throw{velocity=10;velocityY=3} @target ~onAttack 0.2'], 'SG_T_Drop_Boss4', s, k + '下一只 15 分钟内出现。', {'KnockbackResistance': '1'}))
+mobs.append(minion('SG_T4_Boss_HuoLing', 'BLAZE', '&6熔狱火灵', 60, 6, None, [], 4, 5, ['particles{p=flame;amount=8;hS=0.3;vS=0.5} @self ~onTimer:10']).replace('  Options:\n', '  Options:\n    NoAI: true\n    Glowing: true\n    AlwaysShowName: true\n', 1))
 
 s, k = bmsg(6, '深渊领主')
-mobs.append('# 6F 深渊领主：回响标记、寂静领域、回响之种（种子不碎首领不掉血）、低于 20% 狂暴\nSG_T6_Boss_ShenYuan:\n' + boss_common(6, '&5&l深渊领主', 'PURPLE', *bhd(6, 'SG_T6_Boss_ShenYuan', 4000, 22), None, [], 'WARDEN',
-    ['setvariable{var=caster.zz;value=0;type=INTEGER} @self ~onSpawn', 'setvariable{var=caster.kb;value=0;type=INTEGER} @self ~onSpawn',
-     'skill{s=SG_T6_HX_A} @self ~onTimer:300', 'skill{s=SG_T6_HX_B} @self ~onTimer:160', 'skill{s=SG_T6_JiJing} @self ~onTimer:500',
-     'skill{s=SG_T6_ZhongXia} @self ~onDamaged', 'skill{s=SG_T6_KuangBao} @self ~onDamaged', 'skill{s=SG_T6_DunZi;sync=true} @self ~onDamaged',
-     'skill{s=SG_T6_ZZ_Hui} @self ~onTimer:100'],
+mobs.append('# 6F 深渊领主（监守者）：大招、回响之种、阶段都在 SG-PvE bosses.yml\nSG_T6_Boss_ShenYuan:\n' + boss_common(6, '&5&l深渊领主', 'PURPLE', *bhd(6, 'SG_T6_Boss_ShenYuan', 4000, 22), None, [], 'WARDEN',
+    ['potion{type=DARKNESS;duration=60;level=0} @target ~onAttack 0.3'],
     'SG_T_Drop_Boss6', s, k + '下一只 15 分钟内出现。', {'KnockbackResistance': '1'}))
 def fixed(mid, typ, disp, hp, extra_opts, equip, xp):
     L = [f'{mid}:', f'  Type: {typ}', f'  Display: {q(disp)}', f'  Health: {hp}', '  Options:', '    NoAI: true', '    AlwaysShowName: true', '    Glowing: true',
@@ -304,19 +306,16 @@ def fixed(mid, typ, disp, hp, extra_opts, equip, xp):
     if equip: L += ['  Equipment:'] + [f'  - {e}' for e in equip]
     L += ['  Drops:', f'  - experience {xp} 1']
     return '\n'.join(L) + '\n'
-mobs.append(fixed('SG_T6_ZhongZi', 'ZOMBIE', '&3&l回响之种', 150, {'Invisible': 'true', 'Silent': 'true'}, ['SCULK_SHRIEKER HEAD'], 10))
+mobs.append(fixed('SG_T6_ZhongZi', 'ZOMBIE', '&3&l回响之种', 150, {'Invisible': 'true', 'Silent': 'true', 'Scale': '1.4'}, ['SCULK_SHRIEKER HEAD'], 10))
 
 s, k = bmsg(8, '王座之主')
-mobs.append('# 8F 王座之主：王之审判（脚下金圈）、王权护盾（60%/30% 召护卫，护卫不死首领无敌）、君临（贴脸虚弱）、追猎\nSG_T8_Boss_WangZuo:\n' + boss_common(8, '&6&l王座之主', 'YELLOW', *bhd(8, 'SG_T8_Boss_WangZuo', 6000, 40), 'NETHERITE_SWORD',
-    ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST', 'GOLDEN_LEGGINGS LEGS', 'GOLDEN_BOOTS FEET'], 'WITHER_SKELETON',
-    ['setvariable{var=caster.hd;value=0;type=INTEGER} @self ~onSpawn',
-     'skill{s=SG_T8_WangZuo_ShenPan} @self ~onTimer:300', 'skill{s=SG_T8_JunLin} @self ~onTimer:200', 'skill{s=SG_T8_ZhuiLie_A} @self ~onTimer:400',
-     'skill{s=SG_T8_HuDun_1} @self ~onDamaged', 'skill{s=SG_T8_HuDun_2} @self ~onDamaged', 'skill{s=SG_T8_DunZi;sync=true} @self ~onDamaged',
-     'skill{s=SG_T8_DunLi} @self ~onTimer:20', 'skill{s=SG_T8_WangZuo_ZhaoHuan} @self ~onDamaged 0.05'],
-    'SG_T_Drop_Boss8', s, k + '下一只 30 分钟内出现。', {'KnockbackResistance': '1', 'MovementSpeed': '0.26'}))
-mobs.append(minion('SG_T8_Boss_ShiWei', 'WITHER_SKELETON', '&6王座侍卫', 80, 12, 'IRON_SWORD', ['GOLDEN_HELMET HEAD'], 8, 8))
-mobs.append(minion('SG_T8_Boss_HuWei', 'WITHER_SKELETON', '&e&l王权护卫', 200, 16, 'NETHERITE_SWORD', ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST'], 8, 15,
-                   ['particles{p=wax_on;amount=6;hS=0.3;vS=0.6} @self ~onTimer:10']))
+mobs.append('# 8F 王座之主（放大的卫道士）：大招、护盾、阶段都在 SG-PvE bosses.yml\nSG_T8_Boss_WangZuo:\n' + boss_common(8, '&6&l王座之主', 'YELLOW', *bhd(8, 'SG_T8_Boss_WangZuo', 6000, 40), 'NETHERITE_AXE',
+    [], 'VINDICATOR',
+    ['skill{s=SG_T8_JunLin} @self ~onTimer:200', 'particles{p=wax_on;amount=4;hS=0.6;vS=1;y=2.6} @self ~onTimer:20'],
+    'SG_T_Drop_Boss8', s, k + '下一只 30 分钟内出现。', {'KnockbackResistance': '1', 'MovementSpeed': '0.3', 'Scale': '1.7'}))
+mobs.append(minion('SG_T8_Boss_ShiWei', 'PIGLIN', '&6王座侍卫', 80, 12, 'GOLDEN_SWORD', ['GOLDEN_HELMET HEAD'], 8, 8).replace('  Options:\n', '  Options:\n    PreventConversion: true\n    PreventTransformation: true\n', 1))
+mobs.append(minion('SG_T8_Boss_HuWei', 'PIGLIN_BRUTE', '&e&l王权护卫', 300, 16, 'GOLDEN_AXE', ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST'], 8, 15,
+                   ['particles{p=wax_on;amount=6;hS=0.3;vS=0.6} @self ~onTimer:10']).replace('  Options:\n', '  Options:\n    PreventConversion: true\n    PreventTransformation: true\n    Glowing: true\n', 1))
 mobs.append('# 5F、7F 精英的召唤物（30 秒后消失）')
 mobs.append(mob_block('SG_T5_JY_EGui', 'VEX', '&8暗影恼鬼', 14, 6, None, [], {'PreventRandomEquipment': 'true'}, ['remove{delay=600} @self ~onSpawn'], None, None).rstrip('\n') + '\n  Drops:\n  - experience 3 1\n')
 mobs.append(mob_block('SG_T7_JY_XiaoFeng', 'BREEZE', '&b小旋风', 40, 0, None, [], {}, ['remove{delay=600} @self ~onSpawn'], None, None).rstrip('\n') + '\n  Drops:\n  - experience 3 1\n')
@@ -705,6 +704,12 @@ SG_T_Gong_3:
   Id: BOW
   Enchantments:
   - POWER:3
+SG_T_Nu_8:
+  Id: CROSSBOW
+  Enchantments:
+  - MULTISHOT:1
+  - PIERCING:2
+  - QUICK_CHARGE:1
 ''')
 
 # ---------------- Spawners ----------------

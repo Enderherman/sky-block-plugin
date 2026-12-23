@@ -7,13 +7,15 @@ pvp-arena:
   world: zhucheng
   min: [969, -64, -31]
   max: [1031, 320, 31]
+  # 在里面打人或被打后，这么多秒内不能用指令或菜单传送出去（0 = 不限）
+  no-teleport-seconds: 10
 
 # 资源世界（名字以这个开头的世界都算：ziyuan、ziyuan_nether、ziyuan_the_end）
 resource-prefix: ziyuan
 
 # 复活：死在资源世界 → 资源世界里有床/重生锚就回床，否则回主城
 #       死在其它世界 → 床/锚在 bed-worlds 里就回床，否则回主城
-bed-worlds: [jianzhu, gonghui]
+bed-worlds: [jianzhu, gonghui, lingdi, lingdi_nether, lingdi_the_end]
 
 rtp:
   world: ziyuan
@@ -35,10 +37,16 @@ reset:
   hour: 4
   timezone: Asia/Shanghai
   warn-minutes: [60, 30, 10, 5, 1]
+  # 提前几天在 notice-hour 点全服公告一次；离重置不到 join-notice-days 天时，进服的人也单独提醒
+  notice-days: [3, 1]
+  notice-hour: 20
+  join-notice-days: 3
   worlds: [ziyuan, ziyuan_nether, ziyuan_the_end]
   # 每个世界依次执行（{world} 替换成世界名）。Multiverse config.yml 要 confirm-mode: disable_console，否则 regen 卡在确认
   commands:
     - "mv regen {world} --seed --remove-players"
+    # 生存服关闭火焰蔓延：重置后补设
+    - "execute in minecraft:{world} run gamerule fire_spread_radius_around_player 0"
 
 messages:
   prefix: "&8[&a生存一区&8] "
@@ -50,5 +58,7 @@ messages:
   respawn-main: "&7你在资源世界没有床，已回到主城"
   warp-done: "&a已传送"
   reset-warn: "&e资源世界将在 &c{m} 分钟&e后重置！请回主城或建筑世界，资源世界里的东西都会消失"
+  reset-notice: "&e资源世界将在 &c{when}&e重置！里面的东西都会消失，请提前搬回家"
+  fight-no-teleport: "&c刚打过架，&e{s} &c秒后才能传送"
   reset-done: "&a资源世界已重置，快去挖新矿吧！ &e/rtp"
   reset-kicked: "&e资源世界已重置，你被送回了主城"

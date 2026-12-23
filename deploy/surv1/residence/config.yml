@@ -525,7 +525,7 @@ Global:
   PreventSubZoneRemoval: true
   # Setting this to false will cause residence to continue to load even if a error is detected in the save file.
   StopOnSaveFault: true
-  ResidenceNameRegex: '[^a-zA-Z0-9\-\_]'
+  ResidenceNameRegex: '[^a-zA-Z0-9\-\_\u4e00-\u9fa5]'
   ResidenceNameLength: 64
   # Setting this to true sends a message to the console every time Residence does a rent expire check or a lease expire check.
   ShowIntervalMessages: false

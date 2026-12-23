@@ -1,0 +1,596 @@
+# 圣光之城 分层刷怪塔技能（MythicMobs 5.14.0 免费版）。gen_tower.py 生成。
+# 拉回：每只怪每秒检查一次，离自己房间中心超过 17 格（首领房 21 格）就拉回中心并回复约 50% 已损失血量（SG_HuiXue 在 shengguang.yml）。
+
+SG_T1_HF_N:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=274;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,274.5;world=shuaguai} @self
+SG_T1_HF_S:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=64;z=326;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,64,326.5;world=shuaguai} @self
+SG_T1_HF_W:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-26;y=64;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-25.5,64,300.5;world=shuaguai} @self
+SG_T1_HF_E:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=26;y=64;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=26.5,64,300.5;world=shuaguai} @self
+SG_T1_JY_ZH:
+  Conditions:
+  - mobsinradius{types=SG_T1_JY_N,SG_T1_JY_S,SG_T1_JY_W,SG_T1_JY_E;amount=0;radius=60} true
+  Skills:
+  - randomskill{skills=SG_T1_JY_ZH_N,SG_T1_JY_ZH_S,SG_T1_JY_ZH_W,SG_T1_JY_ZH_E} @self
+SG_T1_JY_ZH_N:
+  Skills:
+  - summon{type=SG_T1_JY_N;amount=1} @Location{c=0.5,64,274.5}
+SG_T1_JY_ZH_S:
+  Skills:
+  - summon{type=SG_T1_JY_S;amount=1} @Location{c=0.5,64,326.5}
+SG_T1_JY_ZH_W:
+  Skills:
+  - summon{type=SG_T1_JY_W;amount=1} @Location{c=-25.5,64,300.5}
+SG_T1_JY_ZH_E:
+  Skills:
+  - summon{type=SG_T1_JY_E;amount=1} @Location{c=26.5,64,300.5}
+SG_T2_HF_N:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=88;z=274;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,88,274.5;world=shuaguai} @self
+SG_T2_HF_S:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=88;z=326;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,88,326.5;world=shuaguai} @self
+SG_T2_HF_W:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-26;y=88;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-25.5,88,300.5;world=shuaguai} @self
+SG_T2_HF_E:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=26;y=88;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=26.5,88,300.5;world=shuaguai} @self
+SG_T2_HF_B:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=34;y=88;z=270;d=>21} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=34.5,88,270.5;world=shuaguai} @self
+SG_T2_JY_ZH:
+  Conditions:
+  - mobsinradius{types=SG_T2_JY_N,SG_T2_JY_S,SG_T2_JY_W,SG_T2_JY_E;amount=0;radius=60} true
+  Skills:
+  - randomskill{skills=SG_T2_JY_ZH_N,SG_T2_JY_ZH_S,SG_T2_JY_ZH_W,SG_T2_JY_ZH_E} @self
+SG_T2_JY_ZH_N:
+  Skills:
+  - summon{type=SG_T2_JY_N;amount=1} @Location{c=0.5,88,274.5}
+SG_T2_JY_ZH_S:
+  Skills:
+  - summon{type=SG_T2_JY_S;amount=1} @Location{c=0.5,88,326.5}
+SG_T2_JY_ZH_W:
+  Skills:
+  - summon{type=SG_T2_JY_W;amount=1} @Location{c=-25.5,88,300.5}
+SG_T2_JY_ZH_E:
+  Skills:
+  - summon{type=SG_T2_JY_E;amount=1} @Location{c=26.5,88,300.5}
+SG_T3_HF_N:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=112;z=274;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,112,274.5;world=shuaguai} @self
+SG_T3_HF_S:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=112;z=326;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,112,326.5;world=shuaguai} @self
+SG_T3_HF_W:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-26;y=112;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-25.5,112,300.5;world=shuaguai} @self
+SG_T3_HF_E:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=26;y=112;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=26.5,112,300.5;world=shuaguai} @self
+SG_T3_JY_ZH:
+  Conditions:
+  - mobsinradius{types=SG_T3_JY_N,SG_T3_JY_S,SG_T3_JY_W,SG_T3_JY_E;amount=0;radius=60} true
+  Skills:
+  - randomskill{skills=SG_T3_JY_ZH_N,SG_T3_JY_ZH_S,SG_T3_JY_ZH_W,SG_T3_JY_ZH_E} @self
+SG_T3_JY_ZH_N:
+  Skills:
+  - summon{type=SG_T3_JY_N;amount=1} @Location{c=0.5,112,274.5}
+SG_T3_JY_ZH_S:
+  Skills:
+  - summon{type=SG_T3_JY_S;amount=1} @Location{c=0.5,112,326.5}
+SG_T3_JY_ZH_W:
+  Skills:
+  - summon{type=SG_T3_JY_W;amount=1} @Location{c=-25.5,112,300.5}
+SG_T3_JY_ZH_E:
+  Skills:
+  - summon{type=SG_T3_JY_E;amount=1} @Location{c=26.5,112,300.5}
+SG_T4_HF_N:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=136;z=274;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,136,274.5;world=shuaguai} @self
+SG_T4_HF_S:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=136;z=326;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,136,326.5;world=shuaguai} @self
+SG_T4_HF_W:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-26;y=136;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-25.5,136,300.5;world=shuaguai} @self
+SG_T4_HF_E:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=26;y=136;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=26.5,136,300.5;world=shuaguai} @self
+SG_T4_HF_B:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=34;y=136;z=270;d=>21} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=34.5,136,270.5;world=shuaguai} @self
+SG_T4_JY_ZH:
+  Conditions:
+  - mobsinradius{types=SG_T4_JY_N,SG_T4_JY_S,SG_T4_JY_W,SG_T4_JY_E;amount=0;radius=60} true
+  Skills:
+  - randomskill{skills=SG_T4_JY_ZH_N,SG_T4_JY_ZH_S,SG_T4_JY_ZH_W,SG_T4_JY_ZH_E} @self
+SG_T4_JY_ZH_N:
+  Skills:
+  - summon{type=SG_T4_JY_N;amount=1} @Location{c=0.5,136,274.5}
+SG_T4_JY_ZH_S:
+  Skills:
+  - summon{type=SG_T4_JY_S;amount=1} @Location{c=0.5,136,326.5}
+SG_T4_JY_ZH_W:
+  Skills:
+  - summon{type=SG_T4_JY_W;amount=1} @Location{c=-25.5,136,300.5}
+SG_T4_JY_ZH_E:
+  Skills:
+  - summon{type=SG_T4_JY_E;amount=1} @Location{c=26.5,136,300.5}
+SG_T5_HF_N:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=160;z=274;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,160,274.5;world=shuaguai} @self
+SG_T5_HF_S:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=160;z=326;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,160,326.5;world=shuaguai} @self
+SG_T5_HF_W:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-26;y=160;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-25.5,160,300.5;world=shuaguai} @self
+SG_T5_HF_E:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=26;y=160;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=26.5,160,300.5;world=shuaguai} @self
+SG_T5_JY_ZH:
+  Conditions:
+  - mobsinradius{types=SG_T5_JY_N,SG_T5_JY_S,SG_T5_JY_W,SG_T5_JY_E;amount=0;radius=60} true
+  Skills:
+  - randomskill{skills=SG_T5_JY_ZH_N,SG_T5_JY_ZH_S,SG_T5_JY_ZH_W,SG_T5_JY_ZH_E} @self
+SG_T5_JY_ZH_N:
+  Skills:
+  - summon{type=SG_T5_JY_N;amount=1} @Location{c=0.5,160,274.5}
+SG_T5_JY_ZH_S:
+  Skills:
+  - summon{type=SG_T5_JY_S;amount=1} @Location{c=0.5,160,326.5}
+SG_T5_JY_ZH_W:
+  Skills:
+  - summon{type=SG_T5_JY_W;amount=1} @Location{c=-25.5,160,300.5}
+SG_T5_JY_ZH_E:
+  Skills:
+  - summon{type=SG_T5_JY_E;amount=1} @Location{c=26.5,160,300.5}
+SG_T6_HF_N:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=184;z=274;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,184,274.5;world=shuaguai} @self
+SG_T6_HF_S:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=184;z=326;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,184,326.5;world=shuaguai} @self
+SG_T6_HF_W:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-26;y=184;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-25.5,184,300.5;world=shuaguai} @self
+SG_T6_HF_E:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=26;y=184;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=26.5,184,300.5;world=shuaguai} @self
+SG_T6_HF_B:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=34;y=184;z=270;d=>21} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=34.5,184,270.5;world=shuaguai} @self
+SG_T6_JY_ZH:
+  Conditions:
+  - mobsinradius{types=SG_T6_JY_N,SG_T6_JY_S,SG_T6_JY_W,SG_T6_JY_E;amount=0;radius=60} true
+  Skills:
+  - randomskill{skills=SG_T6_JY_ZH_N,SG_T6_JY_ZH_S,SG_T6_JY_ZH_W,SG_T6_JY_ZH_E} @self
+SG_T6_JY_ZH_N:
+  Skills:
+  - summon{type=SG_T6_JY_N;amount=1} @Location{c=0.5,184,274.5}
+SG_T6_JY_ZH_S:
+  Skills:
+  - summon{type=SG_T6_JY_S;amount=1} @Location{c=0.5,184,326.5}
+SG_T6_JY_ZH_W:
+  Skills:
+  - summon{type=SG_T6_JY_W;amount=1} @Location{c=-25.5,184,300.5}
+SG_T6_JY_ZH_E:
+  Skills:
+  - summon{type=SG_T6_JY_E;amount=1} @Location{c=26.5,184,300.5}
+SG_T7_HF_N:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=208;z=274;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,208,274.5;world=shuaguai} @self
+SG_T7_HF_S:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=208;z=326;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,208,326.5;world=shuaguai} @self
+SG_T7_HF_W:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-26;y=208;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-25.5,208,300.5;world=shuaguai} @self
+SG_T7_HF_E:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=26;y=208;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=26.5,208,300.5;world=shuaguai} @self
+SG_T7_JY_ZH:
+  Conditions:
+  - mobsinradius{types=SG_T7_JY_N,SG_T7_JY_S,SG_T7_JY_W,SG_T7_JY_E;amount=0;radius=60} true
+  Skills:
+  - randomskill{skills=SG_T7_JY_ZH_N,SG_T7_JY_ZH_S,SG_T7_JY_ZH_W,SG_T7_JY_ZH_E} @self
+SG_T7_JY_ZH_N:
+  Skills:
+  - summon{type=SG_T7_JY_N;amount=1} @Location{c=0.5,208,274.5}
+SG_T7_JY_ZH_S:
+  Skills:
+  - summon{type=SG_T7_JY_S;amount=1} @Location{c=0.5,208,326.5}
+SG_T7_JY_ZH_W:
+  Skills:
+  - summon{type=SG_T7_JY_W;amount=1} @Location{c=-25.5,208,300.5}
+SG_T7_JY_ZH_E:
+  Skills:
+  - summon{type=SG_T7_JY_E;amount=1} @Location{c=26.5,208,300.5}
+SG_T8_HF_N:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=232;z=274;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,232,274.5;world=shuaguai} @self
+SG_T8_HF_S:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=0;y=232;z=326;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=0.5,232,326.5;world=shuaguai} @self
+SG_T8_HF_W:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=-26;y=232;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=-25.5,232,300.5;world=shuaguai} @self
+SG_T8_HF_E:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=26;y=232;z=300;d=>17} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=26.5,232,300.5;world=shuaguai} @self
+SG_T8_HF_B:
+  Conditions:
+  - distanceFromLocation{w=shuaguai;x=34;y=232;z=270;d=>21} true
+  Skills:
+  - skill{s=SG_HuiXue} @self
+  - teleportto{location=34.5,232,270.5;world=shuaguai} @self
+SG_T8_JY_ZH:
+  Conditions:
+  - mobsinradius{types=SG_T8_JY_N,SG_T8_JY_S,SG_T8_JY_W,SG_T8_JY_E;amount=0;radius=60} true
+  Skills:
+  - randomskill{skills=SG_T8_JY_ZH_N,SG_T8_JY_ZH_S,SG_T8_JY_ZH_W,SG_T8_JY_ZH_E} @self
+SG_T8_JY_ZH_N:
+  Skills:
+  - summon{type=SG_T8_JY_N;amount=1} @Location{c=0.5,232,274.5}
+SG_T8_JY_ZH_S:
+  Skills:
+  - summon{type=SG_T8_JY_S;amount=1} @Location{c=0.5,232,326.5}
+SG_T8_JY_ZH_W:
+  Skills:
+  - summon{type=SG_T8_JY_W;amount=1} @Location{c=-25.5,232,300.5}
+SG_T8_JY_ZH_E:
+  Skills:
+  - summon{type=SG_T8_JY_E;amount=1} @Location{c=26.5,232,300.5}
+
+# ---------- 首领技能 ----------
+SG_T2_Boss_LunHuan:
+  Conditions:
+  - mobsinradius{types=SG_T2_Boss_ShiWang,SG_T2_Boss_JunZhu,SG_T2_Boss_MuChao;amount=0;radius=30} true
+  Skills:
+  - randomskill{skills=SG_T2_ZH_ShiWang,SG_T2_ZH_JunZhu,SG_T2_ZH_MuChao} @self
+SG_T2_ZH_ShiWang:
+  Skills:
+  - summon{type=SG_T2_Boss_ShiWang;amount=1} @self
+SG_T2_ZH_JunZhu:
+  Skills:
+  - summon{type=SG_T2_Boss_JunZhu;amount=1} @self
+SG_T2_ZH_MuChao:
+  Skills:
+  - summon{type=SG_T2_Boss_MuChao;amount=1} @self
+SG_T2_ShiWang_ZhaoHuan:
+  Conditions:
+  - mobsinradius{types=SG_T2_Boss_XiaoGuai;amount=0to2;radius=25} true
+  Skills:
+  - summon{type=SG_T2_Boss_XiaoGuai;amount=1;noise=4} @self
+SG_T2_JunZhu_ZhaoHuan:
+  Conditions:
+  - mobsinradius{types=SG_T2_Boss_XiaoGu;amount=0to1;radius=25} true
+  Skills:
+  - summon{type=SG_T2_Boss_XiaoGu;amount=1;noise=4} @self
+SG_T2_MuChao_FuHua:
+  Conditions:
+  - mobsinradius{types=SG_T2_Boss_XiaoZhu;amount=0to2;radius=25} true
+  Skills:
+  - summon{type=SG_T2_Boss_XiaoZhu;amount=2;noise=3} @self
+
+SG_T4_RongYu_XinXing:
+  Skills:
+  - message{m="&6&l[刷怪塔 4F] &e熔狱之主 &f释放了烈焰新星！"} @PlayersInRadius{r=30}
+  - particles{p=flame;amount=200;hS=6;vS=1} @self
+  - damage{amount=6} @PlayersInRadius{r=6}
+  - ignite{ticks=80} @PlayersInRadius{r=6}
+SG_T4_RongYu_ZhaoHuan:
+  Conditions:
+  - mobsinradius{types=SG_T4_Boss_HuoLing;amount=0to2;radius=25} true
+  Skills:
+  - summon{type=SG_T4_Boss_HuoLing;amount=1;noise=4} @self
+
+SG_T6_HX_A:
+  Conditions:
+  - healthpercent{p=>20%} true
+  Skills:
+  - skill{s=SG_T6_HuiXiang} @PlayersInRadius{r=25;limit=1;sort=RANDOM}
+SG_T6_HX_B:
+  Conditions:
+  - healthpercent{p=<20%} true
+  Skills:
+  - skill{s=SG_T6_HuiXiang} @PlayersInRadius{r=25;limit=1;sort=RANDOM}
+SG_T6_HuiXiang:
+  Skills:
+  - message{m="&5&l[刷怪塔 6F] &d<target.name> &f被打上了回响标记，3 秒后炸开，附近的人快散开！"} @PlayersInRadius{r=30}
+  - particles{p=sculk_charge_pop;amount=20;hS=0.5;vS=1;y=2;repeat=12;repeatInterval=5} @target
+  - delay 60
+  - particles{p=sculk_soul;amount=60;hS=2;vS=1} @target
+  - sound{s=entity.warden.sonic_boom;v=1;p=1.2} @target
+  - percentdamage{p=0.2;ignorearmor=true;ignoreenchantments=true;damagecause=MAGIC;preventknockback=true} @PlayersNearTargetLocations{r=4}
+SG_T6_JiJing:
+  Skills:
+  - message{m="&5&l[刷怪塔 6F] &d深渊领主 &f脚下的地面在震动，离开圈子！"} @PlayersInRadius{r=30}
+  - summon{type=SG_T6_YJ_JiJing;amount=1} @selflocation
+SG_T6_ZhongXia:
+  Conditions:
+  - healthpercent{p=<50%} true
+  - variableequals{var=caster.zz;value=0} true
+  Skills:
+  - setvariable{var=caster.zz;value=1;type=INTEGER} @self
+  - message{m="&5&l[刷怪塔 6F] &d深渊领主 &f在房间四角种下了回响之种！种子不碎，它不会受伤！"} @PlayersInRadius{r=40}
+  - summon{type=SG_T6_ZhongZi;amount=1} @Location{c=24.5,184,260.5}
+  - summon{type=SG_T6_ZhongZi;amount=1} @Location{c=44.5,184,260.5}
+  - summon{type=SG_T6_ZhongZi;amount=1} @Location{c=24.5,184,280.5}
+  - summon{type=SG_T6_ZhongZi;amount=1} @Location{c=44.5,184,280.5}
+SG_T6_DunZi:
+  Conditions:
+  - mobsinradius{types=SG_T6_ZhongZi;amount=1to99;radius=40} true
+  Skills:
+  - cancelevent{sync=true}
+  - particles{p=sculk_soul;amount=8;hS=1;vS=1;y=1} @self
+SG_T6_ZZ_Hui:
+  Conditions:
+  - mobsinradius{types=SG_T6_ZhongZi;amount=1to99;radius=40} true
+  Skills:
+  - healpercent{m=0.01} @self
+SG_T6_KuangBao:
+  Conditions:
+  - healthpercent{p=<20%} true
+  - variableequals{var=caster.kb;value=0} true
+  Skills:
+  - setvariable{var=caster.kb;value=1;type=INTEGER} @self
+  - potion{type=SPEED;duration=12000;level=0} @self
+  - message{m="&5&l[刷怪塔 6F] &d深渊领主 &c狂暴了！回响标记越来越快！"} @PlayersInRadius{r=40}
+
+SG_T8_WangZuo_ShenPan:
+  Skills:
+  - message{m="&6&l[刷怪塔 8F] &e王座之主 &f降下王之审判，快离开脚下的金圈！"} @PlayersInRadius{r=30}
+  - summon{type=SG_T8_YJ_ShenPan;amount=1} @PlayerLocationsInRadius{r=25}
+SG_T8_JunLin:
+  Skills:
+  - particles{p=wax_on;amount=40;hS=3;vS=0.5} @self
+  - potion{type=WEAKNESS;duration=100;level=1} @PlayersInRadius{r=3}
+  - potion{type=MINING_FATIGUE;duration=100;level=1} @PlayersInRadius{r=3}
+SG_T8_ZhuiLie_A:
+  Skills:
+  - skill{s=SG_T8_ZhuiLie} @PlayersInRadius{r=25;limit=1;sort=FURTHEST}
+SG_T8_ZhuiLie:
+  TargetConditions:
+  - distance{d=>6} true
+  Skills:
+  - message{m="&6&l[刷怪塔 8F] &e王座之主 &f瞬移到了 &e<target.name> &f身边！"} @PlayersInRadius{r=30}
+  - particles{p=portal;amount=40;hS=0.5;vS=1} @self
+  - teleport @target
+  - damage{amount=30} @target
+SG_T8_HuDun_1:
+  Conditions:
+  - healthpercent{p=<60%} true
+  - variableequals{var=caster.hd;value=0} true
+  Skills:
+  - setvariable{var=caster.hd;value=1;type=INTEGER} @self
+  - skill{s=SG_T8_HuDun_ZH} @self
+SG_T8_HuDun_2:
+  Conditions:
+  - healthpercent{p=<30%} true
+  - variableequals{var=caster.hd;value=1} true
+  Skills:
+  - setvariable{var=caster.hd;value=2;type=INTEGER} @self
+  - skill{s=SG_T8_HuDun_ZH} @self
+SG_T8_HuDun_ZH:
+  Skills:
+  - message{m="&6&l[刷怪塔 8F] &e王座之主 &f升起王权护盾！先打掉 4 名王权护卫！"} @PlayersInRadius{r=40}
+  - summon{type=SG_T8_Boss_HuWei;amount=1} @Location{c=24.5,232,260.5}
+  - summon{type=SG_T8_Boss_HuWei;amount=1} @Location{c=44.5,232,260.5}
+  - summon{type=SG_T8_Boss_HuWei;amount=1} @Location{c=24.5,232,280.5}
+  - summon{type=SG_T8_Boss_HuWei;amount=1} @Location{c=44.5,232,280.5}
+SG_T8_DunZi:
+  Conditions:
+  - mobsinradius{types=SG_T8_Boss_HuWei;amount=1to99;radius=40} true
+  Skills:
+  - cancelevent{sync=true}
+SG_T8_DunLi:
+  Conditions:
+  - mobsinradius{types=SG_T8_Boss_HuWei;amount=1to99;radius=40} true
+  Skills:
+  - particlering{p=wax_on;radius=1.2;points=16;amount=1;y=1} @self
+SG_T8_WangZuo_ZhaoHuan:
+  Conditions:
+  - mobsinradius{types=SG_T8_Boss_ShiWei;amount=0to3;radius=25} true
+  Skills:
+  - summon{type=SG_T8_Boss_ShiWei;amount=2;noise=4} @self
+
+# ---------- 5F~8F 小怪和精英技能 ----------
+SG_T5_FuZhao:
+  Skills:
+  - particles{p=item_slime;amount=20;hS=2.5;vS=0.3} @self
+  - potion{type=SLOWNESS;duration=60;level=0} @PlayersInRadius{r=5}
+SG_T5_JY_EGui:
+  Conditions:
+  - healthpercent{p=<50%} true
+  - variableequals{var=caster.eg;value=0} true
+  Skills:
+  - setvariable{var=caster.eg;value=1;type=INTEGER} @self
+  - summon{type=SG_T5_JY_EGui;amount=2;noise=2} @self
+SG_T6_TiaoPi:
+  Skills:
+  - leap{velocity=150;noise=1} @target
+  - delay 20
+  - particles{p=block;m=deepslate;amount=40;hS=2;vS=0.2} @self
+  - potion{type=SLOWNESS;duration=40;level=1} @PlayersInRadius{r=3}
+SG_T6_JY_ChongFeng:
+  Skills:
+  - particleline{p=sweep_attack;amount=1;distanceBetween=1} @target
+  - sound{s=item.spear.lunge_1;v=1;p=1} @self
+  - damage{amount=14} @target
+SG_T7_LieXiZhiRen:
+  Skills:
+  - particleline{p=sweep_attack;amount=1;distanceBetween=0.8} @target
+  - damage{amount=10} @target
+SG_T7_JY_LongJuan:
+  Skills:
+  - message{m="&d&l[刷怪塔 7F] &b风暴之眼 &f卷起了龙卷！"} @PlayersInRadius{r=20}
+  - particles{p=cloud;amount=120;hS=4;vS=2} @self
+  - pull{velocity=6} @PlayersInRadius{r=8}
+  - delay 15
+  - damage{amount=12} @PlayersInRadius{r=4}
+SG_T7_JY_ZhaoHuan:
+  Conditions:
+  - mobsinradius{types=SG_T7_JY_XiaoFeng;amount=0to2;radius=20} true
+  Skills:
+  - summon{type=SG_T7_JY_XiaoFeng;amount=2;noise=3} @self
+SG_T7_JY_KuangFeng:
+  Conditions:
+  - healthpercent{p=<30%} true
+  Skills:
+  - skill{s=SG_T7_LieXiZhiRen} @target
+SG_T8_ZhongPi:
+  Skills:
+  - particles{p=sweep_attack;amount=10;hS=2;vS=0.3} @self
+  - damage{amount=12} @PlayersInRadius{r=3}
+  - potion{type=SLOWNESS;duration=40;level=0} @PlayersInRadius{r=3}
+SG_T8_JY_JuDun:
+  Skills:
+  - setvariable{var=caster.dun;value=1;type=INTEGER} @self
+  - message{m="&6&l[刷怪塔 8F] &e王座近卫长 &f举起了盾，现在打它会被反弹！"} @PlayersInRadius{r=16}
+  - particles{p=wax_on;amount=30;hS=0.6;vS=0.6;y=2.4;repeat=12;repeatInterval=5} @self
+  - delay 60
+  - setvariable{var=caster.dun;value=0;type=INTEGER} @self
+SG_T8_JY_FanTan:
+  Conditions:
+  - variableequals{var=caster.dun;value=1} true
+  Skills:
+  - cancelevent{sync=true}
+  - sound{s=item.shield.block;v=1;p=1} @self
+  - damage{amount=16} @trigger
+
+# 8F 虚空法师：每 5 秒对目标打一发虚空弹（8 点，吃护甲）
+SG_T_XuKongDan:
+  Skills:
+  - particleline{p=witch;amount=2;distanceBetween=0.5} @target
+  - damage{amount=8} @target
+
+SG_T6_YJ_JiJing_S:
+  Skills:
+  - particlering{p=sculk_soul;radius=6;points=60;amount=1;y=0.2;repeat=8;repeatInterval=5} @self
+  - delay 40
+  - particles{p=sonic_boom;amount=1} @self
+  - percentdamage{p=0.25;ignorearmor=true;ignoreenchantments=true;damagecause=MAGIC;preventknockback=true} @PlayersInRadius{r=6}
+  - potion{type=SLOWNESS;duration=60;level=1} @PlayersInRadius{r=6}
+  - remove @self
+
+SG_T8_YJ_ShenPan_S:
+  Skills:
+  - particlering{p=wax_on;radius=2.5;points=25;amount=1;y=0.2;repeat=8;repeatInterval=5} @self
+  - delay 40
+  - effect:lightning @self
+  - percentdamage{p=0.25;ignorearmor=true;ignoreenchantments=true;damagecause=MAGIC;preventknockback=true} @PlayersInRadius{r=2.5}
+  - remove @self
+

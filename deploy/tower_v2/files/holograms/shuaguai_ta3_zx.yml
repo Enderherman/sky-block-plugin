@@ -1,0 +1,15 @@
+location: shuaguai:0.5:116.2:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&5&l✦ 3F · 毒蛛巢穴 ✦'
+  - content: '&f推荐装备：&e铁/钻石 + 猎魔散件'
+  - content: '&f进入条件：&e军衔 下士 或 战斗 Lv.6'
+  - content: '&6层精英 毒巢女王 &f每 5 分钟出现在随机一个房间'
+  - content: '&f精英掉落：&6精英徽记 ×2、进阶徽记 10%'
+  - content: '&b右键电梯 NPC 或 /ta 换层'

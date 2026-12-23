@@ -85,7 +85,24 @@ final class GearItems {
             lore.add("&7套装（4 件甲都是" + t.name() + "或更高）：");
             lore.addAll(setEffects(cat, t.level()));
         } else {
-            lore.add("&7对怪物伤害 &c+" + pct(t.damageBonus()));
+            lore.add("&7对怪物伤害 &c+" + pct(cat.damageBonus(piece)));
+            for (Map.Entry<String, Integer> en : piece.enchants().entrySet()) {
+                lore.add("&7自带 &b" + enchantName(en.getKey()) + " " + roman(en.getValue()));
+            }
+            lore.addAll(piece.description());
+            if (piece.num("leap-velocity", 0) > 0) {
+                lore.add("&e右键：腾空跳起，落地不摔伤 &7（冷却 " + fmt(piece.num("leap-cooldown", 8)) + " 秒）");
+            }
+            if (piece.num("max-hit", 0) > 0) {
+                lore.add("&7对怪物单下最多 &f" + fmt(piece.num("max-hit", 0)));
+            }
+            if (piece.num("thunder-damage", 0) > 0) {
+                lore.add("&e扔中怪物落雷：&7" + fmt(piece.num("thunder-radius", 4)) + " 格内的怪受 &c"
+                        + fmt(piece.num("thunder-damage", 0)) + " &7伤害（冷却 " + fmt(piece.num("thunder-cooldown", 4)) + " 秒）");
+            }
+            if (piece.num("leap-velocity", 0) > 0 || piece.num("thunder-damage", 0) > 0) {
+                lore.add("&8特效只在杀戮尖塔和资源世界生效");
+            }
             if (piece.slot() == GearCatalog.Slot.SWORD && t.swordLifesteal() > 0) {
                 lore.add("&7吸血 &c" + pct(t.swordLifesteal()) + " &7（打怪时按伤害回血）");
             }
@@ -109,6 +126,10 @@ final class GearItems {
             case "fortune" -> "时运";
             case "silk_touch" -> "精准采集";
             case "unbreaking" -> "耐久";
+            case "lunge" -> "突进";
+            case "density" -> "致密";
+            case "wind_burst" -> "风爆";
+            case "loyalty" -> "忠诚";
             default -> key;
         };
     }

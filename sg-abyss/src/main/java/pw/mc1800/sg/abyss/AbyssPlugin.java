@@ -404,11 +404,13 @@ public final class AbyssPlugin extends JavaPlugin {
         for (int i = 0; getConfig().contains(place(kind, i, "gold")); i++) {
             l.add(Text.num(getConfig().getLong(place(kind, i, "gold"))));
         }
-        return String.join(" / ", l) + " 金币，另有深渊碎片";
+        return String.join(" / ", l) + " 金币，另有深渊碎片"
+                + (kind.equals("solo") && !getConfig().getString("week.champion-title", "").isEmpty() ? "；第 1 名另得一周专属称号" : "");
     }
 
     private void settleWeek() {
         List<String> last = new ArrayList<>();
+        List<Store.Entry> solo = store.board("solo");
         for (String kind : List.of("solo", "team")) {
             List<Store.Entry> l = store.board(kind);
             for (int i = 0; i < l.size() && getConfig().contains(place(kind, i, "gold")); i++) {
@@ -424,12 +426,31 @@ public final class AbyssPlugin extends JavaPlugin {
             }
         }
         store.newWeek(last);
+        champion(solo);
         getLogger().info("每周结算：" + String.join("；", last).replaceAll("&.", ""));
         if (!last.isEmpty()) {
             getServer().broadcast(Text.c(Text.TAG + "&e上周的爬塔榜出炉了！"));
             last.forEach(s -> getServer().broadcast(Text.c("  " + s)));
         }
         Bukkit.getOnlinePlayers().forEach(this::weekGold);
+    }
+
+    /** 单人榜第一拿称号，上一任的收回。上周没人爬就留给上一任。 */
+    private void champion(List<Store.Entry> solo) {
+        String title = getConfig().getString("week.champion-title", "");
+        if (title.isEmpty() || solo.isEmpty() || !getServer().getPluginManager().isPluginEnabled("SG-Title")) {
+            return;
+        }
+        String name = solo.getFirst().names().getFirst();
+        String old = store.titleHolder();
+        if (old.equals(name)) {
+            return;
+        }
+        if (!old.isEmpty()) {
+            getServer().dispatchCommand(getServer().getConsoleSender(), "sgtitle take " + old + " " + title);
+        }
+        getServer().dispatchCommand(getServer().getConsoleSender(), "sgtitle give " + name + " " + title);
+        store.titleHolder(name);
     }
 
     private void weekGold(Player p) {

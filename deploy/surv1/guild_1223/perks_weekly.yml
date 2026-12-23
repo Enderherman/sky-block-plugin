@@ -61,8 +61,8 @@ weekly:
   goals:
     ta: { name: 清剿尖塔, icon: IRON_SWORD, per: 150, unit: 只, hint: 在杀戮尖塔打怪 }
     diaoyu: { name: 满船鱼货, icon: FISHING_ROD, per: 60, unit: 次, hint: 在哪里钓都算 }
-    shenyuan: { name: 深入深渊, icon: ENDER_EYE, per: 15, unit: 层, hint: 深渊之塔每清一层算一层，几局加起来, plugin: SG-Abyss, min-version: 1.1.0 }
-    weituo: { name: 有求必应, icon: WRITABLE_BOOK, per: 8, unit: 个, hint: 完成每日委托并领奖, plugin: SG-Quest, min-version: 1.5.0 }
-    cangbao: { name: 寻宝小队, icon: FILLED_MAP, per: 1, unit: 个, hint: 挖出藏宝图的宝藏，帮忙打守卫也算, plugin: SG-Quest, min-version: 1.5.0 }
+    shenyuan: { name: 深入深渊, icon: ENDER_EYE, per: 15, unit: 层, hint: 深渊之塔每清一层算一层，几局加起来, plugin: SG-Abyss, min-version: 1.0.2 }
+    weituo: { name: 有求必应, icon: WRITABLE_BOOK, per: 8, unit: 个, hint: 完成每日委托并领奖, plugin: SG-Quest, min-version: 1.5.1 }
+    cangbao: { name: 寻宝小队, icon: FILLED_MAP, per: 1, unit: 个, hint: 挖出藏宝图的宝藏，帮忙打守卫也算, plugin: SG-Quest, min-version: 1.5.1 }
     jingying: { name: 荒野猎手, icon: WITHER_SKELETON_SKULL, per: 3, unit: 只, hint: 打倒资源世界的野外精英, plugin: SG-Yewai, min-version: 1.0.1 }
     worldboss: { name: 讨伐世界首领, icon: DRAGON_HEAD, per: 2, unit: 场, hint: 参与打倒世界 BOSS, plugin: SG-RPG, min-version: 1.9.0 }

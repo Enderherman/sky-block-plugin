@@ -117,6 +117,8 @@ vault:
 
 # 每周榜前三名的奖励（组队榜每个队员都拿这么多）
 week:
+  # 单人榜第一拿的 SG-Title 称号，每周交接；空 = 不发
+  champion-title: shenyuan
   solo:
     1: {gold: 8000, shards: 120}
     2: {gold: 5000, shards: 80}
