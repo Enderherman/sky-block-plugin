@@ -288,7 +288,22 @@ final class Store {
         save();
     }
 
-    /** 不在线的人的周榜金币，进服再发。 */
+    /** 下次进服要告诉他的一句话。 */
+    void note(UUID id, String text) {
+        y.set(k(id, "note"), text);
+        save();
+    }
+
+    String takeNote(UUID id) {
+        String s = y.getString(k(id, "note"), "");
+        if (!s.isEmpty()) {
+            y.set(k(id, "note"), null);
+            save();
+        }
+        return s;
+    }
+
+    /** 没发出去的金币（不在线的人的周榜奖励、关服时的结算），进服再发。 */
     void addGold(UUID id, long gold) {
         y.set(k(id, "gold"), y.getLong(k(id, "gold")) + gold);
         save();

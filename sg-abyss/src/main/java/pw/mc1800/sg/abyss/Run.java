@@ -982,6 +982,12 @@ final class Run {
         return state == State.FIGHT && floor == f;
     }
 
+    /** 这局到此为止：不再刷怪、不再等人选。关服时先调它，再逐个结算。 */
+    void close() {
+        state = State.ENDED;
+        clearFoes();
+    }
+
     /** 一个人离队。 */
     void remove(Member m) {
         members.remove(m);
@@ -1004,8 +1010,7 @@ final class Run {
             f.burnBy = f.burnBy == m ? null : f.burnBy;
         }
         if (members.isEmpty()) {
-            state = State.ENDED;
-            clearFoes();
+            close();
         } else if (state == State.CHOOSE) {
             if (doors) {
                 doors = false;   // 走的可能是正在挑门的队长，换人重新挑

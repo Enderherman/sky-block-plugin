@@ -13,8 +13,8 @@
 |---|---|---|---|
 | SG-Yewai | 1.0.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Quest | 1.5.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
-| SG-Abyss | 1.0.2 | 2026-12-23 | `claude/project-thread-uu54ua` |
-| SG-RPG | 1.9.2 | 2026-12-23 | `claude/project-thread-uu54ua` |
+| SG-Abyss | 1.0.3 | 2026-12-23 | `claude/project-thread-4nkbod` |
+| SG-RPG | 1.9.3 | 2026-12-23 | `claude/project-thread-j3vymj` |
 | SG-Shop | 1.3.6 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Qiugou | 1.2.0 | 2026-12-21 | `claude/qiugou-tax-on-post` |
 | SG-Carry | 1.3.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
@@ -38,6 +38,14 @@
 ---
 
 ## SG-Abyss（深渊之塔）
+
+### [1.0.3] - 2026-12-23
+#### 修复
+- 组队正在选祝福或选门时关服，结算报错，全队的金币、碎片和纪录都丢失。现在关服时逐个结算，一个人出错不影响队友。
+- 关服时倒下的队员结算后，首领材料可能发不出去：改成下次进服再发。
+- 上次没送出塔的人，进服时如果已经被别的插件传走，会一直是冒险或旁观模式：现在改回原来的模式。
+#### 变更
+- 关服结算的金币下次进服到账（经济插件可能先停），并提示上一局清到几层、得了多少。平时没发成的金币也改为下次进服补发。
 
 ### [1.0.2] - 2026-12-23
 #### 新增

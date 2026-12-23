@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.logging.Level;
 
 /** SG-Abyss：深渊之塔。 */
 public final class AbyssPlugin extends JavaPlugin {
@@ -44,6 +45,8 @@ public final class AbyssPlugin extends JavaPlugin {
     private Arena arena;
     private World world;
     private int ticks;
+    /** 正在关服：插件已停用，不能再排任务；金币和首领奖励留到下次进服发。 */
+    private boolean closing;
     /** 正在刷自己的怪（其余生物一律不让在塔里出现）。 */
     boolean spawning;
 
@@ -77,9 +80,16 @@ public final class AbyssPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        for (Run r : new LinkedHashSet<>(runs.values())) {
+        closing = true;
+        for (Run r : active()) {
+            r.close();
             for (Member m : new ArrayList<>(r.members())) {
-                leave(m, End.QUIT);
+                try {
+                    leave(m, End.QUIT);
+                } catch (RuntimeException e) {
+                    // 一个人出错不能连累队友
+                    getLogger().log(Level.SEVERE, "关服结算出错：" + m.player.getName() + " 清到第 " + m.cleared + " 层", e);
+                }
             }
         }
     }
@@ -309,7 +319,7 @@ public final class AbyssPlugin extends JavaPlugin {
         }
         if (!r.members().isEmpty()) {
             r.sayAll("&7" + p.getName() + " 离开了深渊之塔");
-            if (r.alive().isEmpty()) {
+            if (!closing && r.alive().isEmpty()) {
                 wipe(r);
             }
         }
@@ -353,8 +363,15 @@ public final class AbyssPlugin extends JavaPlugin {
         if (any) {
             store.rank(r.team, cleared, r.heat);
         }
-        if (pay > 0 && !pay(p, pay)) {
-            getLogger().warning("金币没发出去：" + p.getName() + " " + pay);
+        if (pay > 0 && (closing || !pay(p, pay))) {
+            store.addGold(id, pay);   // 关服时经济插件可能已经停了，下次进服再发
+            if (!closing) {
+                getLogger().warning("金币没发出去，下次进服再试：" + p.getName() + " " + pay);
+            }
+        }
+        if (closing) {
+            store.note(id, "上一局因为服务器重启提前结束，已经结算：清到第 &d" + Math.max(0, any ? cleared : 0) + " &f层，&6"
+                    + Text.num(pay) + " 金币&f，&d" + got + " 深渊碎片");
         }
         if (!commands.isEmpty()) {
             if (why == End.QUIT) {
@@ -459,10 +476,10 @@ public final class AbyssPlugin extends JavaPlugin {
             return;
         }
         if (pay(p, g)) {
-            p.sendMessage(Text.c(Text.TAG + "上周爬塔榜的奖励到了：&6" + Text.num(g) + " 金币 &f和一批深渊碎片"));
+            p.sendMessage(Text.c(Text.TAG + "之前没领到的深渊之塔金币到账了：&6" + Text.num(g)));
         } else {
             store.addGold(p.getUniqueId(), g);
-            getLogger().warning("周榜金币没发出去：" + p.getName() + " " + g);
+            getLogger().warning("补发金币没发出去：" + p.getName() + " " + g);
         }
     }
 
@@ -490,7 +507,9 @@ public final class AbyssPlugin extends JavaPlugin {
         if (gm == GameMode.CREATIVE || gm == GameMode.SPECTATOR) {
             p.setAllowFlight(true);
         }
-        store.clearReturn(id);
+        if (!p.getWorld().equals(world)) {
+            store.clearReturn(id);   // 没送成就留着，下次进服再送
+        }
     }
 
     void onJoin(Player p) {
@@ -500,6 +519,16 @@ public final class AbyssPlugin extends JavaPlugin {
             }
             if (p.getWorld().equals(world) && (store.hasReturn(p.getUniqueId()) || !p.hasPermission("sg.abyss.admin"))) {
                 sendBack(p);   // 上次崩服时人还在塔里
+            } else if (store.hasReturn(p.getUniqueId())) {
+                // 别的插件已经把人送走了，只差把塔里的冒险、旁观模式改回来
+                if (p.getGameMode() == GameMode.ADVENTURE || p.getGameMode() == GameMode.SPECTATOR) {
+                    p.setGameMode(store.returnMode(p.getUniqueId()));
+                }
+                store.clearReturn(p.getUniqueId());
+            }
+            String note = store.takeNote(p.getUniqueId());
+            if (!note.isEmpty()) {
+                p.sendMessage(Text.c(Text.TAG + note));
             }
             List<String> l = store.takePending(p.getUniqueId());
             if (!l.isEmpty()) {
