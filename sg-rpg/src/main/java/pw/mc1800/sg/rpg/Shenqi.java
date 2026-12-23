@@ -344,13 +344,16 @@ final class Shenqi implements Listener {
         }
     }
 
-    /** 地皮世界只在自己（主人或被加入）的地皮里吸。 */
+    /** 地皮、岛屿世界只在自己（主人或被加入的成员）的地皮、岛上吸，免得在别人家吸走农场产物。 */
     private boolean allowedHere(Player p, GearCatalog.Piece piece, Location loc) {
-        List<String> own = piece.list("own-plot-worlds");
-        if (!own.contains(loc.getWorld().getName())) {
-            return true;
+        String world = loc.getWorld().getName();
+        if (piece.list("own-plot-worlds").contains(world)) {
+            return PlotHook.isMember(p, loc);
         }
-        return PlotHook.isMember(p, loc);
+        if (piece.list("own-island-worlds").contains(world)) {
+            return IslandHook.isMember(p, loc);
+        }
+        return true;
     }
 
     // ---------- 挖掘：熔炉镐、伐木斧、开山镐 ----------

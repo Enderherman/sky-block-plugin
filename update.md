@@ -14,10 +14,10 @@
 | SG-Yewai | 1.0.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Quest | 1.5.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Abyss | 1.0.3 | 2026-12-23 | `claude/project-thread-4nkbod` |
-| SG-RPG | 1.9.3 | 2026-12-23 | `claude/project-thread-j3vymj` |
+| SG-RPG | 1.9.4 | 2026-12-23 | `claude/project-thread-9t4v4x` |
 | SG-Shop | 1.3.6 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Qiugou | 1.2.0 | 2026-12-21 | `claude/qiugou-tax-on-post` |
-| SG-Carry | 1.3.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
+| SG-Carry | 1.4.0 | 2026-12-23 | `claude/project-thread-gewdk6` |
 | SG-Visit | 1.0.2 | 2026-12-20 | `claude/project-thread-qg2raf` |
 | SG-Board | 1.0.2 | 2026-12-14 | 默认分支 |
 | SG-Lingdi | 1.2.0 | 2026-12-23 | `claude/project-thread-qg2raf` |
@@ -28,7 +28,7 @@
 | SG-Mini | 1.0.7 | 2026-12-09 | `claude/project-thread-aj3yyr` |
 | SG-Surv | 1.1.0 | 2026-12-23 | `claude/project-thread-ubti17` |
 | SG-Respawn | 1.0.1 | 2026-12-06 | 默认分支 |
-| SG-PvE | 1.0.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
+| SG-PvE | 1.2.0 | 2026-12-23 | `claude/project-thread-bdx6c4` |
 | SG-Island | 1.0.0 | 2026-12-05 | `claude/project-thread-q18m3o` |
 | SG-Hub | 1.0.4 | 2026-12-05 | `claude/project-thread-rq3bu9` |
 | SG-Sign | 1.0.1 | 2026-12-04 | 默认分支 |
@@ -219,6 +219,10 @@
 ---
 
 ## SG-RPG（刷怪奖励与兑换装备）
+
+### [1.9.4] - 2026-12-23
+#### 新增
+- 磁石护符支持岛屿世界：`own-island-worlds` 里的世界只在自己的岛（岛主和队友）上吸，免得在别人岛上吸走农场产物。空岛、酸岛用；生存一区没有这一项，和 1.9.3 一样。
 
 ### [1.9.2] - 2026-12-23
 #### 修复
@@ -782,6 +786,11 @@
 
 ### 2026-12-03
 - 工程骨架：Gradle 多模块 + `sg-common` 公共库。
+
+## 部署包：空岛第一批 2026-12-23（测试中，未上线）
+- 位置 `deploy/sky1/first_1223/`。尖塔 1F~8F 重做、矛 / 重锤 / 三叉戟、神器、技能券；没有 9F，原来的世界 BOSS 不动。
+- 旧装备的金币和材料、掉落表、刷怪点都保留空岛原来的。开山镐不卖，伐木斧 20 万。
+- 和升 26.3 同一次停服。
 
 ## 部署包：称号效果与章节称号 2026-12-22
 
