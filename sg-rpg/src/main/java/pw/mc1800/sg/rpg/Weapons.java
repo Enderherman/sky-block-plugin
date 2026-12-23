@@ -3,8 +3,10 @@ package pw.mc1800.sg.rpg;
 import io.lumine.mythic.bukkit.MythicBukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.Tag;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Enemy;
@@ -109,11 +111,11 @@ final class Weapons implements Listener {
         }
         // 右键门、箱子、按钮：照常用方块
         if (e.getAction() == Action.RIGHT_CLICK_BLOCK && !p.isSneaking() && e.getClickedBlock() != null
-                && e.getClickedBlock().getType().isInteractable() && e.useInteractedBlock() != Event.Result.DENY) {
+                && usable(e.getClickedBlock().getType()) && e.useInteractedBlock() != Event.Result.DENY) {
             return;
         }
         if (!abilityWorld(p)) {
-            plugin.sendActionBar(p, "<red>这里不能腾空，杀戮尖塔和资源世界才行");
+            plugin.sendActionBar(p, "<red>这里不能腾空，主城和演武场里用不了");
             return;
         }
         long now = System.currentTimeMillis();
@@ -132,6 +134,11 @@ final class Weapons implements Listener {
         p.setVelocity(new Vector(0, piece.num("leap-velocity", 0), 0));
         p.getWorld().spawnParticle(Particle.GUST_EMITTER_SMALL, p.getLocation(), 1);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BREEZE_JUMP, 1f, 1f);
+    }
+
+    /** 右键真有反应的方块。楼梯、栅栏在 Bukkit 里也算 interactable，但对着它们右键什么都不会发生。 */
+    private static boolean usable(Material m) {
+        return m.isInteractable() && !Tag.STAIRS.isTagged(m) && !Tag.FENCES.isTagged(m);
     }
 
     /** 站在地上：刚被怪打过时服务端会短暂以为人在空中，所以脚下半格内有方块也算。 */

@@ -199,7 +199,7 @@ fishing:
 # 拦截拍卖上架的指令（第一个词），后面跟这些子指令时如果手上是兑换装备就拦下
 auction-commands: [ah, zah, zauctionhouse, hdv, pm, auction, auctionhouse]
 # 重锤腾空、三叉戟落雷只在这些世界能用
-weapon-ability-worlds: [shuaguai, ziyuan, ziyuan_nether, ziyuan_the_end]
+weapon-ability-worlds: [shuaguai, shenyuan, ziyuan, ziyuan_nether, ziyuan_the_end, lingdi, lingdi_nether, lingdi_the_end, jianzhu, gonghui]
 # 神器在这些世界不生效（百宝袋除外）
 shenqi-disabled-worlds: [zhucheng, shuaguai]
 # /dh shenqi 打开哪一档

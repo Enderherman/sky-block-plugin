@@ -194,6 +194,11 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 log.warning("gear.yml pieces." + p.id() + " 的 upgrade-from " + p.upgradeFrom() + " 不存在");
             }
         }
+        List<String> abilityWorlds = y.getStringList("weapon-ability-worlds");
+        if (!y.contains("weapon-ability-worlds")) {
+            abilityWorlds = ABILITY_WORLDS;
+            log.warning("gear.yml 没写 weapon-ability-worlds，重锤腾空和三叉戟落雷先按默认世界 " + abilityWorlds);
+        }
         return new GearCatalog(Set.copyOf(lower(y.getStringList("pve-worlds"), false)),
                 Set.copyOf(lower(y.getStringList("effect-worlds"), false)), y.getBoolean("effect-mythic-only", false),
                 y.getDouble("salvage-ratio", 0.85),
@@ -205,8 +210,12 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 y.getConfigurationSection("shenqi-labels") == null ? Map.of()
                         : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(y.getConfigurationSection("shenqi-labels").getValues(false))),
                 y.getDouble("shenqi-recover-ratio", 0.10), y.getInt("shenqi-recover-cooldown-hours", 24),
-                Set.copyOf(y.getStringList("weapon-ability-worlds")));
+                Set.copyOf(abilityWorlds));
     }
+
+    /** gear.yml 没写 weapon-ability-worlds 时用。 */
+    private static final List<String> ABILITY_WORLDS = List.of("shuaguai", "shenyuan",
+            "ziyuan", "ziyuan_nether", "ziyuan_the_end", "lingdi", "lingdi_nether", "lingdi_the_end", "jianzhu", "gonghui");
 
     private static List<String> lower(List<String> in, boolean lower) {
         List<String> out = new ArrayList<>();

@@ -34,9 +34,9 @@ out = text
 if 'SG_WangZheJingHua' not in out:
     out = insert(out, r'^  SG_ShenYuanHe: .*\n', '  SG_WangZheJingHua: "&6王者精华"\n', after=True)
 out = insert(out, r'^  # 不可损坏工具', block)
-if 'weapon-ability-worlds' not in out:
+if not re.search(r'^weapon-ability-worlds:', out, re.M):   # 注释里也有这个词，要按行首找
     out = insert(out, r'^shenqi-disabled-worlds:', '# 重锤腾空、三叉戟落雷只在这些世界能用\n'
-                 'weapon-ability-worlds: [shuaguai, ziyuan, ziyuan_nether, ziyuan_the_end]\n')
+                 'weapon-ability-worlds: [shuaguai, shenyuan, ziyuan, ziyuan_nether, ziyuan_the_end, lingdi, lingdi_nether, lingdi_the_end, jianzhu, gonghui]\n')
 
 # 核对：去掉新增行后必须和原文一样
 old, it = text.split('\n'), iter(out.split('\n'))
