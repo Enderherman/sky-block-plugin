@@ -1,6 +1,6 @@
 // SG-RPG：AuraSkills / MythicMobs 与军衔 SG-Rank 的联动（不依赖 sg-common，不连数据库）
 // 军衔只通过 PlaceholderAPI 读（%sgrank_level%）、通过控制台指令加经验，和 SG-Rank 互不依赖
-version = "1.9.4"
+version = "1.9.5"
 
 repositories {
     maven("https://mvn.lumine.io/repository/maven-public/")
@@ -19,6 +19,7 @@ dependencies {
     }
     compileOnly("com.intellectualsites.plotsquared:plotsquared-core:7.6.1") { isTransitive = false }
     compileOnly("world.bentobox:bentobox:3.25.0") { isTransitive = false }
+    compileOnly(files("../sg-board/libs/Residence6.0.4.2.jar"))
     compileOnly("com.google.inject:guice:7.0.0") { isTransitive = false }
     compileOnly("com.sk89q.worldedit:worldedit-core:7.3.15") { isTransitive = false }
     compileOnly("me.clip:placeholderapi:${property("placeholderApiVersion")}") {

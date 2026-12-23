@@ -19,6 +19,7 @@ public final class LingdiPlugin extends JavaPlugin {
         me = this;
         saveDefaultConfig();
         Bukkit.getPluginManager().registerEvents(new Panel.Events(this), this);
+        Bukkit.getPluginManager().registerEvents(new Reselect(this), this);
         flight = new Flight(this);
         Bukkit.getPluginManager().registerEvents(flight, this);
         flight.start();

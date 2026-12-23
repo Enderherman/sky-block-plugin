@@ -153,7 +153,7 @@ final class ResPanel {
         }
         if (mine.size() < max && i < 7) {
             g.put(10 + i, Material.WOODEN_HOE, "&e&l圈一块新领地", List.of("&61.&f 去领地世界，找块喜欢的地方", "&62.&f 拿木锄 &a左键&f 点一个角，&a右键&f 点对角",
-                    "&63.&f 输入 &e/res create 名字", "", "&7每格 3 金币，最小 10×10，最大 200×200", "", "&e▶ 点击去领地世界"), ResPanel::toWorld);
+                    "&63.&f 输入 &e/res create 名字", "&7点错了直接重新点；潜行点一下清空选区", "", "&7每格 3 金币，最小 10×10，最大 200×200", "", "&e▶ 点击去领地世界"), ResPanel::toWorld);
         }
         i = 0;
         for (ClaimedResidence r : all()) {
@@ -172,6 +172,10 @@ final class ResPanel {
         List<String> where = in == null ? List.of("你现在没站在领地里") : plus(facts(in), "&7主人：&f" + in.getOwner(), "", "&e▶ 点击看详细信息");
         g.put(29, Material.COMPASS, "&f&l脚下是谁的领地" + (in == null ? "" : "：" + in.getResidenceName()), where, in == null ? null : q -> run(q, "res info " + in.getResidenceName()));
         g.put(31, Material.GRASS_BLOCK, "&a&l去领地世界", List.of("在野外圈地盖房子的世界"), ResPanel::toWorld);
+        g.put(32, Material.BARRIER, "&c&l清空木锄选区", List.of("圈错了、不想要这个范围了，点一下清掉", "也可以拿木锄潜行点一下"), q -> {
+            q.closeInventory();
+            Reselect.clear(q);
+        });
         g.put(33, Material.FEATHER, "&b&l飞行开关", List.of("在自己的、或被信任的领地里可以飞", "也可以输入 &e/fly"), q -> {
             q.closeInventory();
             LingdiPlugin.flight().toggle(q);
