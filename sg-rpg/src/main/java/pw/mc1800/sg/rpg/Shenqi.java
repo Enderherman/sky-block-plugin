@@ -329,9 +329,8 @@ final class Shenqi implements Listener {
             Location to = p.getLocation();
             for (org.bukkit.entity.Entity en : p.getNearbyEntities(r, r, r)) {
                 if (en instanceof Item item) {
-                    UUID thrower = item.getThrower();
-                    if (thrower != null && !thrower.equals(p.getUniqueId())) {
-                        continue;   // 别人扔的不吸
+                    if (item.getThrower() != null) {
+                        continue;   // 玩家扔的都不吸：别人的不抢，自己扔掉的也不吸回来
                     }
                     if (item.getPickupDelay() > 0 || !item.canPlayerPickup() || !allowedHere(p, piece, item.getLocation())) {
                         continue;
