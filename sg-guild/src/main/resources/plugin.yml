@@ -6,7 +6,7 @@ description: 圣光之城 · 公会与公会岛（每区独立）
 authors: [shengguang]
 # 平地模式的公会世界用本插件的生成器（mv create ... -g SG-Guild），所以要比 Multiverse 先启用；
 # 公会世界在本插件启用之后才加载，用到时再取
-softdepend: [Vault, VaultUnlocked, PlaceholderAPI, WorldEdit, FastAsyncWorldEdit, AuraSkills]
+softdepend: [Vault, VaultUnlocked, PlaceholderAPI, WorldEdit, FastAsyncWorldEdit, AuraSkills, BentoBox]
 loadbefore: [Multiverse-Core]
 libraries:
   - com.mysql:mysql-connector-j:${mysqlDriverVersion}

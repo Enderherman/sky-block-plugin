@@ -26,6 +26,8 @@ final class PData {
     final Set<String> titles = new HashSet<>();
     /** 委托板：daily / weekly / city */
     final Map<String, Daily.Board> boards = new HashMap<>();
+    /** 委托用到的 PAPI 数值到过的最高点（变量 → 数值） */
+    final Map<String, Long> highs = new HashMap<>();
     int lowestY = Integer.MAX_VALUE;
     /** 进过服（新手引导只在第一次弹界面） */
     boolean seen;
@@ -61,6 +63,12 @@ final class PData {
         d.commands.addAll(y.getStringList("commands"));
         d.chapterRewards.addAll(y.getStringList("chapter-rewards"));
         d.titles.addAll(y.getStringList("titles"));
+        for (String h : y.getStringList("highs")) {
+            int i = h.lastIndexOf(' ');
+            if (i > 0) {
+                d.highs.put(h.substring(0, i), Long.parseLong(h.substring(i + 1)));
+            }
+        }
         d.lowestY = y.getInt("lowest-y", Integer.MAX_VALUE);
         d.seen = y.getBoolean("seen", false);
         ConfigurationSection bs = y.getConfigurationSection("boards");
@@ -115,6 +123,7 @@ final class PData {
         y.set("commands", commands.stream().sorted().toList());
         y.set("chapter-rewards", chapterRewards.stream().sorted().toList());
         y.set("titles", new java.util.ArrayList<>(titles));
+        y.set("highs", highs.entrySet().stream().map(e -> e.getKey() + " " + e.getValue()).sorted().toList());
         y.set("lowest-y", lowestY);
         y.set("seen", seen);
         for (Map.Entry<String, Daily.Board> e : boards.entrySet()) {

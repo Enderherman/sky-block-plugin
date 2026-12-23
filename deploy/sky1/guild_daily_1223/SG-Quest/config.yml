@@ -1,0 +1,13 @@
+# SG-Quest 配置（空岛一区）。这个区只开每日委托、每周大单、全城委托，内容在 daily.yml。改完 /sgquest reload
+# 委托界面「返回主菜单」执行的指令
+menu-command: caidan
+
+daily: true
+
+# ---------- 下面这些要靠资源世界或地皮，空岛没有，全部关着 ----------
+treasure: false
+newbie: {chapter: ""}
+guide: {enabled: false}
+bounty: {enabled: false}
+build-contest: {enabled: false}
+fishing: {enabled: false}

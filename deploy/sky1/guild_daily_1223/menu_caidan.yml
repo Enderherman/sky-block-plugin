@@ -1,0 +1,32 @@
+  weituo:
+    slot: 46
+    item:
+      material: CLOCK
+      name: "&2&l每日委托"
+      lore:
+        - "&f今天做完 &a%sgquest_daily_done%&7/%sgquest_daily_total%"
+        - "&f每天 6 个小活儿，凌晨 4 点换新"
+        - "&f全做完还能开幸运箱"
+        - "&f也可以输入 /weituo"
+        - ""
+        - "&e点击打开"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "weituo"
+  dadan:
+    slot: 47
+    item:
+      material: CHEST_MINECART
+      name: "&3&l每周大单"
+      lore:
+        - "&f每周 4 个大活儿，周一凌晨 4 点换新"
+        - "&f也可以输入 /weituo zhou"
+        - ""
+        - "&e点击打开"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "weituo zhou"

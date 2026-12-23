@@ -78,7 +78,7 @@ final class GuildInfoGui implements Listener {
             head.add(text("加入满 " + c.joinHours() + " 小时才生效，还差 " + plugin.perks().hoursLeft(m) + " 小时", NamedTextColor.YELLOW));
         }
         head.add(white("增益一直有效，升级后换成更高一档"));
-        head.add(gray("演武场和深渊之塔里不生效"));
+        head.add(gray(c.offText()));
         h.inv.setItem(4, item(Material.BEACON, text("公会增益", NamedTextColor.GOLD), head, false));
         List<GuildSettings.LevelInfo> levels = plugin.settings().levels();
         for (int i = 0; i < Math.min(levels.size(), LEVEL_SLOTS.length); i++) {
@@ -88,7 +88,7 @@ final class GuildInfoGui implements Listener {
                 lore.add(white(s));
             }
             lore.add(Component.empty());
-            lore.add(gray("人数上限 " + l.maxMembers() + "，公会地最大 " + l.maxSide() + "×" + l.maxSide()));
+            lore.add(gray("人数上限 " + l.maxMembers() + "，" + landName() + "最大 " + l.maxSide() + "×" + l.maxSide()));
             boolean have = now >= l.level();
             if (have) {
                 lore.add(text(now == l.level() ? "✔ 现在是这一级" : "✔ 已经超过", NamedTextColor.GREEN));
@@ -147,12 +147,23 @@ final class GuildInfoGui implements Listener {
             land.add("慢慢回血");
         }
         if (!land.isEmpty()) {
-            r.add("自家公会地里：" + String.join("、", land));
+            r.add("自家" + landName() + "里：" + String.join("、", land));
         }
         if (level >= c.cropLevel()) {
-            r.add("自家公会地的庄稼长得快 " + pct(c.cropBonus()));
+            r.add("自家" + landName() + "的庄稼长得快 " + pct(c.cropBonus()));
+        }
+        if (c.islandNoHungerLevel() > 0 && level >= c.islandNoHungerLevel()) {
+            r.add("自己的空岛上：不掉饱食度");
+        }
+        if (c.islandCropLevel() > 0 && level >= c.islandCropLevel()) {
+            r.add("岛主是成员的空岛，庄稼长得快 " + pct(c.islandCropBonus()));
         }
         return r;
+    }
+
+    /** 生存区叫公会地，空岛区叫公会岛。 */
+    private String landName() {
+        return plugin.settings().flat() ? "公会地" : "公会岛";
     }
 
     private void banquetButton(Holder h, int slot, Guild g) {

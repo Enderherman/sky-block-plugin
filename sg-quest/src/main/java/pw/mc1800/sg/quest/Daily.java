@@ -76,6 +76,8 @@ final class Daily implements Listener {
         List<String> desc;
         String needsWorld;
         String needsAdvancement;
+        /** 统计类：以前至少做过这么多的人才会抽到（比如挖到过钻石，说明刷石机够档）。 */
+        long needsDone;
         Reward reward;
         long goal;
         long scale;
@@ -85,6 +87,8 @@ final class Daily implements Listener {
         final List<Material> materials = new ArrayList<>();
         final List<EntityType> entities = new ArrayList<>();
         boolean item;
+        /** PAPI 数值（岛屿等级这类），进度 = 比接到时涨了多少。 */
+        String papi = "";
 
         String on;
         List<String> keys = List.of();
@@ -295,6 +299,8 @@ final class Daily implements Listener {
         t.desc = s.getStringList("desc");
         t.needsWorld = s.getString("needs-world", "").toLowerCase(Locale.ROOT);
         t.needsAdvancement = s.getString("needs-advancement", "");
+        t.needsDone = s.getLong("needs-done", 0);
+        t.papi = s.getString("placeholder", "");
         t.goal = Math.max(1, s.getLong("goal", 1));
         t.scale = Math.max(1, s.getLong("scale", 1));
         t.unit = s.getString("unit", "");
@@ -336,8 +342,11 @@ final class Daily implements Listener {
                     }
                 }
             }
-            if (t.stat == null && !t.item && t.on == null) {
-                throw new IllegalArgumentException("stat / item / event 至少写一个");
+            if (t.needsDone > 0 && t.stat == null) {
+                throw new IllegalArgumentException("needs-done 只能和 stat 一起用");
+            }
+            if (t.stat == null && !t.item && t.on == null && t.papi.isEmpty()) {
+                throw new IllegalArgumentException("stat / item / event / placeholder 至少写一个");
             }
         } catch (IllegalArgumentException e) {
             pl.getLogger().warning("daily.yml 的 " + id + " 写错了，已跳过：" + e.getMessage());
@@ -428,11 +437,27 @@ final class Daily implements Listener {
         }
     }
 
-    private static Entry entry(Player p, Task t) {
+    private Entry entry(Player p, Task t) {
         Entry e = new Entry();
         e.id = t.id;
-        e.base = t.stat == null ? 0 : t.total(p);
+        e.base = t.stat != null ? t.total(p) : t.papi.isEmpty() ? 0 : high(p, t);
         return e;
+    }
+
+    /**
+     * 这个数值到过的最高点。从最高点往上涨才算进度：先拆掉方块降等级、再放回去涨回来的不算。
+     * 数值要等玩家重新计算（/is level）才会变，所以换期时读到的可能偏低，之后补算的部分会算进新一期。
+     */
+    private long high(Player p, Task t) {
+        PData d = pl.data(p);
+        long now = pl.papiNumber(p, t.papi);
+        Long old = d.highs.get(t.papi);
+        if (old == null || now > old) {
+            d.highs.put(t.papi, now);
+            d.dirty = true;
+            return now;
+        }
+        return old;
     }
 
     /** 抽一个：先避开最近做过的和今天已有的类别，抽不出来再放宽。 */
@@ -468,6 +493,9 @@ final class Daily implements Listener {
         if (!t.needsAdvancement.isEmpty()) {
             var a = Cond.adv(t.needsAdvancement);
             return a != null && p.getAdvancementProgress(a).isDone();
+        }
+        if (t.needsDone > 0 && t.total(p) < t.needsDone) {
+            return false;
         }
         return !"rate".equals(t.on) || pl.contest.enabled();
     }
@@ -508,6 +536,9 @@ final class Daily implements Listener {
                 e.base = now;
             }
             return now - e.base;
+        }
+        if (!t.papi.isEmpty()) {
+            return Math.max(0, high(p, t) - e.base);
         }
         if (t.item) {
             long n = 0;
@@ -863,8 +894,9 @@ final class Daily implements Listener {
             h.slots.put(31, "chest");
             inv.setItem(33, streakIcon(b));
         }
-        inv.setItem(36, Text.icon(Material.ARROW, "&f&l返回任务总览", List.of(), false));
-        h.slots.put(36, "main");
+        // 没有任务树的区（空岛的任务在 BentoBox 里）没有总览可回，直接回主菜单
+        inv.setItem(36, Text.icon(Material.ARROW, pl.chapters.isEmpty() ? "&f&l返回主菜单" : "&f&l返回任务总览", List.of(), false));
+        h.slots.put(36, pl.chapters.isEmpty() ? "menu" : "main");
         inv.setItem(40, day ? Text.icon(Material.CHEST_MINECART, "&3&l看每周大单", List.of(), false)
                 : Text.icon(Material.CLOCK, "&2&l看每日委托", List.of(), false));
         h.slots.put(40, day ? "weekly" : "daily");

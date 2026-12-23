@@ -1,0 +1,158 @@
+# 空岛一区的每日委托 / 每周大单 / 全城委托。改完 /sgquest reload，今天已经抽到的不变，明天按新的抽
+#
+# 每天 reset-hour 点换一批，每人抽到的不一样，最近 avoid-days 天做过的不会再抽到；右键可以换掉一个
+# 进度从接到委托那一刻开始数，以前做过的不算
+#
+# 委托写法：
+#   name 标题；icon 图标；level 难度；tag 类别（同一天尽量不抽同一类）；desc 说明
+#   needs-world 去过这个世界的人才会抽到；needs-advancement 做到这个进度的人才会抽到
+#   needs-done 统计以前至少到过这个数的人才会抽到（只能配 stat）。钻石、石英这类要刷石机够档才出，用它挡住新人
+#   reward 不写就用难度的默认奖励
+#   goal 目标数量；unit 单位；scale 显示时除以几（统计里的厘米换成格写 100）
+#   四选一：
+#     stat: 原版统计名，可带 materials / entities（几种都算）
+#     item: true 加 materials，交东西（会收走）
+#     placeholder PAPI 数值变量（岛屿等级），进度 = 比接到时的最高点涨了多少，拆了再放回去不算
+#     event 事件，可带 keys（物品/生物/群系/结构）、worlds、hand（手里拿的，AIR = 空手）、distance（射击距离）、
+#         night: true（晚上）、min-y / max-y、distinct: true（要不同种类）
+#         kill 打怪 | harvest 收成熟的庄稼 | fish 钓到 | eat 吃掉 | tame 驯服 | shear 剪羊毛 | milk 挤奶
+# 空岛没有资源世界：别加找结构、走群系、打分这几类
+zone: Asia/Shanghai
+reset-hour: 4
+replaces: []
+
+daily:
+  slot: 30
+  draw: {easy: 3, normal: 2, hard: 1}
+  avoid-days: 3
+  # 每天能换几次
+  reroll: 2
+  # 全部做完开的幸运箱，按 weight 抽一个；broadcast: true 的会全服喊一声
+  chest:
+    - {weight: 30, name: '&f一袋金币', money: 1000}
+    - {weight: 22, name: '&e一大袋金币', money: 2000}
+    - {weight: 14, name: '&a食物篮', items: [GOLDEN_CARROT 32, GOLDEN_APPLE 2]}
+    - {weight: 12, name: '&b技能经验券·小', commands: ['dh giveticket {player} xiao 1'], text: ['技能经验券·小 ×1']}
+    - {weight: 12, name: '&2园丁的包裹', items: [BONE_MEAL 64, DIRT 64, CLAY 16]}
+    - {weight: 8, name: '&b三颗钻石', items: [DIAMOND 3]}
+    - {weight: 6, name: '&d经验瓶', items: [EXPERIENCE_BOTTLE 32]}
+    - {weight: 4, name: '&6满箱金币', money: 6000, broadcast: true}
+    - {weight: 3, name: '&5技能经验券·中', commands: ['dh giveticket {player} zhong 1'], text: ['技能经验券·中 ×1'], broadcast: true}
+    - {weight: 1, name: '&6&l不死图腾', items: [TOTEM_OF_UNDYING 1], money: 3000, broadcast: true}
+  # 连续天数：一天做完 need 个就算一天，断一天从头来；到 7 天后重新循环
+  streak:
+    need: 4
+    rewards:
+      3: {money: 2000}
+      7: {money: 6000, commands: ['dh giveticket {player} zhong 1'], text: ['技能经验券·中 ×1']}
+
+weekly:
+  slot: 32
+  draw: {big: 4}
+  avoid-days: 1
+  reroll: 1
+
+levels:
+  easy: {name: '&a★ 轻松', reward: {money: 300}}
+  normal: {name: '&e★★ 普通', reward: {money: 800}}
+  hard: {name: '&c★★★ 挑战', reward: {money: 2000}}
+  big: {name: '&3大单', reward: {money: 3000}}
+
+pool:
+  # ---- 轻松 ----
+  yuanshi400: {name: 刷石机热身, icon: COBBLESTONE, level: easy, tag: mine, desc: ['&7&o铁匠：机器一天不转就生锈。', '&f挖 400 块圆石或石头'], stat: MINE_BLOCK, materials: [COBBLESTONE, STONE, DEEPSLATE, COBBLED_DEEPSLATE], goal: 400, unit: 块}
+  meikuang: {name: 炉子快灭了, icon: COAL, level: easy, tag: mine, desc: ['&7&o铁匠：炉火一灭，全城打不了铁。', '&f挖 24 个煤矿', '&7刷石机会刷出来'], stat: MINE_BLOCK, materials: [COAL_ORE, DEEPSLATE_COAL_ORE], goal: 24, unit: 个}
+  tongkuang: {name: 铜匠学徒, icon: RAW_COPPER, level: easy, tag: mine, desc: ['&7&o铁匠：城里的铜灯该换了。', '&f挖 8 个铜矿', '&7刷石机会刷出来'], stat: MINE_BLOCK, materials: [COPPER_ORE, DEEPSLATE_COPPER_ORE], goal: 8, unit: 个}
+  kanshu: {name: 木匠缺料, icon: OAK_LOG, level: easy, tag: wood, desc: ['&7&o木匠：桌椅板凳全等着呢。', '&f砍 64 根原木'], stat: MINE_BLOCK, materials: [OAK_LOG, SPRUCE_LOG, BIRCH_LOG, JUNGLE_LOG, ACACIA_LOG, DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG, PALE_OAK_LOG], goal: 64, unit: 根}
+  zhongshu: {name: 前人栽树, icon: OAK_SAPLING, level: easy, tag: wood, desc: ['&7&o木匠：光砍不种，明年喝西北风。', '&f种下 16 棵树苗'], stat: USE_ITEM, materials: [OAK_SAPLING, SPRUCE_SAPLING, BIRCH_SAPLING, JUNGLE_SAPLING, ACACIA_SAPLING, DARK_OAK_SAPLING, CHERRY_SAPLING, PALE_OAK_SAPLING, MANGROVE_PROPAGULE, AZALEA, FLOWERING_AZALEA], goal: 16, unit: 棵}
+  shouge: {name: 抢收, icon: WHEAT, level: easy, tag: farm, desc: ['&7&o老农：眼看要下雨，快帮我收了！', '&f收 80 株成熟的庄稼'], event: harvest, goal: 80, unit: 株}
+  gufen: {name: 肥地, icon: BONE_MEAL, level: easy, tag: farm, desc: ['&7&o老农：岛上土薄，得喂。', '&f撒 32 次骨粉'], stat: USE_ITEM, materials: [BONE_MEAL], goal: 32, unit: 次}
+  gua: {name: 瓜熟蒂落, icon: MELON, level: easy, tag: farm, desc: ['&7&o老农：天热，切个瓜。', '&f亲手摘 24 个西瓜或南瓜'], stat: MINE_BLOCK, materials: [MELON, PUMPKIN], goal: 24, unit: 个}
+  fanzhi: {name: 添丁进口, icon: WHEAT, level: easy, tag: animal, desc: ['&7&o老农：圈里冷清，热闹热闹。', '&f繁殖 8 次动物'], stat: ANIMALS_BRED, goal: 8, unit: 次}
+  jianmao: {name: 剪羊毛, icon: SHEARS, level: easy, tag: animal, desc: ['&7&o裁缝：入冬了，城里人等着新棉袄。', '&f剪 12 次羊毛'], event: shear, keys: [SHEEP], goal: 12, unit: 次}
+  jinai: {name: 早餐奶, icon: MILK_BUCKET, level: easy, tag: animal, desc: ['&7&o孩子们要喝奶。', '&f挤 5 桶牛奶'], event: milk, goal: 5, unit: 桶}
+  diaoyu: {name: 云上垂钓, icon: FISHING_ROD, level: easy, tag: fish, desc: ['&7&o渔夫：岛边挖个池子就能下竿。', '&f钓上来 12 次东西'], stat: FISH_CAUGHT, goal: 12, unit: 次}
+  jiangshi: {name: 夜里别敲门, icon: ZOMBIE_HEAD, level: easy, tag: fight, desc: ['&7&o村长：昨晚又有东西在挠门。', '&f打死 20 只僵尸', '&7岛上、塔里（/ta）都算'], stat: KILL_ENTITY, entities: [ZOMBIE, HUSK, DROWNED, ZOMBIE_VILLAGER], goal: 20, unit: 只}
+  kulou: {name: 骨头架子, icon: SKELETON_SKULL, level: easy, tag: fight, desc: ['&7&o教头：它射你一箭，你还它一刀。', '&f打死 15 只骷髅', '&7岛上、塔里（/ta）都算'], stat: KILL_ENTITY, entities: [SKELETON, STRAY, BOGGED], goal: 15, unit: 只}
+  zhizhu: {name: 扫蛛网, icon: SPIDER_EYE, level: easy, tag: fight, desc: ['&7&o裁缝：顺便带点线回来更好。', '&f打死 12 只蜘蛛', '&7岛上、塔里（/ta）都算'], stat: KILL_ENTITY, entities: [SPIDER, CAVE_SPIDER], goal: 12, unit: 只}
+  paobu: {name: 环岛晨跑, icon: LEATHER_BOOTS, level: easy, tag: move, desc: ['&7&o教头：小心脚下，别跑出边。', '&f疾跑 1500 格'], stat: SPRINT_ONE_CM, goal: 150000, scale: 100, unit: 格}
+  tiao: {name: 蹦蹦跳跳, icon: SLIME_BALL, level: easy, tag: move, desc: ['&7&o孩子们跟你比谁跳得多。', '&f跳 300 下'], stat: JUMP, goal: 300, unit: 下}
+  baba: {name: 靶场练习, icon: TARGET, level: easy, tag: play, desc: ['&7&o教头：箭法是练出来的。', '&f射中 20 次标靶（摆一个标靶方块）'], stat: TARGET_HIT, goal: 20, unit: 次}
+  yinyue: {name: 云端琴声, icon: NOTE_BLOCK, level: easy, tag: play, desc: ['&7&o岛上太安静了，来点动静。', '&f敲 40 下音符盒'], stat: NOTEBLOCK_PLAYED, goal: 40, unit: 下}
+  zaihua: {name: 窗台上的花, icon: FLOWER_POT, level: easy, tag: play, desc: ['&7&o屋里有花，心里不慌。', '&f往花盆里种 8 盆花'], stat: FLOWER_POTTED, goal: 8, unit: 盆}
+  dangao: {name: 谁过生日, icon: CAKE, level: easy, tag: play, desc: ['&7&o别问，吃就对了。', '&f吃 7 块蛋糕'], stat: CAKE_SLICES_EATEN, goal: 7, unit: 块}
+  tieju: {name: 开炉, icon: FURNACE, level: easy, tag: craft, desc: ['&7&o铁匠：把锭子敲出来，活儿等着呢。', '&f做 3 把铁工具或铁剑'], stat: CRAFT_ITEM, materials: [IRON_PICKAXE, IRON_AXE, IRON_SHOVEL, IRON_HOE, IRON_SWORD], goal: 3, unit: 把}
+  mianbao: {name: 面包铺, icon: BREAD, level: easy, tag: craft, desc: ['&7&o面包铺今天缺人手。', '&f做 24 个面包'], stat: CRAFT_ITEM, materials: [BREAD], goal: 24, unit: 个}
+  jiaoyi: {name: 赶集, icon: EMERALD, level: easy, tag: trade, needs-done: 1, desc: ['&7&o商会：买卖不成情意在。', '&f和村民交易 10 次'], stat: TRADED_WITH_VILLAGER, goal: 10, unit: 次}
+  pudi: {name: 添砖加瓦, icon: STONE_BRICKS, level: easy, tag: build, desc: ['&7&o泥瓦匠：岛是一块一块铺出来的。', '&f放 96 块石砖、砖块或木板'], stat: USE_ITEM, materials: [STONE_BRICKS, BRICKS, POLISHED_ANDESITE, POLISHED_DIORITE, POLISHED_GRANITE, DEEPSLATE_BRICKS, OAK_PLANKS, SPRUCE_PLANKS, BIRCH_PLANKS, JUNGLE_PLANKS, ACACIA_PLANKS, DARK_OAK_PLANKS, MANGROVE_PLANKS, CHERRY_PLANKS, PALE_OAK_PLANKS, BAMBOO_PLANKS], goal: 96, unit: 块}
+
+  # ---- 普通 ----
+  yuanshi1500: {name: 机器别停, icon: STONE_PICKAXE, level: normal, tag: mine, desc: ['&7&o泥瓦匠：城墙要加高三尺。', '&f挖 1500 块圆石或石头'], stat: MINE_BLOCK, materials: [COBBLESTONE, STONE, DEEPSLATE, COBBLED_DEEPSLATE], goal: 1500, unit: 块}
+  tiekuang: {name: 打铁还需自身硬, icon: RAW_IRON, level: normal, tag: mine, desc: ['&7&o铁匠：给守军打一批新刀。', '&f挖 40 个铁矿', '&7刷石机会刷出来'], stat: MINE_BLOCK, materials: [IRON_ORE, DEEPSLATE_IRON_ORE], goal: 40, unit: 个}
+  jinkuang: {name: 淘金客, icon: RAW_GOLD, level: normal, tag: mine, needs-done: 3, desc: ['&7&o商会：金价又涨了。', '&f挖 15 个金矿（下界金矿也算）'], stat: MINE_BLOCK, materials: [GOLD_ORE, DEEPSLATE_GOLD_ORE, NETHER_GOLD_ORE], goal: 15, unit: 个}
+  hongshi: {name: 书院的机关, icon: REDSTONE, level: normal, tag: mine, needs-done: 3, desc: ['&7&o先生：机关匣子还差点红石和青金石。', '&f挖 24 个红石矿或青金石矿'], stat: MINE_BLOCK, materials: [REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE, LAPIS_ORE, DEEPSLATE_LAPIS_ORE], goal: 24, unit: 个}
+  xuanwuyan: {name: 下界开工, icon: BASALT, level: normal, tag: nether, needs-world: daoyu_nether, desc: ['&7&o泥瓦匠：黑柱子配白墙，好看。', '&f挖 600 块玄武岩或下界岩', '&7灵魂土 + 蓝冰 + 岩浆能刷玄武岩'], stat: MINE_BLOCK, materials: [BASALT, NETHERRACK], goal: 600, unit: 块}
+  shiying: {name: 白石头, icon: QUARTZ, level: normal, tag: nether, needs-done: 3, desc: ['&7&o泥瓦匠：有人要盖白房子。', '&f挖 40 个下界石英矿'], stat: MINE_BLOCK, materials: [NETHER_QUARTZ_ORE], goal: 40, unit: 个}
+  kanshu256: {name: 盖新房, icon: DARK_OAK_LOG, level: normal, tag: wood, desc: ['&7&o木匠：梁、柱、椽子，全要料。', '&f砍 256 根原木'], stat: MINE_BLOCK, materials: [OAK_LOG, SPRUCE_LOG, BIRCH_LOG, JUNGLE_LOG, ACACIA_LOG, DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG, PALE_OAK_LOG], goal: 256, unit: 根}
+  dengji3: {name: 小岛长大, icon: GRASS_BLOCK, level: normal, tag: build, placeholder: '%Level_bskyblock_island_level_raw%', desc: ['&7&o村长：你家的岛又大了一圈？', '&f让岛屿等级涨 3 级', '&7放完方块输入 /is level 重新计算才会更新'], goal: 3, unit: 级}
+  yuanshe: {name: 百步穿杨, icon: BOW, level: normal, tag: fight, desc: ['&7&o教头：站远点，那才叫本事。', '&f在 20 格以外射死 5 只怪'], event: kill, distance: 20, hostile: true, goal: 5, unit: 只}
+  kongshou: {name: 空手入白刃, icon: RABBIT_HIDE, level: normal, tag: fight, desc: ['&7&o教头：刀丢了怎么办？用拳头。', '&f空手打死 8 只怪'], event: kill, hand: [AIR], hostile: true, goal: 8, unit: 只}
+  zhongzhong: {name: 见一个打一个, icon: IRON_SWORD, level: normal, tag: fight, desc: ['&7&o先生要补全怪物图谱。', '&f打死 5 种不同的怪', '&7岛上、塔里（/ta）都算'], event: kill, hostile: true, distinct: true, goal: 5, unit: 种}
+  kulipa: {name: 拆弹专家, icon: CREEPER_HEAD, level: normal, tag: fight, desc: ['&7&o村长：再炸一次，我就搬家。', '&f打死 12 只苦力怕', '&7岛上、塔里（/ta）都算'], stat: KILL_ENTITY, entities: [CREEPER], goal: 12, unit: 只}
+  ta60: {name: 塔里走一遭, icon: LODESTONE, level: normal, tag: fight, desc: ['&7&o教头：练胆还是塔里最快。', '&f在塔里打死 60 只怪', '&7输入 /ta 去塔里'], event: kill, worlds: [shuaguai], goal: 60, unit: 只}
+  shayu: {name: 换换口味, icon: COOKED_BEEF, level: normal, tag: play, desc: ['&7&o先生：天天吃面包，难怪没精神。', '&f吃 6 种不同的食物'], event: eat, distinct: true, goal: 6, unit: 种}
+  yuzhong: {name: 鱼市开张, icon: TROPICAL_FISH, level: normal, tag: fish, desc: ['&7&o渔夫：摊子上不能只摆一种鱼。', '&f钓到 3 种不同的鱼'], event: fish, keys: [COD, SALMON, TROPICAL_FISH, PUFFERFISH], distinct: true, goal: 3, unit: 种}
+  diaoyu40: {name: 满载而归, icon: COD_BUCKET, level: normal, tag: fish, desc: ['&7&o渔夫：今天酒楼摆席，要的多。', '&f钓上来 40 次东西'], stat: FISH_CAUGHT, goal: 40, unit: 次}
+  jiaoyi40: {name: 大主顾, icon: EMERALD_BLOCK, level: normal, tag: trade, needs-done: 10, desc: ['&7&o商会：今天给你留了好货。', '&f和村民交易 40 次'], stat: TRADED_WITH_VILLAGER, goal: 40, unit: 次}
+  fumo: {name: 灵光一闪, icon: ENCHANTING_TABLE, level: normal, tag: craft, desc: ['&7&o先生：主城的附魔台免费，别浪费。', '&f附魔 3 次'], stat: ITEM_ENCHANTED, goal: 3, unit: 次}
+  shouge400: {name: 秋收, icon: HAY_BLOCK, level: normal, tag: farm, desc: ['&7&o老农：今年是个丰年！', '&f收 400 株成熟的庄稼'], event: harvest, goal: 400, unit: 株}
+  fanzhi20: {name: 牛羊满圈, icon: LEATHER, level: normal, tag: animal, desc: ['&7&o老农：圈再扩一扩。', '&f繁殖 20 次动物'], stat: ANIMALS_BRED, goal: 20, unit: 次}
+  dunpai: {name: 顶住, icon: SHIELD, level: normal, tag: fight, desc: ['&7&o教头：会躲不算本事，扛得住才算。', '&f用盾挡下 60 点伤害'], stat: DAMAGE_BLOCKED_BY_SHIELD, goal: 600, scale: 10, unit: 点}
+
+  # ---- 挑战 ----
+  yuanshi3500: {name: 愚公移山, icon: DIAMOND_PICKAXE, level: hard, tag: mine, desc: ['&7&o泥瓦匠：你真要自己挖完？', '&f挖 3500 块圆石或石头'], stat: MINE_BLOCK, materials: [COBBLESTONE, STONE, DEEPSLATE, COBBLED_DEEPSLATE], goal: 3500, unit: 块}
+  zuanshi: {name: 石头里的光, icon: DIAMOND, level: hard, tag: mine, needs-done: 3, desc: ['&7&o铁匠：有人出高价订了一套钻石甲。', '&f挖 8 个钻石矿'], stat: MINE_BLOCK, materials: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE], goal: 8, unit: 个}
+  lvbaoshi: {name: 绿光, icon: EMERALD, level: hard, tag: mine, needs-done: 3, desc: ['&7&o商会：村民点名要这个。', '&f挖 20 个绿宝石矿'], stat: MINE_BLOCK, materials: [EMERALD_ORE, DEEPSLATE_EMERALD_ORE], goal: 20, unit: 个}
+  canhai: {name: 古老的合金, icon: ANCIENT_DEBRIS, level: hard, tag: nether, needs-done: 2, desc: ['&7&o铁匠：这辈子想再打一把好剑。', '&f挖 1 块远古残骸'], stat: MINE_BLOCK, materials: [ANCIENT_DEBRIS], goal: 1, unit: 块}
+  dengji10: {name: 一岛一世界, icon: BRICKS, level: hard, tag: build, placeholder: '%Level_bskyblock_island_level_raw%', desc: ['&7&o村长：我老远就看见你家的岛了。', '&f让岛屿等级涨 10 级', '&7放完方块输入 /is level 重新计算才会更新'], goal: 10, unit: 级}
+  ta250: {name: 一夫当关, icon: NETHERITE_SWORD, level: hard, tag: fight, desc: ['&7&o教头：今天你守塔。', '&f在塔里打死 250 只怪', '&7输入 /ta 去塔里'], event: kill, worlds: [shuaguai], goal: 250, unit: 只}
+  juji: {name: 一箭之地, icon: SPECTRAL_ARROW, level: hard, tag: fight, desc: ['&7&o教头：这个距离，我年轻时也只中过一次。', '&f在 35 格以外射死 3 只怪'], event: kill, distance: 35, hostile: true, goal: 3, unit: 只}
+  zhongzhong9: {name: 图谱收尾, icon: WRITABLE_BOOK, level: hard, tag: fight, desc: ['&7&o先生：就差最后几页了。', '&f打死 9 种不同的怪', '&7岛上、塔里（/ta）都算'], event: kill, hostile: true, distinct: true, goal: 9, unit: 种}
+  moying: {name: 别看它眼睛, icon: ENDER_PEARL, level: hard, tag: fight, needs-world: daoyu_the_end, desc: ['&7&o先生：低头，慢慢走过去。', '&f打死 15 只末影人'], stat: KILL_ENTITY, entities: [ENDERMAN], goal: 15, unit: 只}
+  diaobao: {name: 沉底的宝贝, icon: NAUTILUS_SHELL, level: hard, tag: fish, desc: ['&7&o渔夫：好东西都沉在底下。', '&f钓到 2 件宝藏', '&7附魔书、鹦鹉螺壳、命名牌、鞍、弓'], event: fish, keys: [ENCHANTED_BOOK, NAUTILUS_SHELL, NAME_TAG, SADDLE, BOW], goal: 2, unit: 件}
+  shouge1200: {name: 颗粒归仓, icon: GOLDEN_HOE, level: hard, tag: farm, desc: ['&7&o老农：一粒都别落下。', '&f收 1200 株成熟的庄稼'], event: harvest, goal: 1200, unit: 株}
+  fanzhi50: {name: 大牧场, icon: GOLDEN_CARROT, level: hard, tag: animal, desc: ['&7&o老农：这阵仗，我活这么大头一回见。', '&f繁殖 50 次动物'], stat: ANIMALS_BRED, goal: 50, unit: 次}
+  feixing: {name: 御风而行, icon: ELYTRA, level: hard, tag: move, needs-done: 10000, desc: ['&7&o先生：从天上看，图才画得全。', '&f用鞘翅飞 8000 格'], stat: AVIATE_ONE_CM, goal: 800000, scale: 100, unit: 格}
+
+weekly-pool:
+  yuanshi10000: {name: 造一座山, icon: DIAMOND_PICKAXE, level: big, tag: mine, desc: ['&7&o泥瓦匠：石料越多越好。', '&f挖 10000 块圆石或石头'], stat: MINE_BLOCK, materials: [COBBLESTONE, STONE, DEEPSLATE, COBBLED_DEEPSLATE], goal: 10000, unit: 块}
+  tie250: {name: 军械订单, icon: IRON_CHESTPLATE, level: big, tag: ore, desc: ['&7&o铁匠：守军要换新甲。', '&f挖 250 个铁矿'], stat: MINE_BLOCK, materials: [IRON_ORE, DEEPSLATE_IRON_ORE], goal: 250, unit: 个}
+  hongshi150: {name: 机关城, icon: REDSTONE_BLOCK, level: big, tag: ore, needs-done: 20, desc: ['&7&o先生：图纸画好了，就差料。', '&f挖 150 个红石矿或青金石矿'], stat: MINE_BLOCK, materials: [REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE, LAPIS_ORE, DEEPSLATE_LAPIS_ORE], goal: 150, unit: 个}
+  zuanshi40: {name: 王冠上的石头, icon: DIAMOND_BLOCK, level: big, tag: ore, needs-done: 10, desc: ['&7&o铁匠：给大元帅打一顶冠。', '&f挖 40 个钻石矿'], stat: MINE_BLOCK, materials: [DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE], goal: 40, unit: 个, reward: {money: 4500}}
+  shiying250: {name: 白色大厅, icon: QUARTZ_PILLAR, level: big, tag: nether, needs-done: 20, desc: ['&7&o泥瓦匠：整座大厅都要白的。', '&f挖 250 个下界石英矿'], stat: MINE_BLOCK, materials: [NETHER_QUARTZ_ORE], goal: 250, unit: 个}
+  sha800: {name: 清剿, icon: IRON_SWORD, level: big, tag: fight, desc: ['&7&o教头：这周的怪，你包了。', '&f打死 800 只怪'], stat: MOB_KILLS, goal: 800, unit: 只}
+  ta600: {name: 守塔人, icon: NETHERITE_SWORD, level: big, tag: tower, desc: ['&7&o教头：塔里这周归你管。', '&f在塔里打死 600 只怪', '&7输入 /ta 去塔里'], event: kill, worlds: [shuaguai], goal: 600, unit: 只, reward: {money: 4500}}
+  shouge2500: {name: 开仓放粮, icon: HAY_BLOCK, level: big, tag: farm, desc: ['&7&o老农：粮仓要装满才过得了冬。', '&f收 2500 株成熟的庄稼'], event: harvest, goal: 2500, unit: 株}
+  fanzhi100: {name: 牧场主, icon: LEAD, level: big, tag: animal, desc: ['&7&o老农：全城吃肉就指望你了。', '&f繁殖 100 次动物'], stat: ANIMALS_BRED, goal: 100, unit: 次}
+  kanshu1000: {name: 造云船, icon: OAK_BOAT, level: big, tag: wood, desc: ['&7&o木匠：能在云上走的船，听过没？', '&f砍 1000 根原木'], stat: MINE_BLOCK, materials: [OAK_LOG, SPRUCE_LOG, BIRCH_LOG, JUNGLE_LOG, ACACIA_LOG, DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG, PALE_OAK_LOG], goal: 1000, unit: 根}
+  diaoyu200: {name: 渔汛, icon: FISHING_ROD, level: big, tag: fish, desc: ['&7&o渔夫：一年就这一回！', '&f钓上来 200 次东西'], stat: FISH_CAUGHT, goal: 200, unit: 次}
+  jiaoyi200: {name: 商路通了, icon: EMERALD_BLOCK, level: big, tag: trade, needs-done: 40, desc: ['&7&o商会：这周的货全走你这儿。', '&f和村民交易 200 次'], stat: TRADED_WITH_VILLAGER, goal: 200, unit: 次}
+  dengji25: {name: 名岛, icon: BEACON, level: big, tag: build, placeholder: '%Level_bskyblock_island_level_raw%', desc: ['&7&o村长：外地人都来看你的岛。', '&f让岛屿等级涨 25 级', '&7放完方块输入 /is level 重新计算才会更新'], goal: 25, unit: 级, reward: {money: 4500}}
+  huanyi: {name: 三天没睡, icon: PHANTOM_MEMBRANE, level: big, tag: night, desc: ['&7&o先生：那东西专找不睡觉的人。', '&f打死 12 只幻翼', '&7三天不睡觉，晚上到天上看得见的地方等'], stat: KILL_ENTITY, entities: [PHANTOM], goal: 12, unit: 只}
+
+# 全城委托：每天一个，大家的进度加在一起。做到了，出过力的都有奖，出力最多的另有奖。目标按每天 2~3 个人在线定
+city:
+  slot: 31
+  # 至少贡献目标的百分之几才有奖
+  min-percent: 3
+  reward: {money: 1000}
+  top-reward: {money: 1000}
+  pool:
+    chengqiang: {name: 修城墙, icon: STONE_BRICKS, desc: ['&7&o村长：东边城墙塌了一段，全城一起补。', '&f全城一共挖 3000 块圆石或石头'], stat: MINE_BLOCK, materials: [COBBLESTONE, STONE, DEEPSLATE, COBBLED_DEEPSLATE], goal: 3000, unit: 块}
+    weicheng: {name: 怪物围城, icon: ZOMBIE_HEAD, desc: ['&7&o教头：都抄家伙，上城墙！', '&f全城一共打死 200 只怪'], stat: MOB_KILLS, goal: 200, unit: 只}
+    fengshou: {name: 丰收节, icon: WHEAT, desc: ['&7&o老农：全城都来帮忙，晚上吃席！', '&f全城一共收 800 株成熟的庄稼'], event: harvest, goal: 800, unit: 株}
+    yanxi: {name: 百鱼宴, icon: COD, desc: ['&7&o渔夫：摆一百桌，桌桌有鱼。', '&f全城一共钓 60 次'], stat: FISH_CAUGHT, goal: 60, unit: 次}
+    zaochuan: {name: 造大船, icon: OAK_LOG, desc: ['&7&o木匠：要造一条能在云上走的大船。', '&f全城一共砍 300 根原木'], stat: MINE_BLOCK, materials: [OAK_LOG, SPRUCE_LOG, BIRCH_LOG, JUNGLE_LOG, ACACIA_LOG, DARK_OAK_LOG, MANGROVE_LOG, CHERRY_LOG, PALE_OAK_LOG], goal: 300, unit: 根}
+    zhutie: {name: 铸大钟, icon: BELL, desc: ['&7&o铁匠：城楼缺一口大钟。', '&f全城一共挖 100 个铁矿或铜矿'], stat: MINE_BLOCK, materials: [IRON_ORE, DEEPSLATE_IRON_ORE, COPPER_ORE, DEEPSLATE_COPPER_ORE], goal: 100, unit: 个}
+    chuntian: {name: 春天到了, icon: PINK_PETALS, desc: ['&7&o老农：牛羊满圈才像样。', '&f全城一共繁殖 50 次动物'], stat: ANIMALS_BRED, goal: 50, unit: 次}
+    changpao: {name: 环岛长跑, icon: GOLDEN_BOOTS, desc: ['&7&o教头：不分名次，跑完就行。', '&f全城一共疾跑 10000 格'], stat: SPRINT_ONE_CM, goal: 1000000, scale: 100, unit: 格}

@@ -1038,6 +1038,18 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 sender.sendMessage("只能在游戏里用");
                 return true;
             }
+            boolean on = switch (name) {
+                case "yuanzheng" -> bounty.enabled();
+                case "pingxuan" -> contest.enabled();
+                case "diaoyu" -> fishing.enabled();
+                case "weituo" -> daily.enabled();
+                case "cangbaotu" -> treasure.enabled();
+                default -> !chapters.isEmpty();
+            };
+            if (!on) {
+                p.sendMessage(Text.c("&e本区没有这个玩法"));
+                return true;
+            }
             switch (name) {
                 case "yuanzheng" -> bounty.open(p);
                 case "pingxuan" -> contest.command(p, args);
