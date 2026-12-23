@@ -730,7 +730,9 @@ final class Run {
             m.say("第 &d" + floor + " &f层已清，用时 " + sec + " 秒 &7· &f塔币 &e" + m.coins
                     + (jump ? "\n" + Text.TAG + "&a势如破竹！&f直接跳过第 " + (floor + 1) + " 层，祝福选两次" : ""));
             Rewards.fightRoom(this, m, jump ? 2 : 1);
-            GuildHook.activity(m.player, "shenyuan", jump ? 2 : 1);
+            if (!test) {
+                GuildHook.activity(m.player, "shenyuan", jump ? 2 : 1);
+            }
         }
         choose();
     }
