@@ -40,6 +40,7 @@ public final class PvePlugin extends JavaPlugin {
     CodexManager codex;
     KillListener kills;
     BossMechanics bosses;
+    TowerContain contain;
 
     @Override
     public void onEnable() {
@@ -56,6 +57,7 @@ public final class PvePlugin extends JavaPlugin {
         codex = new CodexManager(this);
         kills = new KillListener(this);
         bosses = new BossMechanics(this);
+        contain = new TowerContain(this);
         loadAll();
         Bukkit.getPluginManager().registerEvents(kills, this);
         Bukkit.getPluginManager().registerEvents(affix, this);
@@ -66,6 +68,9 @@ public final class PvePlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new MobPeaceListener(this), this);
         Bukkit.getPluginManager().registerEvents(bosses, this);
         Bukkit.getScheduler().runTaskTimer(this, bosses::tick, 2L, 2L);
+        Bukkit.getPluginManager().registerEvents(contain, this);
+        Bukkit.getScheduler().runTaskTimer(this, contain::tick, 10L, 10L);
+        Bukkit.getScheduler().runTaskTimer(this, contain::rescan, 40L, 100L);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             streak.tick();
             events.tick();
@@ -315,7 +320,8 @@ public final class PvePlugin extends JavaPlugin {
                 }
             }
             case "boss" -> bossCommand(sender, args);
-            default -> msg(sender, "&e/sgpve top | reload | boss | event <id> | affix <id> | bounty reset <玩家>");
+            case "contain" -> msg(sender, "&e" + contain.status());
+            default -> msg(sender, "&e/sgpve top | reload | boss | contain | event <id> | affix <id> | bounty reset <玩家>");
         }
         return true;
     }
