@@ -127,6 +127,16 @@ if "pm" in a:
     put(rel, u)
 else:
     print("  没有 pm 别名")
+# 拍卖行自己也占着 /pm（生存一区早就去掉了）；不去掉的话 /pm buy 会被它接走，提示「找不到这个指令」
+rel = "plugins/zAuctionHouse/config.yml"
+t = read(rel)
+al = yaml.safe_load(t)["commands"]["main-command"]["aliases"]
+if "pm" in al:
+    u = once(t, r"^      - pm\b.*\n", "", "拍卖行的 pm 别名")
+    if yaml.safe_load(u)["commands"]["main-command"]["aliases"] != [x for x in al if x != "pm"]:
+        die("拍卖行别的别名变了")
+    put(rel, u)
+print("  拍卖行的别名：", al, "→", yaml.safe_load(read(rel))["commands"]["main-command"]["aliases"])
 gate = yaml.safe_load(read("plugins/SG-Shop/config.yml")).get("newbie-gate")
 print("  新手限制：", gate)
 for d, ds, fs in os.walk(PLUG):
@@ -222,13 +232,14 @@ for r, t in out.items():
 
 # ---------- jar ----------
 upd = os.path.join(PLUG, "update")
-target = {}
+target, live_jar = {}, []
 for k, src in JARS.items():
     if not os.path.isfile(src):
         die("缺 " + src)
     have = [f for f in os.listdir(PLUG) if re.match(k + r"-[\w.]+\.jar$", f)]
     if len(have) > 1:
         die(f"{k} 有好几个 jar：{have}")
+    live_jar += ["plugins/" + f for f in have]   # 开过服后会被 update 里的新版顶掉，回退要用
     target[k] = "plugins/update/" + have[0] if have else "plugins/" + os.path.basename(src)
 print("[jar]", target, "；update 里现在有", os.listdir(upd) if os.path.isdir(upd) else [])
 print("[要写]", *out, sep="\n  ")
@@ -236,7 +247,7 @@ if not APPLY:
     sys.exit("只是报告，没有写")
 if os.path.exists(BAK):
     die("备份目录已存在 " + BAK)
-for r in [*out, *target.values()]:
+for r in [*out, *target.values(), *live_jar]:
     p = os.path.join(ROOT, r)
     if os.path.exists(p):
         q = os.path.join(BAK, r)
