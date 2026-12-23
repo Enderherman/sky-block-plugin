@@ -125,7 +125,8 @@ for k in live:
         die(f"{k} 不该变")
 
 print("[技能]")
-sdir = "Skills/" if os.path.isdir(os.path.join(BASE, MM + "Skills")) else "skills/"
+# 用磁盘上真正的大小写：Windows 不分大小写，写错会把同一个文件当成两个，新技能被旧内容盖掉
+sdir = next(f for f in os.listdir(os.path.join(BASE, MM)) if f.lower() == "skills") + "/"
 rel = MM + sdir + "shengguang_ta.yml"
 new = {k: trim(b).replace("分层刷怪塔", "杀戮尖塔").replace("刷怪塔", "杀戮尖塔") for k, b in blocks(pkg(MM + "skills/shengguang_ta.yml"))[1]}
 swap(rel, new, lambda k: "_HF_" not in k and is_new(k))
