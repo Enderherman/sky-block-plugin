@@ -42,6 +42,9 @@ class RulesTest {
                 "[刷怪塔事件] 狂潮 开始了！塔里所有刷怪点刷新快一倍（5 分钟）")) {
             assertNull(show("", s), s);
         }
+        assertNull(show("SkinsRestorer", "Auto updater was manually disabled. x See why at:\nhttps://x"));
+        assertNull(show("MythicMobs", "Loaded 5 dialog definition(s)"));
+        assertEquals("[深渊] Ethan 结束（LEAVE）：第 1 层起", show("SG-Abyss", "Ethan 结束（LEAVE）：第 1 层起"));
         assertNull(show("BentoBox", "Downloading data from GitHub..."));
         assertNull(r.console("Ethan moved wrongly!", "", MAIN, true, false));
     }

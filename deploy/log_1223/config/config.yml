@@ -11,6 +11,7 @@ colors:
   换世界: "94"
   金币: "33"
   交易: "33"
+  深渊: "35"
 
 # 自己补记的玩家行为（会同时写进日志文件）
 events:
@@ -79,7 +80,11 @@ rules:
   - { match: '\S+ 向 \S+ 的求购 .*', logger: 'SG-Qiugou', tag: 交易, text: '$0' }
   - { match: '\S+ 发布求购 .*', logger: 'SG-Qiugou', tag: 交易, text: '$0' }
 
+  - { match: '(\S+ 结束（.*)', logger: 'SG-Abyss', tag: 深渊, text: '$1' }
+
   # ---- 刷屏：静默 ----
+  - { match: 'Auto updater was manually disabled\..*', logger: 'SkinsRestorer', warn: true, drop: true }
+  - { match: '(Loaded \d+ dialog definition|Async pathfinding and async goal scans require).*', logger: 'MythicMobs', drop: true }
   - { match: '\[LP\] 日志 > .*', drop: true }
   - { match: 'Named entity .* died: .*', drop: true }
   - { match: 'Villager .* died, message: .*', drop: true }
