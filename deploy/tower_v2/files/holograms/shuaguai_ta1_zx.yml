@@ -1,0 +1,15 @@
+location: shuaguai:0.5:68.2:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&2&l✦ 1F · 荒芜墓园 ✦'
+  - content: '&f推荐装备：&e裸装、石剑'
+  - content: '&f进入条件：&e无门槛'
+  - content: '&6层精英 墓园守墓人 &f每 5 分钟出现在随机一个房间'
+  - content: '&f精英掉落：&6精英徽记 60%'
+  - content: '&b右键电梯 NPC 或 /ta 换层'

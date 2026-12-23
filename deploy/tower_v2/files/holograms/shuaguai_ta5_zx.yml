@@ -1,0 +1,15 @@
+location: shuaguai:0.5:164.2:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&8&l✦ 5F · 暗影圣所 ✦'
+  - content: '&f推荐装备：&e猎魔全套 + 暗影散件'
+  - content: '&f进入条件：&e军衔 上士 或 战斗 Lv.15'
+  - content: '&6层精英 暗影大主教 &f每 5 分钟出现在随机一个房间'
+  - content: '&f精英掉落：&6进阶徽记、深渊之核 10%'
+  - content: '&b右键电梯 NPC 或 /ta 换层'

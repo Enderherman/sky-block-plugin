@@ -1,0 +1,16 @@
+location: shuaguai:-4.5:68.2:296.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&c&l🔥 今日连杀榜 🔥'
+  - content: '&61. &f%sgpve_top_1_name% &c×%sgpve_top_1_value%'
+  - content: '&62. &f%sgpve_top_2_name% &c×%sgpve_top_2_value%'
+  - content: '&63. &f%sgpve_top_3_name% &c×%sgpve_top_3_value%'
+  - content: '&64. &f%sgpve_top_4_name% &c×%sgpve_top_4_value%'
+  - content: '&65. &f%sgpve_top_5_name% &c×%sgpve_top_5_value%'
+  - content: '&7悬赏 &e/xs &7· 图鉴 &e/tujian'

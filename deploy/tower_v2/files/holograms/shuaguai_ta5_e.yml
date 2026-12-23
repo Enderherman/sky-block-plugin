@@ -1,0 +1,12 @@
+location: shuaguai:8.6:163.9:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&8&l▶ 东房 ▶'
+  - content: '&2瘟疫巫师 &770 血'
+  - content: '&7掉落 &f瘟疫药渣'

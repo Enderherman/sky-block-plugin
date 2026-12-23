@@ -1,0 +1,1600 @@
+# 圣光之城 分层刷怪塔（shuaguai 世界，塔心 0,300，1F y64，每层 +24）。gen_tower.py 生成，改数值改生成器再生成。
+# 最终伤害（无甲） = Damage + 武器加成（石剑+4 铁剑+5 下界合金剑+7 金斧+6）。远程怪的 Damage 不影响箭。
+
+# ==================== 1F 荒芜墓园 ====================
+SG_T1_JiangShi_N:
+  Type: ZOMBIE
+  Display: '&2游荡僵尸'
+  Health: 20
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Skills:
+  - skill{s=SG_T1_HF_N} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T1_JiangShi
+
+SG_T1_JiangShi_S:
+  Type: ZOMBIE
+  Display: '&2游荡僵尸'
+  Health: 20
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Skills:
+  - skill{s=SG_T1_HF_S} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T1_JiangShi
+
+SG_T1_ZhiZhu_W:
+  Type: SPIDER
+  Display: '&8洞穴毒蛛'
+  Health: 20
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T1_HF_W} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T1_ZhiZhu
+
+SG_T1_ZhiZhu_E:
+  Type: SPIDER
+  Display: '&8洞穴毒蛛'
+  Health: 20
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T1_HF_E} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T1_ZhiZhu
+
+SG_T1_JY_N:
+  Type: ZOMBIE
+  Display: '&6&l墓园守墓人'
+  Health: 80
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - IRON_SWORD HAND
+  - IRON_HELMET HEAD
+  - IRON_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T1_HF_N} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T1_JY
+
+SG_T1_JY_S:
+  Type: ZOMBIE
+  Display: '&6&l墓园守墓人'
+  Health: 80
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - IRON_SWORD HAND
+  - IRON_HELMET HEAD
+  - IRON_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T1_HF_S} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T1_JY
+
+SG_T1_JY_W:
+  Type: ZOMBIE
+  Display: '&6&l墓园守墓人'
+  Health: 80
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - IRON_SWORD HAND
+  - IRON_HELMET HEAD
+  - IRON_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T1_HF_W} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T1_JY
+
+SG_T1_JY_E:
+  Type: ZOMBIE
+  Display: '&6&l墓园守墓人'
+  Health: 80
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - IRON_SWORD HAND
+  - IRON_HELMET HEAD
+  - IRON_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T1_HF_E} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T1_JY
+
+SG_T1_JY_Summoner:
+  Type: ARMOR_STAND
+  Display: '精英召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T1_JY_ZH} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+# ==================== 2F 枯骨回廊 ====================
+SG_T2_KuLou_N:
+  Type: SKELETON
+  Display: '&7枯骨射手'
+  Health: 28
+  Damage: 5
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - BOW HAND
+  Skills:
+  - skill{s=SG_T2_HF_N} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T2_KuLou
+
+SG_T2_KuLou_S:
+  Type: SKELETON
+  Display: '&7枯骨射手'
+  Health: 28
+  Damage: 5
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - BOW HAND
+  Skills:
+  - skill{s=SG_T2_HF_S} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T2_KuLou
+
+SG_T2_KuLiPa_W:
+  Type: CREEPER
+  Display: '&a躁动苦力怕'
+  Health: 28
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T2_HF_W} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T2_KuLiPa
+
+SG_T2_KuLiPa_E:
+  Type: CREEPER
+  Display: '&a躁动苦力怕'
+  Health: 28
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T2_HF_E} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T2_KuLiPa
+
+SG_T2_JY_N:
+  Type: WITHER_SKELETON
+  Display: '&6&l骸骨队长'
+  Health: 110
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - IRON_SWORD HAND
+  - CHAINMAIL_HELMET HEAD
+  Skills:
+  - skill{s=SG_T2_HF_N} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T2_JY
+
+SG_T2_JY_S:
+  Type: WITHER_SKELETON
+  Display: '&6&l骸骨队长'
+  Health: 110
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - IRON_SWORD HAND
+  - CHAINMAIL_HELMET HEAD
+  Skills:
+  - skill{s=SG_T2_HF_S} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T2_JY
+
+SG_T2_JY_W:
+  Type: WITHER_SKELETON
+  Display: '&6&l骸骨队长'
+  Health: 110
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - IRON_SWORD HAND
+  - CHAINMAIL_HELMET HEAD
+  Skills:
+  - skill{s=SG_T2_HF_W} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T2_JY
+
+SG_T2_JY_E:
+  Type: WITHER_SKELETON
+  Display: '&6&l骸骨队长'
+  Health: 110
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - IRON_SWORD HAND
+  - CHAINMAIL_HELMET HEAD
+  Skills:
+  - skill{s=SG_T2_HF_E} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T2_JY
+
+SG_T2_JY_Summoner:
+  Type: ARMOR_STAND
+  Display: '精英召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T2_JY_ZH} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+# ==================== 3F 毒蛛巢穴 ====================
+SG_T3_ShiKe_N:
+  Type: HUSK
+  Display: '&6尸壳'
+  Health: 38
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Skills:
+  - skill{s=SG_T3_HF_N} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T3_ShiKe
+
+SG_T3_DuZhu_S:
+  Type: CAVE_SPIDER
+  Display: '&5剧毒蛛群'
+  Health: 38
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T3_HF_S} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T3_DuZhu
+
+SG_T3_SheShou_W:
+  Type: STRAY
+  Display: '&b毒蛛射手'
+  Health: 38
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - SG_T_Gong_1 HAND
+  Skills:
+  - skill{s=SG_T3_HF_W} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T3_SheShou
+
+SG_T3_SheShou_E:
+  Type: STRAY
+  Display: '&b毒蛛射手'
+  Health: 38
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - SG_T_Gong_1 HAND
+  Skills:
+  - skill{s=SG_T3_HF_E} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T3_SheShou
+
+SG_T3_JY_N:
+  Type: SPIDER
+  Display: '&6&l毒巢女王'
+  Health: 150
+  Damage: 11
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    MovementSpeed: 0.33
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Skills:
+  - skill{s=SG_T3_HF_N} @self ~onTimer:20
+  - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
+  - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T3_JY
+
+SG_T3_JY_S:
+  Type: SPIDER
+  Display: '&6&l毒巢女王'
+  Health: 150
+  Damage: 11
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    MovementSpeed: 0.33
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Skills:
+  - skill{s=SG_T3_HF_S} @self ~onTimer:20
+  - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
+  - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T3_JY
+
+SG_T3_JY_W:
+  Type: SPIDER
+  Display: '&6&l毒巢女王'
+  Health: 150
+  Damage: 11
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    MovementSpeed: 0.33
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Skills:
+  - skill{s=SG_T3_HF_W} @self ~onTimer:20
+  - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
+  - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T3_JY
+
+SG_T3_JY_E:
+  Type: SPIDER
+  Display: '&6&l毒巢女王'
+  Health: 150
+  Damage: 11
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    MovementSpeed: 0.33
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Skills:
+  - skill{s=SG_T3_HF_E} @self ~onTimer:20
+  - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
+  - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T3_JY
+
+SG_T3_JY_Summoner:
+  Type: ARMOR_STAND
+  Display: '精英召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T3_JY_ZH} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+# ==================== 4F 熔火炼狱 ====================
+SG_T4_RongHuo_N:
+  Type: BLAZE
+  Display: '&6熔火术士'
+  Health: 52
+  Damage: 8
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T4_HF_N} @self ~onTimer:20
+  - velocity{m=add;x=0;y=-0.3;z=0} @self ~onTimer:2
+  Drops:
+  - SG_T_Drop_SG_T4_RongHuo
+
+SG_T4_RongHuo_S:
+  Type: BLAZE
+  Display: '&6熔火术士'
+  Health: 52
+  Damage: 8
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T4_HF_S} @self ~onTimer:20
+  - velocity{m=add;x=0;y=-0.3;z=0} @self ~onTimer:2
+  Drops:
+  - SG_T_Drop_SG_T4_RongHuo
+
+SG_T4_LueDuo_W:
+  Type: VINDICATOR
+  Display: '&7地窟掠夺者'
+  Health: 52
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    MovementSpeed: 0.35
+  Equipment:
+  - GOLDEN_AXE HAND
+  Skills:
+  - skill{s=SG_T4_HF_W} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T4_LueDuo
+
+SG_T4_LueDuo_E:
+  Type: VINDICATOR
+  Display: '&7地窟掠夺者'
+  Health: 52
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    MovementSpeed: 0.35
+  Equipment:
+  - GOLDEN_AXE HAND
+  Skills:
+  - skill{s=SG_T4_HF_E} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T4_LueDuo
+
+SG_T4_JY_N:
+  Type: WITHER_SKELETON
+  Display: '&6&l炼狱刽子手'
+  Health: 210
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  Skills:
+  - skill{s=SG_T4_HF_N} @self ~onTimer:20
+  - ignite{ticks=60} @target ~onAttack 0.4
+  - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T4_JY
+
+SG_T4_JY_S:
+  Type: WITHER_SKELETON
+  Display: '&6&l炼狱刽子手'
+  Health: 210
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  Skills:
+  - skill{s=SG_T4_HF_S} @self ~onTimer:20
+  - ignite{ticks=60} @target ~onAttack 0.4
+  - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T4_JY
+
+SG_T4_JY_W:
+  Type: WITHER_SKELETON
+  Display: '&6&l炼狱刽子手'
+  Health: 210
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  Skills:
+  - skill{s=SG_T4_HF_W} @self ~onTimer:20
+  - ignite{ticks=60} @target ~onAttack 0.4
+  - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T4_JY
+
+SG_T4_JY_E:
+  Type: WITHER_SKELETON
+  Display: '&6&l炼狱刽子手'
+  Health: 210
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  Skills:
+  - skill{s=SG_T4_HF_E} @self ~onTimer:20
+  - ignite{ticks=60} @target ~onAttack 0.4
+  - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T4_JY
+
+SG_T4_JY_Summoner:
+  Type: ARMOR_STAND
+  Display: '精英召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T4_JY_ZH} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+# ==================== 5F 暗影圣所 ====================
+SG_T5_AnYing_N:
+  Type: WITHER_SKELETON
+  Display: '&8暗影剑士'
+  Health: 70
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - STONE_SWORD HAND
+  Skills:
+  - skill{s=SG_T5_HF_N} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T5_AnYing
+
+SG_T5_AnYing_S:
+  Type: WITHER_SKELETON
+  Display: '&8暗影剑士'
+  Health: 70
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - STONE_SWORD HAND
+  Skills:
+  - skill{s=SG_T5_HF_S} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T5_AnYing
+
+SG_T5_WenYi_W:
+  Type: WITCH
+  Display: '&2瘟疫巫师'
+  Health: 70
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T5_HF_W} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T5_WenYi
+
+SG_T5_WenYi_E:
+  Type: WITCH
+  Display: '&2瘟疫巫师'
+  Health: 70
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T5_HF_E} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T5_WenYi
+
+SG_T5_JY_N:
+  Type: WITHER_SKELETON
+  Display: '&d&l暗影大主教'
+  Health: 280
+  Damage: 9
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T5_HF_N} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T5_JY
+
+SG_T5_JY_S:
+  Type: WITHER_SKELETON
+  Display: '&d&l暗影大主教'
+  Health: 280
+  Damage: 9
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T5_HF_S} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T5_JY
+
+SG_T5_JY_W:
+  Type: WITHER_SKELETON
+  Display: '&d&l暗影大主教'
+  Health: 280
+  Damage: 9
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T5_HF_W} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T5_JY
+
+SG_T5_JY_E:
+  Type: WITHER_SKELETON
+  Display: '&d&l暗影大主教'
+  Health: 280
+  Damage: 9
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T5_HF_E} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T5_JY
+
+SG_T5_JY_Summoner:
+  Type: ARMOR_STAND
+  Display: '精英召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T5_JY_ZH} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+# ==================== 6F 深渊回廊 ====================
+SG_T6_YingWei_N:
+  Type: WITHER_SKELETON
+  Display: '&5深渊影卫'
+  Health: 95
+  Damage: 7
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - IRON_SWORD HAND
+  Skills:
+  - skill{s=SG_T6_HF_N} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T6_YingWei
+
+SG_T6_YingWei_S:
+  Type: WITHER_SKELETON
+  Display: '&5深渊影卫'
+  Health: 95
+  Damage: 7
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - IRON_SWORD HAND
+  Skills:
+  - skill{s=SG_T6_HF_S} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T6_YingWei
+
+SG_T6_ShuShi_W:
+  Type: WITCH
+  Display: '&d深渊术士'
+  Health: 95
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T6_HF_W} @self ~onTimer:20
+  - potion{type=WITHER;duration=60;level=0} @PlayersInRadius{r=5} ~onTimer:120
+  Drops:
+  - SG_T_Drop_SG_T6_ShuShi
+
+SG_T6_ShuShi_E:
+  Type: WITCH
+  Display: '&d深渊术士'
+  Health: 95
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T6_HF_E} @self ~onTimer:20
+  - potion{type=WITHER;duration=60;level=0} @PlayersInRadius{r=5} ~onTimer:120
+  Drops:
+  - SG_T_Drop_SG_T6_ShuShi
+
+SG_T6_JY_N:
+  Type: ZOGLIN
+  Display: '&d&l深渊守望者'
+  Health: 380
+  Damage: 19
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Skills:
+  - skill{s=SG_T6_HF_N} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 6F] &d&l深渊守望者 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 6F] &d&l深渊守望者 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T6_JY
+
+SG_T6_JY_S:
+  Type: ZOGLIN
+  Display: '&d&l深渊守望者'
+  Health: 380
+  Damage: 19
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Skills:
+  - skill{s=SG_T6_HF_S} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 6F] &d&l深渊守望者 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 6F] &d&l深渊守望者 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T6_JY
+
+SG_T6_JY_W:
+  Type: ZOGLIN
+  Display: '&d&l深渊守望者'
+  Health: 380
+  Damage: 19
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Skills:
+  - skill{s=SG_T6_HF_W} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 6F] &d&l深渊守望者 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 6F] &d&l深渊守望者 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T6_JY
+
+SG_T6_JY_E:
+  Type: ZOGLIN
+  Display: '&d&l深渊守望者'
+  Health: 380
+  Damage: 19
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.5
+  Skills:
+  - skill{s=SG_T6_HF_E} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 6F] &d&l深渊守望者 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 6F] &d&l深渊守望者 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T6_JY
+
+SG_T6_JY_Summoner:
+  Type: ARMOR_STAND
+  Display: '精英召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T6_JY_ZH} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+# ==================== 7F 虚空裂隙 ====================
+SG_T7_XingZhe_N:
+  Type: WITHER_SKELETON
+  Display: '&d虚空行者'
+  Health: 130
+  Damage: 8
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  Skills:
+  - skill{s=SG_T7_HF_N} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T7_XingZhe
+
+SG_T7_XingZhe_S:
+  Type: WITHER_SKELETON
+  Display: '&d虚空行者'
+  Health: 130
+  Damage: 8
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  Skills:
+  - skill{s=SG_T7_HF_S} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T7_XingZhe
+
+SG_T7_LieXi_W:
+  Type: BREEZE
+  Display: '&b裂隙魔'
+  Health: 130
+  Damage: 15
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T7_HF_W} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T7_LieXi
+
+SG_T7_LieXi_E:
+  Type: BREEZE
+  Display: '&b裂隙魔'
+  Health: 130
+  Damage: 15
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Skills:
+  - skill{s=SG_T7_HF_E} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T7_LieXi
+
+SG_T7_JY_N:
+  Type: RAVAGER
+  Display: '&d&l裂隙巨兽'
+  Health: 520
+  Damage: 22
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    KnockbackResistance: 1
+    AlwaysShowName: true
+  Skills:
+  - skill{s=SG_T7_HF_N} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 7F] &d&l裂隙巨兽 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 7F] &d&l裂隙巨兽 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T7_JY
+
+SG_T7_JY_S:
+  Type: RAVAGER
+  Display: '&d&l裂隙巨兽'
+  Health: 520
+  Damage: 22
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    KnockbackResistance: 1
+    AlwaysShowName: true
+  Skills:
+  - skill{s=SG_T7_HF_S} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 7F] &d&l裂隙巨兽 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 7F] &d&l裂隙巨兽 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T7_JY
+
+SG_T7_JY_W:
+  Type: RAVAGER
+  Display: '&d&l裂隙巨兽'
+  Health: 520
+  Damage: 22
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    KnockbackResistance: 1
+    AlwaysShowName: true
+  Skills:
+  - skill{s=SG_T7_HF_W} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 7F] &d&l裂隙巨兽 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 7F] &d&l裂隙巨兽 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T7_JY
+
+SG_T7_JY_E:
+  Type: RAVAGER
+  Display: '&d&l裂隙巨兽'
+  Health: 520
+  Damage: 22
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    KnockbackResistance: 1
+    AlwaysShowName: true
+  Skills:
+  - skill{s=SG_T7_HF_E} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 7F] &d&l裂隙巨兽 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 7F] &d&l裂隙巨兽 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T7_JY
+
+SG_T7_JY_Summoner:
+  Type: ARMOR_STAND
+  Display: '精英召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T7_JY_ZH} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+# ==================== 8F 王者之座 ====================
+SG_T8_WeiShi_N:
+  Type: WITHER_SKELETON
+  Display: '&6王座卫士'
+  Health: 175
+  Damage: 11
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - GOLDEN_HELMET HEAD
+  - GOLDEN_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T8_HF_N} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T8_WeiShi
+
+SG_T8_WeiShi_S:
+  Type: WITHER_SKELETON
+  Display: '&6王座卫士'
+  Health: 175
+  Damage: 11
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - GOLDEN_HELMET HEAD
+  - GOLDEN_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_T8_HF_S} @self ~onTimer:20
+  Drops:
+  - SG_T_Drop_SG_T8_WeiShi
+
+SG_T8_FaShi_W:
+  Type: ILLUSIONER
+  Display: '&9虚空法师'
+  Health: 175
+  Damage: 18
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - SG_T_Gong_3 HAND
+  Skills:
+  - skill{s=SG_T8_HF_W} @self ~onTimer:20
+  - skill{s=SG_T_XuKongDan} @target ~onTimer:100
+  Drops:
+  - SG_T_Drop_SG_T8_FaShi
+
+SG_T8_FaShi_E:
+  Type: ILLUSIONER
+  Display: '&9虚空法师'
+  Health: 175
+  Damage: 18
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+  Equipment:
+  - SG_T_Gong_3 HAND
+  Skills:
+  - skill{s=SG_T8_HF_E} @self ~onTimer:20
+  - skill{s=SG_T_XuKongDan} @target ~onTimer:100
+  Drops:
+  - SG_T_Drop_SG_T8_FaShi
+
+SG_T8_JY_N:
+  Type: WITHER_SKELETON
+  Display: '&6&l王座近卫长'
+  Health: 700
+  Damage: 19
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    KnockbackResistance: 0.8
+    AlwaysShowName: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  - NETHERITE_LEGGINGS LEGS
+  - NETHERITE_BOOTS FEET
+  Skills:
+  - skill{s=SG_T8_HF_N} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 8F] &6&l王座近卫长 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 8F] &6&l王座近卫长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T8_JY
+
+SG_T8_JY_S:
+  Type: WITHER_SKELETON
+  Display: '&6&l王座近卫长'
+  Health: 700
+  Damage: 19
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    KnockbackResistance: 0.8
+    AlwaysShowName: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  - NETHERITE_LEGGINGS LEGS
+  - NETHERITE_BOOTS FEET
+  Skills:
+  - skill{s=SG_T8_HF_S} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 8F] &6&l王座近卫长 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 8F] &6&l王座近卫长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T8_JY
+
+SG_T8_JY_W:
+  Type: WITHER_SKELETON
+  Display: '&6&l王座近卫长'
+  Health: 700
+  Damage: 19
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    KnockbackResistance: 0.8
+    AlwaysShowName: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  - NETHERITE_LEGGINGS LEGS
+  - NETHERITE_BOOTS FEET
+  Skills:
+  - skill{s=SG_T8_HF_W} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 8F] &6&l王座近卫长 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 8F] &6&l王座近卫长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T8_JY
+
+SG_T8_JY_E:
+  Type: WITHER_SKELETON
+  Display: '&6&l王座近卫长'
+  Health: 700
+  Damage: 19
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    KnockbackResistance: 0.8
+    AlwaysShowName: true
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  - NETHERITE_LEGGINGS LEGS
+  - NETHERITE_BOOTS FEET
+  Skills:
+  - skill{s=SG_T8_HF_E} @self ~onTimer:20
+  - message{m="&6&l[刷怪塔 8F] &6&l王座近卫长 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
+  - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - message{m="&6&l[刷怪塔 8F] &6&l王座近卫长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
+  Drops:
+  - SG_T_Drop_SG_T8_JY
+
+SG_T8_JY_Summoner:
+  Type: ARMOR_STAND
+  Display: '精英召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T8_JY_ZH} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+# ==================== 首领 ====================
+# 2F 轮换首领：首领房刷怪点刷出看不见的召唤器，房里没有首领时三选一召唤（同旧新手区，数值同旧版）
+SG_T2_Boss_Summoner:
+  Type: ARMOR_STAND
+  Display: '首领召唤器'
+  Health: 1
+  Options:
+    Invisible: true
+    Invincible: true
+    Silent: true
+    NoGravity: true
+    Marker: true
+    PreventOtherDrops: true
+  Skills:
+  - skill{s=SG_T2_Boss_LunHuan} @self ~onSpawn
+  - remove{delay=20} @self ~onSpawn
+
+SG_T2_Boss_ShiWang:
+  Type: ZOMBIE
+  Display: '&4&l腐化尸王'
+  Health: 2000
+  Damage: 18
+  BossBar:
+    Enabled: true
+    Title: '&4&l腐化尸王'
+    Range: 48
+    Color: RED
+    Style: SOLID
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    PreventRandomEquipment: true
+    KnockbackResistance: 0.8
+    MaxCombatDistance: 30
+    Despawn: false
+    MovementSpeed: 0.27
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - GOLDEN_HELMET HEAD
+  Skills:
+  - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
+  - skill{s=SG_Boss_WuRen} @self ~onTimer:20
+  - skill{s=SG_T2_HF_B} @self ~onTimer:20
+  - message{m="&4&l[刷怪塔 2F] &c腐化尸王 &f在 &42F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
+  - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - skill{s=SG_T2_ShiWang_ZhaoHuan} @self ~onDamaged 0.08
+  - throw{velocity=12;velocityY=4} @target ~onAttack 0.25
+  - message{m="&4&l[刷怪塔 2F] &c腐化尸王 &f被 &a<trigger.name> &f等人击败了！下一只 10 分钟内出现。"} @Server ~onDeath
+  Drops:
+  - SG_Drop_Boss
+
+SG_T2_Boss_JunZhu:
+  Type: SKELETON
+  Display: '&4&l骸骨君主'
+  Health: 1000
+  Damage: 10
+  BossBar:
+    Enabled: true
+    Title: '&4&l骸骨君主'
+    Range: 48
+    Color: WHITE
+    Style: SOLID
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    PreventRandomEquipment: true
+    KnockbackResistance: 0.6
+    MaxCombatDistance: 30
+    Despawn: false
+    MovementSpeed: 0.27
+  Equipment:
+  - BOW HAND
+  - NETHERITE_HELMET HEAD
+  Skills:
+  - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
+  - skill{s=SG_Boss_WuRen} @self ~onTimer:20
+  - skill{s=SG_T2_HF_B} @self ~onTimer:20
+  - message{m="&4&l[刷怪塔 2F] &c骸骨君主 &f在 &42F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
+  - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - skill{s=SG_JunZhu_JianYu} @target ~onTimer:160
+  - skill{s=SG_T2_JunZhu_ZhaoHuan} @self ~onDamaged 0.08
+  - message{m="&4&l[刷怪塔 2F] &c骸骨君主 &f被 &a<trigger.name> &f等人击败了！下一只 10 分钟内出现。"} @Server ~onDeath
+  Drops:
+  - SG_Drop_Boss
+
+SG_T2_Boss_MuChao:
+  Type: SPIDER
+  Display: '&4&l剧毒母巢'
+  Health: 1500
+  Damage: 8
+  BossBar:
+    Enabled: true
+    Title: '&4&l剧毒母巢'
+    Range: 48
+    Color: GREEN
+    Style: SOLID
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    PreventRandomEquipment: true
+    KnockbackResistance: 0.4
+    MaxCombatDistance: 30
+    Despawn: false
+    MovementSpeed: 0.33
+  Skills:
+  - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
+  - skill{s=SG_Boss_WuRen} @self ~onTimer:20
+  - skill{s=SG_T2_HF_B} @self ~onTimer:20
+  - message{m="&4&l[刷怪塔 2F] &c剧毒母巢 &f在 &42F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
+  - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
+  - skill{s=SG_MuChao_DuWu} @self ~onTimer:200
+  - skill{s=SG_T2_MuChao_FuHua} @self ~onDamaged 0.08
+  - message{m="&4&l[刷怪塔 2F] &c剧毒母巢 &f被 &a<trigger.name> &f等人击败了！下一只 10 分钟内出现。"} @Server ~onDeath
+  Drops:
+  - SG_Drop_Boss
+
+SG_T2_Boss_XiaoGuai:
+  Type: ZOMBIE
+  Display: '&c尸王仆从'
+  Health: 20
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Skills:
+  - skill{s=SG_T2_HF_B} @self ~onTimer:20
+  Drops:
+  - experience 3 1
+
+SG_T2_Boss_XiaoGu:
+  Type: SKELETON
+  Display: '&c君主侍从'
+  Health: 20
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Equipment:
+  - BOW HAND
+  Skills:
+  - skill{s=SG_T2_HF_B} @self ~onTimer:20
+  Drops:
+  - experience 3 1
+
+SG_T2_Boss_XiaoZhu:
+  Type: CAVE_SPIDER
+  Display: '&c母巢幼蛛'
+  Health: 12
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Skills:
+  - skill{s=SG_T2_HF_B} @self ~onTimer:20
+  Drops:
+  - experience 2 1
+
+# 4F 熔狱之主（新）：烈焰新星（点燃 + 伤害）、挨打召唤熔狱火灵
+SG_T4_Boss_RongYu:
+  Type: WITHER_SKELETON
+  Display: '&6&l熔狱之主'
+  Health: 3000
+  Damage: 7
+  BossBar:
+    Enabled: true
+    Title: '&6&l熔狱之主'
+    Range: 48
+    Color: RED
+    Style: SOLID
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    PreventRandomEquipment: true
+    KnockbackResistance: 1
+    MaxCombatDistance: 30
+    Despawn: false
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - NETHERITE_HELMET HEAD
+  - NETHERITE_CHESTPLATE CHEST
+  Skills:
+  - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
+  - skill{s=SG_Boss_WuRen} @self ~onTimer:20
+  - skill{s=SG_T4_HF_B} @self ~onTimer:20
+  - message{m="&4&l[刷怪塔 4F] &c熔狱之主 &f在 &44F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
+  - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - skill{s=SG_T4_RongYu_XinXing} @self ~onTimer:200
+  - skill{s=SG_T4_RongYu_ZhaoHuan} @self ~onDamaged 0.06
+  - ignite{ticks=80} @target ~onAttack 0.5
+  - throw{velocity=10;velocityY=3} @target ~onAttack 0.2
+  - message{m="&4&l[刷怪塔 4F] &c熔狱之主 &f被 &a<trigger.name> &f等人击败了！下一只 15 分钟内出现。"} @Server ~onDeath
+  Drops:
+  - SG_T_Drop_Boss4
+
+SG_T4_Boss_HuoLing:
+  Type: BLAZE
+  Display: '&6熔狱火灵'
+  Health: 30
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Skills:
+  - skill{s=SG_T4_HF_B} @self ~onTimer:20
+  - velocity{m=add;x=0;y=-0.3;z=0} @self ~onTimer:2
+  Drops:
+  - experience 5 1
+
+# 6F 深渊领主（塔内版，比旧地窟那只强：4000 血、伤害 16；旧地窟那只不变）
+SG_T6_Boss_ShenYuan:
+  Type: RAVAGER
+  Display: '&5&l深渊领主'
+  Health: 4000
+  Damage: 16
+  BossBar:
+    Enabled: true
+    Title: '&5&l深渊领主'
+    Range: 48
+    Color: PURPLE
+    Style: SOLID
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    PreventRandomEquipment: true
+    KnockbackResistance: 1
+    MaxCombatDistance: 30
+    Despawn: false
+  Skills:
+  - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
+  - skill{s=SG_Boss_WuRen} @self ~onTimer:20
+  - skill{s=SG_T6_HF_B} @self ~onTimer:20
+  - message{m="&4&l[刷怪塔 6F] &c深渊领主 &f在 &46F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
+  - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - skill{s=SG_ShenYuan_ZhenDi} @self ~onTimer:200
+  - skill{s=SG_T6_ShenYuan_ZhaoHuan} @self ~onDamaged 0.06
+  - message{m="&4&l[刷怪塔 6F] &c深渊领主 &f被 &a<trigger.name> &f等人击败了！下一只 30 分钟内出现。"} @Server ~onDeath
+  Drops:
+  - SG_Drop_ShenYuan
+
+SG_T6_Boss_YingWei:
+  Type: WITHER_SKELETON
+  Display: '&8深渊影卫'
+  Health: 60
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Equipment:
+  - STONE_SWORD HAND
+  Skills:
+  - skill{s=SG_T6_HF_B} @self ~onTimer:20
+  Drops:
+  - experience 5 1
+
+# 8F 王座之主（新）：王之审判（雷击）、震地、挨打召唤王座侍卫；掉 深渊之核 6~10 + 王者精华
+SG_T8_Boss_WangZuo:
+  Type: WITHER_SKELETON
+  Display: '&6&l王座之主'
+  Health: 6000
+  Damage: 17
+  BossBar:
+    Enabled: true
+    Title: '&6&l王座之主'
+    Range: 48
+    Color: YELLOW
+    Style: SOLID
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    PreventRandomEquipment: true
+    KnockbackResistance: 1
+    MaxCombatDistance: 30
+    Despawn: false
+    MovementSpeed: 0.26
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - GOLDEN_HELMET HEAD
+  - GOLDEN_CHESTPLATE CHEST
+  - GOLDEN_LEGGINGS LEGS
+  - GOLDEN_BOOTS FEET
+  Skills:
+  - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
+  - skill{s=SG_Boss_WuRen} @self ~onTimer:20
+  - skill{s=SG_T8_HF_B} @self ~onTimer:20
+  - message{m="&4&l[刷怪塔 8F] &c王座之主 &f在 &48F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
+  - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
+  - skill{s=SG_T8_WangZuo_ShenPan} @self ~onTimer:300
+  - skill{s=SG_T8_WangZuo_ZhenDi} @self ~onTimer:200
+  - skill{s=SG_T8_WangZuo_ZhaoHuan} @self ~onDamaged 0.05
+  - message{m="&4&l[刷怪塔 8F] &c王座之主 &f被 &a<trigger.name> &f等人击败了！下一只 45 分钟内出现。"} @Server ~onDeath
+  Drops:
+  - SG_T_Drop_Boss8
+
+SG_T8_Boss_ShiWei:
+  Type: WITHER_SKELETON
+  Display: '&6王座侍卫'
+  Health: 80
+  Damage: 7
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Equipment:
+  - IRON_SWORD HAND
+  - GOLDEN_HELMET HEAD
+  Skills:
+  - skill{s=SG_T8_HF_B} @self ~onTimer:20
+  Drops:
+  - experience 8 1
+
+# 随机事件「宝藏哥布林」（SG-PvE 刷出，血量按层设置，30 秒不打死就逃走；掉落由 SG-PvE 按层发）
+SG_T_GeBuLin:
+  Type: RABBIT
+  Display: '&6&l宝藏哥布林'
+  Health: 40
+  Options:
+    AlwaysShowName: true
+    PreventOtherDrops: true
+    MovementSpeed: 0.45
+    KnockbackResistance: 0.5
+  Skills:
+  - particles{p=wax_off;amount=10;hS=0.4;vS=0.4} @self ~onTimer:10
+  Drops:
+  - experience 30 1

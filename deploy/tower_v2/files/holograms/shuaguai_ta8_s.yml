@@ -1,0 +1,12 @@
+location: shuaguai:0.5:235.9:308.6
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&6&l▼ 南房 ▼'
+  - content: '&6王座卫士 &7175 血'
+  - content: '&7掉落 &f深渊之核 8%'

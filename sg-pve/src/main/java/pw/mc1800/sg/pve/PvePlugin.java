@@ -39,6 +39,8 @@ public final class PvePlugin extends JavaPlugin {
     BountyManager bounty;
     CodexManager codex;
     KillListener kills;
+    BossMechanics bosses;
+    TowerContain contain;
 
     @Override
     public void onEnable() {
@@ -54,6 +56,8 @@ public final class PvePlugin extends JavaPlugin {
         bounty = new BountyManager(this);
         codex = new CodexManager(this);
         kills = new KillListener(this);
+        bosses = new BossMechanics(this);
+        contain = new TowerContain(this);
         loadAll();
         Bukkit.getPluginManager().registerEvents(kills, this);
         Bukkit.getPluginManager().registerEvents(affix, this);
@@ -62,6 +66,11 @@ public final class PvePlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(codex, this);
         Bukkit.getPluginManager().registerEvents(streak, this);
         Bukkit.getPluginManager().registerEvents(new MobPeaceListener(this), this);
+        Bukkit.getPluginManager().registerEvents(bosses, this);
+        Bukkit.getScheduler().runTaskTimer(this, bosses::tick, 2L, 2L);
+        Bukkit.getPluginManager().registerEvents(contain, this);
+        Bukkit.getScheduler().runTaskTimer(this, contain::tick, 10L, 10L);
+        Bukkit.getScheduler().runTaskTimer(this, contain::rescan, 40L, 100L);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             streak.tick();
             events.tick();
@@ -73,7 +82,7 @@ public final class PvePlugin extends JavaPlugin {
             new PveExpansion(this).register();
         }
         getLogger().info("已启用：图鉴 " + codex.entryCount() + " 种怪，悬赏 日常 " + bounty.dailyPoolSize() + " / 周常 "
-                + bounty.weeklyPoolSize() + " 个，击杀奖励基数 " + baseRewards.size() + " 种，经济 " + (economy != null ? "已连接" : "未找到"));
+                + bounty.weeklyPoolSize() + " 个，击杀奖励基数 " + baseRewards.size() + " 种，首领机制 " + bosses.defCount() + " 个，经济 " + (economy != null ? "已连接" : "未找到"));
     }
 
     @Override
@@ -82,6 +91,7 @@ public final class PvePlugin extends JavaPlugin {
             return;
         }
         events.stopCurrent();
+        bosses.shutdown();
         codex.removeAll();
         saveData();
     }
@@ -96,6 +106,7 @@ public final class PvePlugin extends JavaPlugin {
         events.load();
         bounty.load();
         codex.load();
+        bosses.load();
     }
 
     /** 读 SG-RPG 的 mob-rewards 作为额外经验的基数。 */
@@ -308,8 +319,38 @@ public final class PvePlugin extends JavaPlugin {
                     }
                 }
             }
-            default -> msg(sender, "&e/sgpve top | reload | event <id> | affix <id> | bounty reset <玩家>");
+            case "boss" -> bossCommand(sender, args);
+            case "contain" -> msg(sender, "&e" + contain.status());
+            default -> msg(sender, "&e/sgpve top | reload | boss | contain | event <id> | affix <id> | bounty reset <玩家>");
         }
         return true;
+    }
+
+    private void bossCommand(CommandSender sender, String[] args) {
+        String sub = args.length > 1 ? args[1].toLowerCase() : "list";
+        if (sub.equals("list")) {
+            List<String> l = bosses.describe();
+            msg(sender, "&e场上有机制的首领 " + l.size() + " 个");
+            l.forEach(x -> sender.sendMessage(c("&7- &f" + x)));
+            return;
+        }
+        if (!(sender instanceof Player p)) {
+            msg(sender, "&c要在游戏里用（找离你最近的首领）");
+            return;
+        }
+        switch (sub) {
+            case "cast" -> {
+                if (args.length > 2) {
+                    bosses.forceCast(p, args[2]);
+                }
+            }
+            case "phase" -> {
+                if (args.length > 2) {
+                    bosses.forcePhase(p, Integer.parseInt(args[2]) - 1);
+                }
+            }
+            case "enrage" -> bosses.forceEnrage(p);
+            default -> msg(sender, "&e/sgpve boss list | cast <技能> | phase <阶段号> | enrage");
+        }
     }
 }

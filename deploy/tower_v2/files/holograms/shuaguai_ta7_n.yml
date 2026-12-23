@@ -1,0 +1,12 @@
+location: shuaguai:0.5:211.9:292.4
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&d&l▲ 北房 ▲'
+  - content: '&d虚空行者 &7130 血'
+  - content: '&7掉落 &f暗影残刃/熔火余烬/瘟疫药渣/掠夺者徽章 任一 ×3'
