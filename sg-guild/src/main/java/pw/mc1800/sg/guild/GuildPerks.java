@@ -60,7 +60,8 @@ final class GuildPerks implements Listener {
     /** config.yml 的 perks 段。 */
     record Config(boolean enabled, long joinHours, Set<String> disabledWorlds, List<String> disabledRegions,
                   List<Level> levels, int flyLevel, int noHungerLevel, int cropLevel, double cropBonus,
-                  Set<Material> crops, int regenLevel, double buddyXp, double buddyRadius,
+                  Set<Material> crops, int regenLevel, int islandNoHungerLevel, int islandCropLevel, double islandCropBonus,
+                  String offText, double buddyXp, double buddyRadius,
                   double banquetCost, long banquetMillis) {
 
         static Config load(FileConfiguration c) {
@@ -83,6 +84,9 @@ final class GuildPerks implements Listener {
                     c.getInt("perks.land.fly-level", 1), c.getInt("perks.land.no-hunger-level", 1),
                     c.getInt("perks.land.crop-level", 3), c.getDouble("perks.land.crop-bonus", 0.25), crops,
                     c.getInt("perks.land.regen-level", 5),
+                    c.getInt("perks.island.no-hunger-level", 0), c.getInt("perks.island.crop-level", 0),
+                    c.getDouble("perks.island.crop-bonus", 0.15),
+                    c.getString("perks.disabled-text", "演武场和深渊之塔里不生效"),
                     c.getDouble("perks.buddy.xp", 0.05), c.getDouble("perks.buddy.radius", 32),
                     c.getDouble("perks.banquet.cost", 3000), c.getLong("perks.banquet.minutes", 30) * 60_000L);
         }
@@ -308,6 +312,19 @@ final class GuildPerks implements Listener {
         }
     }
 
+    private double cropBonus(Config c, Location l) {
+        Land land = plugin.manager().landAt(l);
+        if (land != null) {
+            Guild g = land.frozen() ? null : plugin.manager().guild(land.guildId());
+            return g != null && g.level() >= c.cropLevel() ? c.cropBonus() : 0;
+        }
+        if (c.islandCropLevel() <= 0 || !Bukkit.getPluginManager().isPluginEnabled("BentoBox")) {
+            return 0;
+        }
+        UUID owner = IslandHook.owner(l);
+        return owner != null && has(c.islandCropLevel(), activeGuild(owner)) != null ? c.islandCropBonus() : 0;
+    }
+
     // ---------- 事件 ----------
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -343,10 +360,20 @@ final class GuildPerks implements Listener {
         Guild g = inOwnLand(p);
         if (g != null && g.level() >= cfg().noHungerLevel()) {
             e.setCancelled(true);
+            return;
+        }
+        g = has(cfg().islandNoHungerLevel(), activeGuild(p.getUniqueId()));
+        if (g != null && IslandHook.onOwn(p.getLocation(), p.getUniqueId())) {
+            e.setCancelled(true);
         }
     }
 
-    /** 作物自然长一格时，有几率多长一格。看地属于哪个公会，不看谁站在旁边。 */
+    /** 公会够不够级享受岛上的增益；level 写 0 = 不开，没装 BentoBox 也不开。不够返回 null。 */
+    private static Guild has(int level, Guild g) {
+        return level > 0 && g != null && g.level() >= level && Bukkit.getPluginManager().isPluginEnabled("BentoBox") ? g : null;
+    }
+
+    /** 作物自然长一格时，有几率多长一格。看地属于哪个公会、岛主在哪个公会，不看谁站在旁边。 */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onGrow(BlockGrowEvent e) {
         Config c = cfg();
@@ -354,9 +381,7 @@ final class GuildPerks implements Listener {
                 || !(e.getNewState().getBlockData() instanceof Ageable a) || a.getAge() >= a.getMaximumAge()) {
             return;
         }
-        Land land = plugin.manager().landAt(e.getBlock().getLocation());
-        Guild g = land == null || land.frozen() ? null : plugin.manager().guild(land.guildId());
-        if (g != null && g.level() >= c.cropLevel() && ThreadLocalRandom.current().nextDouble() < c.cropBonus()) {
+        if (ThreadLocalRandom.current().nextDouble() < cropBonus(c, e.getBlock().getLocation())) {
             a.setAge(a.getAge() + 1);
             e.getNewState().setBlockData(a);
         }

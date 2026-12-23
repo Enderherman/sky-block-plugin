@@ -1,0 +1,32 @@
+  zengyi:
+    slot: 3
+    item:
+      material: BEACON
+      name: "&6&l公会增益"
+      lore:
+        - "&f每一级公会有什么加成，都在这里"
+        - "&f技能经验、挖掘和移动速度、生命、手续费"
+        - "&f公会岛上能飞，自己的空岛庄稼也长得快"
+        - ""
+        - "&e点击查看"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild zengyi"
+  zhou:
+    slot: 5
+    item:
+      material: CLOCK
+      name: "&b&l本周公会目标"
+      lore:
+        - "&f每周 3 个目标，全公会一起攒"
+        - "&f公会得资金，出力的人得技能经验券"
+        - "&f公会宴、公会对抗周也在里面"
+        - ""
+        - "&e点击查看"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild zhou"

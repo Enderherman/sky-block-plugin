@@ -90,6 +90,8 @@ perks:
   # 这些地方不生效（和 SG-Title 的 effect-disabled-* 一样）
   disabled-worlds: [pvp, shenyuan]
   disabled-regions: ["zhucheng 969 -31 1031 31"]
+  # 增益界面里说明哪里不生效的那句话
+  disabled-text: 演武场和深渊之塔里不生效
   # 每级写的是总数，不和低等级相加。
   # xp 技能经验加成；dig 挖掘速度；speed 移动速度；health 生命（2 = 1 颗心）；fee 远程买卖手续费要乘几（0 = 免）
   levels:
@@ -106,6 +108,8 @@ perks:
     crop-bonus: 0.25
     crops: [WHEAT, CARROTS, POTATOES, BEETROOTS]
     regen-level: 5
+  # 空岛区（BentoBox）成员自己的岛上：几级开始有，0 = 不开。crops 和上面共用
+  island: { no-hunger-level: 0, crop-level: 0, crop-bonus: 0.15 }
   # 附近有同公会的人，打怪的技能经验再加多少
   buddy: { xp: 0.05, radius: 32 }
   # 公会宴：花公会资金，全公会急迫 I，在线成员吃饱。cost 0 = 关
@@ -130,6 +134,8 @@ weekly:
     text: "技能经验券·小 1 张、进阶徽记 1 个"
   # 在这些世界打怪算「ta」
   kill-worlds: [shuaguai]
+  # 挖这些方块算「kuang」。另外两个自带的类型：shouge 收成熟庄稼、fanzhi 繁殖动物
+  mine-blocks: []
   # 同公会这么多人一起打倒世界 BOSS，公会资金加多少（由 SG-RPG 的 world-boss 指令报上来）
   world-boss: { funds: 1000, min-members: 2 }
   rivalry:

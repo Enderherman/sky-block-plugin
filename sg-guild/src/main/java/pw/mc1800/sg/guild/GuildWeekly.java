@@ -2,6 +2,8 @@ package pw.mc1800.sg.guild;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.bukkit.Material;
+import org.bukkit.block.data.Ageable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -10,6 +12,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -32,6 +36,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -42,7 +47,7 @@ import java.util.UUID;
 
 /**
  * 公会周目标、对抗周、一起打世界 BOSS 的资金奖励，以及公会宴和当天在线时间的存盘（1.2.0）。
- * 别的插件用控制台指令「sgguild activity 玩家 类型 数量」报进度；尖塔打怪和钓鱼由本类自己听事件。
+ * 别的插件用控制台指令「sgguild activity 玩家 类型 数量」报进度；尖塔打怪、钓鱼、挖矿、收割、繁殖由本类自己听事件。
  * 数据在 weekly.yml，全部在主线程读写。
  */
 final class GuildWeekly implements Listener {
@@ -56,7 +61,7 @@ final class GuildWeekly implements Listener {
     /** config.yml 的 weekly 段。 */
     record Config(boolean enabled, ZoneId zone, int resetHour, int draw, int minActive, int activeDays, double funds,
                   double share, List<String> commands, String rewardText, Map<String, Goal> goals,
-                  Set<String> killWorlds, double bossFunds, int bossMembers,
+                  Set<String> killWorlds, Set<Material> mineBlocks, double bossFunds, int bossMembers,
                   boolean rivalry, int rivalryMin, String title) {
 
         static Config load(FileConfiguration c) {
@@ -76,9 +81,21 @@ final class GuildWeekly implements Listener {
                     c.getInt("weekly.active-days", 7), c.getDouble("weekly.reward.funds", 5000),
                     c.getDouble("weekly.reward.share", 0.1), List.copyOf(c.getStringList("weekly.reward.commands")),
                     c.getString("weekly.reward.text", ""), goals, Set.copyOf(c.getStringList("weekly.kill-worlds")),
+                    mineBlocks(c),
                     c.getDouble("weekly.world-boss.funds", 1000), c.getInt("weekly.world-boss.min-members", 2),
                     c.getBoolean("weekly.rivalry.enabled", true), Math.max(2, c.getInt("weekly.rivalry.min-guilds", 2)),
                     c.getString("weekly.rivalry.title", ""));
+        }
+
+        private static Set<Material> mineBlocks(FileConfiguration c) {
+            Set<Material> r = EnumSet.noneOf(Material.class);
+            for (String s : c.getStringList("weekly.mine-blocks")) {
+                Material m = Material.matchMaterial(s);
+                if (m != null) {
+                    r.add(m);
+                }
+            }
+            return r;
         }
     }
 
@@ -414,6 +431,23 @@ final class GuildWeekly implements Listener {
     public void onFish(PlayerFishEvent e) {
         if (e.getState() == PlayerFishEvent.State.CAUGHT_FISH) {
             count(e.getPlayer(), "diaoyu");
+        }
+    }
+
+    /** kuang = 挖 mine-blocks 里的方块；shouge = 收成熟的庄稼。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent e) {
+        if (cfg().mineBlocks().contains(e.getBlock().getType())) {
+            count(e.getPlayer(), "kuang");
+        } else if (e.getBlock().getBlockData() instanceof Ageable a && a.getMaximumAge() < 15 && a.getAge() == a.getMaximumAge()) {
+            count(e.getPlayer(), "shouge"); // 上限 15 的是甘蔗、仙人掌这些，年龄不代表成熟
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBreed(EntityBreedEvent e) {
+        if (e.getBreeder() instanceof Player p) {
+            count(p, "fanzhi");
         }
     }
 

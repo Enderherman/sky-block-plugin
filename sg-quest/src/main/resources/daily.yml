@@ -6,11 +6,13 @@
 # 委托写法：
 #   name 标题；icon 图标；level 难度；tag 类别（同一天尽量不抽同一类）；desc 说明
 #   needs-world 去过这个世界的人才会抽到；needs-advancement 做到这个进度的人才会抽到
+#   needs-done 统计以前至少到过这个数的人才会抽到（只能配 stat，比如挖到过钻石矿）
 #   reward 不写就用难度的默认奖励
 #   goal 目标数量；unit 单位；scale 显示时除以几（统计里的厘米换成格写 100）
-#   三选一：
+#   四选一：
 #     stat: 原版统计名，可带 materials / entities（几种都算）
 #     item: true 加 materials，交东西（会收走）
+#     placeholder PAPI 数值变量（岛屿等级这类），进度 = 比接到时的最高点涨了多少
 #     event 事件，可带 keys（物品/生物/群系/结构）、worlds、hand（手里拿的，AIR = 空手）、distance（射击距离）、
 #         night: true（晚上）、min-y / max-y、distinct: true（要不同种类）
 #         kill 打怪 | harvest 收成熟的庄稼 | fish 钓到 | eat 吃掉 | tame 驯服 | shear 剪羊毛 | milk 挤奶
