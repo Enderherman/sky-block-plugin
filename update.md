@@ -21,7 +21,7 @@
 | SG-Visit | 1.0.2 | 2026-12-20 | `claude/project-thread-qg2raf` |
 | SG-Board | 1.0.2 | 2026-12-14 | 默认分支 |
 | SG-Lingdi | 1.2.0 | 2026-12-23 | `claude/project-thread-qg2raf` |
-| SG-Guild | 1.3.0 | 2026-12-23 | `claude/project-thread-9t4v4x` |
+| SG-Guild | 1.3.1 | 2026-12-23 | `claude/project-thread-9t4v4x` |
 | SG-Thirst | 1.1.0 | 2026-12-10 | 默认分支 |
 | SG-Rank | 1.0.5 | 2026-12-10 | 默认分支 |
 | SG-Title | 1.1.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
@@ -485,6 +485,10 @@
 ---
 
 ## SG-Guild（公会）
+
+### [1.3.1] / [1.2.1] - 2026-12-23
+#### 修复
+- 开服时可能报循环依赖、直接起不来：去掉对 AuraSkills、BentoBox 的可选依赖声明（功能不变）。1.3.1 给空岛，1.2.1 给生存一区，后者和 1.2.0 只差这一行。
 
 ### [1.3.0] - 2026-12-23
 #### 新增

@@ -3,7 +3,7 @@ plugins {
 }
 
 // 每个插件版本号独立，只发布改过的那个 jar
-version = "1.3.0"
+version = "1.3.1"
 
 repositories {
     maven("https://repo.codemc.org/repository/bentoboxworld/") {
