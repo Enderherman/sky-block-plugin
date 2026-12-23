@@ -14,7 +14,7 @@
 | SG-Yewai | 1.0.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Quest | 1.6.1 | 2026-12-23 | `claude/project-thread-gmg3ki` |
 | SG-Abyss | 1.0.3 | 2026-12-23 | `claude/project-thread-4nkbod` |
-| SG-RPG | 1.9.4 | 2026-12-23 | `claude/project-thread-9t4v4x` |
+| SG-RPG | 1.9.5 | 2026-12-24 | `claude/project-thread-9t4v4x` |
 | SG-Shop | 1.3.6 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Qiugou | 1.2.0 | 2026-12-21 | `claude/qiugou-tax-on-post` |
 | SG-Carry | 1.4.0 | 2026-12-23 | `claude/project-thread-gewdk6` |
@@ -219,6 +219,10 @@
 ---
 
 ## SG-RPG（刷怪奖励与兑换装备）
+
+### [1.9.5] - 2026-12-24
+#### 变更
+- 重锤、三叉戟的说明改成「特效在主城和 PVP 区不生效」。原来写的是「只在杀戮尖塔和资源世界生效」，空岛和酸岛没有资源世界。只改文字，已经在手上的不变。
 
 ### [1.9.4] - 2026-12-23
 #### 新增

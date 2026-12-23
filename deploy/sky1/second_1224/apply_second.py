@@ -19,7 +19,7 @@ ROOT, BAK = sys.argv[1], sys.argv[2]
 APPLY, LIMITS = "--apply" in sys.argv, "--limits" in sys.argv
 PLUG = os.path.join(ROOT, "plugins")
 # 插件名 → 新 jar。线上已有同名插件就放 update/，没有就直接放 plugins/
-JARS = {n: os.path.join(HERE, f"{n}-{v}.jar") for n, v in (("SG-Abyss", "1.0.3"), ("SG-Qiugou", "1.2.0"), ("SG-PvE", "1.2.1"))}
+JARS = {n: os.path.join(HERE, f"{n}-{v}.jar") for n, v in (("SG-Abyss", "1.0.3"), ("SG-Qiugou", "1.2.0"), ("SG-PvE", "1.2.1"), ("SG-RPG", "1.9.5"))}
 out, crlf = {}, {}
 
 
