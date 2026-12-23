@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -14,6 +15,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -23,6 +25,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.lang.reflect.Method;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -33,8 +36,12 @@ final class CarryListener implements Listener {
     private static final NamespacedKey CM_TYPE = new NamespacedKey("clickmobs", "type");
     private static final NamespacedKey CM_NBT = new NamespacedKey("clickmobs", "nbt");
 
+    private static final Set<CreatureSpawnEvent.SpawnReason> PLAYER_SPAWNS = Set.of(CreatureSpawnEvent.SpawnReason.BREEDING,
+            CreatureSpawnEvent.SpawnReason.EGG, CreatureSpawnEvent.SpawnReason.SPAWNER_EGG, CreatureSpawnEvent.SpawnReason.DISPENSE_EGG);
+
     private final CarryPlugin plugin;
     private final Map<UUID, Long> lastMsg = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastFull = new ConcurrentHashMap<>();
     private Method mythicInst;
     private boolean mythicTried;
 
@@ -130,6 +137,13 @@ final class CarryListener implements Listener {
             if (!Bukkit.getPluginManager().isPluginEnabled("PlotSquared") || !PlotHook.canCarry(e.getPlayer(), e.getBlock().getLocation())) {
                 e.setCancelled(true);
                 tell(e.getPlayer(), plugin.settings().plotDenied());
+                return;
+            }
+            // 地皮满了还放的话，PlotSquared 会取消生成，但物品已经用掉，生物就没了，所以先拦下
+            int cap = plotCap(world, mobType(e.getItemInHand()), e.getBlock().getLocation());
+            if (cap >= 0) {
+                e.setCancelled(true);
+                tellFull(e.getPlayer(), cap);
             }
             return;
         }
@@ -143,12 +157,62 @@ final class CarryListener implements Listener {
     /** 发射器也能放出抱着的生物：不许抱、放的世界一律不行，免得绕过上面的检查。 */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDispense(org.bukkit.event.block.BlockDispenseEvent e) {
-        if (isMobItem(e.getItem()) && !plugin.settings().worldAllowed(e.getBlock().getWorld().getName())) {
+        if (!isMobItem(e.getItem())) {
+            return;
+        }
+        Location loc = e.getBlock().getLocation();
+        String world = loc.getWorld().getName();
+        if (!plugin.settings().worldAllowed(world)) {
             e.setCancelled(true);
+            return;
+        }
+        int cap = plotCap(world, mobType(e.getItem()), loc);
+        if (cap >= 0) {
+            e.setCancelled(true);
+            loc.getNearbyPlayers(8).forEach(p -> tellFull(p, cap));
+        }
+    }
+
+    /** 地皮满了时 PlotSquared 拦下繁殖、刷怪蛋不会出声，这里告诉旁边的人。 */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onCapBlocked(CreatureSpawnEvent e) {
+        if (!e.isCancelled() || !PLAYER_SPAWNS.contains(e.getSpawnReason())) {
+            return;
+        }
+        Location loc = e.getLocation();
+        int cap = plotCap(loc.getWorld().getName(), e.getEntityType(), loc);
+        if (cap >= 0) {
+            loc.getNearbyPlayers(8).forEach(p -> tellFull(p, cap));
         }
     }
 
     // ---------- 工具 ----------
+
+    private int plotCap(String world, EntityType type, Location loc) {
+        if (type == null || !plugin.settings().plotWorld(world) || !Bukkit.getPluginManager().isPluginEnabled("PlotSquared")) {
+            return -1;
+        }
+        return PlotHook.fullCap(type, loc);
+    }
+
+    /** 发聊天框：动作栏被 AuraSkills 占着。 */
+    private void tellFull(Player p, int cap) {
+        long now = System.currentTimeMillis();
+        Long last = lastFull.get(p.getUniqueId());
+        if (last == null || now - last >= 5000) {
+            lastFull.put(p.getUniqueId(), now);
+            p.sendMessage(CarrySettings.full(plugin.settings().plotFull(), cap));
+        }
+    }
+
+    private static EntityType mobType(ItemStack item) {
+        String name = item.getItemMeta().getPersistentDataContainer().get(CM_TYPE, PersistentDataType.STRING);
+        try {
+            return name == null ? null : EntityType.valueOf(name);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
 
     static boolean isMobItem(ItemStack item) {
         if (item == null || !item.hasItemMeta()) {

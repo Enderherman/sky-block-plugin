@@ -27,3 +27,4 @@ messages:
   plot-denied: "<red>只能抱自己地皮上的生物（或被 trust/add 的地皮）</red>"
   residence-denied: "<red>只能在自己的领地（或被 /res padd 信任的领地）里抱、放生物</red>"
   picked-up: "<green>你抱起了</green> <yellow><mob></yellow>"
+  plot-full: "<red>放不下了！这块地皮的动物加村民最多 <yellow><cap></yellow> 只，已经满了</red>"

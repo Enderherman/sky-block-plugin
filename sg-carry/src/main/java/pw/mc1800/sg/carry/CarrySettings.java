@@ -10,7 +10,7 @@ import java.util.Set;
 
 record CarrySettings(Set<String> allowedWorlds, Set<String> plotWorlds, String plotDenied, boolean chineseNames, String worldDenied, String placeDenied,
                      String mythicDenied, String pickedUp, Set<String> residenceWorlds, String residenceFlag, boolean residenceWild,
-                     String residenceDenied) {
+                     String residenceDenied, String plotFull) {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
@@ -26,7 +26,8 @@ record CarrySettings(Set<String> allowedWorlds, Set<String> plotWorlds, String p
                 new HashSet<>(c.getStringList("residence-worlds")),
                 c.getString("residence-flag", "animalkilling"),
                 c.getBoolean("residence-wild", true),
-                c.getString("messages.residence-denied", "<red>只能在自己的领地（或被 /res padd 信任的领地）里抱、放生物</red>"));
+                c.getString("messages.residence-denied", "<red>只能在自己的领地（或被 /res padd 信任的领地）里抱、放生物</red>"),
+                c.getString("messages.plot-full", "<red>放不下了！这块地皮的动物加村民最多 <yellow><cap></yellow> 只，已经满了</red>"));
     }
 
     boolean worldAllowed(String world) {
@@ -43,6 +44,10 @@ record CarrySettings(Set<String> allowedWorlds, Set<String> plotWorlds, String p
 
     static Component msg(String s) {
         return MM.deserialize(s);
+    }
+
+    static Component full(String s, int cap) {
+        return MM.deserialize(s, Placeholder.unparsed("cap", String.valueOf(cap)));
     }
 
     static Component msg(String s, Component mob) {
