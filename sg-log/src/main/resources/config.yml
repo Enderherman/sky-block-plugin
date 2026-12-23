@@ -23,6 +23,19 @@ money-merge-max-seconds: 60  # 一直在变动时，最多这么久输出一行
 # 世界名对照，没写的显示原名
 world-names:
   zhucheng: 主城
+  overworld: 主城
+  jianzhu: 建筑世界
+  gonghui: 公会世界
+  lingdi: 领地世界
+  lingdi_nether: 领地下界
+  lingdi_the_end: 领地末地
+  ziyuan: 资源世界
+  ziyuan_nether: 资源下界
+  ziyuan_the_end: 资源末地
+  shuaguai: 杀戮尖塔
+  shenyuan: 深渊之塔
+  daoyu: 岛屿世界
+  acidisland_world: 酸岛世界
 
 # 这些指令后面的内容（密码）一律写成 ******，控制台和日志文件都打码。支持 "authme password" 这种两段的
 mask-commands:
@@ -67,6 +80,7 @@ rules:
   - { match: '\S+ 发布求购 .*', logger: 'SG-Qiugou', tag: 交易, text: '$0' }
 
   # ---- 刷屏：静默 ----
+  - { match: '\[LP\] 日志 > .*', drop: true }
   - { match: 'Named entity .* died: .*', drop: true }
   - { match: 'Villager .* died, message: .*', drop: true }
   - { match: '\[军衔\] 已把 .* 的军衔经验改为 .*', drop: true }

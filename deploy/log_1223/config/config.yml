@@ -1,0 +1,105 @@
+# SG-Log：只影响控制台（面板里看到的）。logs/latest.log 照旧保留全部内容，只有密码会打码。
+# 改完在控制台输 sglog reload 立即生效；想临时看全部日志输 sglog all，看完输 sglog quiet。
+
+# 标签颜色（ANSI 数字，留空 = 不上色）
+colors:
+  指令: "96"
+  聊天: "92"
+  进出: "93"
+  死亡: "91"
+  成就: "95"
+  换世界: "94"
+  金币: "33"
+  交易: "33"
+
+# 自己补记的玩家行为（会同时写进日志文件）
+events:
+  death: true          # 谁、怎么死的、在哪
+  world-change: true   # 换世界
+  money: true          # 金币变动，同一个人连续的变动合并成一行
+money-merge-seconds: 15      # 停止变动这么久后才输出
+money-merge-max-seconds: 60  # 一直在变动时，最多这么久输出一行
+
+# 世界名对照，没写的显示原名
+world-names:
+  zhucheng: 主城
+  overworld: 主城
+  jianzhu: 建筑世界
+  gonghui: 公会世界
+  lingdi: 领地世界
+  lingdi_nether: 领地下界
+  lingdi_the_end: 领地末地
+  ziyuan: 资源世界
+  ziyuan_nether: 资源下界
+  ziyuan_the_end: 资源末地
+  shuaguai: 杀戮尖塔
+  shenyuan: 深渊之塔
+  daoyu: 岛屿世界
+  acidisland_world: 酸岛世界
+
+# 这些指令后面的内容（密码）一律写成 ******，控制台和日志文件都打码。支持 "authme password" 这种两段的
+mask-commands:
+  - login
+  - l
+  - log
+  - register
+  - reg
+  - unregister
+  - changepassword
+  - changepass
+  - cp
+  - email
+  - 2fa
+  - totp
+  - authme password
+  - authme changepassword
+  - authme changepass
+  - authme cp
+  - authme register
+  - authme reg
+# 只在某个服多打码的指令（大厅有人把 /r 当注册用，写进了密码）
+mask-commands-extra: []
+
+# 规则从上到下，第一条匹配的生效。匹配的是去掉颜色和 "System chat: " 之后的整行正文。
+#   match: 正则（从行首匹配）；thread / logger: 可选，也是正则
+#   drop: true 控制台不显示；或者 tag + text 改写后显示（text 可用 $1 $2）
+#   warn: true 才会作用于 WARN；ERROR 和带报错堆栈的永远原样显示
+# 玩家聊天在专门的线程里，在规则之前就放行了，规则不会误伤聊天。
+rules:
+  # ---- 玩家行为：加标签 ----
+  - { match: '(\S+) issued server command: (.*)', tag: 指令, text: '$1 执行 $2' }
+  - { match: '(\S+?) ?\[/.*?\] logged in with entity id \d+ at \(\[(?:minecraft:)?([^\]]+)\](-?\d+)[^,]*, (-?\d+)[^,]*, (-?\d+).*', tag: 进出, text: '$1 进服，在 {world:$2} $3,$4,$5' }
+  - { match: '\[Not Secure\] (.*)', tag: 聊天, text: '$1' }
+  - { match: '(\S+) lost connection: Disconnected', tag: 进出, text: '$1 退出' }
+  - { match: '(\S+) lost connection: Timed out', tag: 进出, text: '$1 掉线（超时）' }
+  - { match: '(\S+) lost connection: (.*)', tag: 进出, text: '$1 断开：$2' }
+  - { match: '\[[+-]\] +\S+ (来到了|离开了).*', drop: true }
+  - { match: '\S+ (joined|left) the game', drop: true }
+  - { match: '(\S+) has (?:made the advancement|completed the challenge|reached the goal) (\[.*\])', tag: 成就, text: '$1 达成 $2' }
+  - { match: '\S+ 向 \S+ 的求购 .*', logger: 'SG-Qiugou', tag: 交易, text: '$0' }
+  - { match: '\S+ 发布求购 .*', logger: 'SG-Qiugou', tag: 交易, text: '$0' }
+
+  # ---- 刷屏：静默 ----
+  - { match: '\[LP\] 日志 > .*', drop: true }
+  - { match: 'Named entity .* died: .*', drop: true }
+  - { match: 'Villager .* died, message: .*', drop: true }
+  - { match: '\[军衔\] 已把 .* 的军衔经验改为 .*', drop: true }
+  - { match: '\[扫地娘\].*', drop: true }
+  - { match: '(Created c|Removed c|C)ustom bossbar .*', drop: true }
+  - { match: 'Nothing changed\. (Those players are already on the bossbar|The bossbar is).*', drop: true }
+  - { match: "No bossbar exists with the ID .*", drop: true }
+  - { match: 'Thread RCON Client .* (started|shutting down)', drop: true }
+  - { match: 'Teleported \S+ to .*', drop: true }
+  - { match: 'Running function sg_back:.*', drop: true }
+  - { match: 'UUID of player .*', drop: true }
+  - { match: 'sgleave: \d+', drop: true }
+  - { match: '\S+ moved wrongly!', warn: true, drop: true }
+  - { match: 'ThreadedAnvilChunkStorage .*', drop: true }
+  - { match: "\\[刷怪塔事件\\] .* (开始了！|结束了。).*", drop: true }
+  - { match: '\[世界BOSS\] .* 将在 .* 后降临.*', drop: true }
+  - { match: 'Set fly mode to false for .*', logger: 'Essentials', drop: true }
+  - { match: 'Permissions lag notice with .*', logger: 'Essentials', warn: true, drop: true }
+  - { match: '(Downloading data from GitHub|Updating the Catalog|Updating Contributors information|Gathering contribution data|Successfully downloaded data from GitHub|Housekeeping |Purge deleted-sweep).*', logger: 'BentoBox', drop: true }
+  - { match: "(Failed to download file 'https://raw\\.githubusercontent\\.com/Zrips/CMILib/|You can do it manually, try again later).*", drop: true }
+  - { match: 'Loaded library .*', drop: true }
+  - { match: '.*', logger: 'CoreProtect', thread: 'Thread-\d+', drop: true }
