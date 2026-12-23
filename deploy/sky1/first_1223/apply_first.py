@@ -325,11 +325,20 @@ if bad:
     die(f"旧装备的价格或内容会变：{bad}")
 out[rel] = g
 
-for r, t in out.items():
-    if not isinstance(yaml.safe_load(t), dict):
-        die(r + " 解析不了")
+# ---------- SG-Shop 1.3.6 新增的「不在主城买东西收 6%」：空岛一直不收，写明 0 ----------
+rel = "SG-Shop/config.yml"
+a = read(rel)
+if "remote-fee" not in (yaml.safe_load(a).get("shop") or {}):
+    b, k = re.subn(r"(?m)^shop:[ ]*(#.*)?$", lambda m: m.group(0) + "\n  # 不在主城购买的手续费，0 = 不收\n  remote-fee: 0", a)
+    if k != 1:
+        die("SG-Shop/config.yml 找不到 shop 段")
+    out[rel] = b
+    print(f"[{rel}] 加 shop.remote-fee: 0")
 
-# ---------- 只报告，要人看 ----------
+# ---------- 其它文件：怪物播报、全息字、NPC 里的旧塔名一起改；别的只报告 ----------
+RENAME_IN = ("MythicMobs/", "DecentHolograms/", "Citizens/", "FancyNpcs/", "ZNPCsPlus/")
+for r in [x for x in out if x.startswith(RENAME_IN)]:
+    out[r] = tower_name(out[r])
 print("[其它文件里的旧怪名 / 旧塔名，没动]")
 for d, ds, fs in os.walk(BASE):
     ds[:] = [x for x in ds if x not in ("logs", "update", "cache", "backups", "CoreProtect", "PlaceholderAPI")]
@@ -338,9 +347,20 @@ for d, ds, fs in os.walk(BASE):
         r = os.path.relpath(p, BASE).replace("\\", "/")
         if not f.endswith((".yml", ".yaml", ".json")) or r in out or os.path.getsize(p) > 3_000_000:
             continue
+        if r.startswith(RENAME_IN):
+            a = read(r)
+            b = tower_name(a)
+            if a != b:
+                show(r, a, b)
+                out[r] = b
+                continue
         for i, l in enumerate(open(p, "rb").read().decode("utf-8", "replace").split("\n"), 1):
             if re.search("|".join(NAMES) + "|刷怪塔", l) and not l.lstrip().startswith("#"):
                 print(f"   {r}:{i}: {l.strip()[:140]}")
+
+for r, t in out.items():
+    if not isinstance(yaml.safe_load(t), dict):
+        die(r + " 解析不了")
 
 # ---------- jar ----------
 upd = os.path.join(BASE, "update")
