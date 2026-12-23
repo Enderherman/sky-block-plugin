@@ -89,8 +89,9 @@ F[6] = dict(name='深渊回廊', color='&5', gear='暗影全套', theme=('deepsl
     reward=(4, 15), ereward=(40, 250), maxmobs=1, cd=20)
 F[7] = dict(name='虚空裂隙', color='&d', gear='暗影全套 + 王者散件', theme=('purpur_block', 'end_stone_bricks', 'sea_lantern'), gate=(8, 25),
     rooms={'N': 'A', 'S': 'A', 'W': 'B', 'E': 'B'},
-    mobs={'A': ('SG_T7_XingZhe', 'SHULKER', '&d裂隙炮台', 120, 0, None, [], {},
-                ['skill{s=SG_T_XuKongDan} @target ~onTimer:120'], [('pick', 'ANY4', 3), ('fix', 'SG_HuiJi_JJ', 1, 0.06)], 18),
+    mobs={'A': ('SG_T7_XingZhe', 'IRON_GOLEM', '&d裂隙铁傀儡', 120, 14, None, [], {'MovementSpeed': '0.28', 'KnockbackResistance': '0.8', 'FollowRange': '24',
+           '_AIGoalSelectors': ['0 clear', '1 meleeattack', '2 randomstroll'], '_AITargetSelectors': ['0 clear', '1 players']},
+                ['skill{s=SG_T7_ZhenDi} @self ~onTimer:160'], [('pick', 'ANY4', 3), ('fix', 'SG_HuiJi_JJ', 1, 0.06)], 18),
           'B': ('SG_T7_LieXi', 'BREEZE', '&b裂隙魔', 130, 0, None, [], {},
                 ['skill{s=SG_T7_LieXiZhiRen} @target ~onTimer:100'], [('fix', 'SG_HuiJi_JJ', 1, 0.15)], 18)},
     elite=('SG_T7_JY', 'BREEZE', '&d&l风暴之眼', 600, 0, None, [], {'Scale': '2.5', 'KnockbackResistance': '1'},
@@ -607,6 +608,18 @@ SG_T_XuKongDan:
   Skills:
   - particleline{p=witch;amount=2;distanceBetween=0.5} @target
   - damage{amount=8} @target
+# 7F 裂隙铁傀儡：每 8 秒砸地，1 秒预警圈
+SG_T7_ZhenDi:
+  Conditions:
+  - playerwithin{d=5} true
+  Skills:
+  - sound{s=entity.iron_golem.repair;v=1.5;p=0.5} @self
+  - particlering{p=crit;radius=4;points=40;amount=1;y=0.2;repeat=4;repeatInterval=5} @self
+  - delay 20
+  - sound{s=entity.iron_golem.attack;v=1.5;p=0.6} @self
+  - particlering{p=campfire_cosy_smoke;radius=3;points=20;amount=1;y=0.1} @self
+  - damage{amount=8} @PlayersInRadius{r=4}
+  - potion{type=SLOWNESS;duration=40;level=0} @PlayersInRadius{r=4}
 ''')
 for mid, (r, part, dl, pct, extra, fx) in YJ.items():
     sk.append(f'''{mid}_S:

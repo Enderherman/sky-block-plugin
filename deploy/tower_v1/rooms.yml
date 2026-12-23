@@ -203,13 +203,13 @@ floors:
   7:
     N:
       hp: 120
-      damage: 0
+      damage: 14
       cooldown: 20
       per-spawn: 1
       max: 4
     S:
       hp: 120
-      damage: 0
+      damage: 14
       cooldown: 20
       per-spawn: 1
       max: 4

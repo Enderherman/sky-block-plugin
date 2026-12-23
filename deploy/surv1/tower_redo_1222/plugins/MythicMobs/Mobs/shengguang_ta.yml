@@ -1032,28 +1032,50 @@ SG_T6_JY_Summoner:
 
 # ==================== 7F 虚空裂隙 ====================
 SG_T7_XingZhe_N:
-  Type: SHULKER
-  Display: '&d裂隙炮台'
+  Type: IRON_GOLEM
+  Display: '&d裂隙铁傀儡'
   Health: 120
+  Damage: 14
   Options:
     PreventOtherDrops: true
     PreventSunburn: true
+    MovementSpeed: 0.28
+    KnockbackResistance: 0.8
+    FollowRange: 24
+  AIGoalSelectors:
+  - 0 clear
+  - 1 meleeattack
+  - 2 randomstroll
+  AITargetSelectors:
+  - 0 clear
+  - 1 players
   Skills:
   - skill{s=SG_T7_HF_N} @self ~onTimer:20
-  - skill{s=SG_T_XuKongDan} @target ~onTimer:120
+  - skill{s=SG_T7_ZhenDi} @self ~onTimer:160
   Drops:
   - SG_T_Drop_SG_T7_XingZhe
 
 SG_T7_XingZhe_S:
-  Type: SHULKER
-  Display: '&d裂隙炮台'
+  Type: IRON_GOLEM
+  Display: '&d裂隙铁傀儡'
   Health: 120
+  Damage: 14
   Options:
     PreventOtherDrops: true
     PreventSunburn: true
+    MovementSpeed: 0.28
+    KnockbackResistance: 0.8
+    FollowRange: 24
+  AIGoalSelectors:
+  - 0 clear
+  - 1 meleeattack
+  - 2 randomstroll
+  AITargetSelectors:
+  - 0 clear
+  - 1 players
   Skills:
   - skill{s=SG_T7_HF_S} @self ~onTimer:20
-  - skill{s=SG_T_XuKongDan} @target ~onTimer:120
+  - skill{s=SG_T7_ZhenDi} @self ~onTimer:160
   Drops:
   - SG_T_Drop_SG_T7_XingZhe
 

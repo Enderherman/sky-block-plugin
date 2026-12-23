@@ -530,6 +530,17 @@ SG_T6_JY_ChongFeng:
   - particleline{p=sweep_attack;amount=1;distanceBetween=1} @target
   - sound{s=item.spear.lunge_1;v=1;p=1} @self
   - damage{amount=14} @target
+SG_T7_ZhenDi:
+  Conditions:
+  - playerwithin{d=5} true
+  Skills:
+  - sound{s=entity.iron_golem.repair;v=1.5;p=0.5} @self
+  - particlering{p=crit;radius=4;points=40;amount=1;y=0.2;repeat=4;repeatInterval=5} @self
+  - delay 20
+  - sound{s=entity.iron_golem.attack;v=1.5;p=0.6} @self
+  - particlering{p=campfire_cosy_smoke;radius=3;points=20;amount=1;y=0.1} @self
+  - damage{amount=8} @PlayersInRadius{r=4}
+  - potion{type=SLOWNESS;duration=40;level=0} @PlayersInRadius{r=4}
 SG_T7_LieXiZhiRen:
   Skills:
   - particleline{p=sweep_attack;amount=1;distanceBetween=0.8} @target

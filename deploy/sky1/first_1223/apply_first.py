@@ -35,9 +35,9 @@ JARS = {"SG-RPG": os.path.join(HERE, "SG-RPG-1.9.4.jar"),
         "SG-PvE": os.path.join(REPO, "deploy/surv1/worldboss_raid_1223/SG-PvE-1.2.0.jar")}
 
 NAMES = {"暗影剑士": "苍白窥伺者", "瘟疫巫师": "腐沼弓手", "深渊影卫": "深渊矛兵", "深渊术士": "焦骸射手",
-         "深渊守望者": "深渊骑兵长", "虚空行者": "裂隙炮台", "裂隙巨兽": "风暴之眼", "王座卫士": "王座斧卫",
+         "深渊守望者": "深渊骑兵长", "虚空行者": "裂隙铁傀儡", "裂隙炮台": "裂隙铁傀儡", "裂隙巨兽": "风暴之眼", "王座卫士": "王座斧卫",
          "虚空法师": "王庭弩手", "王座近卫长": "王座骑士长"}
-CODEX_DAMAGE = {"SG_T5_AnYing": 12, "SG_T5_JY": 0, "SG_T7_XingZhe": 0, "SG_T7_LieXi": 0, "SG_T7_JY": 0, "SG_T8_FaShi": 0,
+CODEX_DAMAGE = {"SG_T5_AnYing": 12, "SG_T5_JY": 0, "SG_T7_XingZhe": 14, "SG_T7_LieXi": 0, "SG_T7_JY": 0, "SG_T8_FaShi": 0,
                 "SG_T6_JY": 20, "SG_T8_JY": 32, "SG_T6_Boss_ShenYuan": 22, "SG_T8_Boss_WangZuo": 40}
 out, crlf = {}, {}
 

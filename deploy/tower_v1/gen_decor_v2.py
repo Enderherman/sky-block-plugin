@@ -4,6 +4,7 @@ python3 gen_decor_v2.py <输出目录>
 写出：
   装饰v2-1到4F.txt     1F~4F 四个房间、大厅、2F 首领房（按每间房的怪物定主题，2026-12-23 用户要求）
   装饰v2-5到8F.txt     5F~8F 四个房间、大厅、首领房（4F/6F/8F 首领房也在这里）
+  装饰v2-7F傀儡工坊.txt 7F 南北两房改成「傀儡工坊」（2026-12-23 潜影贝换铁傀儡），在 5到8F 之后跑
   装饰v2-9F审判庭.txt   拆掉 9F 方盒子，建直径约 81 格的圆厅
 开着服用控制台/RCON 逐条执行即可，不用停服；执行前先备份塔区（部署说明里有）。
 只动墙里面：墙体换材质用 replace，不动门洞、电梯 NPC、悬浮字和刷怪点坐标。
@@ -105,6 +106,9 @@ TH = {
  (7, 'A'): dict(name='裂隙试炼厅', wall='tuff_bricks', trim='waxed_oxidized_cut_copper', light='waxed_copper_bulb[lit=true]',
                 floor=[('polished_tuff', 5), ('chiseled_tuff', 1), ('tuff_bricks', 2)], relief='tuff',
                 carpet=None, props='trial'),
+ (7, 'C'): dict(name='傀儡工坊', wall='deepslate_tiles', trim='iron_block', light='shroomlight',
+                floor=[('smooth_stone', 5), ('polished_andesite', 4), ('waxed_cut_copper', 1), ('stone_bricks', 2)], relief='andesite',
+                carpet=None, props='golem'),
  (7, 'B'): dict(name='风暴浮岛', wall='tuff_bricks', trim='waxed_weathered_copper', light='waxed_copper_bulb[lit=true]',
                 floor=[('polished_tuff', 4), ('waxed_copper_grate', 1), ('tuff', 2)], relief='end_stone',
                 carpet=None, props='float'),
@@ -236,8 +240,15 @@ def prop14(kind, x, y, z, rnd):
         elif k < 0.75: sb(x, y, z, 'dark_oak_fence'); sb(x, y + 1, z, 'lantern')
         elif k < 0.9: sb(x, y, z, 'dark_oak_fence'); sb(x, y + 1, z, 'target')
         else: sb(x, y, z, 'cartography_table')
+    elif kind == 'golem':
+        if k < 0.2: sb(x, y - 1, z, 'moss_block'); sb(x, y, z, 'poppy')
+        elif k < 0.35: sb(x, y, z, 'heavy_core')
+        elif k < 0.5: sb(x, y, z, 'cauldron')
+        elif k < 0.7: sb(x, y, z, 'iron_bars'); sb(x, y + 1, z, 'lantern')
+        elif k < 0.85: sb(x, y, z, 'barrel[facing=up]')
+        else: sb(x, y, z, 'raw_iron_block')
 
-KIND14 = ('grave', 'cave', 'ossuary', 'powder', 'tomb', 'nest', 'ice', 'forge', 'camp')
+KIND14 = ('grave', 'cave', 'ossuary', 'powder', 'tomb', 'nest', 'ice', 'forge', 'camp', 'golem')
 
 def feature14(n, r, kind, cx, cz, y, strips, rnd):
     """1F~4F 每间房两三个大件，放在离中心 9 格以外的角落和墙边，不挡门。"""
@@ -335,9 +346,40 @@ def feature14(n, r, kind, cx, cz, y, strips, rnd):
             else:
                 sb(x, y, z, 'campfire[lit=false]')
                 for (a, b) in [(1, 0), (-1, 0)]: sb(x + a, y, z + b, 'dark_oak_stairs[facing=%s]' % ('east' if a > 0 else 'west'))
+    elif kind == 'golem':
+        # 没造完的铁傀儡 ×2（头用侦测器，不用雕刻南瓜，免得真的召出傀儡）+ 熔铁炉 ×2 + 工作台 + 吊链
+        for i, (x, z) in enumerate(corners):
+            sx, sz = (1 if x > cx else -1), (1 if z > cz else -1)
+            base(x - 1, z - 1, x + 1, z + 1, 'polished_deepslate')
+            if i in (0, 3):
+                fill(x - 2, y, z, x + 2, y + 6, z, 'air')
+                for a in (-1, 1): fill(x + a, y, z, x + a, y + 1, z, 'iron_block')
+                fill(x - 1, y + 2, z, x + 1, y + 3, z, 'iron_block')
+                fill(x - 2, y + 1, z, x - 2, y + 3, z, 'iron_block')
+                if i == 0: fill(x + 2, y + 1, z, x + 2, y + 3, z, 'iron_block')  # 另一只还缺一条胳膊
+                sb(x, y + 4, z, 'observer[facing=%s]' % ('north' if sz > 0 else 'south'))
+                fill(x, y + 5, z, x, y + 9, z, 'iron_chain')
+            else:
+                fill(x - 1, y, z - 1, x + 1, y + 3, z + 1, 'deepslate_bricks'); fill(x, y + 1, z, x, y + 3, z, 'shroomlight')
+                for (a, b) in [(1, 0), (-1, 0), (0, 1), (0, -1)]: fill(x + a, y + 1, z + b, x + a, y + 2, z + b, 'orange_stained_glass')
+                fill(x, y + 4, z, x, y + 9, z, 'deepslate_brick_wall')
+        back = -1 if r in 'NW' else 1  # 门对面那面墙
+        for d, b in [(-5, 'anvil'), (-4, 'smithing_table'), (-2, 'blast_furnace[facing=%s,lit=true]'), (-1, 'blast_furnace[facing=%s,lit=true]'),
+                     (1, 'grindstone[face=floor]'), (3, 'crafting_table'), (4, 'anvil')]:
+            x, z = cx + d, cz + 11 * back
+            fill(x, y, z, x, y + 3, z, 'air'); sb(x, y - 1, z, 'polished_deepslate')
+            sb(x, y, z, b % ('south' if back < 0 else 'north') if '%s' in b else b)
+        for d in (-6, 6):
+            for s in (-1, 1):
+                fill(cx + d, y + 7, cz + 6 * s, cx + d, y + 9, cz + 6 * s, 'iron_chain')
+                sb(cx + d, y + 6, cz + 6 * s, 'lantern[hanging=true]' if d * s > 0 else 'iron_block')
+        for a in range(0, 360, 15):  # 地上一圈铜环 + 十字传送带
+            sb(cx + round(6 * math.cos(math.radians(a))), y - 1, cz + round(6 * math.sin(math.radians(a))), 'waxed_copper_block')
+        for d in range(-3, 4):
+            sb(cx + d, y - 1, cz, 'iron_block' if abs(d) < 2 else 'polished_deepslate'); sb(cx, y - 1, cz + d, 'iron_block' if abs(d) < 2 else 'polished_deepslate')
 
 # ---------- 房间 ----------
-def decorate_room(n, r, th, rnd):
+def decorate_room(n, r, th, rnd, old=()):
     y = FY(n); cx, cz = ROOM_C[r]; x1, z1, x2, z2 = ROOM_BOX[r]; half = 12
     old_wall, old_floor, old_light = OLD_THEME[n]
     strips = door_strips(n, r)
@@ -346,7 +388,7 @@ def decorate_room(n, r, th, rnd):
     # 1) 清空墙里面（y..y+9），旧装饰一起清掉
     fill(x1 + 1, y, z1 + 1, x2 - 1, y + 9, z2 - 1, 'air')
     # 2) 墙换材质（只换旧墙方块和旧装饰嵌灯，门洞是空气不受影响）
-    for b in (old_wall, 'deepslate_bricks'):
+    for b in (old_wall, 'deepslate_bricks') + tuple(old):
         fill(x1, y - 1, z1, x2, y + 10, z2, th['wall'], f'replace minecraft:{b}')
     fill(x1, y + 10, z1, x2, y + 10, z2, th['wall'], 'replace minecraft:' + old_light)
     # 旧版装饰嵌在墙上的灯也换掉
@@ -659,6 +701,15 @@ if __name__ == '__main__':
     ex('forceload remove -48 240 64 352')
     open(os.path.join(OUT, '装饰v2-1到4F.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(cmd) + '\n')
     print('1~4F', len(cmd), '条')
+    # 7F 南北房：潜影贝换铁傀儡后的新主题，盖在 5到8F 的结果上（单独种子，其它房间不变）
+    cmd.clear()
+    r7 = random.Random(20261224)
+    ex('forceload add -16 256 16 344')
+    for r in 'NS':
+        decorate_room(7, r, TH[(7, 'C')], r7, old=('tuff_bricks', 'waxed_copper_bulb'))
+    ex('forceload remove -16 256 16 344')
+    open(os.path.join(OUT, '装饰v2-7F傀儡工坊.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(cmd) + '\n')
+    print('7F 傀儡工坊', len(cmd), '条')
     a9 = arena9()
     open(os.path.join(OUT, '装饰v2-9F审判庭.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(a9) + '\n')
     print('5~8F', n58, '条；9F', len(a9), '条')
