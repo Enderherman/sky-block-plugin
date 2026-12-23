@@ -1,0 +1,28 @@
+npc create sg_dh_sg_2 --type vindicator --location -4.5 88 304.5 --world shuaguai
+npc displayname sg_dh_sg_2 <gold><b>军需官</b></gold> <white>战利品兑换</white>
+npc rotate sg_dh_sg_2 -135 0
+npc action sg_dh_sg_2 ANY_CLICK add player_command dh
+npc create sg_dh_sg_3 --type vindicator --location -4.5 112 304.5 --world shuaguai
+npc displayname sg_dh_sg_3 <gold><b>军需官</b></gold> <white>战利品兑换</white>
+npc rotate sg_dh_sg_3 -135 0
+npc action sg_dh_sg_3 ANY_CLICK add player_command dh
+npc create sg_dh_sg_4 --type vindicator --location -4.5 136 304.5 --world shuaguai
+npc displayname sg_dh_sg_4 <gold><b>军需官</b></gold> <white>战利品兑换</white>
+npc rotate sg_dh_sg_4 -135 0
+npc action sg_dh_sg_4 ANY_CLICK add player_command dh
+npc create sg_dh_sg_5 --type vindicator --location -4.5 160 304.5 --world shuaguai
+npc displayname sg_dh_sg_5 <gold><b>军需官</b></gold> <white>战利品兑换</white>
+npc rotate sg_dh_sg_5 -135 0
+npc action sg_dh_sg_5 ANY_CLICK add player_command dh
+npc create sg_dh_sg_6 --type vindicator --location -4.5 184 304.5 --world shuaguai
+npc displayname sg_dh_sg_6 <gold><b>军需官</b></gold> <white>战利品兑换</white>
+npc rotate sg_dh_sg_6 -135 0
+npc action sg_dh_sg_6 ANY_CLICK add player_command dh
+npc create sg_dh_sg_7 --type vindicator --location -4.5 208 304.5 --world shuaguai
+npc displayname sg_dh_sg_7 <gold><b>军需官</b></gold> <white>战利品兑换</white>
+npc rotate sg_dh_sg_7 -135 0
+npc action sg_dh_sg_7 ANY_CLICK add player_command dh
+npc create sg_dh_sg_8 --type vindicator --location -4.5 232 304.5 --world shuaguai
+npc displayname sg_dh_sg_8 <gold><b>军需官</b></gold> <white>战利品兑换</white>
+npc rotate sg_dh_sg_8 -135 0
+npc action sg_dh_sg_8 ANY_CLICK add player_command dh

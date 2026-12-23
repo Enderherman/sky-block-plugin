@@ -1,30 +1,6 @@
 # 圣光之城 分层刷怪塔技能（MythicMobs 5.14.0 免费版）。gen_tower.py 生成。
-# 拉回：每只怪每秒检查一次，离自己房间中心超过 17 格（首领房 21 格）就拉回中心并回复约 50% 已损失血量（SG_HuiXue 在 shengguang.yml）。
+# 拉回：由 SG-PvE 负责，走出房门才放回（tower-contain）。
 
-SG_T1_HF_N:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=64;z=274;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,64,274.5;world=shuaguai} @self
-SG_T1_HF_S:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=64;z=326;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,64,326.5;world=shuaguai} @self
-SG_T1_HF_W:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=-26;y=64;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=-25.5,64,300.5;world=shuaguai} @self
-SG_T1_HF_E:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=26;y=64;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=26.5,64,300.5;world=shuaguai} @self
 SG_T1_JY_ZH:
   Conditions:
   - mobsinradius{types=SG_T1_JY_N,SG_T1_JY_S,SG_T1_JY_W,SG_T1_JY_E;amount=0;radius=60} true
@@ -42,36 +18,6 @@ SG_T1_JY_ZH_W:
 SG_T1_JY_ZH_E:
   Skills:
   - summon{type=SG_T1_JY_E;amount=1} @Location{c=26.5,64,300.5}
-SG_T2_HF_N:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=88;z=274;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,88,274.5;world=shuaguai} @self
-SG_T2_HF_S:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=88;z=326;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,88,326.5;world=shuaguai} @self
-SG_T2_HF_W:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=-26;y=88;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=-25.5,88,300.5;world=shuaguai} @self
-SG_T2_HF_E:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=26;y=88;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=26.5,88,300.5;world=shuaguai} @self
-SG_T2_HF_B:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=34;y=88;z=270;d=>21} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=34.5,88,270.5;world=shuaguai} @self
 SG_T2_JY_ZH:
   Conditions:
   - mobsinradius{types=SG_T2_JY_N,SG_T2_JY_S,SG_T2_JY_W,SG_T2_JY_E;amount=0;radius=60} true
@@ -89,30 +35,6 @@ SG_T2_JY_ZH_W:
 SG_T2_JY_ZH_E:
   Skills:
   - summon{type=SG_T2_JY_E;amount=1} @Location{c=26.5,88,300.5}
-SG_T3_HF_N:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=112;z=274;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,112,274.5;world=shuaguai} @self
-SG_T3_HF_S:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=112;z=326;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,112,326.5;world=shuaguai} @self
-SG_T3_HF_W:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=-26;y=112;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=-25.5,112,300.5;world=shuaguai} @self
-SG_T3_HF_E:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=26;y=112;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=26.5,112,300.5;world=shuaguai} @self
 SG_T3_JY_ZH:
   Conditions:
   - mobsinradius{types=SG_T3_JY_N,SG_T3_JY_S,SG_T3_JY_W,SG_T3_JY_E;amount=0;radius=60} true
@@ -130,36 +52,6 @@ SG_T3_JY_ZH_W:
 SG_T3_JY_ZH_E:
   Skills:
   - summon{type=SG_T3_JY_E;amount=1} @Location{c=26.5,112,300.5}
-SG_T4_HF_N:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=136;z=274;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,136,274.5;world=shuaguai} @self
-SG_T4_HF_S:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=136;z=326;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,136,326.5;world=shuaguai} @self
-SG_T4_HF_W:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=-26;y=136;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=-25.5,136,300.5;world=shuaguai} @self
-SG_T4_HF_E:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=26;y=136;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=26.5,136,300.5;world=shuaguai} @self
-SG_T4_HF_B:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=34;y=136;z=270;d=>21} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=34.5,136,270.5;world=shuaguai} @self
 SG_T4_JY_ZH:
   Conditions:
   - mobsinradius{types=SG_T4_JY_N,SG_T4_JY_S,SG_T4_JY_W,SG_T4_JY_E;amount=0;radius=60} true
@@ -177,30 +69,6 @@ SG_T4_JY_ZH_W:
 SG_T4_JY_ZH_E:
   Skills:
   - summon{type=SG_T4_JY_E;amount=1} @Location{c=26.5,136,300.5}
-SG_T5_HF_N:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=160;z=274;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,160,274.5;world=shuaguai} @self
-SG_T5_HF_S:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=160;z=326;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,160,326.5;world=shuaguai} @self
-SG_T5_HF_W:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=-26;y=160;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=-25.5,160,300.5;world=shuaguai} @self
-SG_T5_HF_E:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=26;y=160;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=26.5,160,300.5;world=shuaguai} @self
 SG_T5_JY_ZH:
   Conditions:
   - mobsinradius{types=SG_T5_JY_N,SG_T5_JY_S,SG_T5_JY_W,SG_T5_JY_E;amount=0;radius=60} true
@@ -218,36 +86,6 @@ SG_T5_JY_ZH_W:
 SG_T5_JY_ZH_E:
   Skills:
   - summon{type=SG_T5_JY_E;amount=1} @Location{c=26.5,160,300.5}
-SG_T6_HF_N:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=184;z=274;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,184,274.5;world=shuaguai} @self
-SG_T6_HF_S:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=184;z=326;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,184,326.5;world=shuaguai} @self
-SG_T6_HF_W:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=-26;y=184;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=-25.5,184,300.5;world=shuaguai} @self
-SG_T6_HF_E:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=26;y=184;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=26.5,184,300.5;world=shuaguai} @self
-SG_T6_HF_B:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=34;y=184;z=270;d=>21} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=34.5,184,270.5;world=shuaguai} @self
 SG_T6_JY_ZH:
   Conditions:
   - mobsinradius{types=SG_T6_JY_N,SG_T6_JY_S,SG_T6_JY_W,SG_T6_JY_E;amount=0;radius=60} true
@@ -265,30 +103,6 @@ SG_T6_JY_ZH_W:
 SG_T6_JY_ZH_E:
   Skills:
   - summon{type=SG_T6_JY_E;amount=1} @Location{c=26.5,184,300.5}
-SG_T7_HF_N:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=208;z=274;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,208,274.5;world=shuaguai} @self
-SG_T7_HF_S:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=208;z=326;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,208,326.5;world=shuaguai} @self
-SG_T7_HF_W:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=-26;y=208;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=-25.5,208,300.5;world=shuaguai} @self
-SG_T7_HF_E:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=26;y=208;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=26.5,208,300.5;world=shuaguai} @self
 SG_T7_JY_ZH:
   Conditions:
   - mobsinradius{types=SG_T7_JY_N,SG_T7_JY_S,SG_T7_JY_W,SG_T7_JY_E;amount=0;radius=60} true
@@ -306,36 +120,6 @@ SG_T7_JY_ZH_W:
 SG_T7_JY_ZH_E:
   Skills:
   - summon{type=SG_T7_JY_E;amount=1} @Location{c=26.5,208,300.5}
-SG_T8_HF_N:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=232;z=274;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,232,274.5;world=shuaguai} @self
-SG_T8_HF_S:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=0;y=232;z=326;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=0.5,232,326.5;world=shuaguai} @self
-SG_T8_HF_W:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=-26;y=232;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=-25.5,232,300.5;world=shuaguai} @self
-SG_T8_HF_E:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=26;y=232;z=300;d=>17} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=26.5,232,300.5;world=shuaguai} @self
-SG_T8_HF_B:
-  Conditions:
-  - distanceFromLocation{w=shuaguai;x=34;y=232;z=270;d=>21} true
-  Skills:
-  - skill{s=SG_HuiXue} @self
-  - teleportto{location=34.5,232,270.5;world=shuaguai} @self
 SG_T8_JY_ZH:
   Conditions:
   - mobsinradius{types=SG_T8_JY_N,SG_T8_JY_S,SG_T8_JY_W,SG_T8_JY_E;amount=0;radius=60} true

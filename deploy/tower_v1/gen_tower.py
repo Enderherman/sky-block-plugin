@@ -22,7 +22,6 @@ HALL_BOX = (-9, 291, 9, 309)
 BOSS_C = (34, 270)
 BOSS_BOX = (19, 255, 49, 285)
 ROOM_NAME = {'N': '北', 'S': '南', 'W': '西', 'E': '东'}
-PULL_ROOM, PULL_BOSS = 17, 21
 
 # 武器给伤害加的值（最终伤害 = MM Damage + 武器加成）
 WEAP = {'STONE_SWORD': 4, 'IRON_SWORD': 5, 'DIAMOND_SWORD': 6, 'NETHERITE_SWORD': 7, 'GOLDEN_AXE': 6, 'IRON_AXE': 8, 'IRON_SPEAR': 3, 'NETHERITE_SPEAR': 5, 'NETHERITE_AXE': 10, 'GOLDEN_SWORD': 4}
@@ -160,12 +159,11 @@ def wfile(rel, text):
     p = os.path.join(OUT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8', newline='\n').write(text)
 
-def hf_name(n, r): return f'SG_T{n}_HF_{r}'
 
 # ---------------- Mobs ----------------
 mobs = ['# 圣光之城 分层刷怪塔（shuaguai 世界，塔心 0,300，1F y64，每层 +24）。gen_tower.py 生成，改数值改生成器再生成。',
         '# 最终伤害（无甲） = Damage + 武器加成（石剑+4 铁剑+5 下界合金剑+7 金斧+6）。远程怪的 Damage 不影响箭。', '']
-def mob_block(mid, typ, disp, hp, dmg, weap, equip, opts, skills, droptable, pull, extra_opts=None, header=None):
+def mob_block(mid, typ, disp, hp, dmg, weap, equip, opts, skills, droptable, extra_opts=None, header=None):
     L = []
     if header: L.append(header)
     L += [f'{mid}:', f'  Type: {typ}', f'  Display: {q(disp)}', f'  Health: {hp}']
@@ -181,9 +179,8 @@ def mob_block(mid, typ, disp, hp, dmg, weap, equip, opts, skills, droptable, pul
     eq = ([f'{weap} HAND'] if weap else []) + list(equip)
     if eq:
         L.append('  Equipment:'); L += [f'  - {e}' for e in eq]
-    L.append('  Skills:')
-    if pull: L.append(f'  - skill{{s={pull}}} @self ~onTimer:20')
-    L += [f'  - {s}' for s in skills]
+    if skills:
+        L.append('  Skills:'); L += [f'  - {s}' for s in skills]
     if droptable:
         L += ['  Drops:', f'  - {droptable}']
     return '\n'.join(L) + '\n'
@@ -192,14 +189,14 @@ rewards = []  # (mid, name, rank, fxp, broadcast)
 for n in range(1, 9):
     f = F[n]; c = f['color']
     mobs.append(f'# ==================== {n}F {f["name"]} ====================')
-    # 普通怪：每种怪每个房间一个变体（拉回点不同）
+    # 普通怪：每种怪每个房间一个变体（SG-PvE 按后缀认它是哪间房的）
     for key, m in f['mobs'].items():
         mid, typ, disp, hp, dmg, weap, equip, opts, skills, drops, xp = m
         rewards.append((mid, strip(disp), f['reward'][0], f['reward'][1], False, 'room'))
         for r, k in f['rooms'].items():
             if k != key: continue
             rc = room_cfg(n, r)
-            mobs.append(mob_block(f'{mid}_{r}', typ, disp, rc['hp'], rc['damage'], weap, equip, opts, skills, f'SG_T_Drop_{mid}', hf_name(n, r)))
+            mobs.append(mob_block(f'{mid}_{r}', typ, disp, rc['hp'], rc['damage'], weap, equip, opts, skills, f'SG_T_Drop_{mid}'))
     # 精英：4 个房间变体 + 召唤器
     mid, typ, disp, hp, dmg, weap, equip, opts, skills, drops, xp = f['elite']
     rewards.append((mid, strip(disp), f['ereward'][0], f['ereward'][1], False, 'room'))
@@ -211,15 +208,15 @@ for n in range(1, 9):
         ec = elite_cfg(n)
         eo = dict(opts)
         if '_mount' in eo: eo['_Mount'] = f"{eo.pop('_mount')}_{r}"
-        mobs.append(mob_block(f'{mid}_{r}', typ, disp, ec['hp'], ec['damage'], weap, equip, eo, sk, f'SG_T_Drop_{mid}', hf_name(n, r),
+        mobs.append(mob_block(f'{mid}_{r}', typ, disp, ec['hp'], ec['damage'], weap, equip, eo, sk, f'SG_T_Drop_{mid}',
                               {'AlwaysShowName': 'true', 'KnockbackResistance': opts.get('KnockbackResistance', '0.5')}))
         if n == 8:
             mobs.append(mob_block(f'SG_T8_JY_MA_{r}', 'ZOMBIE_HORSE', '&6王座战马', 250, 0, None, [], {'PreventRandomEquipment': 'true', 'KnockbackResistance': '0.6', 'MovementSpeed': '0.3'},
                                   ['summon{type=SG_T8_Boss_ShiWei;amount=2;noise=2} @self ~onDeath', 'potion{type=SPEED;duration=12000;level=0} @Passenger ~onDeath'],
-                                  None, hf_name(n, r)).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
+                                  None).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
         if n == 6:
             mobs.append(mob_block(f'SG_T6_JY_LT_{r}', 'CAMEL_HUSK', '&5深渊骆驼', 200, 0, None, [], {'PreventRandomEquipment': 'true', 'KnockbackResistance': '0.5'},
-                                  ['potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath'], None, hf_name(n, r)).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
+                                  ['potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath'], None).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
     mobs.append(f'''SG_T{n}_JY_Summoner:
   Type: ARMOR_STAND
   Display: '精英召唤器'
@@ -246,14 +243,13 @@ def boss_common(n, disp, color_bar, hp, dmg, weap, equip, typ, extra_skills, dro
     eq = ([f'{weap} HAND'] if weap else []) + equip
     if eq: L += ['  Equipment:'] + [f'  - {e}' for e in eq]
     L += ['  Skills:', '  - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn', '  - skill{s=SG_Boss_WuRen} @self ~onTimer:20',
-          f'  - skill{{s={hf_name(n, "B")}}} @self ~onTimer:20',
           f'  - message{{m="{spawn_msg}"}} @Server ~onSpawn', '  - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn']
     L += [f'  - {s}' for s in extra_skills]
     L += [f'  - message{{m="{kill_msg}"}} @Server ~onDeath', '  Drops:', f'  - {droptable}']
     return '\n'.join(L) + '\n'
 
 def minion(mid, typ, disp, hp, dmg, weap, equip, n, xp, extra=None):
-    return mob_block(mid, typ, disp, hp, dmg, weap, equip, {'PreventRandomEquipment': 'true'}, extra or [], None, hf_name(n, 'B')).rstrip('\n') + f'\n  Drops:\n  - experience {xp} 1\n'
+    return mob_block(mid, typ, disp, hp, dmg, weap, equip, {'PreventRandomEquipment': 'true'}, extra or [], None).rstrip('\n') + f'\n  Drops:\n  - experience {xp} 1\n'
 
 mobs.append('# ==================== 首领 ====================')
 mobs.append('# 2F 轮换首领：首领房刷怪点刷出看不见的召唤器，房里没有首领时三选一召唤（同旧新手区，数值同旧版）')
@@ -362,17 +358,9 @@ wfile('plugins/MythicMobs/Mobs/shengguang_ta.yml', '\n'.join(mobs))
 
 # ---------------- Skills ----------------
 sk = ['# 圣光之城 分层刷怪塔技能（MythicMobs 5.14.0 免费版）。gen_tower.py 生成。',
-      '# 拉回：每只怪每秒检查一次，离自己房间中心超过 17 格（首领房 21 格）就拉回中心并回复约 50% 已损失血量（SG_HuiXue 在 shengguang.yml）。', '']
+      '# 拉回：由 SG-PvE 负责，走出房门才放回（tower-contain）。', '']
 for n in range(1, 9):
     y = FY(n)
-    for r, (x, z) in list(ROOM_C.items()) + ([('B', BOSS_C)] if n in BOSS else []):
-        d = PULL_BOSS if r == 'B' else PULL_ROOM
-        sk.append(f'''{hf_name(n, r)}:
-  Conditions:
-  - distanceFromLocation{{w={W};x={x};y={y};z={z};d=>{d}}} true
-  Skills:
-  - skill{{s=SG_HuiXue}} @self
-  - teleportto{{location={x + 0.5},{y},{z + 0.5};world={W}}} @self''')
     # 精英召唤：本层没有精英时随机挑一个房间
     eid = F[n]['elite'][0]
     types = ','.join(f'{eid}_{r}' for r in 'NSWE')
@@ -971,6 +959,12 @@ for n in range(1, 9):
             f'npc displayname {nm} <gold><b>刷怪塔电梯</b></gold> <white>{n}F</white> <aqua>(右键换层)</aqua>',
             f'npc turn_to_player {nm} true',
             f'npc action {nm} ANY_CLICK add player_command ta']
+    # 兑换商人「军需官」：每层大厅同一位置
+    nm = 'sg_dh_sg' + ('' if n == 1 else f'_{n}')
+    cmd += [f'npc create {nm} --type vindicator --location -4.5 {y} 304.5 --world shuaguai',
+            f'npc displayname {nm} <gold><b>军需官</b></gold> <white>战利品兑换</white>',
+            f'npc rotate {nm} -135 0',
+            f'npc action {nm} ANY_CLICK add player_command dh']
 wfile('搭建命令-刷怪塔.txt', '\n'.join(cmd) + '\n')
 
 print('spawners', nsp, 'commands', len(cmd), 'rewards lines', len(rw) - 1)

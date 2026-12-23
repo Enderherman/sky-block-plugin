@@ -7,12 +7,16 @@ import io.lumine.mythic.core.mobs.ActiveMob;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Shulker;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.util.BoundingBox;
 
@@ -27,9 +31,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 把塔里 SG_T1_~SG_T8_ 的怪关在自己的房间里：瞬移到房间外的一律取消；
- * 已经跑到墙外、地板下、天花板上，或者卡在方块里的，放回房间中间的空地（不回血、不清仇恨）。
- * 门口和走廊里仍由 MythicMobs 的 SG_Tn_HF_* 按距离拉回，这里不管。
+ * 把塔里 SG_T1_~SG_T8_ 的怪关在自己的房间里。只看房间的四面墙和门，不看离中心多远：
+ * 在房间里（墙角、高处都算）不管；从门口走出去的放回房间中间，并回复一部分已损失的血（防止堵门放风筝）；
+ * 瞬移到房间外的一律取消；穿墙、掉到地板下、到了天花板上、卡在方块里的放回，不回血。
+ * 坐骑和骑手一起放回，不会拆散；玩家不能骑塔里的怪。
  * 只看 MythicMobs 登记的怪，不搜全世界的实体。
  */
 final class TowerContain implements Listener {
@@ -39,6 +44,7 @@ final class TowerContain implements Listener {
     private static final int HEIGHT = 10;
     /** 连续几次（每次半秒）不对才放回，避免和怪自己的跳跃、刚生成时抢 */
     private static final int STRIKES = 2;
+    private static final String OUT_OF_DOOR = "走出房门";
 
     private record Room(int x, int z, int r, int y) {
         boolean inside(Location l) {
@@ -60,6 +66,7 @@ final class TowerContain implements Listener {
     private final Map<UUID, Tracked> mobs = new HashMap<>();
     private int returned;
     private int blocked;
+    private int walkedOut;
 
     TowerContain(PvePlugin plugin) {
         this.plugin = plugin;
@@ -153,6 +160,14 @@ final class TowerContain implements Listener {
         }
     }
 
+    /** 骆驼、马这类坐骑不让玩家骑。 */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onMount(EntityMountEvent e) {
+        if (e.getEntity() instanceof Player && mobs.containsKey(e.getMount().getUniqueId())) {
+            e.setCancelled(true);
+        }
+    }
+
     /** 每 10 tick 一次。 */
     void tick() {
         for (Iterator<Map.Entry<UUID, Tracked>> it = mobs.entrySet().iterator(); it.hasNext(); ) {
@@ -174,16 +189,25 @@ final class TowerContain implements Listener {
                 t.strikes = 0;
                 continue;
             }
-            if (++t.strikes < STRIKES) {
+            boolean door = why.equals(OUT_OF_DOOR);
+            if (++t.strikes < STRIKES && !door) {
                 continue;
             }
             t.strikes = 0;
-            returned++;
+            if (door) {
+                walkedOut++;
+            } else {
+                returned++;
+            }
             if (debug()) {
                 plugin.getLogger().info("[关房间] " + why + " " + e.getType() + " 在 " + at(e.getLocation()));
             }
             if (on()) {
                 putBack(e, t.room);
+                if (door) {
+                    heal(e);
+                    e.getPassengers().forEach(this::heal);
+                }
             }
         }
     }
@@ -196,8 +220,11 @@ final class TowerContain implements Listener {
         if (l.getY() >= r.y + HEIGHT) {
             return "到了天花板上";
         }
-        if (!r.inside(l) && !inDoorway(l, r)) {
-            return "跑出房间";
+        double out = Math.max(Math.abs(l.getX() - r.x - 0.5), Math.abs(l.getZ() - r.z - 0.5)) - r.r;
+        // 墙厚 1：还站在门洞里不算出去，过了墙的外侧才算（有的房间不止一个门，所以不认门的位置）
+        if (out > 2) {
+            // 外面脚下有地板的是走廊；没有地板的是穿墙出去、悬在塔外
+            return out <= 8 && l.clone().add(0, -1, 0).getBlock().getType().isSolid() ? OUT_OF_DOOR : "跑出房间";
         }
         if (!(e instanceof Shulker) && !(e instanceof org.bukkit.entity.Vex) && l.clone().add(0, 0.2, 0).getBlock().getType().isOccluding()) {
             return "卡在方块里";
@@ -205,14 +232,15 @@ final class TowerContain implements Listener {
         return null;
     }
 
-    /** 走廊和大厅：离房间中心 17.75 以内（再远 MythicMobs 会拉回），且脚下所在格不是实心墙。 */
-    private static boolean inDoorway(Location l, Room r) {
-        double dx = l.getX() - r.x - 0.5;
-        double dz = l.getZ() - r.z - 0.5;
-        // 门都开在墙的正中，走廊宽 5
-        return Math.min(Math.abs(dx), Math.abs(dz)) <= 3 && Math.max(Math.abs(dx), Math.abs(dz)) <= 19
-                && !l.clone().add(0, 0.2, 0).getBlock().getType().isOccluding()
-                && l.clone().add(0, -1, 0).getBlock().getType() != org.bukkit.Material.AIR;
+    /** 回复一部分已损失的血，比例看 tower-contain.door-heal。 */
+    private void heal(Entity e) {
+        double part = Math.clamp(plugin.getConfig().getDouble("tower-contain.door-heal", 0.5), 0, 1);
+        if (part > 0 && e instanceof LivingEntity m && !(m instanceof Player) && !m.isDead()) {
+            var attr = m.getAttribute(Attribute.MAX_HEALTH);
+            if (attr != null && attr.getValue() > m.getHealth()) {
+                m.setHealth(m.getHealth() + (attr.getValue() - m.getHealth()) * part);
+            }
+        }
     }
 
     private void putBack(Entity e, Room r) {
@@ -264,7 +292,7 @@ final class TowerContain implements Listener {
     }
 
     String status() {
-        return "关房间：" + (on() ? "开" : "关") + "，在管 " + mobs.size() + " 只，拦下瞬移 " + blocked + " 次，放回 " + returned + " 次";
+        return "关房间：" + (on() ? "开" : "关") + "，在管 " + mobs.size() + " 只，走出房门拉回 " + walkedOut + " 次，拦下瞬移 " + blocked + " 次，穿墙卡墙放回 " + returned + " 次";
     }
 
     private static String at(Location l) {

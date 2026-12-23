@@ -75,7 +75,7 @@ final class KillListener implements Listener {
     }
 
     static boolean isBig(String baseId) {
-        return baseId.contains("_JY") || baseId.contains("_Boss_") && !baseId.contains("_Xiao") && !baseId.contains("Summoner")
+        return baseId.endsWith("_JY") || baseId.contains("_Boss_") && !baseId.contains("_Xiao") && !baseId.contains("Summoner")
                 && !baseId.contains("HuoLing") && !baseId.contains("YingWei") && !baseId.contains("ShiWei") || baseId.startsWith("SG_World_DuoLuo");
     }
 

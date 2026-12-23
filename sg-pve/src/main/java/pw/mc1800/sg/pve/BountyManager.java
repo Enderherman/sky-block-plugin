@@ -35,7 +35,8 @@ final class BountyManager implements Listener {
                 }
             }
             for (String m : mobs) {
-                if (base.startsWith(m)) {
+                // 以 _ 结尾的是一类怪（如 SG_T2_Boss_），其余要整个名字一样：精英召唤的小怪和坐骑也以精英的名字开头，不能算
+                if (m.endsWith("_") ? base.startsWith(m) : base.equals(m)) {
                     return true;
                 }
             }

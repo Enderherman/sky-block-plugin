@@ -11,8 +11,6 @@ SG_T1_JiangShi_N:
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true
-  Skills:
-  - skill{s=SG_T1_HF_N} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T1_JiangShi
 
@@ -25,8 +23,6 @@ SG_T1_JiangShi_S:
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true
-  Skills:
-  - skill{s=SG_T1_HF_S} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T1_JiangShi
 
@@ -38,8 +34,6 @@ SG_T1_ZhiZhu_W:
   Options:
     PreventOtherDrops: true
     PreventSunburn: true
-  Skills:
-  - skill{s=SG_T1_HF_W} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T1_ZhiZhu
 
@@ -51,8 +45,6 @@ SG_T1_ZhiZhu_E:
   Options:
     PreventOtherDrops: true
     PreventSunburn: true
-  Skills:
-  - skill{s=SG_T1_HF_E} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T1_ZhiZhu
 
@@ -72,7 +64,6 @@ SG_T1_JY_N:
   - IRON_HELMET HEAD
   - IRON_CHESTPLATE CHEST
   Skills:
-  - skill{s=SG_T1_HF_N} @self ~onTimer:20
   - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
   - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
@@ -95,7 +86,6 @@ SG_T1_JY_S:
   - IRON_HELMET HEAD
   - IRON_CHESTPLATE CHEST
   Skills:
-  - skill{s=SG_T1_HF_S} @self ~onTimer:20
   - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
   - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
@@ -118,7 +108,6 @@ SG_T1_JY_W:
   - IRON_HELMET HEAD
   - IRON_CHESTPLATE CHEST
   Skills:
-  - skill{s=SG_T1_HF_W} @self ~onTimer:20
   - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
   - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
@@ -141,7 +130,6 @@ SG_T1_JY_E:
   - IRON_HELMET HEAD
   - IRON_CHESTPLATE CHEST
   Skills:
-  - skill{s=SG_T1_HF_E} @self ~onTimer:20
   - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
   - message{m="&6&l[刷怪塔 1F] &6&l墓园守墓人 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
@@ -174,8 +162,6 @@ SG_T2_KuLou_N:
     PreventSunburn: true
   Equipment:
   - BOW HAND
-  Skills:
-  - skill{s=SG_T2_HF_N} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T2_KuLou
 
@@ -189,8 +175,6 @@ SG_T2_KuLou_S:
     PreventSunburn: true
   Equipment:
   - BOW HAND
-  Skills:
-  - skill{s=SG_T2_HF_S} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T2_KuLou
 
@@ -201,8 +185,6 @@ SG_T2_KuLiPa_W:
   Options:
     PreventOtherDrops: true
     PreventSunburn: true
-  Skills:
-  - skill{s=SG_T2_HF_W} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T2_KuLiPa
 
@@ -213,8 +195,6 @@ SG_T2_KuLiPa_E:
   Options:
     PreventOtherDrops: true
     PreventSunburn: true
-  Skills:
-  - skill{s=SG_T2_HF_E} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T2_KuLiPa
 
@@ -233,7 +213,6 @@ SG_T2_JY_N:
   - IRON_SWORD HAND
   - CHAINMAIL_HELMET HEAD
   Skills:
-  - skill{s=SG_T2_HF_N} @self ~onTimer:20
   - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
   - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
@@ -255,7 +234,6 @@ SG_T2_JY_S:
   - IRON_SWORD HAND
   - CHAINMAIL_HELMET HEAD
   Skills:
-  - skill{s=SG_T2_HF_S} @self ~onTimer:20
   - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
   - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
@@ -277,7 +255,6 @@ SG_T2_JY_W:
   - IRON_SWORD HAND
   - CHAINMAIL_HELMET HEAD
   Skills:
-  - skill{s=SG_T2_HF_W} @self ~onTimer:20
   - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
   - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
@@ -299,7 +276,6 @@ SG_T2_JY_E:
   - IRON_SWORD HAND
   - CHAINMAIL_HELMET HEAD
   Skills:
-  - skill{s=SG_T2_HF_E} @self ~onTimer:20
   - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
   - message{m="&6&l[刷怪塔 2F] &6&l骸骨队长 &f被 &a<trigger.name> &f击败了！"} @PlayersInWorld ~onDeath
@@ -331,8 +307,6 @@ SG_T3_ShiKe_N:
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true
-  Skills:
-  - skill{s=SG_T3_HF_N} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T3_ShiKe
 
@@ -344,8 +318,6 @@ SG_T3_DuZhu_S:
   Options:
     PreventOtherDrops: true
     PreventSunburn: true
-  Skills:
-  - skill{s=SG_T3_HF_S} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T3_DuZhu
 
@@ -359,8 +331,6 @@ SG_T3_SheShou_W:
     PreventSunburn: true
   Equipment:
   - SG_T_Gong_1 HAND
-  Skills:
-  - skill{s=SG_T3_HF_W} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T3_SheShou
 
@@ -374,8 +344,6 @@ SG_T3_SheShou_E:
     PreventSunburn: true
   Equipment:
   - SG_T_Gong_1 HAND
-  Skills:
-  - skill{s=SG_T3_HF_E} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T3_SheShou
 
@@ -391,7 +359,6 @@ SG_T3_JY_N:
     AlwaysShowName: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T3_HF_N} @self ~onTimer:20
   - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
   - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -411,7 +378,6 @@ SG_T3_JY_S:
     AlwaysShowName: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T3_HF_S} @self ~onTimer:20
   - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
   - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -431,7 +397,6 @@ SG_T3_JY_W:
     AlwaysShowName: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T3_HF_W} @self ~onTimer:20
   - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
   - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -451,7 +416,6 @@ SG_T3_JY_E:
     AlwaysShowName: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T3_HF_E} @self ~onTimer:20
   - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
   - message{m="&6&l[刷怪塔 3F] &6&l毒巢女王 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -484,7 +448,6 @@ SG_T4_RongHuo_N:
     PreventOtherDrops: true
     PreventSunburn: true
   Skills:
-  - skill{s=SG_T4_HF_N} @self ~onTimer:20
   - velocity{m=add;x=0;y=-0.3;z=0} @self ~onTimer:2
   Drops:
   - SG_T_Drop_SG_T4_RongHuo
@@ -498,7 +461,6 @@ SG_T4_RongHuo_S:
     PreventOtherDrops: true
     PreventSunburn: true
   Skills:
-  - skill{s=SG_T4_HF_S} @self ~onTimer:20
   - velocity{m=add;x=0;y=-0.3;z=0} @self ~onTimer:2
   Drops:
   - SG_T_Drop_SG_T4_RongHuo
@@ -514,8 +476,6 @@ SG_T4_LueDuo_W:
     MovementSpeed: 0.35
   Equipment:
   - GOLDEN_AXE HAND
-  Skills:
-  - skill{s=SG_T4_HF_W} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T4_LueDuo
 
@@ -530,8 +490,6 @@ SG_T4_LueDuo_E:
     MovementSpeed: 0.35
   Equipment:
   - GOLDEN_AXE HAND
-  Skills:
-  - skill{s=SG_T4_HF_E} @self ~onTimer:20
   Drops:
   - SG_T_Drop_SG_T4_LueDuo
 
@@ -549,7 +507,6 @@ SG_T4_JY_N:
   - NETHERITE_SWORD HAND
   - NETHERITE_HELMET HEAD
   Skills:
-  - skill{s=SG_T4_HF_N} @self ~onTimer:20
   - ignite{ticks=60} @target ~onAttack 0.4
   - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -571,7 +528,6 @@ SG_T4_JY_S:
   - NETHERITE_SWORD HAND
   - NETHERITE_HELMET HEAD
   Skills:
-  - skill{s=SG_T4_HF_S} @self ~onTimer:20
   - ignite{ticks=60} @target ~onAttack 0.4
   - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -593,7 +549,6 @@ SG_T4_JY_W:
   - NETHERITE_SWORD HAND
   - NETHERITE_HELMET HEAD
   Skills:
-  - skill{s=SG_T4_HF_W} @self ~onTimer:20
   - ignite{ticks=60} @target ~onAttack 0.4
   - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -615,7 +570,6 @@ SG_T4_JY_E:
   - NETHERITE_SWORD HAND
   - NETHERITE_HELMET HEAD
   Skills:
-  - skill{s=SG_T4_HF_E} @self ~onTimer:20
   - ignite{ticks=60} @target ~onAttack 0.4
   - message{m="&6&l[刷怪塔 4F] &6&l炼狱刽子手 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -649,7 +603,6 @@ SG_T5_AnYing_N:
     PreventSunburn: true
     PreventRandomEquipment: true
   Skills:
-  - skill{s=SG_T5_HF_N} @self ~onTimer:20
   - teleport @trigger ~onDamaged 0.2
   Drops:
   - SG_T_Drop_SG_T5_AnYing
@@ -664,7 +617,6 @@ SG_T5_AnYing_S:
     PreventSunburn: true
     PreventRandomEquipment: true
   Skills:
-  - skill{s=SG_T5_HF_S} @self ~onTimer:20
   - teleport @trigger ~onDamaged 0.2
   Drops:
   - SG_T_Drop_SG_T5_AnYing
@@ -680,7 +632,6 @@ SG_T5_WenYi_W:
   Equipment:
   - SG_T_Gong_2 HAND
   Skills:
-  - skill{s=SG_T5_HF_W} @self ~onTimer:20
   - skill{s=SG_T5_FuZhao} @self ~onTimer:160
   Drops:
   - SG_T_Drop_SG_T5_WenYi
@@ -696,7 +647,6 @@ SG_T5_WenYi_E:
   Equipment:
   - SG_T_Gong_2 HAND
   Skills:
-  - skill{s=SG_T5_HF_E} @self ~onTimer:20
   - skill{s=SG_T5_FuZhao} @self ~onTimer:160
   Drops:
   - SG_T_Drop_SG_T5_WenYi
@@ -711,7 +661,6 @@ SG_T5_JY_N:
     AlwaysShowName: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T5_HF_N} @self ~onTimer:20
   - setvariable{var=caster.eg;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_T5_JY_EGui} @self ~onDamaged
   - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
@@ -730,7 +679,6 @@ SG_T5_JY_S:
     AlwaysShowName: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T5_HF_S} @self ~onTimer:20
   - setvariable{var=caster.eg;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_T5_JY_EGui} @self ~onDamaged
   - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
@@ -749,7 +697,6 @@ SG_T5_JY_W:
     AlwaysShowName: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T5_HF_W} @self ~onTimer:20
   - setvariable{var=caster.eg;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_T5_JY_EGui} @self ~onDamaged
   - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
@@ -768,7 +715,6 @@ SG_T5_JY_E:
     AlwaysShowName: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T5_HF_E} @self ~onTimer:20
   - setvariable{var=caster.eg;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_T5_JY_EGui} @self ~onDamaged
   - message{m="&6&l[刷怪塔 5F] &d&l暗影大主教 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
@@ -805,7 +751,6 @@ SG_T6_YingWei_N:
   Equipment:
   - IRON_SPEAR HAND
   Skills:
-  - skill{s=SG_T6_HF_N} @self ~onTimer:20
   - skill{s=SG_T6_TiaoPi} @target ~onTimer:200
   Drops:
   - SG_T_Drop_SG_T6_YingWei
@@ -822,7 +767,6 @@ SG_T6_YingWei_S:
   Equipment:
   - IRON_SPEAR HAND
   Skills:
-  - skill{s=SG_T6_HF_S} @self ~onTimer:20
   - skill{s=SG_T6_TiaoPi} @target ~onTimer:200
   Drops:
   - SG_T_Drop_SG_T6_YingWei
@@ -838,7 +782,6 @@ SG_T6_ShuShi_W:
   Equipment:
   - SG_T_Gong_2 HAND
   Skills:
-  - skill{s=SG_T6_HF_W} @self ~onTimer:20
   - potion{type=WITHER;duration=60;level=0} @PlayersInRadius{r=5} ~onTimer:120
   Drops:
   - SG_T_Drop_SG_T6_ShuShi
@@ -854,7 +797,6 @@ SG_T6_ShuShi_E:
   Equipment:
   - SG_T_Gong_2 HAND
   Skills:
-  - skill{s=SG_T6_HF_E} @self ~onTimer:20
   - potion{type=WITHER;duration=60;level=0} @PlayersInRadius{r=5} ~onTimer:120
   Drops:
   - SG_T_Drop_SG_T6_ShuShi
@@ -875,7 +817,6 @@ SG_T6_JY_N:
   - NETHERITE_SPEAR HAND
   - NETHERITE_HELMET HEAD
   Skills:
-  - skill{s=SG_T6_HF_N} @self ~onTimer:20
   - skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:240
   - message{m="&6&l[刷怪塔 6F] &d&l深渊骑兵长 &f出现在 &e北房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -893,7 +834,6 @@ SG_T6_JY_LT_N:
     PreventRandomEquipment: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T6_HF_N} @self ~onTimer:20
   - potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath
   Drops:
   - experience 10 1
@@ -914,7 +854,6 @@ SG_T6_JY_S:
   - NETHERITE_SPEAR HAND
   - NETHERITE_HELMET HEAD
   Skills:
-  - skill{s=SG_T6_HF_S} @self ~onTimer:20
   - skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:240
   - message{m="&6&l[刷怪塔 6F] &d&l深渊骑兵长 &f出现在 &e南房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -932,7 +871,6 @@ SG_T6_JY_LT_S:
     PreventRandomEquipment: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T6_HF_S} @self ~onTimer:20
   - potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath
   Drops:
   - experience 10 1
@@ -953,7 +891,6 @@ SG_T6_JY_W:
   - NETHERITE_SPEAR HAND
   - NETHERITE_HELMET HEAD
   Skills:
-  - skill{s=SG_T6_HF_W} @self ~onTimer:20
   - skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:240
   - message{m="&6&l[刷怪塔 6F] &d&l深渊骑兵长 &f出现在 &e西房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -971,7 +908,6 @@ SG_T6_JY_LT_W:
     PreventRandomEquipment: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T6_HF_W} @self ~onTimer:20
   - potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath
   Drops:
   - experience 10 1
@@ -992,7 +928,6 @@ SG_T6_JY_E:
   - NETHERITE_SPEAR HAND
   - NETHERITE_HELMET HEAD
   Skills:
-  - skill{s=SG_T6_HF_E} @self ~onTimer:20
   - skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:240
   - message{m="&6&l[刷怪塔 6F] &d&l深渊骑兵长 &f出现在 &e东房&f！快去围剿！"} @PlayersInWorld ~onSpawn
   - sound{s=entity.evoker.prepare_summon;v=1;p=1} @PlayersInRadius{r=60} ~onSpawn
@@ -1010,7 +945,6 @@ SG_T6_JY_LT_E:
     PreventRandomEquipment: true
     KnockbackResistance: 0.5
   Skills:
-  - skill{s=SG_T6_HF_E} @self ~onTimer:20
   - potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath
   Drops:
   - experience 10 1
@@ -1050,7 +984,6 @@ SG_T7_XingZhe_N:
   - 0 clear
   - 1 players
   Skills:
-  - skill{s=SG_T7_HF_N} @self ~onTimer:20
   - skill{s=SG_T7_ZhenDi} @self ~onTimer:160
   Drops:
   - SG_T_Drop_SG_T7_XingZhe
@@ -1074,7 +1007,6 @@ SG_T7_XingZhe_S:
   - 0 clear
   - 1 players
   Skills:
-  - skill{s=SG_T7_HF_S} @self ~onTimer:20
   - skill{s=SG_T7_ZhenDi} @self ~onTimer:160
   Drops:
   - SG_T_Drop_SG_T7_XingZhe
@@ -1087,7 +1019,6 @@ SG_T7_LieXi_W:
     PreventOtherDrops: true
     PreventSunburn: true
   Skills:
-  - skill{s=SG_T7_HF_W} @self ~onTimer:20
   - skill{s=SG_T7_LieXiZhiRen} @target ~onTimer:100
   Drops:
   - SG_T_Drop_SG_T7_LieXi
@@ -1100,7 +1031,6 @@ SG_T7_LieXi_E:
     PreventOtherDrops: true
     PreventSunburn: true
   Skills:
-  - skill{s=SG_T7_HF_E} @self ~onTimer:20
   - skill{s=SG_T7_LieXiZhiRen} @target ~onTimer:100
   Drops:
   - SG_T_Drop_SG_T7_LieXi
@@ -1116,7 +1046,6 @@ SG_T7_JY_N:
     KnockbackResistance: 1
     AlwaysShowName: true
   Skills:
-  - skill{s=SG_T7_HF_N} @self ~onTimer:20
   - skill{s=SG_T7_JY_LongJuan} @self ~onTimer:200
   - skill{s=SG_T7_JY_ZhaoHuan} @self ~onTimer:400
   - skill{s=SG_T7_JY_KuangFeng} @target ~onTimer:40
@@ -1137,7 +1066,6 @@ SG_T7_JY_S:
     KnockbackResistance: 1
     AlwaysShowName: true
   Skills:
-  - skill{s=SG_T7_HF_S} @self ~onTimer:20
   - skill{s=SG_T7_JY_LongJuan} @self ~onTimer:200
   - skill{s=SG_T7_JY_ZhaoHuan} @self ~onTimer:400
   - skill{s=SG_T7_JY_KuangFeng} @target ~onTimer:40
@@ -1158,7 +1086,6 @@ SG_T7_JY_W:
     KnockbackResistance: 1
     AlwaysShowName: true
   Skills:
-  - skill{s=SG_T7_HF_W} @self ~onTimer:20
   - skill{s=SG_T7_JY_LongJuan} @self ~onTimer:200
   - skill{s=SG_T7_JY_ZhaoHuan} @self ~onTimer:400
   - skill{s=SG_T7_JY_KuangFeng} @target ~onTimer:40
@@ -1179,7 +1106,6 @@ SG_T7_JY_E:
     KnockbackResistance: 1
     AlwaysShowName: true
   Skills:
-  - skill{s=SG_T7_HF_E} @self ~onTimer:20
   - skill{s=SG_T7_JY_LongJuan} @self ~onTimer:200
   - skill{s=SG_T7_JY_ZhaoHuan} @self ~onTimer:400
   - skill{s=SG_T7_JY_KuangFeng} @target ~onTimer:40
@@ -1221,7 +1147,6 @@ SG_T8_WeiShi_N:
   - GOLDEN_HELMET HEAD
   - GOLDEN_CHESTPLATE CHEST
   Skills:
-  - skill{s=SG_T8_HF_N} @self ~onTimer:20
   - skill{s=SG_T8_ZhongPi} @self ~onTimer:160
   Drops:
   - SG_T_Drop_SG_T8_WeiShi
@@ -1242,7 +1167,6 @@ SG_T8_WeiShi_S:
   - GOLDEN_HELMET HEAD
   - GOLDEN_CHESTPLATE CHEST
   Skills:
-  - skill{s=SG_T8_HF_S} @self ~onTimer:20
   - skill{s=SG_T8_ZhongPi} @self ~onTimer:160
   Drops:
   - SG_T_Drop_SG_T8_WeiShi
@@ -1258,7 +1182,6 @@ SG_T8_FaShi_W:
   Equipment:
   - SG_T_Nu_8 HAND
   Skills:
-  - skill{s=SG_T8_HF_W} @self ~onTimer:20
   - arrowvolley{amount=7;spread=20;velocity=2.2;removeDelay=60} @target ~onTimer:140
   - potion{type=SLOWNESS;duration=40;level=0} @target ~onAttack 0.5
   Drops:
@@ -1275,7 +1198,6 @@ SG_T8_FaShi_E:
   Equipment:
   - SG_T_Nu_8 HAND
   Skills:
-  - skill{s=SG_T8_HF_E} @self ~onTimer:20
   - arrowvolley{amount=7;spread=20;velocity=2.2;removeDelay=60} @target ~onTimer:140
   - potion{type=SLOWNESS;duration=40;level=0} @target ~onAttack 0.5
   Drops:
@@ -1302,7 +1224,6 @@ SG_T8_JY_N:
   - NETHERITE_LEGGINGS LEGS
   - NETHERITE_BOOTS FEET
   Skills:
-  - skill{s=SG_T8_HF_N} @self ~onTimer:20
   - skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:200
   - setvariable{var=caster.dun;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_T8_JY_JuDun} @self ~onTimer:300
@@ -1324,7 +1245,6 @@ SG_T8_JY_MA_N:
     KnockbackResistance: 0.6
     MovementSpeed: 0.3
   Skills:
-  - skill{s=SG_T8_HF_N} @self ~onTimer:20
   - summon{type=SG_T8_Boss_ShiWei;amount=2;noise=2} @self ~onDeath
   - potion{type=SPEED;duration=12000;level=0} @Passenger ~onDeath
   Drops:
@@ -1351,7 +1271,6 @@ SG_T8_JY_S:
   - NETHERITE_LEGGINGS LEGS
   - NETHERITE_BOOTS FEET
   Skills:
-  - skill{s=SG_T8_HF_S} @self ~onTimer:20
   - skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:200
   - setvariable{var=caster.dun;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_T8_JY_JuDun} @self ~onTimer:300
@@ -1373,7 +1292,6 @@ SG_T8_JY_MA_S:
     KnockbackResistance: 0.6
     MovementSpeed: 0.3
   Skills:
-  - skill{s=SG_T8_HF_S} @self ~onTimer:20
   - summon{type=SG_T8_Boss_ShiWei;amount=2;noise=2} @self ~onDeath
   - potion{type=SPEED;duration=12000;level=0} @Passenger ~onDeath
   Drops:
@@ -1400,7 +1318,6 @@ SG_T8_JY_W:
   - NETHERITE_LEGGINGS LEGS
   - NETHERITE_BOOTS FEET
   Skills:
-  - skill{s=SG_T8_HF_W} @self ~onTimer:20
   - skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:200
   - setvariable{var=caster.dun;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_T8_JY_JuDun} @self ~onTimer:300
@@ -1422,7 +1339,6 @@ SG_T8_JY_MA_W:
     KnockbackResistance: 0.6
     MovementSpeed: 0.3
   Skills:
-  - skill{s=SG_T8_HF_W} @self ~onTimer:20
   - summon{type=SG_T8_Boss_ShiWei;amount=2;noise=2} @self ~onDeath
   - potion{type=SPEED;duration=12000;level=0} @Passenger ~onDeath
   Drops:
@@ -1449,7 +1365,6 @@ SG_T8_JY_E:
   - NETHERITE_LEGGINGS LEGS
   - NETHERITE_BOOTS FEET
   Skills:
-  - skill{s=SG_T8_HF_E} @self ~onTimer:20
   - skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:200
   - setvariable{var=caster.dun;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_T8_JY_JuDun} @self ~onTimer:300
@@ -1471,7 +1386,6 @@ SG_T8_JY_MA_E:
     KnockbackResistance: 0.6
     MovementSpeed: 0.3
   Skills:
-  - skill{s=SG_T8_HF_E} @self ~onTimer:20
   - summon{type=SG_T8_Boss_ShiWei;amount=2;noise=2} @self ~onDeath
   - potion{type=SPEED;duration=12000;level=0} @Passenger ~onDeath
   Drops:
@@ -1535,7 +1449,6 @@ SG_T2_Boss_ShiWang:
   Skills:
   - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_Boss_WuRen} @self ~onTimer:20
-  - skill{s=SG_T2_HF_B} @self ~onTimer:20
   - message{m="&4&l[刷怪塔 2F] &c腐化尸王 &f在 &42F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
   - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
   - skill{s=SG_T2_ShiWang_ZhaoHuan} @self ~onDamaged 0.08
@@ -1570,7 +1483,6 @@ SG_T2_Boss_JunZhu:
   Skills:
   - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_Boss_WuRen} @self ~onTimer:20
-  - skill{s=SG_T2_HF_B} @self ~onTimer:20
   - message{m="&4&l[刷怪塔 2F] &c骸骨君主 &f在 &42F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
   - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
   - skill{s=SG_JunZhu_JianYu} @target ~onTimer:160
@@ -1602,7 +1514,6 @@ SG_T2_Boss_MuChao:
   Skills:
   - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_Boss_WuRen} @self ~onTimer:20
-  - skill{s=SG_T2_HF_B} @self ~onTimer:20
   - message{m="&4&l[刷怪塔 2F] &c剧毒母巢 &f在 &42F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
   - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
   - potion{type=POISON;duration=60;level=0} @target ~onAttack 0.5
@@ -1621,8 +1532,6 @@ SG_T2_Boss_XiaoGuai:
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true
-  Skills:
-  - skill{s=SG_T2_HF_B} @self ~onTimer:20
   Drops:
   - experience 3 1
 
@@ -1637,8 +1546,6 @@ SG_T2_Boss_XiaoGu:
     PreventRandomEquipment: true
   Equipment:
   - BOW HAND
-  Skills:
-  - skill{s=SG_T2_HF_B} @self ~onTimer:20
   Drops:
   - experience 3 1
 
@@ -1651,8 +1558,6 @@ SG_T2_Boss_XiaoZhu:
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true
-  Skills:
-  - skill{s=SG_T2_HF_B} @self ~onTimer:20
   Drops:
   - experience 2 1
 
@@ -1683,7 +1588,6 @@ SG_T4_Boss_RongYu:
   Skills:
   - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_Boss_WuRen} @self ~onTimer:20
-  - skill{s=SG_T4_HF_B} @self ~onTimer:20
   - message{m="&4&l[刷怪塔 4F] &c熔狱之主 &f在 &44F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
   - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
   - ignite{ticks=80} @target ~onAttack 0.5
@@ -1705,7 +1609,6 @@ SG_T4_Boss_HuoLing:
     PreventSunburn: true
     PreventRandomEquipment: true
   Skills:
-  - skill{s=SG_T4_HF_B} @self ~onTimer:20
   - particles{p=flame;amount=8;hS=0.3;vS=0.5} @self ~onTimer:10
   Drops:
   - experience 5 1
@@ -1733,7 +1636,6 @@ SG_T6_Boss_ShenYuan:
   Skills:
   - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_Boss_WuRen} @self ~onTimer:20
-  - skill{s=SG_T6_HF_B} @self ~onTimer:20
   - message{m="&4&l[刷怪塔 6F] &c深渊领主 &f在 &46F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
   - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
   - potion{type=DARKNESS;duration=60;level=0} @target ~onAttack 0.3
@@ -1789,7 +1691,6 @@ SG_T8_Boss_WangZuo:
   Skills:
   - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn
   - skill{s=SG_Boss_WuRen} @self ~onTimer:20
-  - skill{s=SG_T8_HF_B} @self ~onTimer:20
   - message{m="&4&l[刷怪塔 8F] &c王座之主 &f在 &48F 首领房&f苏醒了！从菜单进刷怪塔挑战它！"} @Server ~onSpawn
   - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn
   - skill{s=SG_T8_JunLin} @self ~onTimer:200
@@ -1812,8 +1713,6 @@ SG_T8_Boss_ShiWei:
   Equipment:
   - GOLDEN_SWORD HAND
   - GOLDEN_HELMET HEAD
-  Skills:
-  - skill{s=SG_T8_HF_B} @self ~onTimer:20
   Drops:
   - experience 8 1
 
@@ -1834,7 +1733,6 @@ SG_T8_Boss_HuWei:
   - GOLDEN_HELMET HEAD
   - GOLDEN_CHESTPLATE CHEST
   Skills:
-  - skill{s=SG_T8_HF_B} @self ~onTimer:20
   - particles{p=wax_on;amount=6;hS=0.3;vS=0.6} @self ~onTimer:10
   Drops:
   - experience 15 1
