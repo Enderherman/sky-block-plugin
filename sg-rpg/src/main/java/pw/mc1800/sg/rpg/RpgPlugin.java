@@ -29,6 +29,11 @@ public final class RpgPlugin extends JavaPlugin {
     private ShenqiStore shenqiStore;
     private SkillTickets tickets;
     private SkillAbilities abilities;
+    private Weapons weapons;
+
+    Weapons weapons() {
+        return weapons;
+    }
 
     SkillAbilities abilities() {
         return abilities;
@@ -75,6 +80,10 @@ public final class RpgPlugin extends JavaPlugin {
             exchange = new ExchangeMenu(this);
             gearListener = new GearListener(this);
             GearGuard guard = new GearGuard(this);
+            weapons = new Weapons(this);
+            getServer().getPluginManager().registerEvents(weapons, this);
+            getServer().getScheduler().runTaskTimer(this, weapons::tick, 20L, 10L);
+            getServer().getScheduler().runTaskTimer(this, weapons::tickPending, 100L, 100L);
             getServer().getPluginManager().registerEvents(exchange, this);
             getServer().getPluginManager().registerEvents(gearListener, this);
             getServer().getPluginManager().registerEvents(guard, this);
@@ -100,6 +109,9 @@ public final class RpgPlugin extends JavaPlugin {
     public void onDisable() {
         if (worldBoss != null) {
             worldBoss.shutdown();
+        }
+        if (weapons != null) {
+            weapons.shutdown();
         }
         if (gearListener != null) {
             for (Player p : getServer().getOnlinePlayers()) {
@@ -321,6 +333,10 @@ public final class RpgPlugin extends JavaPlugin {
             exchange.open(p, ExchangeMenu.PAGE_SHENQI);
             return true;
         }
+        if (args.length > 0 && args[0].equalsIgnoreCase("hujia")) {
+            exchange.open(p, ExchangeMenu.PAGE_ARMOR);
+            return true;
+        }
         if (args.length > 0 && args[0].equalsIgnoreCase("jineng")) {
             exchange.open(p, ExchangeMenu.PAGE_SKILL);
             return true;
@@ -338,7 +354,7 @@ public final class RpgPlugin extends JavaPlugin {
         }
         GearCatalog.Tier tt = gear.tier(tier);
         boolean combatTier = tt != null && (tt.damageBonus() > 0 || tt.reduction() > 0);
-        exchange.open(p, args.length > 0 && !combatTier ? ExchangeMenu.PAGE_SHENQI : ExchangeMenu.PAGE_COMBAT);
+        exchange.open(p, args.length > 0 && !combatTier ? ExchangeMenu.PAGE_SHENQI : ExchangeMenu.PAGE_WEAPON);
         return true;
     }
 
