@@ -1,0 +1,91 @@
+# 9F 世界首领 堕落圣骑士。机制见 SG-PvE/bosses.yml；离开场地由 SG-PvE 拉回。
+SG_World_DuoLuo:
+  Type: ZOMBIE
+  Display: '&6&l堕落圣骑士'
+  Health: 20000
+  Damage: 16
+  BossBar:
+    Enabled: true
+    Title: '&6&l堕落圣骑士'
+    Range: 80
+    Color: YELLOW
+    Style: SEGMENTED_10
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    AlwaysShowName: true
+    PreventRandomEquipment: true
+    PreventConversion: true
+    KnockbackResistance: 1
+    MovementSpeed: 0.27
+    MaxCombatDistance: 48
+    FollowRange: 48
+    Despawn: false
+    UseThreatTable: true
+    Scale: 2.0
+  Equipment:
+  - NETHERITE_SWORD HAND
+  - SHIELD OFFHAND
+  - GOLDEN_HELMET HEAD
+  - GOLDEN_CHESTPLATE CHEST
+  - GOLDEN_LEGGINGS LEGS
+  - GOLDEN_BOOTS FEET
+  Skills:
+  - particles{p=end_rod;amount=3;hS=0.6;vS=1.2;y=2} @self ~onTimer:10
+  - throw{velocity=8;velocityY=3} @target ~onAttack 0.3
+  Drops:
+  - SG_Drop_World
+
+SG_World_QiShi:
+  Type: ZOMBIE
+  Display: '&6堕落骑士'
+  Health: 60
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    PreventConversion: true
+    MovementSpeed: 0.3
+  Equipment:
+  - IRON_SWORD HAND
+  - GOLDEN_HELMET HEAD
+  - CHAINMAIL_CHESTPLATE CHEST
+  Drops:
+  - experience 5 1
+
+SG_World_ZhuZi:
+  Type: IRON_GOLEM
+  Display: '&e&l圣光柱'
+  Health: 600
+  Options:
+    NoAI: true
+    AlwaysShowName: true
+    Glowing: true
+    KnockbackResistance: 1
+    PreventOtherDrops: true
+    Despawn: false
+    Silent: true
+  Skills:
+  - particles{p=end_rod;amount=12;hS=0.4;vS=3;y=3} @self ~onTimer:10
+  - effect:lightning @self ~onDeath
+  Drops:
+  - experience 20 1
+
+SG_World_QiuLong:
+  Type: SLIME
+  Display: '&e&l圣光囚笼'
+  Health: 120
+  Damage: 0
+  Options:
+    Size: 4
+    NoAI: true
+    PreventSlimeSplit: true
+    PreventOtherDrops: true
+    AlwaysShowName: true
+    Glowing: true
+    KnockbackResistance: 1
+    Despawn: false
+    Silent: true
+  Skills:
+  - particles{p=wax_on;amount=10;hS=0.9;vS=0.9;y=1.2} @self ~onTimer:10
