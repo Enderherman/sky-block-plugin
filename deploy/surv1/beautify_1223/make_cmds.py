@@ -21,6 +21,8 @@ d = np.load(src / "diff.npz", allow_pickle=False)
 pal = d["pal"]
 P = "execute in minecraft:overworld run "
 FN = "function"
+SAY = {"build": ("主城开始美化施工，大约 35 秒，山上的朋友先别乱动哦", "主城美化完工，欢迎上山逛逛"),
+       "undo": ("主城开始还原，大约 35 秒", "主城还原完成")}
 
 
 def boxes(cells):
@@ -73,8 +75,8 @@ def pack(name, cmds):
     areas = [(x, z) for x in (-176, -48, 80) for z in (-176, -48, 80)]
     size = lambda a: a + (127 if a < 80 else 95)
     load = [P + f"forceload add {x} {z} {size(x)} {size(z)}" for x, z in areas]
-    (out.parent / f"{name}.mcfunction").write_text("\n".join(load + [f"schedule function sg_meihua:{name}/0 100t replace", "say " + name + " start"]) + "\n")
-    (out / "end.mcfunction").write_text("\n".join([c.replace("add", "remove") for c in load] + ["say " + name + " done"]) + "\n")
+    (out.parent / f"{name}.mcfunction").write_text("\n".join(load + [f"schedule function sg_meihua:{name}/0 100t replace", "say " + SAY[name][0]]) + "\n")
+    (out / "end.mcfunction").write_text("\n".join([c.replace("add", "remove") for c in load] + ["say " + SAY[name][1]]) + "\n")
     print(name, "命令", len(cmds), "批", len(batches), "约", len(batches) * 2 / 20 + 7, "秒")
 
 
