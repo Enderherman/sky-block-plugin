@@ -890,7 +890,11 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             p.closeInventory();
         } else if (act.equals("menu")) {
             p.closeInventory();
-            p.performCommand(getConfig().getString("menu-command", "caidan"));
+            if (hasTaskMenu()) {
+                openTaskMenu(p);
+            } else {
+                p.performCommand(getConfig().getString("menu-command", "caidan"));
+            }
         } else if (act.equals("main")) {
             openMain(p);
         } else if (act.startsWith("ch:")) {
@@ -1030,6 +1034,16 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
 
     // ------------------------------------------------------------------ 指令
 
+    /** 没有任务树、但配了任务小菜单（task-menu）的区，比如空岛。 */
+    boolean hasTaskMenu() {
+        return chapters.isEmpty() && !getConfig().getString("task-menu", "").isBlank();
+    }
+
+    /** task-menu 由控制台执行：zMenu 打开菜单的指令玩家没有权限。 */
+    private void openTaskMenu(Player p) {
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), getConfig().getString("task-menu", "").replace("%player%", p.getName()));
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         String name = cmd.getName();
@@ -1046,6 +1060,10 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
                 case "cangbaotu" -> treasure.enabled();
                 default -> !chapters.isEmpty();
             };
+            if (name.equals("renwu") && hasTaskMenu()) {
+                openTaskMenu(p);
+                return true;
+            }
             if (!on) {
                 p.sendMessage(Text.c("&e本区没有这个玩法"));
                 return true;

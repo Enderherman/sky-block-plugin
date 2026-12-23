@@ -2,10 +2,12 @@
 
 用法：python -X utf8 apply.py <sky1 目录> [--check] [--menu]
   --check 只检查能不能改，不写文件
-  --menu  连菜单一起改（zMenu 的 gonghui.yml、caidan.yml）。用户同意菜单排布以后才带这个参数
+  --menu  连菜单一起改：主菜单 caidan.yml 整份换，新放 paihang.yml、renwu.yml，gonghui.yml 加两个按钮。
+          用户同意菜单排布以后才带这个参数
 要在停服时执行：Challenges 的 config.yml 关服时会被插件写回。
 不碰 jar 和数据库：关掉旧每日委托用 close_old_daily.sql；称号用 title.py。
 """
+import hashlib
 import os
 import re
 import shutil
@@ -45,11 +47,11 @@ def edit(rel, fn):
     results[path] = (rel, old, fn(old), crlf)
 
 
-def copy_new(name):
-    """SG-Quest 的三个文件：空岛原来没装，直接放新的；已经有就不覆盖。"""
-    path = os.path.join(root, 'plugins', 'SG-Quest', name)
+def copy_new(rel):
+    """空岛原来没有的文件，直接放新的；已经有就不覆盖。"""
+    path = os.path.join(root, 'plugins', *rel.split('/'))
     if not os.path.exists(path):
-        results[path] = ('SG-Quest/' + name, None, part('SG-Quest/' + name), False)
+        results[path] = (rel, None, part(rel.replace('zMenu/inventories/', 'zMenu/')), False)
 
 
 def guild_config(s):
@@ -108,15 +110,15 @@ def menu_guild(s):
     return sub(s, r'^  home:\n    slot: 10$', part('menu_gonghui.yml') + '  home:\n    slot: 10', '菜单按钮位置')
 
 
+# 2026-12-23 11:03 线上 caidan.yml 的指纹（按 LF 算）。新菜单是照它重排的，线上后来又改过就停，免得盖掉
+CAIDAN_BASE = '4789754343792146e61fde4105980359ab2ee0ce3cb8ce748bbb004d9572cb90'
+
+
 def menu_main(s):
-    if '"weituo zhou"' in s:
-        return s
-    m = re.search(r'^  background:\n    slots: \[([\d, ]+)\]$', s, re.M)
-    slots = [int(x) for x in m.group(1).split(',')] if m else []
-    if 46 not in slots or 47 not in slots:
-        raise SystemExit('停：主菜单 46、47 格不是空的，什么都没写')
-    s = s.replace(m.group(0), '  background:\n    slots: [%s]' % ','.join(str(x) for x in slots if x not in (46, 47)))
-    return sub(s, r'^  close:\n    slot: 53$', part('menu_caidan.yml') + '  close:\n    slot: 53', '主菜单按钮位置')
+    new = part('zMenu/caidan.yml')
+    if s != new and hashlib.sha256(s.encode('utf-8')).hexdigest() != CAIDAN_BASE:
+        raise SystemExit('停：线上的主菜单和重排时用的不一样，先看看改了什么，什么都没写')
+    return new
 
 
 edit('SG-Guild/config.yml', guild_config)
@@ -124,10 +126,12 @@ edit('SG-Guild/messages_zh_CN.yml', messages)
 edit('SG-RPG/config.yml', rpg)
 edit('BentoBox/addons/Challenges/config.yml', challenges)
 for name in ('config.yml', 'daily.yml', 'quests.yml'):
-    copy_new(name)
+    copy_new('SG-Quest/' + name)
 if '--menu' in sys.argv:
     edit('zMenu/inventories/gonghui.yml', menu_guild)
     edit('zMenu/inventories/caidan.yml', menu_main)
+    copy_new('zMenu/inventories/paihang.yml')
+    copy_new('zMenu/inventories/renwu.yml')
 
 for path, (rel, old, new, crlf) in results.items():
     if old == new:

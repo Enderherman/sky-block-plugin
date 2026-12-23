@@ -1,6 +1,8 @@
 # SG-Quest 配置（空岛一区）。这个区只开每日委托、每周大单、全城委托，内容在 daily.yml。改完 /sgquest reload
 # 委托界面「返回主菜单」执行的指令
 menu-command: caidan
+# /renwu 和委托界面的返回打开任务小菜单（zMenu 的 renwu.yml），由控制台执行
+task-menu: "zm open renwu %player%"
 
 daily: true
 

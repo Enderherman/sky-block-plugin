@@ -895,7 +895,7 @@ final class Daily implements Listener {
             inv.setItem(33, streakIcon(b));
         }
         // 没有任务树的区（空岛的任务在 BentoBox 里）没有总览可回，直接回主菜单
-        inv.setItem(36, Text.icon(Material.ARROW, pl.chapters.isEmpty() ? "&f&l返回主菜单" : "&f&l返回任务总览", List.of(), false));
+        inv.setItem(36, Text.icon(Material.ARROW, pl.hasTaskMenu() ? "&f&l返回任务菜单" : pl.chapters.isEmpty() ? "&f&l返回主菜单" : "&f&l返回任务总览", List.of(), false));
         h.slots.put(36, pl.chapters.isEmpty() ? "menu" : "main");
         inv.setItem(40, day ? Text.icon(Material.CHEST_MINECART, "&3&l看每周大单", List.of(), false)
                 : Text.icon(Material.CLOCK, "&2&l看每日委托", List.of(), false));

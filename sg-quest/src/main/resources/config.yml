@@ -1,6 +1,9 @@
 # SG-Quest 配置。改完 /sgquest reload（任务内容在 quests.yml）
 # 任务界面「返回菜单」执行的指令
 menu-command: caidan
+# 没有任务树的区（quests.yml 为空）：/renwu 和委托界面的返回改开这个任务小菜单，由控制台执行，留空 = 不用
+# 例：task-menu: "zm open renwu %player%"
+task-menu: ""
 
 # 任务界面样式（1.0.7 起）。不写的项用默认值
 gui:

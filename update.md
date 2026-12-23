@@ -12,7 +12,7 @@
 | 插件 | 最新版本 | 最后更新 | 所在分支 |
 |---|---|---|---|
 | SG-Yewai | 1.0.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
-| SG-Quest | 1.6.0 | 2026-12-23 | `claude/project-thread-9t4v4x` |
+| SG-Quest | 1.6.1 | 2026-12-23 | `claude/project-thread-gmg3ki` |
 | SG-Abyss | 1.0.3 | 2026-12-23 | `claude/project-thread-4nkbod` |
 | SG-RPG | 1.9.4 | 2026-12-23 | `claude/project-thread-9t4v4x` |
 | SG-Shop | 1.3.6 | 2026-12-23 | `claude/project-thread-uu54ua` |
@@ -267,6 +267,10 @@
 - 神器找回：原价 10%，旧编号作废。
 #### 变更
 - `/dh` 改为两页：战斗、神器。
+
+### [1.6.1] - 2026-12-23
+#### 新增
+- `task-menu`：没有任务树的区，`/renwu` 和委托界面的返回打开任务小菜单（空岛一区用）。
 
 ### [1.6.0] - 2026-12-14
 #### 新增
