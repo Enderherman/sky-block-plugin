@@ -1,0 +1,145 @@
+# SG-Yewai 资源世界野外奇遇。改完 /sgyewai reload
+# 只在下面这些世界里刷，其他世界（领地、建筑、公会、主城、刷怪塔）一只都不会出。
+worlds: [ziyuan, ziyuan_nether, ziyuan_the_end]
+
+prefix: "&6&l[野外奇遇] &r"
+rank-command: "rank admin add {player} {exp}"
+
+# ---------- 野外精英：每个在资源世界活动的玩家各算各的 ----------
+elite:
+  enabled: true
+  # 每隔几分钟遇到一只（在这个范围里随机）
+  interval-minutes: [7, 12]
+  # 出现在离玩家多远（格）。只会出在走得到、放得下的地方，不会卡墙
+  distance: [10, 24]
+  # 出现后多少分钟没打完就消失；附近 64 格没人超过 60 秒也消失
+  lifetime-minutes: 6
+  # 几分钟没挪动过算挂机，不刷
+  afk-minutes: 3
+  # 血量低于这个比例时先不刷
+  min-health: 0.5
+  # 战斗技能每级多少血（0.01 = 每级 +1%）
+  hp-per-fighting-level: 0.01
+  # 白天地面上只有这个比例的机会出现
+  day-surface-chance: 0.5
+
+# 词缀：精英有这个概率带一个词缀，更难打，掉落乘 loot-mult（四舍五入）
+affix:
+  chance: 0.3
+  loot-mult: 1.5
+  types:
+    kuangbao: { name: "&c狂暴", speed: 1.25, damage: 1.3 }
+    tiebi:    { name: "&7铁壁", hp: 1.6 }
+    shixue:   { name: "&4嗜血", lifesteal: 0.5 }
+    baolie:   { name: "&6爆裂", explode: 6 }
+
+# 造成的伤害占总伤害多少才算参与（每个参与者各拿一份，直接进背包）
+share-threshold: 0.10
+
+# ---------- 怪物 ----------
+# env：surface 地面 / cave 地下 / deep 深层(y<0) / nether 下界 / end 末地；biomes 写了就只在名字含这些词的群系出
+# height/wide：需要的空间高度、是否要 3×3；loot 写法「物品 最少-最多 概率」，物品用杀戮尖塔的战利品
+mobs:
+  SG_Y_QiShi:    { name: 骷髅骑士, env: [surface, cave], weight: 10, height: 3, rank-exp: 5, fighting-xp: 60, exp: 30,
+                   loot: ["SG_GuPian 3-5 1", "SG_HuiJi 1 0.35"] }
+  SG_Y_ShiJiang: { name: 荒野尸将, env: [surface, cave], weight: 10, height: 3, rank-exp: 5, fighting-xp: 60, exp: 30,
+                   loot: ["SG_YaChi 3-5 1", "SG_HuiJi 1 0.35"] }
+  SG_Y_ZhuMu:    { name: 剧毒蛛母, env: [surface, cave], weight: 8, height: 2, wide: true, rank-exp: 5, fighting-xp: 60, exp: 30,
+                   loot: ["SG_XianNang 3-5 1", "SG_HuiJi 1 0.35"] }
+  SG_Y_BaoPo:    { name: 爆破矿工, env: [cave, deep], weight: 10, height: 2, rank-exp: 5, fighting-xp: 60, exp: 30,
+                   loot: ["SG_HuoYaoHe 3-5 1", "SG_HuiJi 1 0.35"] }
+  SG_Y_ShuangGu: { name: 霜骨射手, env: [surface], biomes: [snow, ice, frozen, cold, taiga, grove, jagged], weight: 20, height: 2, rank-exp: 5, fighting-xp: 60, exp: 30,
+                   loot: ["SG_GuPian 4-6 1", "SG_HuiJi 1 0.35"] }
+  SG_Y_NvWu:     { name: 瘟疫女巫, env: [surface], biomes: [swamp, dark_forest, pale_garden, jungle], weight: 20, height: 2, rank-exp: 10, fighting-xp: 90, exp: 40,
+                   loot: ["SG_YaoZha 2-3 1", "SG_HuiJi 1 0.5"] }
+  SG_Y_DuiZhang: { name: 掠夺队长, env: [surface], weight: 6, height: 2, rank-exp: 10, fighting-xp: 90, exp: 40,
+                   loot: ["SG_HuiZhang 2-4 1", "SG_HuiJi 1 0.5"] }
+  SG_Y_YouYing:  { name: 幽影剑客, env: [deep], weight: 12, height: 3, rank-exp: 10, fighting-xp: 100, exp: 40,
+                   loot: ["SG_CanRen 2-4 1", "SG_HuiJi 1 0.5"] }
+  SG_Y_ManBing:  { name: 熔火蛮兵, env: [nether], weight: 10, height: 2, rank-exp: 10, fighting-xp: 100, exp: 40,
+                   loot: ["SG_YuJin 2-4 1", "SG_HuiJi 1 0.5"] }
+  SG_Y_HuiJin:   { name: 灰烬骑士, env: [nether], weight: 10, height: 3, rank-exp: 10, fighting-xp: 100, exp: 40,
+                   loot: ["SG_YuJin 2-3 1", "SG_CanRen 1-2 1", "SG_HuiJi 1 0.5"] }
+  SG_Y_YouXia:   { name: 末地游侠, env: [end], weight: 10, height: 2, rank-exp: 15, fighting-xp: 120, exp: 50,
+                   loot: ["SG_CanRen 3-5 1", "SG_HuiJi 1 0.6", "SG_HuiJi_JJ 1 0.15"] }
+
+# ---------- 随机事件：同一时间只有一个，发生在资源世界某个玩家附近 ----------
+event:
+  enabled: true
+  interval-minutes: [35, 55]
+  distance: [16, 36]
+  # 附近 64 格每多一个人，事件怪血量加多少
+  hp-per-extra-player: 0.5
+  types:
+    # broadcast：开始时全服喊一声；否则只告诉资源世界里的人
+    # waves：每波「怪 数量」；上一波清完出下一波。loot 是事件奖励，每个参与者一份
+    xingjun:
+      name: "&2&l亡者行军"
+      desc: "一队亡灵正在逼近，守住三波！"
+      env: [surface, cave, deep]
+      weight: 10
+      seconds: 300
+      waves:
+        - ["SG_Y_XiaoShi 4"]
+        - ["SG_Y_XiaoShi 3", "SG_Y_XiaoGu 2"]
+        - ["SG_Y_XiaoShi 2", "SG_Y_XiaoGu 2", "SG_Y_QiShi 1"]
+      rank-exp: 15
+      fighting-xp: 200
+      loot: ["SG_YaChi 5-8 1", "SG_GuPian 4-6 1", "SG_HuiJi 1-2 1"]
+    guwang:
+      name: "&6&l骷髅王降临"
+      desc: "骷髅王带着部下回来了，多叫几个人！"
+      env: [surface]
+      weight: 6
+      seconds: 600
+      broadcast: true
+      waves:
+        - ["SG_Y_GuWang 1"]
+      rank-exp: 40
+      fighting-xp: 400
+      loot: ["SG_WangGuan 1-2 1", "SG_HuiJi 3-4 1", "SG_GuPian 6-10 1", "SG_HuiJi_JJ 1 0.4", "SG_ShenYuanHe 1 0.05"]
+    gebulin:
+      name: "&e&l宝藏哥布林"
+      desc: "它背着一袋战利品，60 秒内追上它！打一下掉一点"
+      env: [surface, nether]
+      weight: 8
+      seconds: 60
+      drip: ["SG_YaChi 1", "SG_XianNang 1", "SG_HuoYaoHe 1", "SG_CanRen 1", "SG_YuJin 1", "SG_HuiZhang 1"]
+      waves:
+        - ["SG_Y_GeBuLin 1"]
+      rank-exp: 10
+      fighting-xp: 100
+      loot: ["SG_HuiJi 1-2 1", "SG_HuiZhang 2-4 1"]
+    chedui:
+      name: "&c&l掠夺车队"
+      desc: "掠夺者押着劫掠兽路过，抢回他们的货！"
+      env: [surface]
+      weight: 8
+      seconds: 360
+      waves:
+        - ["SG_Y_LueDuo 4"]
+        - ["SG_Y_LueDuo 3", "SG_Y_DuiZhang 1", "SG_Y_JieLue 1"]
+      rank-exp: 25
+      fighting-xp: 300
+      loot: ["SG_HuiZhang 5-8 1", "SG_HuiJi 2-3 1", "SG_HuiJi_JJ 1 0.25"]
+    rongliu:
+      name: "&6&l熔火突袭"
+      desc: "熔火军团从岩浆里爬了出来，撑过三波！"
+      env: [nether]
+      weight: 12
+      seconds: 360
+      waves:
+        - ["SG_Y_XiaoYan 4"]
+        - ["SG_Y_XiaoYan 4", "SG_Y_ManBing 1"]
+        - ["SG_Y_XiaoYan 2", "SG_Y_ManBing 1", "SG_Y_HuiJin 1"]
+      rank-exp: 25
+      fighting-xp: 300
+      loot: ["SG_YuJin 5-8 1", "SG_HuiJi 2-3 1", "SG_HuiJi_JJ 1 0.25"]
+    # 没有 waves 的是「全资源世界」事件：期间精英出得更快、掉落更多
+    xueyue:
+      name: "&4&l血月"
+      desc: "资源世界的精英出得更快，掉落更多！"
+      weight: 6
+      seconds: 480
+      elite-interval-seconds: [100, 160]
+      loot-mult: 1.5

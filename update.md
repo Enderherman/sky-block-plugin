@@ -11,6 +11,7 @@
 
 | 插件 | 最新版本 | 最后更新 | 所在分支 |
 |---|---|---|---|
+| SG-Yewai | 1.0.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Quest | 1.4.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
 | SG-Abyss | 1.0.0 | 2026-12-22 | `claude/project-thread-4nkbod` |
 | SG-RPG | 1.8.1 | 2026-12-22 | `claude/project-thread-4nkbod` |
@@ -73,6 +74,16 @@
 - 房间由世界生成器现算，世界 `shenyuan` 第一次启动自动创建，不用搭建。
 
 ---
+## SG-Yewai（资源世界野外奇遇）
+
+### [1.0.0] - 2026-12-23
+#### 新增
+- 只在资源世界三个维度刷野外精英（11 种，按地面 / 地下 / 深层 / 下界 / 末地和群系分），30% 带词缀（狂暴、铁壁、嗜血、爆裂）。
+- 6 种随机事件：亡者行军、骷髅王降临、宝藏哥布林、掠夺车队、熔火突袭、血月。
+- 掉落用杀戮尖塔战利品，按伤害占比每个参与者各一份，不发金币。
+- `/yewai` 看当前事件；`/sgyewai reload|status|event|elite|stop` 管理。
+#### 变更
+- 取代 MythicMobs 自带的 ExampleRandomSpawns（骷髅骑士、骷髅王在所有世界都刷，且多数卡墙闷死）。
 
 ## SG-Quest（生存任务）
 

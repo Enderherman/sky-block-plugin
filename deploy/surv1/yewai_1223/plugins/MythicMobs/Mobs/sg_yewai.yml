@@ -1,0 +1,347 @@
+# 圣光之城 资源世界野外奇遇（SG-Yewai 插件刷，掉落在 SG-Yewai/config.yml）。
+# 实际伤害 = Damage + 武器加成（石剑+4 铁剑+5 钻石剑+6 铁斧+8 金斧+6）。
+
+SG_Y_QiShi:
+  Type: WITHER_SKELETON
+  Display: '&f&l骷髅骑士'
+  Health: 60
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+  Equipment:
+  - IRON_SWORD HAND
+  - SHIELD OFFHAND
+  - CHAINMAIL_HELMET HEAD
+  Skills:
+  - skill{s=SG_Y_ChongFeng} @target ~onTimer:140
+
+
+SG_Y_ShiJiang:
+  Type: ZOMBIE
+  Display: '&2&l荒野尸将'
+  Health: 75
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+    PreventTransformation: true
+  Equipment:
+  - STONE_SWORD HAND
+  - IRON_HELMET HEAD
+  - CHAINMAIL_CHESTPLATE CHEST
+  Skills:
+  - throw{velocity=8;velocityY=4} @target ~onAttack 0.25
+  - skill{s=SG_Y_ZhenDi} @self ~onTimer:180
+
+
+SG_Y_ZhuMu:
+  Type: SPIDER
+  Display: '&5&l剧毒蛛母'
+  Health: 60
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+    Scale: 1.3
+  Skills:
+  - potion{type=POISON;duration=80;level=0} @target ~onAttack 0.35
+  - skill{s=SG_Y_ZhuLuan} @self ~onDamaged 0.12
+
+
+SG_Y_ZhuZai:
+  Type: CAVE_SPIDER
+  Display: '&5小毒蛛'
+  Health: 10
+  Damage: 2
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Skills:
+  - remove{delay=900} @self ~onSpawn
+
+
+SG_Y_BaoPo:
+  Type: HUSK
+  Display: '&6&l爆破矿工'
+  Health: 65
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+    PreventTransformation: true
+  Equipment:
+  - IRON_PICKAXE HAND
+  - LEATHER_HELMET HEAD
+  Skills:
+  - skill{s=SG_Y_ZhaYao} @target ~onTimer:140
+
+
+SG_Y_ShuangGu:
+  Type: STRAY
+  Display: '&b&l霜骨射手'
+  Health: 55
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+  Equipment:
+  - BOW HAND
+  - CHAINMAIL_HELMET HEAD
+  Skills:
+  - skill{s=SG_Y_BingShuang} @self ~onTimer:180
+
+
+SG_Y_NvWu:
+  Type: WITCH
+  Display: '&2&l瘟疫女巫'
+  Health: 60
+  Damage: 0
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+  Skills:
+  - skill{s=SG_Y_WenYi} @target ~onTimer:160
+
+
+SG_Y_DuiZhang:
+  Type: VINDICATOR
+  Display: '&c&l掠夺队长'
+  Health: 80
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+    PreventJockeyMounts: true
+  Equipment:
+  - IRON_AXE HAND
+  Skills:
+  - skill{s=SG_Y_ChongFeng} @target ~onTimer:160
+
+
+SG_Y_YouYing:
+  Type: WITHER_SKELETON
+  Display: '&8&l幽影剑客'
+  Health: 85
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+  Equipment:
+  - DIAMOND_SWORD HAND
+  Skills:
+  - skill{s=SG_Y_ShanXian} @target ~onTimer:140
+
+
+SG_Y_ManBing:
+  Type: PIGLIN_BRUTE
+  Display: '&6&l熔火蛮兵'
+  Health: 90
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+    PreventTransformation: true
+  Equipment:
+  - GOLDEN_AXE HAND
+  Skills:
+  - ignite{ticks=60} @target ~onAttack 0.4
+  - skill{s=SG_Y_ZhenDi} @self ~onTimer:180
+
+
+SG_Y_HuiJin:
+  Type: WITHER_SKELETON
+  Display: '&4&l灰烬骑士'
+  Health: 85
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+  Equipment:
+  - STONE_SWORD HAND
+  - GOLDEN_HELMET HEAD
+  Skills:
+  - ignite{ticks=60} @target ~onAttack 0.4
+  - skill{s=SG_Y_ChongFeng} @target ~onTimer:140
+
+
+SG_Y_YouXia:
+  Type: STRAY
+  Display: '&d&l末地游侠'
+  Health: 90
+  Damage: 6
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.4
+  Equipment:
+  - BOW HAND
+  - LEATHER_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_Y_ShanXian} @target ~onTimer:180
+
+
+# ---- 事件小怪和首领 ----
+
+SG_Y_XiaoShi:
+  Type: ZOMBIE
+  Display: '&2行军亡灵'
+  Health: 26
+  Damage: 3
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    PreventTransformation: true
+
+
+SG_Y_XiaoGu:
+  Type: SKELETON
+  Display: '&f行军弓手'
+  Health: 22
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Equipment:
+  - BOW HAND
+
+
+SG_Y_LueDuo:
+  Type: PILLAGER
+  Display: '&7车队护卫'
+  Health: 28
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Equipment:
+  - CROSSBOW HAND
+
+
+SG_Y_JieLue:
+  Type: RAVAGER
+  Display: '&c&l押货劫掠兽'
+  Health: 160
+  Damage: 10
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 1
+
+
+SG_Y_XiaoYan:
+  Type: HUSK
+  Display: '&6熔火步兵'
+  Health: 34
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    PreventTransformation: true
+  Equipment:
+  - GOLDEN_SWORD HAND
+  Skills:
+  - ignite{ticks=40} @target ~onAttack 0.3
+
+
+SG_Y_GeBuLin:
+  Type: ZOMBIE
+  Display: '&e&l宝藏哥布林'
+  Health: 90
+  Damage: 0
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    Scale: 0.6
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    PreventTransformation: true
+    MovementSpeed: 0.34
+  Equipment:
+  - GOLD_BLOCK HEAD
+  Skills:
+  - effect:particles{p=happy_villager;amount=6;hS=0.4;vS=0.5;y=0.8} @self ~onTimer:10
+  AIGoalSelectors:
+  - 0 clear
+  - 1 float
+  - 2 fleeplayers
+  - 3 randomstroll
+  AITargetSelectors:
+  - 0 clear
+
+
+SG_Y_GuWang:
+  Type: WITHER_SKELETON
+  Display: '&6&l骷髅王'
+  Health: 600
+  Damage: 5
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+    AlwaysShowName: true
+    KnockbackResistance: 0.8
+    MovementSpeed: 0.27
+  Equipment:
+  - GOLDEN_SWORD HAND
+  - GOLDEN_HELMET HEAD
+  - GOLDEN_CHESTPLATE CHEST
+  Skills:
+  - skill{s=SG_Y_WangZhaoHuan} @self ~onTimer:500
+  - skill{s=SG_Y_WangZhongJi} @target ~onTimer:220
+  - skill{s=SG_Y_ZhenDi} @self ~onTimer:300
+
+
+SG_Y_BuXia:
+  Type: SKELETON
+  Display: '&7王之部下'
+  Health: 20
+  Damage: 4
+  Options:
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventRandomEquipment: true
+  Equipment:
+  - BOW HAND
+  Skills:
+  - remove{delay=900} @self ~onSpawn
+
