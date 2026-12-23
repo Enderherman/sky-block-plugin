@@ -12,7 +12,7 @@
 | 插件 | 最新版本 | 最后更新 | 所在分支 |
 |---|---|---|---|
 | SG-Yewai | 1.0.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
-| SG-Quest | 1.5.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
+| SG-Quest | 1.6.0 | 2026-12-23 | `claude/project-thread-9t4v4x` |
 | SG-Abyss | 1.0.3 | 2026-12-23 | `claude/project-thread-4nkbod` |
 | SG-RPG | 1.9.4 | 2026-12-23 | `claude/project-thread-9t4v4x` |
 | SG-Shop | 1.3.6 | 2026-12-23 | `claude/project-thread-uu54ua` |
@@ -21,7 +21,7 @@
 | SG-Visit | 1.0.2 | 2026-12-20 | `claude/project-thread-qg2raf` |
 | SG-Board | 1.0.2 | 2026-12-14 | 默认分支 |
 | SG-Lingdi | 1.2.0 | 2026-12-23 | `claude/project-thread-qg2raf` |
-| SG-Guild | 1.2.0 | 2026-12-23 | `claude/project-thread-uu54ua` |
+| SG-Guild | 1.3.0 | 2026-12-23 | `claude/project-thread-9t4v4x` |
 | SG-Thirst | 1.1.0 | 2026-12-10 | 默认分支 |
 | SG-Rank | 1.0.5 | 2026-12-10 | 默认分支 |
 | SG-Title | 1.1.0 | 2026-12-22 | `claude/project-thread-qg2raf` |
@@ -481,6 +481,11 @@
 ---
 
 ## SG-Guild（公会）
+
+### [1.3.0] - 2026-12-23
+#### 新增
+- 空岛的公会增益：自己的空岛上不掉饱食度、庄稼长得快（`perks.island`，默认关）。
+- 公会周目标可以数挖矿、收庄稼、繁殖动物。
 
 ### [1.2.0] - 2026-12-23
 只在生存一区打开，其他区默认关。
