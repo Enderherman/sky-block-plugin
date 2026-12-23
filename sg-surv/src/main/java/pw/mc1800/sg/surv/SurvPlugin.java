@@ -69,6 +69,7 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
     private int lastWarnMinute = -1;
     /** 发过的提前几天公告：「重置时间:天数」 */
     private String lastNotice;
+    private long lastNoticeAt;
 
     @Override
     public void onEnable() {
@@ -336,6 +337,7 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
         String key = next.toInstant().toEpochMilli() + ":" + due;
         if (due < 0 || key.equals(lastNotice) || Bukkit.getOnlinePlayers().isEmpty()) return;
         lastNotice = key;
+        lastNoticeAt = System.currentTimeMillis();
         save("last-notice", key);
         Bukkit.broadcastMessage(resetText(now, next));
     }
@@ -414,6 +416,7 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
     private void joinNotice(Player p) {
         ConfigurationSection c = getConfig().getConfigurationSection("reset");
         if (!p.isOnline() || c == null || !c.getBoolean("enabled", false)) return;
+        if (System.currentTimeMillis() - lastNoticeAt < 60_000L) return;   // 全服公告刚发过
         ZonedDateTime now = ZonedDateTime.now(ZoneId.of(c.getString("timezone", "Asia/Shanghai")));
         ZonedDateTime next = nextDue(now);
         if (ChronoUnit.DAYS.between(now.toLocalDate(), next.toLocalDate()) <= c.getInt("join-notice-days", 0)) {
