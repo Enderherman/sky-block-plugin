@@ -13,6 +13,7 @@ import java.util.List;
  * %sgguild_name% %sgguild_tag% %sgguild_role% %sgguild_level% %sgguild_funds% %sgguild_members%
  * %sgguild_chat_tag%：有公会时为 "[标签] "，没有公会时为空（聊天格式用）
  * %sgguild_chat_name%：有公会时为金色 "[公会名] "，没有公会时为空（聊天格式最前面用）
+ * %sgguild_champion%：上周公会对抗冠军
  * 排行榜（按累计资金，第 N 名，N=1~10）：%sgguild_top_name_N% %sgguild_top_funds_N% %sgguild_top_members_N%
  */
 final class GuildExpansion extends PlaceholderExpansion {
@@ -47,6 +48,10 @@ final class GuildExpansion extends PlaceholderExpansion {
     public String onRequest(OfflinePlayer player, String params) {
         if (params.startsWith("top_")) {
             return top(params.substring(4));
+        }
+        if (params.equals("champion")) {
+            String c = plugin.weekly().championName();
+            return c.isEmpty() ? plugin.messages().raw("placeholder.no-champion") : c;
         }
         if (player == null) {
             return "";

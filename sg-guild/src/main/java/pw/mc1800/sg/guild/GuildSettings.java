@@ -44,7 +44,9 @@ public record GuildSettings(
         // 平地模式（生存区）：land.mode: flat
         boolean flat,
         int flatGroundY,
-        int roadWidth) {
+        int roadWidth,
+        /** 当天在线满几分钟才能公会签到，0 = 不限 */
+        int signinMinOnline) {
 
     /** 公会等级表的一行。 */
     public record LevelInfo(int level, double cost, int maxMembers, int maxSide) {
@@ -99,7 +101,8 @@ public record GuildSettings(
                 !"player".equalsIgnoreCase(c.getString("rename.pay-from", "guild")),
                 "flat".equalsIgnoreCase(c.getString("land.mode", "island")),
                 c.getInt("land.flat.ground-y", 64),
-                c.getInt("land.flat.road-width", 20));
+                c.getInt("land.flat.road-width", 20),
+                c.getInt("signin-min-online-minutes", 0));
     }
 
     /** 平地模式的地形规则；空岛模式返回 null。 */

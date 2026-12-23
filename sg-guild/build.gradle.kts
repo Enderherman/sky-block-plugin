@@ -3,10 +3,11 @@ plugins {
 }
 
 // 每个插件版本号独立，只发布改过的那个 jar
-version = "1.1.1"
+version = "1.2.0"
 
 dependencies {
     implementation(project(":sg-common"))
+    compileOnly("dev.aurelium:auraskills-api-bukkit:${property("auraSkillsApiVersion")}")
     compileOnly("net.luckperms:api:${property("luckpermsVersion")}")
     compileOnly("com.github.MilkBowl:VaultAPI:${property("vaultApiVersion")}") {
         isTransitive = false

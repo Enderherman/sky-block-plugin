@@ -153,16 +153,18 @@ public final class GuildService {
         UUID uuid = p.getUniqueId();
         String pname = p.getName();
         int level = s.levels().getFirst().level();
+        // 建会的人增益立刻生效：加入时间往前算
+        LocalDateTime joined = LocalDateTime.now().minusHours(plugin.perkConfig().joinHours());
         gm.call("创建公会 " + name, c -> {
             int id = gm.repo().insertGuild(c, name, uuid, level);
-            gm.repo().upsertMember(c, new Member(uuid, id, pname, Role.LEADER, 0, null));
+            gm.repo().upsertMember(c, new Member(uuid, id, pname, Role.LEADER, 0, null, joined));
             gm.repo().log(c, id, uuid, "create", cost, name);
             return id;
         }, id -> {
             gm.releaseName(name);
             Guild g = new Guild(id, name, null, uuid, level, 0, 0, null, false, true, LocalDateTime.now());
             gm.putGuild(g);
-            gm.putMember(g, new Member(uuid, id, pname, Role.LEADER, 0, null));
+            gm.putMember(g, new Member(uuid, id, pname, Role.LEADER, 0, null, joined));
             msg().send(p, "create.success", Messages.text("name", name), Messages.text("cost", money(cost)));
             Bukkit.broadcast(msg().get("create.broadcast", Messages.text("player", pname), Messages.text("name", name)));
             giveFreeLand(g, p);
@@ -369,11 +371,14 @@ public final class GuildService {
             msg().send(p, "guild-full");
             return;
         }
-        Member m = new Member(p.getUniqueId(), g.id(), p.getName(), Role.MEMBER, 0, null);
+        Member m = new Member(p.getUniqueId(), g.id(), p.getName(), Role.MEMBER, 0, null, LocalDateTime.now());
         gm.putMember(g, m);
         gm.saveMember(m);
         gm.log(g.id(), p.getUniqueId(), "join", null, p.getName());
         notifyGuild(g, "join.notify", Messages.text("player", p.getName()), Messages.text("name", g.name()));
+        if (plugin.perkConfig().enabled()) {
+            msg().send(p, "perks.join", Messages.text("hours", plugin.perkConfig().joinHours()));
+        }
     }
 
     public void deny(Player p) {
@@ -570,6 +575,9 @@ public final class GuildService {
             gm.saveGuild(g);
             notifyGuild(g, "upgrade.notify", Messages.text("level", next.level()),
                     Messages.text("members", next.maxMembers()), Messages.text("side", next.maxSide()));
+            if (plugin.perkConfig().enabled()) {
+                notifyGuild(g, "perks.upgraded", Messages.text("perks", String.join("；", plugin.infoGui().perkLines(next.level()))));
+            }
         });
     }
 
@@ -598,6 +606,69 @@ public final class GuildService {
         });
     }
 
+    /** 系统给公会加资金（周目标、世界 BOSS），不算捐献。 */
+    void systemFunds(Guild g, double amount, String type, String detail) {
+        if (amount <= 0) {
+            return;
+        }
+        gm.call("公会奖励 " + type, c -> {
+            gm.repo().addFunds(c, g.id(), amount, false);
+            gm.repo().log(c, g.id(), null, type, amount, detail);
+            return null;
+        }, v -> g.funds(g.funds() + amount),
+                t -> plugin.getLogger().severe("公会 " + g.name() + " 的奖励没入账，应补 " + amount + "（" + type + "）"));
+    }
+
+    /** 公会宴：花公会资金，在线成员吃饱，全公会一段时间急迫 I。 */
+    public void banquet(Player p) {
+        Member m = requireMember(p);
+        if (m == null) {
+            return;
+        }
+        GuildPerks.Config c = plugin.perkConfig();
+        if (!c.enabled() || c.banquetCost() <= 0) {
+            msg().send(p, "perks.disabled");
+            return;
+        }
+        if (!requireRole(p, m, Role.VICE)) {
+            return;
+        }
+        Guild g = gm.guild(m.guildId());
+        if (banquetRunning(p, g)) {
+            return;
+        }
+        if (g.funds() < c.banquetCost()) {
+            sendNotEnough(p, g, c.banquetCost(), true);
+            return;
+        }
+        askConfirm(p, "banquet", () -> doBanquet(p, g), Messages.text("cost", money(c.banquetCost())),
+                Messages.text("minutes", c.banquetMillis() / 60_000));
+    }
+
+    private boolean banquetRunning(Player p, Guild g) {
+        long left = plugin.weekly().banquetUntil(g.id()) - System.currentTimeMillis();
+        if (left > 0) {
+            msg().send(p, "banquet.running", Messages.text("minutes", left / 60_000 + 1));
+        }
+        return left > 0;
+    }
+
+    private void doBanquet(Player p, Guild g) {
+        Member m = gm.member(p.getUniqueId());
+        if (gm.guild(g.id()) == null || m == null || m.guildId() != g.id() || !m.role().atLeast(Role.VICE) || banquetRunning(p, g)) {
+            return;
+        }
+        GuildPerks.Config c = plugin.perkConfig();
+        spendFunds(p, g, c.banquetCost(), "banquet", null, () -> {
+            plugin.weekly().banquet(g.id(), System.currentTimeMillis() + c.banquetMillis());
+            for (Player q : gm.onlineMembers(g)) {
+                q.setFoodLevel(20);
+                q.setSaturation(20);
+            }
+            notifyGuild(g, "banquet.start", Messages.text("player", p.getName()), Messages.text("minutes", c.banquetMillis() / 60_000));
+        });
+    }
+
     public void signin(Player p) {
         Member m = requireMember(p);
         if (m == null) {
@@ -606,6 +677,12 @@ public final class GuildService {
         LocalDate today = LocalDate.now();
         if (today.equals(m.lastSignin())) {
             msg().send(p, "signin.already");
+            return;
+        }
+        int need = s().signinMinOnline();
+        int have = plugin.weekly().onlineMinutes(p.getUniqueId());
+        if (have < need) {
+            msg().send(p, "signin.too-early", Messages.text("need", need), Messages.text("left", need - have));
             return;
         }
         Guild g = gm.guild(m.guildId());

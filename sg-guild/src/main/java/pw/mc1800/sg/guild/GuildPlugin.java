@@ -25,12 +25,17 @@ public final class GuildPlugin extends JavaPlugin {
     private GuildService service;
     private IslandBuilder islandBuilder;
     private boolean ready;
+    private volatile GuildPerks.Config perkConfig;
+    private volatile GuildWeekly.Config weeklyConfig;
+    private GuildPerks perks;
+    private GuildWeekly weekly;
+    private GuildInfoGui infoGui;
 
     @Override
     public void onEnable() {
         VersionCheck.warnIfNewer(this, "26.1.2");
         saveDefaultConfig();
-        settings = GuildSettings.load(getConfig());
+        loadSettings();
         messages = new Messages(this);
         new File(getDataFolder(), "islands").mkdirs();
         database = Database.open(this, getConfig().getConfigurationSection("database"));
@@ -57,9 +62,24 @@ public final class GuildPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new GuildListener(this), this);
         topGui = new GuildTopGui(this);
         getServer().getPluginManager().registerEvents(topGui, this);
+        weekly = new GuildWeekly(this);
+        perks = new GuildPerks(this);
+        infoGui = new GuildInfoGui(this);
+        getServer().getPluginManager().registerEvents(weekly, this);
+        getServer().getPluginManager().registerEvents(perks, this);
+        getServer().getPluginManager().registerEvents(infoGui, this);
+        if (getServer().getPluginManager().getPlugin("AuraSkills") != null) {
+            getServer().getPluginManager().registerEvents(new AuraXpListener(perks), this);
+        }
+        getServer().getScheduler().runTaskTimer(this, perks::tick, 20L, 20L);
+        getServer().getScheduler().runTaskTimer(this, weekly::tickMinute, 1200L, 1200L);
+        getServer().getScheduler().runTaskLater(this, weekly::start, 100L);
         GuildCommand command = new GuildCommand(this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
-                event.registrar().register(command.build(), "公会", List.of("g", "公会")));
+        {
+            event.registrar().register(command.build(), "公会", List.of("g", "公会"));
+            event.registrar().register(command.buildConsole(), "给别的插件报公会进度用");
+        });
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new GuildExpansion(this).register();
         }
@@ -76,6 +96,12 @@ public final class GuildPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (perks != null) {
+            perks.clearAll();
+        }
+        if (weekly != null) {
+            weekly.save(true);
+        }
         if (database != null) {
             database.close();
         }
@@ -83,8 +109,37 @@ public final class GuildPlugin extends JavaPlugin {
 
     void reloadAll() {
         reloadConfig();
-        settings = GuildSettings.load(getConfig());
+        loadSettings();
         messages.reload();
+    }
+
+    private void loadSettings() {
+        GuildSettings s = GuildSettings.load(getConfig());
+        GuildPerks.Config p = GuildPerks.Config.load(getConfig());
+        GuildWeekly.Config w = GuildWeekly.Config.load(getConfig());
+        settings = s;
+        perkConfig = p;
+        weeklyConfig = w;
+    }
+
+    GuildPerks.Config perkConfig() {
+        return perkConfig;
+    }
+
+    GuildWeekly.Config weeklyConfig() {
+        return weeklyConfig;
+    }
+
+    GuildPerks perks() {
+        return perks;
+    }
+
+    GuildWeekly weekly() {
+        return weekly;
+    }
+
+    GuildInfoGui infoGui() {
+        return infoGui;
     }
 
     GuildSettings settings() {
