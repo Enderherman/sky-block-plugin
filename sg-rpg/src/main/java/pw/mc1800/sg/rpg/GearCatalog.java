@@ -18,7 +18,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                    Map<String, String> materials, Map<Integer, Tier> tiers, Map<String, Piece> pieces,
                    Set<String> auctionCommands, Set<String> auctionSubcommands,
                    List<String> shenqiDisabledWorlds, int shenqiTier,
-                   Map<String, Object> shenqiLabels, double recoverRatio, int recoverCooldownHours,
+                   double recoverRatio, int recoverCooldownHours,
                    Set<String> weaponAbilityWorlds) {
 
     enum Slot {
@@ -49,7 +49,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                  Map<String, Integer> cost, double gold, Map<String, Integer> enchants, Map<String, Integer> heldEffects,
                  double rightClickHeal, int cooldownSeconds, List<String> description,
                  double attackDamage, double attackSpeed, double blinkDistance,
-                 boolean chestSell, int menuSlot, String ability, Map<String, Object> params) {
+                 boolean chestSell, String menuPage, int menuSlot, String ability, Map<String, Object> params) {
 
         /** 神器参数（gear.yml pieces.<id>.params）。 */
         double num(String k, double def) {
@@ -180,7 +180,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                             List.copyOf(p.getStringList("description")),
                             p.getDouble("attack-damage", 0), p.getDouble("attack-speed", 0),
                             p.getDouble("right-click-blink", 0),
-                            p.getBoolean("left-click-sell-chest", false), p.getInt("menu-slot", -1),
+                            p.getBoolean("left-click-sell-chest", false), p.getString("menu-page", null), p.getInt("menu-slot", -1),
                             p.getString("ability", null),
                             p.getConfigurationSection("params") == null ? Map.of()
                                     : java.util.Collections.unmodifiableMap(p.getConfigurationSection("params").getValues(false))));
@@ -207,8 +207,6 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 Set.copyOf(lower(y.getStringList("auction-commands"), true)),
                 Set.copyOf(lower(y.getStringList("auction-subcommands"), true)),
                 List.copyOf(y.getStringList("shenqi-disabled-worlds")), y.getInt("shenqi-tier", 5),
-                y.getConfigurationSection("shenqi-labels") == null ? Map.of()
-                        : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(y.getConfigurationSection("shenqi-labels").getValues(false))),
                 y.getDouble("shenqi-recover-ratio", 0.10), y.getInt("shenqi-recover-cooldown-hours", 24),
                 Set.copyOf(abilityWorlds));
     }

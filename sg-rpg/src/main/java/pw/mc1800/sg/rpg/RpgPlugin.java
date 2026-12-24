@@ -68,6 +68,7 @@ public final class RpgPlugin extends JavaPlugin {
         if (mythic) {
             worldBoss.load(getConfig().getConfigurationSection("world-boss"));
             mobRewards = new MobRewardListener(this);
+            getServer().getPluginManager().registerEvents(worldBoss, this);
             getServer().getPluginManager().registerEvents(mobRewards, this);
             getServer().getScheduler().runTaskTimer(this, mobRewards::cleanup, 20L * 60, 20L * 60);
             getServer().getScheduler().runTaskTimer(this, worldBoss::tick, 20L * 10, 20L * 10);
@@ -82,6 +83,7 @@ public final class RpgPlugin extends JavaPlugin {
             GearGuard guard = new GearGuard(this);
             weapons = new Weapons(this);
             getServer().getPluginManager().registerEvents(weapons, this);
+            getServer().getPluginManager().registerEvents(new HeavyShield(this), this);
             getServer().getScheduler().runTaskTimer(this, weapons::tick, 20L, 10L);
             getServer().getScheduler().runTaskTimer(this, weapons::tickPending, 100L, 100L);
             getServer().getPluginManager().registerEvents(exchange, this);
@@ -328,33 +330,17 @@ public final class RpgPlugin extends JavaPlugin {
             send(sender, "<yellow>/dh give <玩家> <装备id>");
             return true;
         }
-        int tier = 1;
-        if (args.length > 0 && (args[0].equalsIgnoreCase("shenqi") || args[0].equalsIgnoreCase("jinbi"))) {
-            exchange.open(p, ExchangeMenu.PAGE_SHENQI);
-            return true;
-        }
-        if (args.length > 0 && args[0].equalsIgnoreCase("hujia")) {
-            exchange.open(p, ExchangeMenu.PAGE_ARMOR);
-            return true;
-        }
-        if (args.length > 0 && args[0].equalsIgnoreCase("jineng")) {
-            exchange.open(p, ExchangeMenu.PAGE_SKILL);
-            return true;
-        }
         if (args.length > 0 && args[0].equalsIgnoreCase("zhaohui")) {
-            shenqiStore.openRecover(p);
+            shenqiStore.openRecover(p, ExchangeMenu.PAGE_ITEM);
             return true;
         }
-        if (args.length > 0) {
-            try {
-                tier = Integer.parseInt(args[0]);
-            } catch (NumberFormatException ignored) {
-                // 默认战斗页
-            }
-        }
-        GearCatalog.Tier tt = gear.tier(tier);
-        boolean combatTier = tt != null && (tt.damageBonus() > 0 || tt.reduction() > 0);
-        exchange.open(p, args.length > 0 && !combatTier ? ExchangeMenu.PAGE_SHENQI : ExchangeMenu.PAGE_WEAPON);
+        // hujia、shenqi、jinbi 是旧写法，留着给用惯的人；其余（包括 zhandou）都进战斗页
+        exchange.open(p, switch (args.length == 0 ? "" : args[0].toLowerCase(java.util.Locale.ROOT)) {
+            case "gongju" -> ExchangeMenu.PAGE_TOOL;
+            case "daoju", "shenqi", "jinbi" -> ExchangeMenu.PAGE_ITEM;
+            case "jineng" -> ExchangeMenu.PAGE_SKILL;
+            default -> ExchangeMenu.PAGE_FIGHT;
+        });
         return true;
     }
 

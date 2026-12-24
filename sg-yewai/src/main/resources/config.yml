@@ -9,7 +9,7 @@ rank-command: "rank admin add {player} {exp}"
 elite:
   enabled: true
   # 每隔几分钟遇到一只（在这个范围里随机）
-  interval-minutes: [7, 12]
+  interval-minutes: [5, 8]
   # 出现在离玩家多远（格）。只会出在走得到、放得下的地方，不会卡墙
   distance: [10, 24]
   # 出现后多少分钟没打完就消失；附近 64 格没人超过 60 秒也消失
@@ -56,6 +56,14 @@ mobs:
                    loot: ["SG_HuiZhang 2-4 1", "SG_HuiJi 1 0.5"] }
   SG_Y_YouYing:  { name: 幽影剑客, env: [deep], weight: 12, height: 3, rank-exp: 10, fighting-xp: 100, exp: 40,
                    loot: ["SG_CanRen 2-4 1", "SG_HuiJi 1 0.5"] }
+  SG_Y_WangHun:  { name: 矿道亡魂, env: [cave, deep], weight: 10, height: 2, rank-exp: 5, fighting-xp: 60, exp: 30,
+                   loot: ["SG_GuPian 3-5 1", "SG_HuiJi 1 0.35"] }
+  SG_Y_TaiGu:    { name: 沼苔毒弓, env: [cave], weight: 10, height: 2, rank-exp: 5, fighting-xp: 60, exp: 30,
+                   loot: ["SG_XianNang 3-5 1", "SG_HuiJi 1 0.35"] }
+  SG_Y_ShiWei:   { name: 岩甲石卫, env: [cave, deep], weight: 8, height: 3, rank-exp: 10, fighting-xp: 90, exp: 40,
+                   loot: ["SG_HuoYaoHe 3-5 1", "SG_HuiJi 1 0.5"] }
+  SG_Y_YouNi:    { name: 幽匿猎手, env: [deep], weight: 12, height: 2, rank-exp: 10, fighting-xp: 100, exp: 40,
+                   loot: ["SG_CanRen 2-4 1", "SG_HuiJi 1 0.5"] }
   SG_Y_ManBing:  { name: 熔火蛮兵, env: [nether], weight: 10, height: 2, rank-exp: 10, fighting-xp: 100, exp: 40,
                    loot: ["SG_YuJin 2-4 1", "SG_HuiJi 1 0.5"] }
   SG_Y_HuiJin:   { name: 灰烬骑士, env: [nether], weight: 10, height: 3, rank-exp: 10, fighting-xp: 100, exp: 40,
@@ -68,6 +76,11 @@ event:
   enabled: true
   interval-minutes: [35, 55]
   distance: [16, 36]
+  # 陨石和空投单独排时间，落在资源主世界某个玩家附近的平地上；有别的事件在进行就往后等。坐标全服公告，/yewai go 每次能传一回
+  big:
+    enabled: true
+    interval-minutes: [60, 120]
+    distance: [60, 130]
   # 附近 64 格每多一个人，事件怪血量加多少
   hp-per-extra-player: 0.5
   types:
@@ -135,6 +148,40 @@ event:
       rank-exp: 25
       fighting-xp: 300
       loot: ["SG_YuJin 5-8 1", "SG_HuiJi 2-3 1", "SG_HuiJi_JJ 1 0.25"]
+    # kind: yunshi 陨石（打完守卫挖核心，core-hits 是一共要挖几下）/ kongtou 空投（打完守卫开箱）。没写 pool 的，到场出过力的每人一份 loot
+    yunshi:
+      name: "&6&l天降陨石"
+      desc: "陨石砸在了资源世界！打退守着它的怪，一起把核心挖开，到场的人都有份"
+      kind: yunshi
+      broadcast: true
+      weight: 1
+      seconds: 900
+      core-hits: 24
+      waves:
+        - ["SG_Y_XiaoYan 4"]
+      rank-exp: 20
+      fighting-xp: 200
+      loot: ["SG_YuJin 3-5 1", "SG_HuoYaoHe 4-6 1", "SG_HuiJi 1-2 1", "SG_HuiJi_JJ 1 0.2"]
+    kongtou:
+      name: "&b&l空投物资"
+      desc: "一箱物资落在了资源世界，押运队守得很严！打退三波再开箱，战利品按伤害占比分，打几下也有保底"
+      kind: kongtou
+      broadcast: true
+      weight: 1
+      seconds: 1200
+      waves:
+        - ["SG_Y_LueDuo 6"]
+        - ["SG_Y_LueDuo 4", "SG_Y_DuiZhang 2"]
+        - ["SG_Y_DuJun 1", "SG_Y_JieLue 1"]
+      rank-exp: 10
+      rank-pool: 60
+      fighting-xp: 300
+      # 对守卫造成过 min-damage 点伤害就算参与，拿一份 loot 和 rank-exp 保底；pool 和 rank-pool 是一整份大奖，按各人伤害占比分
+      # 援兵不计入占比；每多一个参与者，pool 多 pool-per-extra-player 倍（0 = 总量不变）
+      min-damage: 10
+      pool-per-extra-player: 0
+      loot: ["SG_HuiZhang 3 1", "SG_CanRen 2 1", "SG_HuiJi 2 1"]
+      pool: ["SG_HuiZhang 24 1", "SG_CanRen 18 1", "SG_HuiJi 18 1", "SG_HuiJi_JJ 6 1", "SG_ShenYuanHe 2 1"]
     # 没有 waves 的是「全资源世界」事件：期间精英出得更快、掉落更多
     xueyue:
       name: "&4&l血月"
@@ -143,3 +190,55 @@ event:
       seconds: 480
       elite-interval-seconds: [100, 160]
       loot-mult: 1.5
+
+# ---------- 野外遗迹：建筑由 BetterStructures 生成（没装就没有），箱子里的东西由这里放 ----------
+# 每座最多两个宝箱（只有一个箱子时放双份），头一次打开会放进 loot、点亮图鉴、冒出一只守卫；其余箱子只有 filler
+# filler 是每个箱子都有的补给，只能写原版物品；loot 只能写 MythicMobs 物品
+ruins:
+  # 走到离没开过的遗迹宝箱水平 distance 格内，提示大概方向和深浅；同一座 repeat-minutes 分钟内不重复。kinds 是哪些遗迹要提示
+  hint: { enabled: true, distance: 48, repeat-minutes: 10, kinds: [shallow, deep] }
+  filler: ["TORCH 4-12 0.6", "COAL 3-8 0.5", "IRON_INGOT 1-4 0.4", "ARROW 6-16 0.4", "EXPERIENCE_BOTTLE 1-4 0.3", "EMERALD 2-5 0.6", "DIAMOND 1-2 0.4", "NETHERITE_INGOT 1 0.02",
+    # 吃的，平均每箱 5 样左右。整个 filler 别超过 23 样，不然箱子可能放不下
+    "BREAD 2-5 1", "COOKED_BEEF 2-4 0.4", "COOKED_PORKCHOP 2-4 0.4", "COOKED_CHICKEN 2-5 0.4", "COOKED_MUTTON 2-4 0.3", "COOKED_SALMON 2-4 0.3", "BAKED_POTATO 3-6 0.4", "PUMPKIN_PIE 1-3 0.3",
+    "COOKIE 4-8 0.3", "APPLE 1-4 0.3", "GLOW_BERRIES 3-6 0.3", "HONEY_BOTTLE 1-2 0.2", "GOLDEN_CARROT 1-3 0.3", "GOLDEN_APPLE 1 0.1"]
+  kinds:
+    surface: { loot: ["SG_CanRen 1-2 1", "SG_HuiZhang 1-2 1", "SG_HuiJi 1 0.5"] }
+    shallow: { loot: ["SG_CanRen 1-2 1", "SG_YuJin 1-2 1", "SG_HuiJi 1 0.5"] }
+    deep:    { loot: ["SG_CanRen 2-3 1", "SG_YaoZha 1-2 1", "SG_HuiJi 1 0.6", "SG_HuiJi_JJ 1 0.08"] }
+    sky:     { loot: ["SG_HuiZhang 2-3 1", "SG_CanRen 1 1", "SG_HuiJi 1 0.5"] }
+    liquid:  { loot: ["SG_HuiZhang 1-2 1", "SG_CanRen 1-2 1", "SG_HuiJi 1 0.5"] }
+    nether:  { loot: ["SG_YuJin 2-3 1", "SG_YaoZha 1-2 1", "SG_HuiJi 1 0.6", "SG_HuiJi_JJ 1 0.08"] }
+    end:     { loot: ["SG_CanRen 2-3 1", "SG_HuiZhang 1-2 1", "SG_HuiJi 1 0.7", "SG_HuiJi_JJ 1 0.15"] }
+
+# ---------- 探索图鉴 /yewai tujian：开遗迹宝箱点亮 yj_种类，打倒精英点亮它的编号；一排集齐自动发奖，每人一次 ----------
+# 每排最多 8 格、最多 6 排；上线后再加格子，已经领过那一排的人不会重发
+codex:
+  enabled: true
+  rows:
+    yiji:
+      name: 野外遗迹
+      hint: "找到这种遗迹，打开里面的宝箱"
+      reward: "&5技能经验券·中 ×2"
+      commands: ["dh giveticket {player} zhong 2"]
+      cells: { yj_surface: 地表遗迹, yj_shallow: 浅层遗迹, yj_deep: 深层遗迹, yj_sky: 天空遗迹, yj_liquid: 水上遗迹, yj_nether: 下界遗迹, yj_end: 末地遗迹 }
+    dimian:
+      name: 地面精英
+      hint: "在资源世界地面上打倒它（有的只在雪原、沼泽、黑森林出现）"
+      reward: "&a技能经验券·小 ×3"
+      commands: ["dh giveticket {player} xiao 3"]
+      cells: { SG_Y_QiShi: 骷髅骑士, SG_Y_ShiJiang: 荒野尸将, SG_Y_ZhuMu: 剧毒蛛母, SG_Y_ShuangGu: 霜骨射手, SG_Y_NvWu: 瘟疫女巫, SG_Y_DuiZhang: 掠夺队长 }
+    dixia:
+      name: 地下精英
+      hint: "在资源世界地下打倒它（有的只在 0 层以下出现）"
+      reward: "&a技能经验券·小 ×3"
+      commands: ["dh giveticket {player} xiao 3"]
+      cells: { SG_Y_BaoPo: 爆破矿工, SG_Y_WangHun: 矿道亡魂, SG_Y_TaiGu: 沼苔毒弓, SG_Y_ShiWei: 岩甲石卫, SG_Y_YouYing: 幽影剑客, SG_Y_YouNi: 幽匿猎手 }
+    yijie:
+      name: 异界精英
+      hint: "在资源下界或资源末地打倒它"
+      reward: "&5技能经验券·中 ×1"
+      commands: ["dh giveticket {player} zhong 1"]
+      cells: { SG_Y_ManBing: 熔火蛮兵, SG_Y_HuiJin: 灰烬骑士, SG_Y_YouXia: 末地游侠 }
+  all:
+    reward: "&2&l[荒野行者] &f称号"
+    commands: ["sgtitle give {player} huangye"]

@@ -79,6 +79,11 @@ titles:
     how: "生存一区任务做完整章「身怀绝技」"
     attributes: ["attack_speed 5%"]
     effect-text: "攻击速度 +5%"
+  huangye:
+    display: "&2&l[荒野行者]"
+    how: "生存一区集齐全部野外图鉴（/yewai tujian）"
+    attributes: ["movement_speed 5%"]
+    effect-text: "走路速度 +5%"
   mingshi:
     display: "&3&l[城中名士]"
     how: "生存一区任务做完整章「城中名士」"

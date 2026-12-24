@@ -153,6 +153,13 @@ final class GearItems {
 
     /** 攻击力/攻速：按「面板数值」写（玩家基础攻击 1、基础攻速 4，所以加的是差值）。 */
     static void applyAttributes(ItemMeta meta, GearCatalog.Piece piece) {
+        double holdSpeed = piece.num("hold-speed", 0);
+        if (holdSpeed != 0) {   // 拿在手上（主手或副手）移速变化，-0.2 = -20%
+            meta.removeAttributeModifier(org.bukkit.attribute.Attribute.MOVEMENT_SPEED);
+            meta.addAttributeModifier(org.bukkit.attribute.Attribute.MOVEMENT_SPEED, new org.bukkit.attribute.AttributeModifier(
+                    new NamespacedKey("sgrpg", "gear_hold_speed"), holdSpeed,
+                    org.bukkit.attribute.AttributeModifier.Operation.MULTIPLY_SCALAR_1, org.bukkit.inventory.EquipmentSlotGroup.HAND));
+        }
         if (piece.attackDamage() <= 0 && piece.attackSpeed() <= 0) {
             return;
         }
