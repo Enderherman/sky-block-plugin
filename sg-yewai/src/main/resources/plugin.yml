@@ -2,13 +2,14 @@ name: SG-Yewai
 version: '${version}'
 main: pw.mc1800.sg.yewai.YewaiPlugin
 api-version: '${apiVersion}'
-description: 圣光之城 · 资源世界野外奇遇（野外精英、随机事件）
+description: 圣光之城 · 资源世界野外奇遇（野外精英、随机事件、遗迹、陨石空投、探索图鉴）
 authors: [shengguang]
 depend: [MythicMobs]
-softdepend: [AuraSkills, SG-Rank]
+softdepend: [AuraSkills, SG-Rank, BetterStructures]
 commands:
   yewai:
     description: 查看资源世界现在的野外事件
+    usage: /yewai [tujian|go]
     aliases: [qiyu]
   sgyewai:
     description: 野外奇遇管理

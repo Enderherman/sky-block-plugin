@@ -1,0 +1,108 @@
+# 圣光之城 资源世界野外奇遇 技能。都先预警再伤人，不破坏方块。
+SG_Y_ChongFeng:
+  Cooldown: 6
+  Conditions:
+  - targetwithin{d=14}
+  Skills:
+  - effect:sound{s=entity.ravager.roar;v=0.6;p=1.4} @self
+  - effect:particles{p=crit;amount=20;hS=0.5;vS=0.5;y=1} @self
+  - delay 15
+  - lunge{velocity=9;velocityY=2} @target
+
+SG_Y_ZhenDi:
+  Cooldown: 8
+  Skills:
+  - effect:particlering{p=flame;radius=4;points=32;amount=1;y=0.2} @self
+  - effect:sound{s=block.anvil.land;v=0.6;p=0.6} @self
+  - delay 25
+  - effect:particles{p=explosion;amount=4;hS=1.5;vS=0.2;y=0.3} @self
+  - effect:sound{s=entity.generic.explode;v=0.8;p=1} @self
+  - damage{amount=6} @PlayersInRadius{r=4}
+  - throw{velocity=6;velocityY=5} @PlayersInRadius{r=4}
+
+SG_Y_ZhuLuan:
+  Cooldown: 20
+  Skills:
+  - effect:sound{s=entity.spider.ambient;v=1;p=0.6} @self
+  - summon{mob=SG_Y_ZhuZai;amount=2;noise=2} @self
+
+SG_Y_ZhaYao:
+  Cooldown: 6
+  Conditions:
+  - targetwithin{d=16}
+  Skills:
+  - effect:sound{s=entity.tnt.primed;v=1;p=1} @target
+  - skill{s=SG_Y_ZhaYao_Bao} @TargetLocation
+
+SG_Y_ZhaYao_Bao:
+  Skills:
+  - effect:particlering{p=flame;radius=3;points=24;amount=1;y=0.2} @origin
+  - delay 30
+  - effect:particles{p=explosion;amount=4;hS=1;vS=0.3;y=0.5} @origin
+  - effect:sound{s=entity.generic.explode;v=0.8;p=1.1} @origin
+  - damage{amount=7} @PlayersNearOrigin{r=3}
+
+SG_Y_BingShuang:
+  Cooldown: 8
+  Skills:
+  - effect:particles{p=snowflake;amount=80;hS=3;vS=0.5;y=0.5} @self
+  - potion{type=SLOWNESS;duration=80;level=1} @PlayersInRadius{r=12}
+
+SG_Y_WenYi:
+  Cooldown: 7
+  Conditions:
+  - targetwithin{d=14}
+  Skills:
+  - effect:particles{p=witch;amount=40;hS=1;vS=1;y=1} @target
+  - delay 15
+  - potion{type=POISON;duration=80;level=0} @target
+  - potion{type=WEAKNESS;duration=80;level=0} @target
+
+SG_Y_YouXiao:
+  Cooldown: 7
+  Conditions:
+  - targetwithin{d=14}
+  Skills:
+  - effect:sound{s=entity.warden.sonic_charge;v=0.8;p=1.3} @self
+  - potion{type=DARKNESS;duration=80;level=0} @target
+  - effect:particles{p=sculk_soul;amount=20;hS=0.5;vS=1;y=1} @self
+  - delay 30
+  - effect:sound{s=entity.warden.sonic_boom;v=0.7;p=1.3} @self
+  - effect:particles{p=sonic_boom;amount=1;y=1.5} @self
+  - damage{amount=7} @PlayersInRadius{r=7}
+
+SG_Y_ShanXian:
+  Cooldown: 6
+  Conditions:
+  - targetwithin{d=18}
+  Skills:
+  - effect:particles{p=portal;amount=60;hS=0.5;vS=1;y=1} @self
+  - effect:sound{s=entity.enderman.teleport;v=1;p=0.8} @self
+  - delay 15
+  - teleport @target
+  - potion{type=BLINDNESS;duration=30;level=0} @target
+
+SG_Y_WangZhaoHuan:
+  Cooldown: 20
+  Skills:
+  - message{m="&6&l骷髅王&f：起来吧，我的部下！"} @PlayersInRadius{r=40}
+  - delay 20
+  - summon{mob=SG_Y_BuXia;amount=3;noise=4} @self
+
+SG_Y_WangZhongJi:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=25}
+  Skills:
+  - message{m="&6&l骷髅王&f举起了剑，快躲开脚下！"} @PlayersInRadius{r=30}
+  - skill{s=SG_Y_WangZhongJi_Luo} @TargetLocation
+
+SG_Y_WangZhongJi_Luo:
+  Skills:
+  - effect:particlering{p=flame;radius=4;points=32;amount=1;y=0.2} @origin
+  - delay 30
+  - teleport @origin
+  - effect:particles{p=explosion;amount=6;hS=2;vS=0.3;y=0.5} @origin
+  - effect:sound{s=entity.generic.explode;v=1;p=0.7} @origin
+  - damage{amount=9} @PlayersNearOrigin{r=4}
+  - throw{velocity=8;velocityY=5} @PlayersNearOrigin{r=4}
