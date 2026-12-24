@@ -152,7 +152,7 @@ final class AbyssListener implements Listener {
         double real = e.getDamage();
         Member by = src instanceof Player ? r.member(src) : null;
         if (by != null) {
-            f.last = by;
+            r.hit(f, by);
             real = by.onHit(f, real, e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
         }
         e.setDamage(real * f.armor() / f.scale);
