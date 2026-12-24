@@ -7,6 +7,7 @@ include(
     "sg-board",
     "sg-carry",
     "sg-chat",
+    "sg-chunkfix",
     "sg-guild",
     "sg-hub",
     "sg-icewater",
