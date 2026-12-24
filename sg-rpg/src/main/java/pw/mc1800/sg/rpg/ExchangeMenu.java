@@ -78,7 +78,7 @@ final class ExchangeMenu implements Listener {
 
     /** 各档装备以外的东西默认放哪格（装备 id → 格子）。gear.yml 写了 menu-page 的按那边。 */
     private static final Map<String, Integer> DEFAULT_SLOTS = Map.ofEntries(
-            Map.entry("xuantie_dun", 47), Map.entry("shenjian", 49),
+            Map.entry("xuantie_dun", 47), Map.entry("shenjian", 51),
             Map.entry("ay_pickaxe", 15), Map.entry("wz_pickaxe", 16),
             Map.entry("ronglu_gao", 24), Map.entry("shuangmo_gao", 25), Map.entry("famu_fu", 33), Map.entry("kaishan_gao", 34),
             Map.entry("baibao_dai", 20), Map.entry("yemingzhu", 22), Map.entry("cishi_hufu", 24),
@@ -119,7 +119,7 @@ final class ExchangeMenu implements Listener {
                     break;
             }
         }
-        if (pc.slot() == GearCatalog.Slot.PICKAXE || pc.material() == Material.SHIELD) {
+        if (pc.slot() == GearCatalog.Slot.PICKAXE) {
             return PAGE_TOOL;
         }
         if (pc.ability() != null) {
@@ -128,7 +128,7 @@ final class ExchangeMenu implements Listener {
                 default -> PAGE_ITEM;
             };
         }
-        return pc.attackDamage() > 0 ? PAGE_WEAPON : PAGE_ITEM;
+        return pc.attackDamage() > 0 || pc.material() == Material.SHIELD ? PAGE_WEAPON : PAGE_ITEM;
     }
 
     void open(Player p, int page) {
@@ -262,8 +262,8 @@ final class ExchangeMenu implements Listener {
 
     /** 四页共用的页签和右下角的关闭。 */
     static void tabs(Inventory inv, int page) {
-        tab(inv, PAGE_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7剑、弓、弩、矛、重锤、三叉戟", page);
-        tab(inv, PAGE_TOOL, Material.NETHERITE_CHESTPLATE, "&9", "护甲·工具", "&7各档护甲和盾牌，挖矿、砍树的工具", page);
+        tab(inv, PAGE_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7剑、弓、弩、矛、重锤、三叉戟，还有盾牌", page);
+        tab(inv, PAGE_TOOL, Material.NETHERITE_CHESTPLATE, "&9", "护甲·工具", "&7各档护甲，挖矿、砍树的工具", page);
         tab(inv, PAGE_ITEM, Material.BUNDLE, "&6", "道具", "&7随身带着用的", page);
         tab(inv, PAGE_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用杀戮尖塔战利品换技能经验券", page);
         inv.setItem(CLOSE_SLOT, icon(Material.BARRIER, "&c关闭", List.of()));
