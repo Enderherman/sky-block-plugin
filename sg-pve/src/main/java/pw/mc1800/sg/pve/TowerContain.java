@@ -13,6 +13,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Creaking;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -191,6 +192,31 @@ final class TowerContain implements Listener {
         return until != null && until >= Bukkit.getCurrentTick();
     }
 
+    private static boolean fair(Player p, Mob m) {
+        return p != null && p.isOnline() && !p.isDead() && p.getWorld() == m.getWorld()
+                && p.getGameMode() != GameMode.CREATIVE && p.getGameMode() != GameMode.SPECTATOR;
+    }
+
+    private static void lock(Mob m, Player p) {
+        m.setTarget(p);
+        if (m.getTarget() == null) {
+            BrainTarget.set(m, p);
+        }
+    }
+
+    /** 嘎枝被人盯着就动不了，在门外盯着它打没法还手：房外打它无效。 */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onSnipe(EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof Creaking) || !roomOnly()) {
+            return;
+        }
+        Tracked t = mobs.get(e.getEntity().getUniqueId());
+        Player p = t == null ? null : KillListener.attacker(e.getDamager());
+        if (p != null && !holds(t.room, p.getLocation())) {
+            e.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent e) {
         Tracked t = mobs.get(e.getEntity().getUniqueId());
@@ -227,9 +253,8 @@ final class TowerContain implements Listener {
         if (m.getTarget() == null) {
             // 等这一下伤害结算完再锁
             Bukkit.getScheduler().runTask(plugin, () -> {
-                if (m.isValid() && p.isOnline() && !p.isDead() && p.getWorld() == m.getWorld() && m.getTarget() == null
-                        && p.getGameMode() != GameMode.CREATIVE && p.getGameMode() != GameMode.SPECTATOR) {
-                    m.setTarget(p);
+                if (m.isValid() && m.getTarget() == null && fair(p, m)) {
+                    lock(m, p);
                 }
             });
         }
@@ -277,6 +302,17 @@ final class TowerContain implements Listener {
             if (t.provoked.isEmpty() && e instanceof Mob m && m.getAttribute(Attribute.FOLLOW_RANGE) != null) {
                 m.getAttribute(Attribute.FOLLOW_RANGE).removeModifier(FAR);
             }
+        }
+        if (e instanceof Mob m && m.getTarget() == null && !t.provoked.isEmpty()) {
+            // 猪灵蛮兵这类怪的大脑一时还没「看见」远处的人，会把目标丢掉：还手时间内补回去
+            for (UUID id : t.provoked.keySet()) {
+                Player p = Bukkit.getPlayer(id);
+                if (fair(p, m)) {
+                    lock(m, p);
+                    break;
+                }
+            }
+            return;
         }
         if (e instanceof Mob m && m.getTarget() instanceof Player p && !mayTarget(t, p)) {
             dropped++;
