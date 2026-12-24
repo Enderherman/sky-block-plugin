@@ -7,8 +7,11 @@ import io.lumine.mythic.core.mobs.ActiveMob;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -50,6 +53,7 @@ final class TowerContain implements Listener {
     private static final int HEIGHT = 10;
     /** 连续几次（每次半秒）不对才放回，避免和怪自己的跳跃、刚生成时抢 */
     private static final int STRIKES = 2;
+    private static final NamespacedKey FAR = new NamespacedKey("sgpve", "retaliate");
     private static final String OUT_OF_DOOR = "走出房门";
 
     private record Room(int x, int z, int r, int y) {
@@ -195,18 +199,39 @@ final class TowerContain implements Listener {
             return; // 在房里打的，出了房门就放弃，不算从房外打
         }
         int until = Bukkit.getCurrentTick() + 20 * plugin.getConfig().getInt("tower-contain.retaliate-seconds", 5);
-        t.provoked.put(p.getUniqueId(), until);
+        provoke(e.getEntity(), t, p, until);
         // 打坐骑等于打骑手，反过来也一样
         Entity v = e.getEntity().getVehicle();
         Tracked o = v == null ? null : mobs.get(v.getUniqueId());
         if (o != null) {
-            o.provoked.put(p.getUniqueId(), until);
+            provoke(v, o, p, until);
         }
         for (Entity rider : e.getEntity().getPassengers()) {
             o = mobs.get(rider.getUniqueId());
             if (o != null) {
-                o.provoked.put(p.getUniqueId(), until);
+                provoke(rider, o, p, until);
             }
+        }
+    }
+
+    /** 房外的人打了它：几秒内可以锁他。隔得比索敌距离还远时先临时加大距离，不然远处放箭能白打。 */
+    private void provoke(Entity e, Tracked t, Player p, int until) {
+        t.provoked.put(p.getUniqueId(), until);
+        if (!roomOnly() || !(e instanceof Mob m)) {
+            return;
+        }
+        AttributeInstance range = m.getAttribute(Attribute.FOLLOW_RANGE);
+        if (range != null && range.getModifier(FAR) == null && m.getLocation().distanceSquared(p.getLocation()) > range.getValue() * range.getValue()) {
+            range.addTransientModifier(new AttributeModifier(FAR, 64, AttributeModifier.Operation.ADD_NUMBER));
+        }
+        if (m.getTarget() == null) {
+            // 等这一下伤害结算完再锁
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (m.isValid() && p.isOnline() && !p.isDead() && p.getWorld() == m.getWorld() && m.getTarget() == null
+                        && p.getGameMode() != GameMode.CREATIVE && p.getGameMode() != GameMode.SPECTATOR) {
+                    m.setTarget(p);
+                }
+            });
         }
     }
 
@@ -249,6 +274,9 @@ final class TowerContain implements Listener {
     private void dropOutsider(Entity e, Tracked t) {
         if (!t.provoked.isEmpty()) {
             t.provoked.values().removeIf(u -> u < Bukkit.getCurrentTick());
+            if (t.provoked.isEmpty() && e instanceof Mob m && m.getAttribute(Attribute.FOLLOW_RANGE) != null) {
+                m.getAttribute(Attribute.FOLLOW_RANGE).removeModifier(FAR);
+            }
         }
         if (e instanceof Mob m && m.getTarget() instanceof Player p && !mayTarget(t, p)) {
             dropped++;
