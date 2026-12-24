@@ -180,8 +180,8 @@ event:
       # 援兵不计入占比；每多一个参与者，pool 多 pool-per-extra-player 倍（0 = 总量不变）
       min-damage: 10
       pool-per-extra-player: 0
-      loot: ["SG_HuiZhang 2 1", "SG_CanRen 1 1", "SG_HuiJi 1 1"]
-      pool: ["SG_HuiZhang 16 1", "SG_CanRen 12 1", "SG_HuiJi 12 1", "SG_HuiJi_JJ 4 1", "SG_ShenYuanHe 1 1"]
+      loot: ["SG_HuiZhang 3 1", "SG_CanRen 2 1", "SG_HuiJi 2 1"]
+      pool: ["SG_HuiZhang 24 1", "SG_CanRen 18 1", "SG_HuiJi 18 1", "SG_HuiJi_JJ 6 1", "SG_ShenYuanHe 2 1"]
     # 没有 waves 的是「全资源世界」事件：期间精英出得更快、掉落更多
     xueyue:
       name: "&4&l血月"
