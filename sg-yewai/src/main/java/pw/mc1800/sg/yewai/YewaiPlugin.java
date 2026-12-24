@@ -117,6 +117,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             getLogger().info("已接上 BetterStructures 的野外遗迹");
         }
         Bukkit.getScheduler().runTaskLater(this, landing::recover, 200L); // 资源世界可能由别的插件晚一点加载
+        Bukkit.getScheduler().runTask(this, ruins::cleanLoaded);
         scheduleEvent();
         scheduleBig();
         Bukkit.getScheduler().runTaskTimer(this, this::tick, 40L, 20L);

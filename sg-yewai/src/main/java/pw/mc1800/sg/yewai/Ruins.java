@@ -1,15 +1,19 @@
 package pw.mc1800.sg.yewai;
 
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
 import org.bukkit.block.Container;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.block.ShulkerBox;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -33,6 +37,10 @@ final class Ruins implements Listener {
     private final YewaiPlugin plugin;
     /** 值是「种类:倍数」；倍数 0 是只放杂物的箱子。 */
     private final NamespacedKey key;
+    /** 建筑里 FreeMinecraftModels 摆件的底座。没装那个插件时只剩一个看不见、打不掉的盔甲架，占着格子放不了方块。 */
+    private static final NamespacedKey PROP = new NamespacedKey("freeminecraftmodels", "prop");
+    private final boolean clean;
+    private int cleaned;
     private int built;
     private int boxes;
     private String last = "";
@@ -41,6 +49,31 @@ final class Ruins implements Listener {
     Ruins(YewaiPlugin plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "ruin");
+        this.clean = plugin.getServer().getPluginManager().getPlugin("FreeMinecraftModels") == null;
+    }
+
+    /** 新贴的建筑和以前存下的区块都走这里；晚一刻再看，等标记写好。 */
+    @EventHandler
+    public void onAdd(EntityAddToWorldEvent e) {
+        if (clean && e.getEntity() instanceof ArmorStand && plugin.allowed(e.getWorld())) {
+            plugin.getServer().getScheduler().runTask(plugin, () -> dropProp(e.getEntity()));
+        }
+    }
+
+    /** 插件启用前就已经加载的区块补一遍。 */
+    void cleanLoaded() {
+        for (World w : plugin.getServer().getWorlds()) {
+            if (clean && plugin.allowed(w)) {
+                w.getEntitiesByClass(ArmorStand.class).forEach(this::dropProp);
+            }
+        }
+    }
+
+    private void dropProp(Entity e) {
+        if (e.isValid() && e.getPersistentDataContainer().getKeys().contains(PROP)) {
+            e.remove();
+            cleaned++;
+        }
     }
 
     /** 一座建筑贴完：最多挑两个箱子当宝箱，只有一个箱子就放双份，其余放杂物。 */
@@ -67,7 +100,7 @@ final class Ruins implements Listener {
     }
 
     String status() {
-        return "&f开服以来生成遗迹 " + built + " 座，宝箱 " + boxes + " 个 " + kinds + last;
+        return "&f开服以来生成遗迹 " + built + " 座，宝箱 " + boxes + " 个 " + kinds + last + "，清掉隐形摆件 " + cleaned + " 个";
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
