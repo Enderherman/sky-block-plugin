@@ -8,6 +8,9 @@ tower-contain:
   enabled: true
   # 走出房门被放回时，回复已损失血量的比例（0 = 不回血）
   door-heal: 0.5
+  # 只锁自己房间里的玩家；房外的玩家打了它，它才还手，持续几秒
+  target-room-only: true
+  retaliate-seconds: 5
   debug: false
 # 掉落加成只作用于这些刷怪战利品（MythicMobs 物品 ID）
 loot-items: [SG_YaChi, SG_GuPian, SG_XianNang, SG_HuoYaoHe, SG_HuiJi, SG_WangGuan, SG_CanRen, SG_YuJin, SG_YaoZha, SG_HuiZhang, SG_HuiJi_JJ, SG_ShenYuanHe]

@@ -5,18 +5,23 @@ import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import io.lumine.mythic.bukkit.events.MythicMobSpawnEvent;
 import io.lumine.mythic.core.mobs.ActiveMob;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Shulker;
+import org.bukkit.entity.Warden;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityMountEvent;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.util.BoundingBox;
 
@@ -35,6 +40,7 @@ import java.util.regex.Pattern;
  * 在房间里（墙角、高处都算）不管；从门口走出去的放回房间中间，并回复一部分已损失的血（防止堵门放风筝）；
  * 瞬移到房间外的一律取消；穿墙、掉到地板下、到了天花板上、卡在方块里的放回，不回血。
  * 坐骑和骑手一起放回，不会拆散；玩家不能骑塔里的怪。
+ * 只锁自己房间里（含门洞）的玩家；房外的玩家打了它，它才在几秒内还手（tower-contain.target-room-only / retaliate-seconds）。
  * 只看 MythicMobs 登记的怪，不搜全世界的实体。
  */
 final class TowerContain implements Listener {
@@ -53,9 +59,17 @@ final class TowerContain implements Listener {
         }
     }
 
+    /** 站在房间里或门洞里。 */
+    private static boolean holds(Room r, Location l) {
+        return l.getY() >= r.y - 2 && l.getY() < r.y + HEIGHT
+                && Math.max(Math.abs(l.getX() - r.x - 0.5), Math.abs(l.getZ() - r.z - 0.5)) - r.r <= 2;
+    }
+
     private static final class Tracked {
         final Room room;
         int strikes;
+        /** 从房外打过它的玩家 → 到第几 tick 为止可以锁他 */
+        final Map<UUID, Integer> provoked = new HashMap<>(2);
 
         Tracked(Room room) {
             this.room = room;
@@ -67,6 +81,7 @@ final class TowerContain implements Listener {
     private int returned;
     private int blocked;
     private int walkedOut;
+    private int dropped;
 
     TowerContain(PvePlugin plugin) {
         this.plugin = plugin;
@@ -160,6 +175,97 @@ final class TowerContain implements Listener {
         }
     }
 
+    private boolean roomOnly() {
+        return on() && plugin.getConfig().getBoolean("tower-contain.target-room-only", true);
+    }
+
+    private static boolean mayTarget(Tracked t, Player p) {
+        if (holds(t.room, p.getLocation())) {
+            return true;
+        }
+        Integer until = t.provoked.get(p.getUniqueId());
+        return until != null && until >= Bukkit.getCurrentTick();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHit(EntityDamageByEntityEvent e) {
+        Tracked t = mobs.get(e.getEntity().getUniqueId());
+        Player p = t == null ? null : KillListener.attacker(e.getDamager());
+        if (p == null) {
+            return;
+        }
+        int until = Bukkit.getCurrentTick() + 20 * plugin.getConfig().getInt("tower-contain.retaliate-seconds", 5);
+        t.provoked.put(p.getUniqueId(), until);
+        // 打坐骑等于打骑手，反过来也一样
+        Entity v = e.getEntity().getVehicle();
+        Tracked o = v == null ? null : mobs.get(v.getUniqueId());
+        if (o != null) {
+            o.provoked.put(p.getUniqueId(), until);
+        }
+        for (Entity rider : e.getEntity().getPassengers()) {
+            o = mobs.get(rider.getUniqueId());
+            if (o != null) {
+                o.provoked.put(p.getUniqueId(), until);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTarget(EntityTargetLivingEntityEvent e) {
+        if (!(e.getTarget() instanceof Player p) || !roomOnly()) {
+            return;
+        }
+        Tracked t = mobs.get(e.getEntity().getUniqueId());
+        if (t == null || mayTarget(t, p)) {
+            return;
+        }
+        Player other = e.getEntity() instanceof Mob m ? pick(m, t) : null;
+        if (other != null) {
+            e.setTarget(other); // 最近的人在房外，改锁房里的
+        } else {
+            e.setCancelled(true);
+        }
+    }
+
+    /** 房里最近的、看得见的玩家。 */
+    private static Player pick(Mob m, Tracked t) {
+        var attr = m.getAttribute(Attribute.FOLLOW_RANGE);
+        double best = attr == null ? 256 : attr.getValue() * attr.getValue();
+        Player to = null;
+        for (Player p : m.getWorld().getPlayers()) {
+            if (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR || p.isDead() || p.isInvisible()) {
+                continue;
+            }
+            double d = p.getLocation().distanceSquared(m.getLocation());
+            if (d < best && holds(t.room, p.getLocation()) && m.hasLineOfSight(p)) {
+                best = d;
+                to = p;
+            }
+        }
+        return to;
+    }
+
+    /** 已经锁着的人走出房间：放弃他。 */
+    private void dropOutsider(Entity e, Tracked t) {
+        if (!t.provoked.isEmpty()) {
+            t.provoked.values().removeIf(u -> u < Bukkit.getCurrentTick());
+        }
+        if (e instanceof Mob m && m.getTarget() instanceof Player p && !mayTarget(t, p)) {
+            dropped++;
+            if (m instanceof Warden w) {
+                w.clearAnger(p);
+            }
+            m.setTarget(null);
+            if (m.getTarget() != null) {
+                BrainTarget.clear(m);
+            }
+            m.getPathfinder().stopPathfinding();
+            if (m.getVehicle() instanceof Mob v) {
+                v.getPathfinder().stopPathfinding();
+            }
+        }
+    }
+
     /** 骆驼、马这类坐骑不让玩家骑。 */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onMount(EntityMountEvent e) {
@@ -181,6 +287,9 @@ final class TowerContain implements Listener {
                 continue;
             }
             Tracked t = en.getValue();
+            if (roomOnly()) {
+                dropOutsider(e, t);
+            }
             if (e.isInsideVehicle() || !plugin.inWorld(e.getLocation())) {
                 continue; // 骑手跟着坐骑走
             }
@@ -292,7 +401,19 @@ final class TowerContain implements Listener {
     }
 
     String status() {
-        return "关房间：" + (on() ? "开" : "关") + "，在管 " + mobs.size() + " 只，走出房门拉回 " + walkedOut + " 次，拦下瞬移 " + blocked + " 次，穿墙卡墙放回 " + returned + " 次";
+        return "关房间：" + (on() ? "开" : "关") + "，在管 " + mobs.size() + " 只，走出房门拉回 " + walkedOut + " 次，放弃房外的人 " + dropped + " 次，拦下瞬移 " + blocked + " 次，穿墙卡墙放回 " + returned + " 次";
+    }
+
+    /** 现在锁着人的怪：查问题用。 */
+    List<String> targets() {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<UUID, Tracked> en : mobs.entrySet()) {
+            if (Bukkit.getEntity(en.getKey()) instanceof Mob m && m.getTarget() != null) {
+                boolean in = holds(en.getValue().room, m.getTarget().getLocation());
+                out.add(m.getType() + " " + at(m.getLocation()) + " → " + m.getTarget().getName() + (in ? "（房内）" : "（房外）"));
+            }
+        }
+        return out;
     }
 
     private static String at(Location l) {

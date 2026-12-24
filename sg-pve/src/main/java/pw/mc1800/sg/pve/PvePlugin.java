@@ -320,7 +320,10 @@ public final class PvePlugin extends JavaPlugin {
                 }
             }
             case "boss" -> bossCommand(sender, args);
-            case "contain" -> msg(sender, "&e" + contain.status());
+            case "contain" -> {
+                msg(sender, "&e" + contain.status());
+                contain.targets().forEach(x -> sender.sendMessage(c("&7- &f" + x)));
+            }
             default -> msg(sender, "&e/sgpve top | reload | boss | contain | event <id> | affix <id> | bounty reset <玩家>");
         }
         return true;
