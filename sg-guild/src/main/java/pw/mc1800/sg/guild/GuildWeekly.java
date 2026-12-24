@@ -122,6 +122,8 @@ final class GuildWeekly implements Listener {
     private final Map<Integer, Long> banquets = new HashMap<>();
     private String onlineDay = "";
     private final Map<UUID, Integer> onlineMinutes = new HashMap<>();
+    /** 今天在任意公会签过到的人。 */
+    private final Set<UUID> signed = new HashSet<>();
     private String championName = "";
     private final List<String> championMembers = new ArrayList<>();
     /** 刚打完世界 BOSS、正在凑人数的公会。 */
@@ -147,12 +149,17 @@ final class GuildWeekly implements Listener {
         tickMinute();
     }
 
-    void tickMinute() {
+    private void rollDay() {
         String today = LocalDate.now().toString();
         if (!today.equals(onlineDay)) {
             onlineDay = today;
             onlineMinutes.clear();
+            signed.clear();
         }
+    }
+
+    void tickMinute() {
+        rollDay();
         for (Player p : Bukkit.getOnlinePlayers()) {
             onlineMinutes.merge(p.getUniqueId(), 1, Integer::sum);
             dirty = true;
@@ -413,6 +420,18 @@ final class GuildWeekly implements Listener {
         save(true);
     }
 
+    boolean signedToday(UUID id) {
+        rollDay();
+        return signed.contains(id);
+    }
+
+    void signed(UUID id, boolean yes) {
+        rollDay();
+        if (yes ? signed.add(id) : signed.remove(id)) {
+            save(true);
+        }
+    }
+
     int onlineMinutes(UUID id) {
         return LocalDate.now().toString().equals(onlineDay) ? onlineMinutes.getOrDefault(id, 0) : 0;
     }
@@ -494,6 +513,7 @@ final class GuildWeekly implements Listener {
         championName = y.getString("champion.name", "");
         championMembers.addAll(y.getStringList("champion.members"));
         onlineDay = y.getString("online.day", "");
+        y.getStringList("online.signed").forEach(k -> signed.add(UUID.fromString(k)));
         each(y, "online.minutes", (k, s) -> onlineMinutes.put(UUID.fromString(k), s.getInt(k)));
         each(y, "pending", (k, s) -> pending.put(UUID.fromString(k), s.getInt(k)));
         each(y, "rewarded", (k, s) -> rewarded.put(UUID.fromString(k), new HashSet<>(s.getStringList(k))));
@@ -532,6 +552,7 @@ final class GuildWeekly implements Listener {
         y.set("champion.name", championName);
         y.set("champion.members", championMembers);
         y.set("online.day", onlineDay);
+        y.set("online.signed", signed.stream().map(UUID::toString).toList());
         onlineMinutes.forEach((k, v) -> y.set("online.minutes." + k, v));
         pending.forEach((k, v) -> y.set("pending." + k, v));
         rewarded.forEach((k, v) -> y.set("rewarded." + k, List.copyOf(v)));

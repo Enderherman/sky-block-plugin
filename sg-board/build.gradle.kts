@@ -3,7 +3,10 @@ plugins {
     id("com.gradleup.shadow")
 }
 
-version = "1.0.2"
+version = "1.0.3"
+
+// yml 存档的安全读写，和别的插件共用一份源码，编进各自的 jar
+sourceSets.main { java.srcDir("../shared/yaml/src") }
 
 repositories {
     maven("https://repo1.maven.org/maven2/")

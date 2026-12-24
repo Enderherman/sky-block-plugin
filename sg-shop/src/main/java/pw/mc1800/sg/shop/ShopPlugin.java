@@ -87,6 +87,7 @@ public final class ShopPlugin extends JavaPlugin implements Listener {
             perks.stopAll();
         }
         for (Player p : Bukkit.getOnlinePlayers()) {
+            RecycleGui.returnItems(p);
             p.getOpenInventory().close();
         }
         if (database != null) {

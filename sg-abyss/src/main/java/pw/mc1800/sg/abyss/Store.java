@@ -7,6 +7,7 @@ import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,7 +36,7 @@ final class Store {
     Store(AbyssPlugin plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "data.yml");
-        this.y = YamlConfiguration.loadConfiguration(file);
+        this.y = SafeYaml.load(file, plugin.getLogger());
     }
 
     private static String k(UUID id, String key) {
@@ -356,7 +357,7 @@ final class Store {
 
     private void save() {
         try {
-            y.save(file);
+            SafeYaml.save(y, file);
         } catch (IOException e) {
             plugin.getLogger().log(Level.SEVERE, "data.yml 保存失败", e);
         }

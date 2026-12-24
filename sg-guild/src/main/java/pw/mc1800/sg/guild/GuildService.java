@@ -675,7 +675,7 @@ public final class GuildService {
             return;
         }
         LocalDate today = LocalDate.now();
-        if (today.equals(m.lastSignin())) {
+        if (today.equals(m.lastSignin()) || plugin.weekly().signedToday(p.getUniqueId())) {   // 退会再进也算签过
             msg().send(p, "signin.already");
             return;
         }
@@ -690,7 +690,9 @@ public final class GuildService {
             return;
         }
         double amount = s().signinFunds();
+        LocalDate before = m.lastSignin();
         m.lastSignin(today);
+        plugin.weekly().signed(p.getUniqueId(), true);
         gm.call("签到", c -> {
             gm.repo().addFunds(c, g.id(), amount, false);
             gm.repo().upsertMember(c, m);
@@ -702,7 +704,8 @@ public final class GuildService {
             msg().send(p, "signin.success", Messages.text("amount", money(amount)), Messages.text("funds", money(g.funds())));
         }, t -> {
             gm.unlock(g.id());
-            m.lastSignin(null);
+            m.lastSignin(before);
+            plugin.weekly().signed(p.getUniqueId(), false);
             msg().send(p, "db-busy");
         });
     }

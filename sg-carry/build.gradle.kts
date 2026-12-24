@@ -1,5 +1,5 @@
 // SG-Carry：给 ClickMobs（抱生物）补上空岛/公会/世界保护，并把抱起的生物名字改成中文
-version = "1.4.0"
+version = "1.4.1"
 
 repositories {
     maven("https://repo.codemc.org/repository/bentoboxworld/")

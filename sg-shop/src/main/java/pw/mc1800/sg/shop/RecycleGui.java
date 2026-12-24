@@ -88,6 +88,21 @@ final class RecycleGui implements Listener {
         report(p, plugin.recycler().sell(p, items, h.remote));
     }
 
+    /** 插件停用时关闭事件不会再派给我们，箱子里还没卖的先还给玩家。 */
+    static void returnItems(Player p) {
+        if (!(p.getOpenInventory().getTopInventory().getHolder() instanceof SellHolder h)) {
+            return;
+        }
+        List<ItemStack> items = new ArrayList<>();
+        for (ItemStack it : h.inv.getContents()) {
+            if (it != null && !it.getType().isAir()) {
+                items.add(it.clone());
+            }
+        }
+        h.inv.clear();
+        giveBack(p, items);
+    }
+
     /** 退回不收的东西并在聊天框列出卖了多少。 */
     void report(Player p, Recycler.Sale s) {
         giveBack(p, s.rejected());

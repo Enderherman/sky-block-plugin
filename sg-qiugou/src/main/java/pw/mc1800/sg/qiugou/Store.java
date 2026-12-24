@@ -3,6 +3,7 @@ package pw.mc1800.sg.qiugou;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -33,7 +34,7 @@ final class Store {
         if (!file.exists()) {
             return;
         }
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration y = SafeYaml.load(file, log);
         seq = y.getLong("seq");
         ConfigurationSection os = y.getConfigurationSection("orders");
         if (os != null) {
@@ -88,11 +89,7 @@ final class Store {
             }
         }
         try {
-            File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
-            y.save(tmp);
-            if (!tmp.renameTo(file)) {
-                java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            }
+            SafeYaml.save(y, file);
         } catch (IOException ex) {
             log.severe("保存 orders.yml 失败：" + ex.getMessage());
         }
