@@ -68,6 +68,7 @@ public final class RpgPlugin extends JavaPlugin {
         if (mythic) {
             worldBoss.load(getConfig().getConfigurationSection("world-boss"));
             mobRewards = new MobRewardListener(this);
+            getServer().getPluginManager().registerEvents(worldBoss, this);
             getServer().getPluginManager().registerEvents(mobRewards, this);
             getServer().getScheduler().runTaskTimer(this, mobRewards::cleanup, 20L * 60, 20L * 60);
             getServer().getScheduler().runTaskTimer(this, worldBoss::tick, 20L * 10, 20L * 10);
