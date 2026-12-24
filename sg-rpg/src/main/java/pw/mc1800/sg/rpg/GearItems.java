@@ -199,20 +199,22 @@ final class GearItems {
     static List<String> setEffects(GearCatalog cat, int level) {
         List<String> out = new ArrayList<>();
         double health = 0;   // 高档的生命盖掉低档的，只写最高那个
+        double global = 0;
         for (GearCatalog.Tier t : cat.tiers().values()) {
             if (t.level() <= level) {
                 health = Math.max(health, t.setHealth());
+                global = Math.max(global, t.setHealthGlobal());
             }
         }
-        if (health > 0) {
+        if (global > 0) {
+            out.add("&8 - &f生命 +" + fmt(global) + " 点，所有世界都有");
+        }
+        if (health > global) {
             out.add("&8 - &f刷怪区里 +" + fmt(health) + " 点生命");
         }
         for (GearCatalog.Tier t : cat.tiers().values()) {
             if (t.level() > level) {
                 break;
-            }
-            if (t.setHealthGlobal() > 0) {
-                out.add("&8 - &f所有世界再 +" + fmt(t.setHealthGlobal()) + " 点生命");
             }
             if (t.witherImmune()) {
                 out.add("&8 - &f免疫凋零");

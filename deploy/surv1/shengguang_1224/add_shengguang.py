@@ -1,4 +1,4 @@
-"""线上 SG-RPG 配置加上圣光档、弩、圣光换券。
+"""线上 SG-RPG 配置加上圣光档、弩、圣光换券，套装加的生命改成所有世界生效。
 用法：python -X utf8 add_shengguang.py <线上 SG-RPG 目录> <仓库 resources 目录> [--write]
 要用装了 PyYAML 的 Python。先检查，加 --write 才写；写前备份成 *.bak_20261224_shengguang。
 只插入新内容；写之前解析一遍，去掉新加的以后必须和原来完全一样（线上的价格不会被仓库盖掉）。"""
@@ -47,9 +47,15 @@ while head[i].strip() == '' or head[i].startswith('#'):
 text = '\n'.join(head[:i + 1]) + '\n' + tier.rstrip('\n') + '\n' + '\n'.join(head[i + 1:]) + text[p:]
 p = once(r'^  # 不可损坏工具（先只做镐）', text)
 text = text[:p] + pieces + text[p:]
+# 套装加的生命改成所有世界生效
+text, n = re.subn(r'^    set-health: 10\b.*$', re.search(r'^    set-health-global: 10\b.*$', new, re.M)[0].replace('\\', r'\\'), text, flags=re.M)
+if n != 1:
+    sys.exit(f'set-health: 10 找到 {n} 处，应为 1 处，停下，不要手改')
 after = yaml.safe_load(text)
 want = yaml.safe_load(new)
 same = copy.deepcopy(after)
+assert same['tiers'][1].pop('set-health-global') == 10
+same['tiers'][1]['set-health'] = 10
 for m in MATS:
     del same['materials'][m]
 assert same['tiers'].pop(6) == want['tiers'][6]

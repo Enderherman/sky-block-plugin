@@ -35,6 +35,8 @@ final class GearListener implements Listener {
 
     private static final NamespacedKey HEALTH_KEY = new NamespacedKey("sgrpg", "gear_set_health");
 
+    private static final NamespacedKey HEALTH_LEFT = new NamespacedKey("sgrpg", "gear_set_health_left");
+
     private final RpgPlugin plugin;
     /** 玩家最近一次被 MythicMobs 怪打的时间（毫秒），用来判断击飞。 */
     private final Map<UUID, Long> lastMobHit = new HashMap<>();
@@ -446,6 +448,7 @@ final class GearListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         guardUntil.remove(e.getPlayer().getUniqueId());
+        keepHealth(e.getPlayer());
         lastMobHit.remove(e.getPlayer().getUniqueId());
         removeHealth(e.getPlayer());
     }
@@ -466,8 +469,8 @@ final class GearListener implements Listener {
                     }
                 }
             }
-            double want = (pve(p) ? setValue(p, GearCatalog.Tier::setHealth, 0, false) : 0)
-                    + setValue(p, GearCatalog.Tier::setHealthGlobal, 0, false);
+            double want = Math.max(pve(p) ? setValue(p, GearCatalog.Tier::setHealth, 0, false) : 0,
+                    setValue(p, GearCatalog.Tier::setHealthGlobal, 0, false));
             AttributeInstance a = p.getAttribute(Attribute.MAX_HEALTH);
             if (a == null) {
                 continue;
@@ -475,6 +478,9 @@ final class GearListener implements Listener {
             AttributeModifier cur = a.getModifier(HEALTH_KEY);
             double have = cur == null ? 0 : cur.getAmount();
             if (have == want) {
+                if (want == 0) {
+                    p.getPersistentDataContainer().remove(HEALTH_LEFT);   // 没穿套装进来，不用补
+                }
                 continue;
             }
             if (cur != null) {
@@ -482,10 +488,27 @@ final class GearListener implements Listener {
             }
             if (want > 0) {
                 a.addModifier(new AttributeModifier(HEALTH_KEY, want, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.ANY));
+                Double left = p.getPersistentDataContainer().get(HEALTH_LEFT, PersistentDataType.DOUBLE);
+                if (left != null) {
+                    p.getPersistentDataContainer().remove(HEALTH_LEFT);
+                    if (!p.isDead()) {
+                        p.setHealth(Math.min(a.getValue(), p.getHealth() + left));
+                    }
+                }
             }
             if (p.getHealth() > a.getValue()) {
                 p.setHealth(a.getValue());
             }
+        }
+    }
+
+    /** 下线要摘掉加的上限，超出的那截血先记下，重进时还给他，不然每次重进都掉血。 */
+    void keepHealth(Player p) {
+        AttributeInstance a = p.getAttribute(Attribute.MAX_HEALTH);
+        AttributeModifier m = a == null ? null : a.getModifier(HEALTH_KEY);
+        double over = m == null || p.isDead() ? 0 : p.getHealth() - (a.getValue() - m.getAmount());
+        if (over > 0) {
+            p.getPersistentDataContainer().set(HEALTH_LEFT, PersistentDataType.DOUBLE, over);
         }
     }
 

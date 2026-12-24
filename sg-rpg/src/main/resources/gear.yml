@@ -1,7 +1,7 @@
 # SG-RPG 战利品兑换装备（/dh）。改完 /sgrpg reload 生效。
 # 方案：项目文件 设计/刷怪战利品兑换装备-方案.md
 
-# 套装加血只在这些世界生效（刷怪区）
+# 套装的 set-health 只在这些世界生效（刷怪区）；set-health-global 不看这里
 pve-worlds: [shuaguai]
 # 武器增伤、盔甲免伤、套装特效（免凋零/中毒火焰减半/不被击飞）生效的世界，空 = 所有世界（2026-12-08 用户要求全区域）。只算玩家和怪之间，玩家打玩家不加成
 effect-worlds: []
@@ -49,7 +49,7 @@ tiers:
     damage-bonus: 0.5
     sword-lifesteal: 0      # 剑打刷怪区怪物时按伤害回血的比例（0 = 没有；2026-12-05 用户去掉了吸血）
     reduction: 0.05
-    set-health: 10          # 刷怪区里 +10 点生命（5 颗心）
+    set-health-global: 10   # 所有世界 +10 点生命（5 颗心）；只想在刷怪区里加就写 set-health。高档盖掉低档，不叠加
   2:
     name: 暗影
     color: "&5"
@@ -103,7 +103,7 @@ tiers:
     world-boss-scale: 0.75
     sword-lifesteal: 0
     reduction: 0.20         # 和王者一样，四件已到 max-reduction 上限
-    set-health-global: 10   # 所有世界都 +10，和猎魔那档刷怪区里的 +10 叠加
+    set-health-global: 20   # 猎魔的 10 + 圣光的 10
     # 圣佑：致命一击保住 1 颗心并 guard-seconds 秒不受伤，guard-cooldown 秒一次；玩家打的、虚空不管
     guard-cooldown: 180
     guard-seconds: 5

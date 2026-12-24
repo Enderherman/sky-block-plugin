@@ -122,6 +122,7 @@ public final class RpgPlugin extends JavaPlugin {
         }
         if (gearListener != null) {
             for (Player p : getServer().getOnlinePlayers()) {
+                gearListener.keepHealth(p);
                 gearListener.removeHealth(p);
             }
         }
