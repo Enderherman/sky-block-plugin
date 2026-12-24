@@ -329,33 +329,17 @@ public final class RpgPlugin extends JavaPlugin {
             send(sender, "<yellow>/dh give <玩家> <装备id>");
             return true;
         }
-        int tier = 1;
-        if (args.length > 0 && (args[0].equalsIgnoreCase("shenqi") || args[0].equalsIgnoreCase("jinbi"))) {
-            exchange.open(p, ExchangeMenu.PAGE_SHENQI);
-            return true;
-        }
-        if (args.length > 0 && args[0].equalsIgnoreCase("hujia")) {
-            exchange.open(p, ExchangeMenu.PAGE_ARMOR);
-            return true;
-        }
-        if (args.length > 0 && args[0].equalsIgnoreCase("jineng")) {
-            exchange.open(p, ExchangeMenu.PAGE_SKILL);
-            return true;
-        }
         if (args.length > 0 && args[0].equalsIgnoreCase("zhaohui")) {
-            shenqiStore.openRecover(p);
+            shenqiStore.openRecover(p, ExchangeMenu.PAGE_ITEM);
             return true;
         }
-        if (args.length > 0) {
-            try {
-                tier = Integer.parseInt(args[0]);
-            } catch (NumberFormatException ignored) {
-                // 默认战斗页
-            }
-        }
-        GearCatalog.Tier tt = gear.tier(tier);
-        boolean combatTier = tt != null && (tt.damageBonus() > 0 || tt.reduction() > 0);
-        exchange.open(p, args.length > 0 && !combatTier ? ExchangeMenu.PAGE_SHENQI : ExchangeMenu.PAGE_WEAPON);
+        // hujia、shenqi、jinbi 是旧写法，留着给用惯的人；其余（包括 zhandou）都进战斗页
+        exchange.open(p, switch (args.length == 0 ? "" : args[0].toLowerCase(java.util.Locale.ROOT)) {
+            case "gongju" -> ExchangeMenu.PAGE_TOOL;
+            case "daoju", "shenqi", "jinbi" -> ExchangeMenu.PAGE_ITEM;
+            case "jineng" -> ExchangeMenu.PAGE_SKILL;
+            default -> ExchangeMenu.PAGE_FIGHT;
+        });
         return true;
     }
 

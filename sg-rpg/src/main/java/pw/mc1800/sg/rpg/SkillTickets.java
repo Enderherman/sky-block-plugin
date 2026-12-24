@@ -202,7 +202,7 @@ final class SkillTickets implements Listener {
             h.inv.setItem(r.slot(), it);
             h.recipes.put(r.slot(), r);
         }
-        h.inv.setItem(49, ExchangeMenu.icon(Material.BOOK, "&2&l技能经验券说明", List.of(
+        h.inv.setItem(ExchangeMenu.INFO_SLOT, ExchangeMenu.icon(Material.BOOK, "&2&l技能经验券说明", List.of(
                 "&7多出来的杀戮尖塔战利品可以换成券", "&7券拿在手里右键，选想升的技能",
                 "&7技能到了军衔上限就用不了，先升军衔", "&7券不吃经验倍率，可以交易")));
         ExchangeMenu.border(h.inv, Material.GREEN_STAINED_GLASS_PANE);
@@ -374,7 +374,9 @@ final class SkillTickets implements Listener {
         if (h.using == null) {
             Integer page = ExchangeMenu.tabPage(slot);
             Recipe r = h.recipes.get(slot);
-            if (page != null && page != ExchangeMenu.PAGE_SKILL) {
+            if (slot == ExchangeMenu.CLOSE_SLOT) {
+                Bukkit.getScheduler().runTask(plugin, () -> p.closeInventory());
+            } else if (page != null && page != ExchangeMenu.PAGE_SKILL) {
                 Bukkit.getScheduler().runTask(plugin, () -> plugin.exchange().open(p, page));
             } else if (r != null) {
                 exchange(p, r, e.isShiftClick());
