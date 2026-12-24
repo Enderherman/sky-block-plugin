@@ -1,0 +1,48 @@
+# SG-Hub 配置（小游戏 mini1）。文字用 & 颜色码，支持 PlaceholderAPI 变量。改完输入 /sghub reload
+
+# Shift+F 打开总菜单（zMenu 的 /caidan）
+shift-f:
+  enabled: true
+  command: "caidan"
+
+# 时钟菜单：进服自动发到第 9 格，右键打开总菜单；不能丢、死亡不掉。丢了输入 /cd 补发并打开
+menu-item:
+  enabled: true
+  slot: 8
+  material: CLOCK
+  name: "&e&l圣光菜单 &f(右键)"
+  lore:
+    - "&f右键打开菜单（也可以按 Shift+F）"
+    - "&f弄丢了输入 &a/cd &f重新领取"
+  command: "caidan"
+  give-on-join: true
+  keep-on-death: true
+  no-drop: true
+
+join:
+  title: "&d&l小游戏"
+  subtitle: "&f圣诞快乐！右键 &e时钟 &f选玩法"
+  fade-in: 10
+  stay: 60
+  fade-out: 20
+  delay-ticks: 20
+  join-message: "&8[&a+&8] &f%player_name% &8来到了小游戏"
+  quit-message: "&8[&c-&8] &f%player_name% &8离开了小游戏"
+
+tips:
+  enabled: true
+  interval-seconds: 90
+  stay-seconds: 5
+  messages:
+    - "&e小贴士：&f右键 &e时钟 &f或按 &aShift+F &f打开菜单"
+    - "&e小贴士：&f跑酷每关都有记录点，输入 &a/pk &f选关传送"
+    - "&e小贴士：&f主城藏着 6 个&c圣诞彩蛋&f，找齐全服广播！"
+    - "&e小贴士：&f台球厅在主城东边，输入 &a/tq &f直接过去"
+    - "&e小贴士：&f广场上的&a史莱姆垫&f能把你弹上天"
+
+chat:
+  enabled: true
+  format: "&d[小游戏] &f%player_name% &8» &f{message}"
+
+lobby:
+  enabled: false

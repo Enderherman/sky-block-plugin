@@ -9,6 +9,7 @@ include(
     "sg-hub",
     "sg-lingdi",
     "sg-log",
+    "sg-mini",
     "sg-pve",
     "sg-qiugou",
     "sg-quest",

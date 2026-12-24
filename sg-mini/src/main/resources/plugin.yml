@@ -1,0 +1,24 @@
+name: SG-Mini
+version: '${version}'
+main: pw.mc1800.sg.mini.MiniPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 小游戏服（跑酷记录排行、台球胜场）
+authors: [shengguang]
+softdepend: [PlaceholderAPI, Multiverse-Core]
+libraries:
+  - com.mysql:mysql-connector-j:${mysqlDriverVersion}
+commands:
+  pk:
+    description: 跑酷菜单
+    aliases: [parkour, paoku]
+  sgmini:
+    description: 小游戏管理
+  back:
+    description: 跑酷里回到当前关的检查点（同 /pk cp）
+    aliases: [checkpoint]
+  zhucheng:
+    description: 回小游戏主城
+    aliases: [zc, spawn, 主城]
+permissions:
+  sg.mini.admin:
+    default: op
