@@ -1,5 +1,5 @@
 // SG-Lingdi：领地面板（Residence）和地皮面板（PlotSquared）
-version = "1.2.0"
+version = "1.3.0"
 
 dependencies {
     compileOnly("com.intellectualsites.plotsquared:plotsquared-core:7.6.1") { isTransitive = false }
