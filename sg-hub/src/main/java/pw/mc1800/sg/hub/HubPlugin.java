@@ -13,6 +13,7 @@ public final class HubPlugin extends JavaPlugin {
     private BukkitTask tipsTask;
     private Portals portals;
     private MenuItem menuItem;
+    private CarpetFlow carpetFlow;
 
     @Override
     public void onEnable() {
@@ -30,6 +31,8 @@ public final class HubPlugin extends JavaPlugin {
         portals = new Portals(this);
         portals.load(getConfig());
         pm.registerEvents(portals, this);
+        carpetFlow = new CarpetFlow(this);
+        carpetFlow.load(getConfig().getConfigurationSection("carpet-flow"));
         getServer().getMessenger().registerOutgoingPluginChannel(this, Portals.CHANNEL);
         getServer().getMessenger().registerIncomingPluginChannel(this, Portals.CHANNEL, portals);
         if (Text.papi()) {
@@ -38,7 +41,7 @@ public final class HubPlugin extends JavaPlugin {
         HubSettings s = settings;
         getLogger().info("已启用：Shift+F 菜单 " + onOff(s.shiftF()) + "，小贴士 " + onOff(s.tips())
                 + "，聊天格式 " + onOff(s.chat()) + "，大厅模式 " + onOff(s.lobby().enabled())
-                + "，菜单物品 " + onOff(menuItem.enabled()) + "，" + portals.summary() + "，PlaceholderAPI " + (Text.papi() ? "已找到" : "未安装"));
+                + "，菜单物品 " + onOff(menuItem.enabled()) + "，" + portals.summary() + "，" + carpetFlow.summary() + "，PlaceholderAPI " + (Text.papi() ? "已找到" : "未安装"));
     }
 
     @Override
@@ -48,6 +51,9 @@ public final class HubPlugin extends JavaPlugin {
         }
         if (portals != null) {
             portals.stop();
+        }
+        if (carpetFlow != null) {
+            carpetFlow.stop();
         }
     }
 
@@ -92,6 +98,7 @@ public final class HubPlugin extends JavaPlugin {
             applyLobbyWorlds();
             portals.load(getConfig());
             menuItem.load(getConfig());
+            carpetFlow.load(getConfig().getConfigurationSection("carpet-flow"));
             sender.sendMessage(Text.color("&a[SG-Hub] 配置已重载。大厅道具在玩家下次进服时更新。"));
             return true;
         }
