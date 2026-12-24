@@ -23,6 +23,8 @@ public final class LingdiPlugin extends JavaPlugin {
         flight = new Flight(this);
         Bukkit.getPluginManager().registerEvents(flight, this);
         flight.start();
+        // 等所有世界和领地都载好再补
+        Bukkit.getScheduler().runTask(this, () -> Height.raise(this));
         getLogger().info("领地飞行已启用：" + getConfig().getStringList("fly.worlds") + "；地皮面板" + (plots() ? "已启用" : "没启用（没装 PlotSquared）"));
     }
 
