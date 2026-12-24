@@ -117,6 +117,8 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             getLogger().info("已接上 BetterStructures 的野外遗迹");
         }
         Bukkit.getScheduler().runTaskLater(this, landing::recover, 200L); // 资源世界可能由别的插件晚一点加载
+        Bukkit.getScheduler().runTask(this, ruins::cleanLoaded);
+        Bukkit.getScheduler().runTaskTimer(this, ruins::hint, 100L, 100L);
         scheduleEvent();
         scheduleBig();
         Bukkit.getScheduler().runTaskTimer(this, this::tick, 40L, 20L);
@@ -207,7 +209,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         return w != null && getConfig().getStringList("worlds").contains(w.getName());
     }
 
-    private List<Player> players() {
+    List<Player> players() {
         List<Player> l = new ArrayList<>();
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (allowed(p.getWorld())) {
@@ -1126,6 +1128,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         viewers.remove(e.getPlayer().getUniqueId());
         lastHurt.remove(e.getPlayer().getUniqueId());
+        ruins.forget(e.getPlayer().getUniqueId());
         Walker w = walkers.get(e.getPlayer().getUniqueId());
         if (w != null) { // 留着计时，重进不会重新抽
             w.lastPos = null;
