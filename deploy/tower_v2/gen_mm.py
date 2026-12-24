@@ -34,11 +34,22 @@ def marker(mid, disp, skills):
             + ''.join(f'  - {k}\n' for k in skills))
 
 
+# 北极熊原版不主动打人，换成见人就打
+AI = '''  AIGoalSelectors:
+  - 0 clear
+  - 1 float
+  - 2 meleeattack
+  - 3 randomstroll
+  AITargetSelectors:
+  - 0 clear
+  - 1 players
+'''
 M = ['# 圣光之城 杀戮尖塔 9F、10F（deploy/tower_v2/gen_mm.py 生成）。普攻伤害看 SG-PvE/config.yml 的 mob-damage，这里的 Damage 只是占位。']
 # ---- 小怪 ----
 for r in 'NS':
     M.append(mob(f'SG_T9_JuXiong_{r}', 'POLAR_BEAR', '&b霜鬃巨熊', 480, 10, {'MovementSpeed': 0.28, 'FollowRange': 20, 'KnockbackResistance': 0.6},
-                 ['skill{s=SG_T9_PuJi} @target ~onTimer:120'], ['SG_T_Drop_SG_T9_JuXiong']))
+                 ['skill{s=SG_T9_PuJi} @target ~onTimer:120'], ['SG_T_Drop_SG_T9_JuXiong'],
+                 extra=AI))
     M.append(mob(f'SG_T10_MoZhu_{r}', 'ZOGLIN', '&c陨铁魔猪', 600, 10, {'MovementSpeed': 0.3, 'FollowRange': 20, 'KnockbackResistance': 0.6},
                  ['throw{velocity=4;velocityY=7} @target ~onAttack 0.35'], ['SG_T_Drop_SG_T10_MoZhu']))
 for r in 'WE':

@@ -310,23 +310,17 @@ final class BossMechanics implements Listener {
         }
     }
 
-    /** 区块重新加载时（首领不会消失，只是区块卸载过）把首领接回来。 */
-    @EventHandler
-    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent e) {
-        for (Entity en : e.getEntities()) {
-            if (!(en instanceof LivingEntity le) || fights.containsKey(le.getUniqueId())) {
-                continue;
+    /**
+     * 每 5 秒和 MythicMobs 的在场名单对一次，把重启前留下、随区块加载回来的首领接上。
+     * 不能只靠区块加载事件：那一刻 MythicMobs 还没认回这只怪，会漏掉，首领就只剩普攻。
+     */
+    void rescan() {
+        for (ActiveMob am : new ArrayList<>(MythicBukkit.inst().getMobManager().getActiveMobs())) {
+            Def d = defs.get(am.getMobType());
+            if (d != null && am.getEntity() != null && am.getEntity().getBukkitEntity() instanceof LivingEntity le
+                    && le.isValid() && !fights.containsKey(le.getUniqueId())) {
+                fights.put(le.getUniqueId(), new Fight(le, d));
             }
-            MythicBukkit.inst().getMobManager().getActiveMob(le.getUniqueId()).ifPresent(am -> {
-                Def d = defs.get(am.getMobType());
-                if (d != null) {
-                    Bukkit.getScheduler().runTask(plugin, () -> {
-                        if (le.isValid() && !fights.containsKey(le.getUniqueId())) {
-                            fights.put(le.getUniqueId(), new Fight(le, d));
-                        }
-                    });
-                }
-            });
         }
     }
 

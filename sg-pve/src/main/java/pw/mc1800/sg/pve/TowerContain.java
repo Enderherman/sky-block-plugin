@@ -1,9 +1,11 @@
 package pw.mc1800.sg.pve;
 
+import io.lumine.mythic.bukkit.BukkitAdapter;
 import io.lumine.mythic.bukkit.MythicBukkit;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import io.lumine.mythic.bukkit.events.MythicMobSpawnEvent;
 import io.lumine.mythic.core.mobs.ActiveMob;
+import io.lumine.mythic.core.spawning.spawners.MythicSpawner;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -87,6 +89,9 @@ final class TowerContain implements Listener {
     private int blocked;
     private int walkedOut;
     private int dropped;
+    private int moved;
+    private int unstuck;
+    private final Map<String, Integer> waiting = new HashMap<>();
 
     TowerContain(PvePlugin plugin) {
         this.plugin = plugin;
@@ -114,6 +119,51 @@ final class TowerContain implements Listener {
             }
         }
         mobs.keySet().retainAll(alive);
+        unstick();
+    }
+
+    /**
+     * 刷怪点会记「还有几只在没加载的区块里」，这些怪要是没了（清理、异常关服），记的数不会减，刷怪点就一直不刷。
+     * 周围区块全加载好、过了 10 秒还对不上，就把这个数清零。MythicMobs 没开放写这个数的方法，只能反射。
+     */
+    private void unstick() {
+        for (MythicSpawner s : MythicBukkit.inst().getSpawnerManager().getSpawners()) {
+            if (s.getNumberOfCachedMobs() <= 0) {
+                waiting.remove(s.getName());
+                continue;
+            }
+            Location l = BukkitAdapter.adapt(s.getLocation());
+            if (l == null || !plugin.inWorld(l) || !ready(l)) {
+                continue;
+            }
+            if (waiting.merge(s.getName(), 1, Integer::sum) < 3) {
+                continue;
+            }
+            waiting.remove(s.getName());
+            try {
+                java.lang.reflect.Field f = MythicSpawner.class.getDeclaredField("cachedActiveMobs");
+                f.setAccessible(true);
+                f.setInt(s, 0);
+                unstuck++;
+            } catch (ReflectiveOperationException ex) {
+                plugin.getLogger().warning("刷怪点 " + s.getName() + " 卡住了，清不掉：" + ex);
+            }
+        }
+    }
+
+    /** 刷怪点四周 2 个区块（盖住整间房）的实体都加载好了。 */
+    private static boolean ready(Location l) {
+        World w = l.getWorld();
+        int cx = l.getBlockX() >> 4;
+        int cz = l.getBlockZ() >> 4;
+        for (int x = cx - 2; x <= cx + 2; x++) {
+            for (int z = cz - 2; z <= cz + 2; z++) {
+                if (!w.isChunkLoaded(x, z) || !w.getChunkAt(x, z).isEntitiesLoaded()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private Room room(String id, Location at) {
@@ -159,6 +209,15 @@ final class TowerContain implements Listener {
     public void onSpawn(MythicMobSpawnEvent e) {
         if (e.getEntity() != null) {
             track(e.getMobType().getInternalName(), e.getEntity(), e.getLocation());
+            // 体型大的怪刷在装饰旁边会擦进方块里：下一 tick（体型、坐骑都就位后）看一眼，卡着就换到房里的空地
+            Entity en = e.getEntity();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                Tracked t = mobs.get(en.getUniqueId());
+                if (t != null && on() && en.isValid() && !en.isInsideVehicle() && stuck(en)) {
+                    moved++;
+                    putBack(en, t.room);
+                }
+            });
         }
     }
 
@@ -403,10 +462,33 @@ final class TowerContain implements Listener {
             // 外面脚下有地板的是走廊；没有地板的是穿墙出去、悬在塔外
             return out <= 8 && l.clone().add(0, -1, 0).getBlock().getType().isSolid() ? OUT_OF_DOOR : "跑出房间";
         }
-        if (!(e instanceof Shulker) && !(e instanceof org.bukkit.entity.Vex) && l.clone().add(0, 0.2, 0).getBlock().getType().isOccluding()) {
-            return "卡在方块里";
+        return stuck(e) ? "卡在方块里" : null;
+    }
+
+    /** 身体（或骑手的身体）和方块重叠。脚底留一点，踩在地毯、雪层上不算。 */
+    private static boolean stuck(Entity e) {
+        if (e instanceof Shulker || e instanceof org.bukkit.entity.Vex) {
+            return false;
         }
-        return null;
+        BoundingBox b = e.getBoundingBox();
+        double in = Math.min(0.08, b.getWidthX() / 4);
+        for (int x = (int) Math.floor(b.getMinX() + in); x <= Math.floor(b.getMaxX() - in); x++) {
+            for (int y = (int) Math.floor(b.getMinY() + 0.2); y <= Math.floor(b.getMaxY() - in); y++) {
+                for (int z = (int) Math.floor(b.getMinZ() + in); z <= Math.floor(b.getMaxZ() - in); z++) {
+                    Block k = e.getWorld().getBlockAt(x, y, z);
+                    if (k.isPassable()) {
+                        continue;
+                    }
+                    BoundingBox in2 = b.clone().expand(-in, 0, -in, -in, -in, -in).shift(-x, -y, -z);
+                    for (BoundingBox s : k.getCollisionShape().getBoundingBoxes()) {
+                        if (s.getMaxY() > in2.getMinY() + 0.2 && s.overlaps(in2)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /** 回复一部分已损失的血，比例看 tower-contain.door-heal。 */
@@ -441,9 +523,10 @@ final class TowerContain implements Listener {
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         BoundingBox b = e.getBoundingBox();
         double half = Math.max(b.getWidthX(), b.getWidthZ()) / 2;
-        for (int i = 0; i < 12; i++) {
+        double height = b.getHeight() + e.getPassengers().stream().mapToDouble(Entity::getHeight).max().orElse(0);
+        for (int i = 0; i < 60; i++) {
             Location c = new Location(w, r.x + rnd.nextInt(-6, 7) + 0.5, r.y, r.z + rnd.nextInt(-6, 7) + 0.5, rnd.nextFloat(360), 0);
-            if (fits(c, half, b.getHeight())) {
+            if (fits(c, half, height)) {
                 return c;
             }
         }
@@ -469,7 +552,7 @@ final class TowerContain implements Listener {
     }
 
     String status() {
-        return "关房间：" + (on() ? "开" : "关") + "，在管 " + mobs.size() + " 只，走出房门拉回 " + walkedOut + " 次，放弃房外的人 " + dropped + " 次，拦下瞬移 " + blocked + " 次，穿墙卡墙放回 " + returned + " 次";
+        return "关房间：" + (on() ? "开" : "关") + "，在管 " + mobs.size() + " 只，走出房门拉回 " + walkedOut + " 次，放弃房外的人 " + dropped + " 次，拦下瞬移 " + blocked + " 次，穿墙卡墙放回 " + returned + " 次，刷出时换位 " + moved + " 次，救回卡住的刷怪点 " + unstuck + " 次";
     }
 
     /** 现在锁着人的怪：查问题用。 */

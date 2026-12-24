@@ -130,7 +130,7 @@ t = re.sub(r'(?m)^(    [1-8]: \{ y: )(\d+)', lambda m: m[1] + my(m[2]), t)
 t = one(t, 'name: 王者之座, rank: 9, fighting: 30 }\n', 'name: 王者之座, rank: 9, fighting: 30 }\n' + ''.join(
     f'    {n}: {{ y: {FY(n)}, name: {f["name"]}, rank: {f["rank"][0]}, fighting: {f["fight"]} }}\n' for n, f in FL.items()), '楼层')
 t = one(t, 'tower:\n  center:', 'tower:\n  # 1F 大厅；在旧位置下线、/back 到旧高度的人送到这里。moved-at 是搬塔的时间（秒），这之前下线的一律送回\n'
-        f'  hall: [0.5, -63, 300.5]\n  moved-at: {int(time.time())}\n  center:', '塔')
+        f'  hall: [0.5, -63, 300.5]\n  moved-at: {int(time.time())}\n  arena-y: 274\n  center:', '塔')
 t = one(t, '^SG_T\\\\d_', '^SG_T\\\\d+_', '词缀')
 t = one(t, '    8: ["SG_ShenYuanHe 1-2", "SG_HuiJi_JJ 1-2"]\n', '    8: ["SG_ShenYuanHe 1-2", "SG_HuiJi_JJ 1-2"]\n    9: ["SG_ShuangPo 4-8", "SG_ShengHui 1-2"]\n    10: ["SG_XingHui 4-8", "SG_ShengHui 1-2"]\n', '哥布林')
 d = [('d9_a', 9, 'SG_T9_JuXiong', '霜鬃巨熊', 16, 5300, 55, 'SG_ShuangPo 3'), ('d9_b', 9, 'SG_T9_NvWu', '寒潮女巫', 16, 5300, 55, 'SG_ShuangPo 3'),

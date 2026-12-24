@@ -72,10 +72,13 @@ public final class PvePlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(bosses, this);
         Bukkit.getScheduler().runTaskTimer(this, bosses::tick, 2L, 2L);
         Bukkit.getPluginManager().registerEvents(contain, this);
-        Bukkit.getPluginManager().registerEvents(new TowerMoved(this), this);
+        TowerMoved moved = new TowerMoved(this);
+        Bukkit.getPluginManager().registerEvents(moved, this);
+        moved.sweepLoaded();
         Bukkit.getPluginManager().registerEvents(damage, this);
         Bukkit.getScheduler().runTaskTimer(this, contain::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, contain::rescan, 40L, 100L);
+        Bukkit.getScheduler().runTaskTimer(this, bosses::rescan, 50L, 100L);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             streak.tick();
             events.tick();
