@@ -144,6 +144,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         for (String t : types.getKeys(false)) {
             loot.addAll(types.getStringList(t + ".loot"));
             loot.addAll(types.getStringList(t + ".drip"));
+            loot.addAll(types.getStringList(t + ".pool"));
             for (List<String> w : waves(t)) {
                 w.forEach(s -> mobs.add(s.split("\\s+")[0]));
             }
@@ -769,7 +770,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         eventAt.getWorld().playSound(eventAt, Sound.BLOCK_ANVIL_LAND, 0.4f, 1.6f);
         eventAt.getWorld().spawnParticle(Particle.LAVA, eventAt.clone().add(0, 1.5, 0), 6, 0.6, 0.6, 0.6);
         if (coreHits >= coreNeed) {
-            finishBig();
+            finishBig(p);
         }
     }
 
@@ -786,15 +787,18 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         if (!guardsDown()) {
             e.getPlayer().sendActionBar(c("&c先打倒守着空投的怪"));
         } else {
-            eventDamage.merge(e.getPlayer().getUniqueId(), 1.0, Double::sum);
-            finishBig();
+            finishBig(e.getPlayer());
         }
     }
 
-    /** 到场（48 格内）并且出过力的人各拿一份，不看伤害占比。 */
-    private void finishBig() {
+    /** 写了 pool 的按伤害占比分；没写的，到场（48 格内）并且出过力的人各拿一份。 */
+    private void finishBig(Player opener) {
         ConfigurationSection t = section("event.types." + event);
         String name = t.getString("name", event);
+        if (t.contains("pool")) {
+            finishShared(t, name, opener);
+            return;
+        }
         Map<UUID, Double> here = new HashMap<>();
         for (UUID u : eventDamage.keySet()) {
             Player p = Bukkit.getPlayer(u);
@@ -802,8 +806,47 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
                 here.put(u, 1.0);
             }
         }
-        List<String> names = payout(here, t, 1, "&f拿下 " + name, 0);
+        List<String> names = payout(here, t, 1, "&f拿下 " + name, 0, Map.of());
         endEvent(name + " &f被拿下了！到场的人：&a" + String.join("、", names));
+    }
+
+    /** loot 和 rank-exp 是每个参与者的保底，pool 和 rank-pool 按伤害占比分。中途死了、跑远了也算；下线的人那份不发，也不分给别人。 */
+    private void finishShared(ConfigurationSection t, String name, Player opener) {
+        double min = t.getDouble("min-damage", 10);
+        Map<UUID, Double> dmg = new HashMap<>();
+        eventDamage.forEach((u, d) -> {
+            if (d >= min) {
+                dmg.put(u, d);
+            }
+        });
+        Map<UUID, List<ItemStack>> parts = new HashMap<>();
+        if (dmg.keySet().stream().noneMatch(u -> Bukkit.getPlayer(u) != null)) { // 打守卫的人都下线了，留着等他们回来
+            msg(opener, "&c打过守卫的人才能开这箱。");
+            return;
+        }
+        double total = dmg.values().stream().mapToDouble(Double::doubleValue).sum();
+        split(dmg, t, parts);
+        payout(dmg, t, 1, "&f拿下 " + name, 0, parts);
+        String who = String.join("、", dmg.entrySet().stream().filter(en -> Bukkit.getPlayer(en.getKey()) != null).sorted(Map.Entry.<UUID, Double>comparingByValue().reversed())
+                .map(en -> Bukkit.getPlayer(en.getKey()).getName() + " " + Math.max(1, Math.round(en.getValue() / total * 100)) + "%").toList());
+        endEvent(name + " &f被拿下了！按伤害分：&a" + who);
+    }
+
+    /** 把 pool 里每样东西按占比分开：先给整数部分，剩下的零头按各人的零头大小抽签，总数不多不少。 */
+    private void split(Map<UUID, Double> dmg, ConfigurationSection t, Map<UUID, List<ItemStack>> out) {
+        double mult = 1 + (dmg.size() - 1) * t.getDouble("pool-per-extra-player", 0);
+        for (String spec : t.getStringList("pool")) {
+            ItemStack all = item(spec, mult);
+            if (all == null) {
+                continue;
+            }
+            Map<UUID, Integer> got = Shares.split(all.getAmount(), dmg, rnd);
+            got.forEach((u, n) -> {
+                ItemStack it = all.clone();
+                it.setAmount(n);
+                out.computeIfAbsent(u, k -> new ArrayList<>()).add(it);
+            });
+        }
     }
 
     private void go(Player p) {
@@ -872,7 +915,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     }
 
     private void reward(ConfigurationSection t, String name) {
-        List<String> names = payout(eventDamage, t, 1, "&f完成 " + name, getConfig().getDouble("share-threshold", 0.1));
+        List<String> names = payout(eventDamage, t, 1, "&f完成 " + name, getConfig().getDouble("share-threshold", 0.1), Map.of());
         endEvent(names.isEmpty() ? name + " &f结束了。" : name + " &f被打退了！参与者：&a" + String.join("、", names));
     }
 
@@ -998,7 +1041,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         if (event != null) {
             mult *= section("event.types." + event).getDouble("loot-mult", 1);
         }
-        for (String n : payout(w.damage, m, mult, "&f打倒 &e" + m.getString("name", w.id), getConfig().getDouble("share-threshold", 0.1))) {
+        for (String n : payout(w.damage, m, mult, "&f打倒 &e" + m.getString("name", w.id), getConfig().getDouble("share-threshold", 0.1), Map.of())) {
             guildActivity(n);
             codex.light(Bukkit.getPlayerExact(n), w.id);
         }
@@ -1012,7 +1055,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     }
 
     /** 按伤害占比给参与者各发一份，返回名单。 */
-    private List<String> payout(Map<UUID, Double> dmg, ConfigurationSection r, double mult, String name, double share) {
+    private List<String> payout(Map<UUID, Double> dmg, ConfigurationSection r, double mult, String name, double share, Map<UUID, List<ItemStack>> extra) {
         double total = dmg.values().stream().mapToDouble(Double::doubleValue).sum();
         List<String> names = new ArrayList<>();
         for (var en : dmg.entrySet()) {
@@ -1023,11 +1066,22 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             names.add(p.getName());
             Component got = c(getConfig().getString("prefix", "") + name + "&f，获得：");
             boolean first = true;
+            List<ItemStack> items = new ArrayList<>();
             for (String spec : r.getStringList("loot")) {
                 ItemStack it = item(spec, mult);
-                if (it == null) {
-                    continue;
+                if (it != null) {
+                    items.add(it);
                 }
+            }
+            for (ItemStack it : extra.getOrDefault(en.getKey(), List.of())) { // 同样的东西并成一摞，消息里不重复
+                ItemStack same = items.stream().filter(x -> x.isSimilar(it)).findFirst().orElse(null);
+                if (same == null) {
+                    items.add(it);
+                } else {
+                    same.setAmount(same.getAmount() + it.getAmount());
+                }
+            }
+            for (ItemStack it : items) {
                 Component label = it.getItemMeta() != null && it.getItemMeta().hasDisplayName() ? it.getItemMeta().displayName() : Component.translatable(it);
                 got = got.append(c(first ? "" : "&7、")).append(label).append(c(" &f×" + it.getAmount()));
                 first = false;
@@ -1035,7 +1089,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
                     p.getWorld().dropItemNaturally(p.getLocation(), left);
                 }
             }
-            int rank = r.getInt("rank-exp");
+            int rank = r.getInt("rank-exp") + (int) Math.round(r.getInt("rank-pool") * en.getValue() / total);
             double xp = r.getDouble("fighting-xp");
             if (rank > 0 && Bukkit.getPluginManager().isPluginEnabled("SG-Rank")) {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), getConfig().getString("rank-command", "")

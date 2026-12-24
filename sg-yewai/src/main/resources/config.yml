@@ -148,7 +148,7 @@ event:
       rank-exp: 25
       fighting-xp: 300
       loot: ["SG_YuJin 5-8 1", "SG_HuiJi 2-3 1", "SG_HuiJi_JJ 1 0.25"]
-    # kind: yunshi 陨石（打完守卫挖核心，core-hits 是一共要挖几下）/ kongtou 空投（打完守卫开箱）。到场出过力的每人一份
+    # kind: yunshi 陨石（打完守卫挖核心，core-hits 是一共要挖几下）/ kongtou 空投（打完守卫开箱）。没写 pool 的，到场出过力的每人一份 loot
     yunshi:
       name: "&6&l天降陨石"
       desc: "陨石砸在了资源世界！打退守着它的怪，一起把核心挖开，到场的人都有份"
@@ -164,17 +164,24 @@ event:
       loot: ["SG_YuJin 3-5 1", "SG_HuoYaoHe 4-6 1", "SG_HuiJi 1-2 1", "SG_HuiJi_JJ 1 0.2"]
     kongtou:
       name: "&b&l空投物资"
-      desc: "一箱物资落在了资源世界，已经被盯上了！打倒守卫再开箱，到场的人都有份"
+      desc: "一箱物资落在了资源世界，押运队守得很严！打退三波再开箱，战利品按伤害占比分，打几下也有保底"
       kind: kongtou
       broadcast: true
       weight: 1
-      seconds: 900
+      seconds: 1200
       waves:
-        - ["SG_Y_LueDuo 4"]
-        - ["SG_Y_LueDuo 2", "SG_Y_DuiZhang 1"]
-      rank-exp: 25
-      fighting-xp: 250
-      loot: ["SG_HuiZhang 3-5 1", "SG_CanRen 2-3 1", "SG_HuiJi 2-3 1", "SG_HuiJi_JJ 1 0.25"]
+        - ["SG_Y_LueDuo 6"]
+        - ["SG_Y_LueDuo 4", "SG_Y_DuiZhang 2"]
+        - ["SG_Y_DuJun 1", "SG_Y_JieLue 1"]
+      rank-exp: 10
+      rank-pool: 60
+      fighting-xp: 300
+      # 对守卫造成过 min-damage 点伤害就算参与，拿一份 loot 和 rank-exp 保底；pool 和 rank-pool 是一整份大奖，按各人伤害占比分
+      # 援兵不计入占比；每多一个参与者，pool 多 pool-per-extra-player 倍（0 = 总量不变）
+      min-damage: 10
+      pool-per-extra-player: 0
+      loot: ["SG_HuiZhang 2 1", "SG_CanRen 1 1", "SG_HuiJi 1 1"]
+      pool: ["SG_HuiZhang 16 1", "SG_CanRen 12 1", "SG_HuiJi 12 1", "SG_HuiJi_JJ 4 1", "SG_ShenYuanHe 1 1"]
     # 没有 waves 的是「全资源世界」事件：期间精英出得更快、掉落更多
     xueyue:
       name: "&4&l血月"
