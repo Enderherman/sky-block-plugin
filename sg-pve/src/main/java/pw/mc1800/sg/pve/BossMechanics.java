@@ -993,12 +993,12 @@ final class BossMechanics implements Listener {
         }, () -> {
             Location end = from.clone().add(dir.clone().multiply(len));
             // 别冲进墙里：沿线找最后一个能站的位置
-            Location safeEnd = from.clone();
+            Location safeEnd = f.boss.getLocation();
             for (double i = 0; i <= len; i += 0.5) {
                 Location l = from.clone().add(dir.clone().multiply(i));
-                if (l.getBlock().isPassable() && l.clone().add(0, 1, 0).getBlock().isPassable()) {
+                if (!blocked(f.boss, l)) {
                     safeEnd = l;
-                } else {
+                } else if (i > 0) {
                     break;
                 }
             }
@@ -1058,7 +1058,7 @@ final class BossMechanics implements Listener {
             spot[0].getWorld().spawnParticle(Particle.SCULK_CHARGE_POP, spot[0], 6, s.radius() / 2, 0.1, s.radius() / 2, 0.02, null, true);
         }, () -> {
             f.hidden = false;
-            Location to = spot[0].clone();
+            Location to = room(f.boss, spot[0]);
             to.setYaw(f.boss.getLocation().getYaw());
             f.boss.teleport(to);
             f.boss.setInvisible(false);
@@ -1783,13 +1783,36 @@ final class BossMechanics implements Listener {
         g.setPitch(0);
         // 往下找地面（最多 6 格），站在空中时圈画在脚下的地上
         for (int i = 0; i < 6; i++) {
-            if (!g.clone().subtract(0, 0.1, 0).getBlock().isPassable()) {
-                break;
+            org.bukkit.block.Block k = g.clone().subtract(0, 0.1, 0).getBlock();
+            if (!k.isPassable()) {
+                // 站到这个方块的顶面上（半砖只有半格高）。首领跳在半空时出招，按整格往下减会落进地板里
+                double top = k.getCollisionShape().getBoundingBoxes().stream().mapToDouble(org.bukkit.util.BoundingBox::getMaxY).max().orElse(1);
+                g.setY(k.getY() + top + 0.1);
+                return g;
             }
             g.subtract(0, 1, 0);
         }
-        g.setY(Math.floor(g.getY() + 0.05) + 0.1);
+        g.setY(Math.floor(l.getY() + 0.05) + 0.1);
         return g;
+    }
+
+    /** 首领的身体放在这里会不会卡进方块。 */
+    private static boolean blocked(LivingEntity boss, Location at) {
+        Location now = boss.getLocation();
+        return TowerContain.blocked(at.getWorld(), boss.getBoundingBox().shift(at.getX() - now.getX(), at.getY() - now.getY(), at.getZ() - now.getZ()));
+    }
+
+    /** 离 at 最近的能放下首领的地方；两格内都放不下就留在原地。 */
+    private Location room(LivingEntity boss, Location at) {
+        for (double d = 0; d <= 2; d += 0.5) {
+            for (int i = 0; i < (d == 0 ? 1 : 8); i++) {
+                Location l = ground(at.clone().add(Math.cos(i * Math.PI / 4) * d, 0.5, Math.sin(i * Math.PI / 4) * d));
+                if (!blocked(boss, l)) {
+                    return l;
+                }
+            }
+        }
+        return boss.getLocation();
     }
 
     private Location around(Location c, double r) {

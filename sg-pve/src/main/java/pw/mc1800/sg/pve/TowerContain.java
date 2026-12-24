@@ -470,12 +470,16 @@ final class TowerContain implements Listener {
         if (e instanceof Shulker || e instanceof org.bukkit.entity.Vex) {
             return false;
         }
-        BoundingBox b = e.getBoundingBox();
+        return blocked(e.getWorld(), e.getBoundingBox());
+    }
+
+    /** 这么大的身体放在这里会不会和方块重叠。 */
+    static boolean blocked(World w, BoundingBox b) {
         double in = Math.min(0.08, b.getWidthX() / 4);
         for (int x = (int) Math.floor(b.getMinX() + in); x <= Math.floor(b.getMaxX() - in); x++) {
             for (int y = (int) Math.floor(b.getMinY() + 0.2); y <= Math.floor(b.getMaxY() - in); y++) {
                 for (int z = (int) Math.floor(b.getMinZ() + in); z <= Math.floor(b.getMaxZ() - in); z++) {
-                    Block k = e.getWorld().getBlockAt(x, y, z);
+                    Block k = w.getBlockAt(x, y, z);
                     if (k.isPassable()) {
                         continue;
                     }
