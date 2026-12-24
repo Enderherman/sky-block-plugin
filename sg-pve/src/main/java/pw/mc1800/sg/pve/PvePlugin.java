@@ -12,6 +12,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,7 +47,7 @@ public final class PvePlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         dataFile = new File(getDataFolder(), "data.yml");
-        data = YamlConfiguration.loadConfiguration(dataFile);
+        data = SafeYaml.load(dataFile, getLogger());
         if (Bukkit.getPluginManager().getPlugin("Vault") != null) {
             economy = VaultHook.create();
         }
@@ -145,7 +146,7 @@ public final class PvePlugin extends JavaPlugin {
         streak.save();
         codex.save();
         try {
-            data.save(dataFile);
+            SafeYaml.save(data, dataFile);
         } catch (IOException ex) {
             getLogger().warning("data.yml 保存失败：" + ex.getMessage());
         }

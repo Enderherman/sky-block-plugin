@@ -33,7 +33,7 @@ public final class GuildPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        VersionCheck.warnIfNewer(this, "26.1.2");
+        VersionCheck.warnIfNewer(this, "26.3");
         saveDefaultConfig();
         loadSettings();
         messages = new Messages(this);

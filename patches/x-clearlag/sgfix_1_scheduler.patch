@@ -1,0 +1,41 @@
+diff --git a/src/main/java/com/fabian/xclearlag/XClearlag.java b/src/main/java/com/fabian/xclearlag/XClearlag.java
+index e503809..3649b64 100755
+--- a/src/main/java/com/fabian/xclearlag/XClearlag.java
++++ b/src/main/java/com/fabian/xclearlag/XClearlag.java
+@@ -248,18 +248,12 @@ public class XClearlag extends JavaPlugin {
+     private void initScheduler() {
+         DebugLogger.debug("Scheduler", "Detecting server type...");
+         boolean isFolia = false;
++        // sgfix: Paper also exposes getGlobalRegionScheduler(), so that method is not a Folia marker.
++        // Only real Folia ships the RegionizedServer class.
+         try {
+-            // Check for Folia by looking for the GlobalRegionScheduler method
+-            // This is more reliable than Class.forName across different versions
+-            Bukkit.getServer().getClass().getMethod("getGlobalRegionScheduler");
++            Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+             isFolia = true;
+-        } catch (Throwable ignored) {
+-            // Fallback to class check
+-            try {
+-                Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+-                isFolia = true;
+-            } catch (Throwable ignored2) {}
+-        }
++        } catch (Throwable ignored) {}
+ 
+         if (isFolia) {
+             schedulerAdapter = new FoliaSchedulerAdapter(this);
+diff --git a/src/main/java/com/fabian/xclearlag/utils/scheduler/FoliaSchedulerAdapter.java b/src/main/java/com/fabian/xclearlag/utils/scheduler/FoliaSchedulerAdapter.java
+index 1c37ccd..14af291 100755
+--- a/src/main/java/com/fabian/xclearlag/utils/scheduler/FoliaSchedulerAdapter.java
++++ b/src/main/java/com/fabian/xclearlag/utils/scheduler/FoliaSchedulerAdapter.java
+@@ -75,7 +75,8 @@ public class FoliaSchedulerAdapter implements SchedulerAdapter {
+     @Override
+     public Object runTaskTimer(Runnable runnable, long delay, long period) {
+         try {
+-            return runAtFixedRateMethod.invoke(globalScheduler, plugin, (Consumer<Object>) t -> runnable.run(), delay, period);
++            // sgfix: GlobalRegionScheduler rejects an initial delay <= 0
++            return runAtFixedRateMethod.invoke(globalScheduler, plugin, (Consumer<Object>) t -> runnable.run(), Math.max(1L, delay), period);
+         } catch (Exception e) {
+             return null;
+         }

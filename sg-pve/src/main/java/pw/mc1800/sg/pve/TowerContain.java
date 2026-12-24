@@ -191,8 +191,8 @@ final class TowerContain implements Listener {
     public void onHit(EntityDamageByEntityEvent e) {
         Tracked t = mobs.get(e.getEntity().getUniqueId());
         Player p = t == null ? null : KillListener.attacker(e.getDamager());
-        if (p == null) {
-            return;
+        if (p == null || holds(t.room, p.getLocation())) {
+            return; // 在房里打的，出了房门就放弃，不算从房外打
         }
         int until = Bukkit.getCurrentTick() + 20 * plugin.getConfig().getInt("tower-contain.retaliate-seconds", 5);
         t.provoked.put(p.getUniqueId(), until);

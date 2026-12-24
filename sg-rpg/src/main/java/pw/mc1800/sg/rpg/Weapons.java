@@ -32,6 +32,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -219,6 +220,7 @@ final class Weapons implements Listener {
             t.getPersistentDataContainer().set(GearItems.PIECE, PersistentDataType.STRING, GearItems.pieceId(it));
         }
         if (p.getGameMode() != GameMode.CREATIVE) {
+            t.setPersistent(false);   // 飞丢了会还给主人，所以不随区块存盘，不然会多出一把
             flights.put(t.getUniqueId(), new Flight(p.getUniqueId(), it.clone(), t, System.currentTimeMillis()));
         }
     }
@@ -267,9 +269,10 @@ final class Weapons implements Listener {
         if (a.isValid()) {
             a.remove();
         }
+        boolean had = pending.containsKey(f.owner());   // 以前的欠条已经在文件里，还清了也要存，不然重启又还一次
         pending.computeIfAbsent(f.owner(), k -> new ArrayList<>()).add(f.item());
         Player p = plugin.getServer().getPlayer(f.owner());
-        if (p == null || !deliver(p)) {
+        if (p == null || !deliver(p) || had) {
             save();
         }
     }
@@ -352,7 +355,7 @@ final class Weapons implements Listener {
         if (!pendingFile.exists()) {
             return;
         }
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(pendingFile);
+        YamlConfiguration y = SafeYaml.load(pendingFile, plugin.getLogger());
         for (String k : y.getKeys(false)) {
             try {
                 List<ItemStack> l = new ArrayList<>();
@@ -373,7 +376,7 @@ final class Weapons implements Listener {
         pending.forEach((id, l) -> y.set(id.toString(),
                 l.stream().map(it -> Base64.getEncoder().encodeToString(it.serializeAsBytes())).toList()));
         try {
-            y.save(pendingFile);
+            SafeYaml.save(y, pendingFile);
         } catch (IOException ex) {
             plugin.getLogger().warning("weapons-pending.yml 存盘失败：" + ex.getMessage());
         }

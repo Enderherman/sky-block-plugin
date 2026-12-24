@@ -207,7 +207,9 @@ final class Shenqi implements Listener {
                 boolean off = !toggledOff(it);
                 setMode(it, off ? "off" : "on");
                 p.getInventory().setItemInMainHand(it);
-                bar(p, "<gold>" + piece.name() + "</gold> " + (off ? "<red>已关闭" : "<green>已开启"));
+                bar(p, "<gold>" + piece.name() + "</gold> " + (off ? "<red>已关闭"
+                        : !worldOk(p, piece, p.getWorld()) ? "<green>已开启<yellow>，但这个世界里不生效"
+                        : ab.equals("MAGNET") ? "<green>已开启<gray>（玩家扔出来的不吸）" : "<green>已开启"));
                 if (off && ab.equals("NIGHT_VISION")) {
                     clearNight(p);
                 }
@@ -344,7 +346,7 @@ final class Shenqi implements Listener {
         }
     }
 
-    /** 地皮、岛屿世界只在自己（主人或被加入的成员）的地皮、岛上吸，免得在别人家吸走农场产物。 */
+    /** 领地世界除了别人的领地都吸；地皮、岛屿世界只在自己（主人或被加入的成员）的地皮、岛上吸，免得在别人家吸走农场产物。 */
     private boolean allowedHere(Player p, GearCatalog.Piece piece, Location loc) {
         String world = loc.getWorld().getName();
         if (piece.list("own-plot-worlds").contains(world)) {
@@ -352,6 +354,9 @@ final class Shenqi implements Listener {
         }
         if (piece.list("own-island-worlds").contains(world)) {
             return IslandHook.isMember(p, loc);
+        }
+        if (piece.list("own-res-worlds").contains(world)) {
+            return ResidenceHook.isOpen(p, loc);
         }
         return true;
     }

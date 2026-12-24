@@ -41,6 +41,7 @@ public final class SignPlugin extends JavaPlugin implements Listener {
             data.load();
         } catch (IllegalStateException e) {
             getLogger().severe(e.getMessage());
+            data = null;   // 停用时会存盘，别拿空的盖掉原来的记录
             getServer().getPluginManager().disablePlugin(this);
             return;
         }

@@ -22,7 +22,8 @@ APPLY = "--apply" in sys.argv
 MM = "MythicMobs/"
 
 # 每个区的世界名和价格
-ISLANDS = {"sky1": ["daoyu", "daoyu_nether", "daoyu_the_end"]}
+ISLANDS = {"sky1": ["daoyu", "daoyu_nether", "daoyu_the_end"],
+           "acid1": ["acidisland_world", "acidisland_world_nether", "acidisland_world_the_end"]}
 if ZONE not in ISLANDS:
     sys.exit(f"还没有 {ZONE} 的世界名，先填 ISLANDS")
 ISLAND = ISLANDS[ZONE]
@@ -31,7 +32,7 @@ GOLD = {"yemingzhu": 30000, "baibao_dai": 50000, "cishi_hufu": 80000, "ronglu_ga
 NOT_SOLD = ["kaishan_gao"]
 ABILITY_WORLDS = ["shuaguai"] + ISLAND + GUILD       # 重锤腾空、三叉戟落雷：主城和 PVP 不行
 SHENQI_OFF = ["zhucheng", "shuaguai", "pvp"]
-JARS = {"SG-RPG": os.path.join(HERE, "SG-RPG-1.9.4.jar"),
+JARS = {"SG-RPG": os.path.join(REPO, "deploy/sky1/second_1224/SG-RPG-1.9.5.jar"),
         "SG-PvE": os.path.join(REPO, "deploy/surv1/worldboss_raid_1223/SG-PvE-1.2.0.jar")}
 
 NAMES = {"暗影剑士": "苍白窥伺者", "瘟疫巫师": "腐沼弓手", "深渊影卫": "深渊矛兵", "深渊术士": "焦骸射手",

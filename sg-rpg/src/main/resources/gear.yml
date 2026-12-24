@@ -161,8 +161,8 @@ pieces:
                   params: { worlds: [ziyuan, ziyuan_nether, ziyuan_the_end] },
                   description: ["&e放在背包里，资源世界自动夜视", "&7右键开关"] }
   cishi_hufu:   { tier: 5, slot: TRINKET, material: HEART_OF_THE_SEA, name: 磁石护符, gold: 150000, cost: {}, menu-slot: 12, ability: MAGNET,
-                  params: { radius: 6, xp-orbs: true, worlds: [ziyuan, ziyuan_nether, ziyuan_the_end, jianzhu], own-plot-worlds: [jianzhu] },
-                  description: ["&e放在背包里，吸周围 6 格的掉落物和经验球", "&7资源世界都吸；地皮世界只在自己的地皮里吸", "&7自己和别人扔的东西都不吸；右键开关"] }
+                  params: { radius: 6, xp-orbs: true, worlds: [ziyuan, ziyuan_nether, ziyuan_the_end, jianzhu, lingdi, lingdi_nether, lingdi_the_end], own-plot-worlds: [jianzhu], own-res-worlds: [lingdi, lingdi_nether, lingdi_the_end] },
+                  description: ["&e放在背包里，吸周围 6 格的掉落物和经验球", "&7资源世界都吸；领地世界不吸别人领地里的；地皮世界只在自己的地皮里吸", "&7自己和别人扔的东西都不吸；右键开关"] }
   ronglu_gao:   { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 熔炉镐, gold: 200000, cost: {}, menu-slot: 19, ability: AUTO_SMELT,
                   params: { xp-per-item: 0.7, map: { RAW_IRON: IRON_INGOT, RAW_GOLD: GOLD_INGOT, RAW_COPPER: COPPER_INGOT,
                             RAW_IRON_BLOCK: IRON_BLOCK, RAW_GOLD_BLOCK: GOLD_BLOCK, RAW_COPPER_BLOCK: COPPER_BLOCK, ANCIENT_DEBRIS: NETHERITE_SCRAP } },

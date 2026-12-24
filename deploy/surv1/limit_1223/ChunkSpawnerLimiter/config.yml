@@ -50,7 +50,7 @@ entities:
       - VILLAGER
   limits:
     ANIMALS: 40
-    NPC: 16
+    NPC: 32
   compatibility:
     # When enabled, CSL waits one tick before counting freshly spawned entities.
     # This lets stacking plugins such as WildStacker merge and discard transient
@@ -114,7 +114,7 @@ notifications:
     title: false
     message: true
   messages:
-    entities-blocked: "&d[生存一区]&r &e这个区块（16×16）的生物满了，每种动物最多 40 只、村民最多 16 个，换个区块再养吧"
+    entities-blocked: "&d[生存一区]&r &e这个区块（16×16）的生物满了，每种动物最多 40 只、村民最多 32 个，换个区块再养吧"
     entities-removed: "&7Removed {count} {type} in your chunk."
     reload-complete: "&cReloaded csl config."
     max-blocks: "&6Cannot place more &4{material}&6. Max amount per chunk &2{amount}."

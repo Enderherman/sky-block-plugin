@@ -21,6 +21,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -141,7 +142,7 @@ final class BuildContest implements Listener {
     // ------------------------------------------------------------------ 存取
 
     private void load() {
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration y = SafeYaml.load(file, pl.getLogger());
         imported = y.getBoolean("imported", false);
         for (Map<?, ?> m : y.getMapList("votes")) {
             try {
@@ -189,7 +190,7 @@ final class BuildContest implements Listener {
         unread.forEach((id, n) -> y.set("unread." + id, n));
         y.set("muted", muted.stream().map(UUID::toString).toList());
         try {
-            y.save(file);
+            SafeYaml.save(y, file);
             dirty = false;
         } catch (IOException e) {
             pl.getLogger().warning("contest.yml 保存失败：" + e.getMessage());

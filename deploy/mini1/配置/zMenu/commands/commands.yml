@@ -1,0 +1,39 @@
+# zMenu 自定义指令（小游戏 mini1）
+commands:
+  caidan:
+    command: caidan
+    aliases:
+      - cd
+      - menu
+      - 菜单
+    inventory: caidan
+    actions:
+      - type: console-command
+        commands:
+          - "sghub menuitem %player%"
+  # 主城北边传送门：回大厅
+  huidating:
+    command: huidating
+    aliases:
+      - dating
+      - lobby
+      - hub
+    actions:
+      - type: connect
+        server: "lobby"
+  # 台球厅门口
+  taiqiu:
+    command: taiqiu
+    aliases:
+      - tq
+    actions:
+      - type: teleport
+        world: zhucheng
+        x: 55.5
+        y: 65.0
+        z: 0.5
+        yaw: -90.0
+        pitch: 0.0
+      - type: message
+        messages:
+          - "&a已到台球厅门口"

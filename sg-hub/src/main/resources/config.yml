@@ -91,6 +91,8 @@ lobby:
   protect-blocks: true
   # 禁止和方块/实体交互：门、按钮、箱子、压力板、展示框、盔甲架等（手里的大厅道具照样能用）
   protect-interact: true
+  # 上面禁交互时，压力板照样放行（普通玩家踩上去能触发）
+  allow-pressure-plates: true
   # 禁止丢弃、挪动物品（有 sg.hub.build 权限的人不受限）
   lock-inventory: true
   # 进服时清空背包再发下面的道具
@@ -111,3 +113,17 @@ lobby:
       lore:
         - "&7修改密码等"
       command: "zhanghao"
+
+# 流水灯地毯：沿 path 把地毯颜色每 interval-ticks 往前挪一格（20 tick = 1 秒），像 RGB 灯条
+# 只改路径上本来就是地毯的格子；path 写拐点，相邻拐点之间自动连成直线；colors 按顺序循环
+carpet-flow:
+  enabled: false
+  world: lobby
+  interval-ticks: 4
+  reverse: false
+  colors: [BLACK, BROWN, RED, YELLOW, LIME, GREEN, CYAN, LIGHT_BLUE, BLUE, PURPLE, MAGENTA, PINK]
+  path:
+    - "-8 65 -1"
+    - "-8 65 7"
+    - "8 65 7"
+    - "8 65 -1"

@@ -1,0 +1,13 @@
+name: SG-ResTool
+version: '${version}'
+main: pw.mc1800.sg.restool.ResTool
+api-version: '${apiVersion}'
+depend: [Residence]
+description: 控制台工具：按坐标建服务器领地并设标记
+commands:
+  sgres:
+    description: 按坐标建服务器领地（只能在控制台用）
+    permission: sgrestool.admin
+permissions:
+  sgrestool.admin:
+    default: op

@@ -1,0 +1,17 @@
+name: SG-IceWater
+version: '${version}'
+main: pw.mc1800.sg.icewater.IceWaterPlugin
+api-version: '${apiVersion}'
+description: 岛屿世界打碎冰留水；主城免费附魔台（青金石自动补满）；铁块电梯；聊天框金币排行榜
+authors: [shengguang]
+softdepend: [Vault]
+commands:
+  baltop:
+    description: 金币排行榜（聊天框显示，每页 10 人）
+    usage: /baltop [页码]
+    aliases: [moneytop, balancetop]
+    permission: sg.icewater.baltop
+permissions:
+  sg.icewater.baltop:
+    description: 使用 /baltop 金币排行榜
+    default: true

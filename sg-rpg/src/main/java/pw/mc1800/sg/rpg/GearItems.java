@@ -101,7 +101,7 @@ final class GearItems {
                         + fmt(piece.num("thunder-damage", 0)) + " &7伤害（冷却 " + fmt(piece.num("thunder-cooldown", 4)) + " 秒）");
             }
             if (piece.num("leap-velocity", 0) > 0 || piece.num("thunder-damage", 0) > 0) {
-                lore.add("&8特效只在杀戮尖塔和资源世界生效");
+                lore.add("&8特效在主城和 PVP 区不生效");
             }
             if (piece.slot() == GearCatalog.Slot.SWORD && t.swordLifesteal() > 0) {
                 lore.add("&7吸血 &c" + pct(t.swordLifesteal()) + " &7（打怪时按伤害回血）");

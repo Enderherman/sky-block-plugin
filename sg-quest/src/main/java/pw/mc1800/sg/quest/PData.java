@@ -2,6 +2,7 @@ package pw.mc1800.sg.quest;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -43,7 +44,7 @@ final class PData {
         if (!f.exists()) {
             return d;
         }
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        YamlConfiguration y = SafeYaml.load(f, org.bukkit.Bukkit.getLogger());
         ConfigurationSection s = y.getConfigurationSection("done");
         if (s != null) {
             // 任务 id 形如「章节.任务」，YAML 里会存成嵌套结构，所以要读到最深一层。
@@ -130,11 +131,10 @@ final class PData {
             y.createSection("boards." + e.getKey(), e.getValue().save());
         }
         try {
-            dir.mkdirs();
-            y.save(new File(dir, id + ".yml"));
+            SafeYaml.save(y, new File(dir, id + ".yml"));
             dirty = false;
-        } catch (IOException ignored) {
-            // 下次再存
+        } catch (IOException e) {   // 下次再存
+            org.bukkit.Bukkit.getLogger().warning("[SG-Quest] " + id + " 的任务记录保存失败：" + e.getMessage());
         }
     }
 }

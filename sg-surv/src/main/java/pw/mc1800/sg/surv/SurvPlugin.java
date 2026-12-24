@@ -32,6 +32,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.projectiles.ProjectileSource;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -76,7 +77,7 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
         saveDefaultConfig();
         seenResetKey = new NamespacedKey(this, "seen_reset");
         dataFile = new File(getDataFolder(), "data.yml");
-        YamlConfiguration data = YamlConfiguration.loadConfiguration(dataFile);
+        YamlConfiguration data = SafeYaml.load(dataFile, getLogger());
         lastReset = data.getLong("last-reset", 0L);
         lastNotice = data.getString("last-notice", "");
         getServer().getPluginManager().registerEvents(this, this);
@@ -358,9 +359,9 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
     }
 
     private void save(String key, Object value) {
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(dataFile);
+        YamlConfiguration y = SafeYaml.load(dataFile, getLogger());
         y.set(key, value);
-        try { y.save(dataFile); } catch (IOException ex) { getLogger().warning("data.yml 保存失败: " + ex.getMessage()); }
+        try { SafeYaml.save(y, dataFile); } catch (IOException ex) { getLogger().warning("data.yml 保存失败: " + ex.getMessage()); }
     }
 
     private void doReset() {

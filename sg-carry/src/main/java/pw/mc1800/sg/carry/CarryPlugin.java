@@ -33,7 +33,7 @@ public final class CarryPlugin extends JavaPlugin {
                 getLogger().warning("注册 BentoBox 岛屿设置失败，空岛世界将只允许岛员抱生物以外的检查: " + t);
             }
         } else {
-            getLogger().warning("没找到 BentoBox，空岛世界不做岛屿权限检查！");
+            getLogger().info("没有 BentoBox，不注册岛屿设置（有空岛的服才需要）");
         }
         ResidenceHook.init(this);
     }

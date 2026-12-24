@@ -26,6 +26,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -98,7 +99,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         }
         dataDir = new File(getDataFolder(), "data");
         stateFile = new File(getDataFolder(), "state.yml");
-        state = YamlConfiguration.loadConfiguration(stateFile);
+        state = SafeYaml.load(stateFile, getLogger());
         // 第一次装 1.0.5 的时间。在这之前做完 legacy-quests 的人，当年已经领过章节奖励。
         if (!state.contains("chapter-reward-cutoff")) {
             state.set("chapter-reward-cutoff", System.currentTimeMillis());
@@ -164,7 +165,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
 
     void saveState() {
         try {
-            state.save(stateFile);
+            SafeYaml.save(state, stateFile);
         } catch (IOException e) {
             getLogger().warning("state.yml 保存失败：" + e.getMessage());
         }
@@ -355,12 +356,16 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        List<?> pend = state.getList("pending-items." + e.getPlayer().getUniqueId());
-        if (pend != null && !pend.isEmpty()) {
-            state.set("pending-items." + e.getPlayer().getUniqueId(), null);
-            saveState();
+        String pendKey = "pending-items." + e.getPlayer().getUniqueId();
+        if (!state.getList(pendKey, List.of()).isEmpty()) {
             Player p = e.getPlayer();
             Bukkit.getScheduler().runTaskLater(this, () -> {
+                List<?> pend = state.getList(pendKey, List.of());
+                if (!p.isOnline() || pend.isEmpty()) {
+                    return;   // 刚进来就退了：东西留着，下次上线再发
+                }
+                state.set(pendKey, null);
+                saveState();
                 for (Object o : pend) {
                     if (o instanceof ItemStack it) {
                         for (ItemStack left : p.getInventory().addItem(it).values()) {

@@ -462,9 +462,6 @@ final class ExchangeMenu implements Listener {
         }
         GearCatalog cat = cat();
         ItemStack made = GearItems.create(cat, piece, p);
-        if (piece.ability() != null) {
-            plugin.shenqiStore().issue(made, p, piece, "buy");
-        }
         PlayerInventory inv = p.getInventory();
         int prevSlot = -1;
         if (piece.upgradeFrom() != null) {
@@ -490,6 +487,9 @@ final class ExchangeMenu implements Listener {
                 plugin.send(p, "<red>扣金币失败，没有兑换");
                 return;
             }
+        }
+        if (piece.ability() != null) {   // 扣款成功才登记编号，不然没买到也能「找回」
+            plugin.shenqiStore().issue(made, p, piece, "buy");
         }
         for (Map.Entry<String, Integer> e : piece.cost().entrySet()) {
             GearItems.take(p, e.getKey(), e.getValue());
