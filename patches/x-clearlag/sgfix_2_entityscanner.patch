@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/fabian/xclearlag/managers/EntityScanner.java b/src/main/java/com/fabian/xclearlag/managers/EntityScanner.java
+index 80fffeb..8d4de63 100644
+--- a/src/main/java/com/fabian/xclearlag/managers/EntityScanner.java
++++ b/src/main/java/com/fabian/xclearlag/managers/EntityScanner.java
+@@ -51,7 +51,7 @@ public class EntityScanner {
+         public ScanTask(int chunksPerTick, List<String> disabledWorlds, Predicate<Entity> filter, Consumer<List<Entity>> onComplete, SchedulerAdapter schedulerAdapter) {
+             // A chunk scan is much heavier than an entity filter.
+             // We multiply by a factor to maintain similar performance profile.
+-            this.limitPerTick = chunksPerTick * 100; 
++            this.limitPerTick = (chunksPerTick <= 0 || chunksPerTick >= Integer.MAX_VALUE / 100) ? Integer.MAX_VALUE : chunksPerTick * 100; // sgfix2: avoid int overflow (MAX_VALUE*100 < 0 made the scan never finish)
+             this.disabledWorlds = disabledWorlds;
+             this.filter = filter;
+             this.onComplete = onComplete;
