@@ -10,6 +10,9 @@ import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
 import java.time.LocalDate;
@@ -26,7 +29,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /** 世界 BOSS：按时间表刷出，限时，死亡后按伤害排名发奖。伤害由 MobRewardListener 统计。 */
-final class WorldBoss {
+final class WorldBoss implements Listener {
 
     record TopReward(double gold, int rankExp, List<String> commands) {
     }
@@ -51,7 +54,9 @@ final class WorldBoss {
 
     private UUID current;
     private long spawnedAt;
-    private Chunk ticketChunk;
+    /** 场地半径（区块）。整片保持加载：首领走进没加载的区块会被存盘，到点清不掉，以后又冒出来。 */
+    private static final int ARENA_CHUNKS = 3;
+    private final List<Chunk> tickets = new ArrayList<>();
     /** 今天已经处理过的「时间点:提前分钟」，防止重复公告/重复刷 */
     private final Set<String> done = new HashSet<>();
     private LocalDate doneDay;
@@ -163,6 +168,7 @@ final class WorldBoss {
                 spawn();
             }
         }
+        removeStrays();
         if (current != null && System.currentTimeMillis() - spawnedAt > lifetimeMillis) {
             Entity en = Bukkit.getEntity(current);
             if (en != null) {
@@ -171,6 +177,30 @@ final class WorldBoss {
             plugin.mobRewards().forget(current);
             clear();
             plugin.broadcast(msg.get("escaped"));
+        }
+    }
+
+    /** 场上只留当前这一只：以前没清掉的（区块卸载、异常关服留下的）直接移除，不算击杀、不发奖。 */
+    void removeStrays() {
+        if (!enabled) {
+            return;
+        }
+        for (ActiveMob am : new ArrayList<>(MythicBukkit.inst().getMobManager().getActiveMobs())) {
+            Entity en = !mobId.equals(am.getMobType()) || am.getEntity() == null ? null : am.getEntity().getBukkitEntity();
+            if (en != null && en.isValid() && !en.isDead() && en.getWorld().getName().equals(world) && !isCurrent(en.getUniqueId())) {
+                Location l = en.getLocation();
+                plugin.getLogger().warning("世界 BOSS：清掉一只上次留下的 " + l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ() + " " + en.getUniqueId());
+                plugin.mobRewards().forget(en.getUniqueId());
+                en.remove();
+            }
+        }
+    }
+
+    /** 旧的随区块加载回来：下一刻就清，不等 10 秒一次的检查。 */
+    @EventHandler
+    public void onEntitiesLoad(EntitiesLoadEvent e) {
+        if (enabled && e.getWorld().getName().equals(world) && !e.getEntities().isEmpty()) {
+            Bukkit.getScheduler().runTaskLater(plugin, this::removeStrays, 2L);
         }
     }
 
@@ -185,9 +215,14 @@ final class WorldBoss {
             return false;
         }
         Location loc = new Location(w, x, y, z);
-        Chunk ch = loc.getChunk();
-        ch.addPluginChunkTicket(plugin);
-        ticketChunk = ch;
+        int cx = loc.getBlockX() >> 4, cz = loc.getBlockZ() >> 4;
+        for (int dx = -ARENA_CHUNKS; dx <= ARENA_CHUNKS; dx++) {
+            for (int dz = -ARENA_CHUNKS; dz <= ARENA_CHUNKS; dz++) {
+                Chunk ch = w.getChunkAt(cx + dx, cz + dz);
+                ch.addPluginChunkTicket(plugin);
+                tickets.add(ch);
+            }
+        }
         ActiveMob am = MythicBukkit.inst().getMobManager().spawnMob(mobId, loc);
         if (am == null) {
             plugin.getLogger().warning("世界 BOSS：MythicMobs 里没有怪 " + mobId);
@@ -195,6 +230,7 @@ final class WorldBoss {
             return false;
         }
         current = am.getEntity().getUniqueId();
+        removeStrays();
         spawnedAt = System.currentTimeMillis();
         for (Player p : Bukkit.getOnlinePlayers()) {
             plugin.send(p, msg.get("spawned"));
@@ -268,10 +304,8 @@ final class WorldBoss {
 
     private void clear() {
         current = null;
-        if (ticketChunk != null) {
-            ticketChunk.removePluginChunkTicket(plugin);
-            ticketChunk = null;
-        }
+        tickets.forEach(ch -> ch.removePluginChunkTicket(plugin));
+        tickets.clear();
     }
 
     void shutdown() {
