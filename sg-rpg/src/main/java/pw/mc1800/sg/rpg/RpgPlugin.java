@@ -82,6 +82,7 @@ public final class RpgPlugin extends JavaPlugin {
             GearGuard guard = new GearGuard(this);
             weapons = new Weapons(this);
             getServer().getPluginManager().registerEvents(weapons, this);
+            getServer().getPluginManager().registerEvents(new HeavyShield(this), this);
             getServer().getScheduler().runTaskTimer(this, weapons::tick, 20L, 10L);
             getServer().getScheduler().runTaskTimer(this, weapons::tickPending, 100L, 100L);
             getServer().getPluginManager().registerEvents(exchange, this);

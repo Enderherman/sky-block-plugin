@@ -199,8 +199,8 @@ final class ExchangeMenu implements Listener {
                     List.of("&7神器丢了（箱子被炸、掉进虚空……）点这里", "&7花原价 &f" + GearItems.pct(cat.recoverRatio())
                             + " &7补发一件，旧的那件立刻作废", "&7每件 24 小时只能找回一次")));
             h.inv.setItem(INFO_SLOT + 13, icon(Material.BOOK, "&e&l神器说明", List.of(
-                    "&7只用金币买，没有门槛，不加战斗属性", "&7买后绑定给你：别人拿着没效果",
-                    "&7不能丢弃、上架拍卖、卖给系统；每人每种一件", "&7主城、杀戮尖塔里不生效（百宝袋除外）")));
+                    "&7没有门槛；玄铁重盾要材料，其余只用金币买", "&7买后绑定给你：别人拿着没效果",
+                    "&7不能丢弃、上架拍卖、卖给系统；每人每种一件", "&7主城、杀戮尖塔里不生效（百宝袋和最下面一行除外）")));
         }
         border(h.inv, pane(weapon ? "&c" : combat ? "&9" : "&e"));
         p.openInventory(h.inv);
@@ -210,7 +210,7 @@ final class ExchangeMenu implements Listener {
     static void tabs(Inventory inv, int page) {
         tab(inv, TAB_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7猎魔、暗影、王者三档：剑、弓、矛、重锤、三叉戟", page == PAGE_WEAPON);
         tab(inv, TAB_ARMOR, Material.NETHERITE_CHESTPLATE, "&9", "护甲", "&7猎魔、暗影、王者三档护甲和不可损坏镐", page == PAGE_ARMOR);
-        tab(inv, TAB_SHENQI, Material.NETHER_STAR, "&e", "神器", "&7只用金币买的神器和特殊物品", page == PAGE_SHENQI);
+        tab(inv, TAB_SHENQI, Material.NETHER_STAR, "&e", "神器", "&7神器和特殊物品", page == PAGE_SHENQI);
         tab(inv, TAB_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用杀戮尖塔战利品换技能经验券", page == PAGE_SKILL);
     }
 

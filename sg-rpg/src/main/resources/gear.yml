@@ -151,6 +151,11 @@ pieces:
   xuanfeng:   { tier: 4, slot: TRINKET, material: BREEZE_ROD, name: 旋风棒, gold: 100000, cost: {},
                 left-click-sell-chest: true, menu-slot: 39,
                 description: ["&d神器", "&b左键箱子：卖出箱内所有可回收物品", "&7按系统回收价，聊天框点确认后出售"] }
+  # 玄铁重盾：不会坏，靠次数限制。block-limit 连续挡几下破防，block-reset 几秒没挨打重新数，broken-seconds 破防几秒不能举盾，
+  # heavy-weight 首领重击（深渊之塔首领技能）一下算几下，hold-speed 拿在手上的移速变化（-0.2 = -20%）
+  xuantie_dun: { tier: 4, slot: TRINKET, material: SHIELD, name: 玄铁重盾, gold: 88888, cost: { SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 }, menu-slot: 40,
+                params: { block-limit: 7, block-reset: 3, broken-seconds: 5, heavy-weight: 2, hold-speed: -0.2 },
+                description: ["&e正面的攻击全挡住，多高的伤害都不会碎", "&7连续挡 &f7 &7下会破防，&f5 &7秒不能举盾", "&7首领重击一下算 &f2 &7下；&f3 &7秒没挨打重新数", "&c拿在手上移速 -20%"] }
 
   # ===== 金币神器（2026-12-14，用户要求；/dh shenqi 或 /dh jinbi 直接打开这一页）=====
   # ability：POCKET / NIGHT_VISION / MAGNET / AUTO_SMELT / DUAL_MODE / TREE_FELL / AREA_MINE；params 是各自的参数。
@@ -209,7 +214,7 @@ shenqi-labels:
   "9": "&e&l便利档|&7随身末影箱、夜视、吸物"
   "18": "&b&l效率档|&7挖矿出锭、时运/精准切换"
   "27": "&6&l毕业档|&7整棵砍树、3×3 挖掘"
-  "36": "&d&l其他|&7辣条、闪烁、旋风棒"
+  "36": "&d&l其他|&7辣条、闪烁、旋风棒、玄铁重盾"
 # 找回：原价的比例、同一件多久能找回一次
 shenqi-recover-ratio: 0.10
 shenqi-recover-cooldown-hours: 24

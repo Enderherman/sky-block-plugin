@@ -17,6 +17,9 @@ import java.util.Random;
 /** 首领技能。所有大招都先在地上画红圈 / 红线，过一会儿才打下来，走开就没事。 */
 final class BossFight {
 
+    /** 技能打中的那一刻挂在首领身上，SG-RPG 的玄铁重盾靠它认出首领重击。 */
+    private static final String HEAVY_TAG = "sg_heavy";
+
     private final AbyssPlugin plugin;
     private final Run run;
     private final Run.Foe foe;
@@ -443,10 +446,12 @@ final class BossFight {
 
     private void hit(Member m, double power) {
         run.skillDamage = foe.damage * power * (m.has(Relic.TIDENG) ? 0.7 : 1);
+        foe.mob.addScoreboardTag(HEAVY_TAG);
         try {
             m.player.setNoDamageTicks(0);
             m.player.damage(run.skillDamage, foe.mob);
         } finally {
+            foe.mob.removeScoreboardTag(HEAVY_TAG);
             run.skillDamage = 0;
         }
     }
