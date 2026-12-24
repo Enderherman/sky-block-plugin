@@ -42,6 +42,7 @@ public final class PvePlugin extends JavaPlugin {
     KillListener kills;
     BossMechanics bosses;
     TowerContain contain;
+    MobDamage damage;
 
     @Override
     public void onEnable() {
@@ -59,6 +60,7 @@ public final class PvePlugin extends JavaPlugin {
         kills = new KillListener(this);
         bosses = new BossMechanics(this);
         contain = new TowerContain(this);
+        damage = new MobDamage(this);
         loadAll();
         Bukkit.getPluginManager().registerEvents(kills, this);
         Bukkit.getPluginManager().registerEvents(affix, this);
@@ -71,6 +73,7 @@ public final class PvePlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, bosses::tick, 2L, 2L);
         Bukkit.getPluginManager().registerEvents(contain, this);
         Bukkit.getPluginManager().registerEvents(new TowerMoved(this), this);
+        Bukkit.getPluginManager().registerEvents(damage, this);
         Bukkit.getScheduler().runTaskTimer(this, contain::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, contain::rescan, 40L, 100L);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
@@ -109,6 +112,7 @@ public final class PvePlugin extends JavaPlugin {
         bounty.load();
         codex.load();
         bosses.load();
+        damage.load();
     }
 
     /** 读 SG-RPG 的 mob-rewards 作为额外经验的基数。 */

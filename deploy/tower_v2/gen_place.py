@@ -57,13 +57,13 @@ d.TH[(9, 'B')] = dict(name='寒潮药庐', wall='dark_prismarine', trim='strippe
                       floor=[('prismarine_bricks', 4), ('snow_block', 3), ('warped_planks', 2), ('packed_ice', 1)],
                       relief='snow_block', carpet=None, props='brew')
 d.TH[(10, 'A')] = dict(name='陨铁坑', wall='blackstone', trim='polished_basalt[axis=y]', light='shroomlight',
-                       floor=[('blackstone', 4), ('gray_concrete', 3), ('deepslate', 2), ('raw_iron_block', 1)],
-                       relief='blackstone', carpet=None, props='crater')
+                       floor=[('smooth_basalt', 3), ('tuff', 3), ('deepslate', 3), ('raw_iron_block', 1)],
+                       relief='tuff', carpet=None, props='crater')
 d.TH[(10, 'B')] = dict(name='星火回廊', wall='obsidian', trim='crying_obsidian', light='pearlescent_froglight',
-                       floor=[('black_concrete', 5), ('purple_terracotta', 2), ('blue_concrete', 2), ('obsidian', 1)],
-                       relief='obsidian', carpet=None, props='star')
+                       floor=[('blue_concrete', 4), ('black_concrete', 2), ('purple_concrete', 2), ('amethyst_block', 1)],
+                       relief='purple_concrete', carpet=None, props='star')
 d.HALL[9] = ('polished_diorite', ['snow_block', 'polished_diorite'], 'sea_lantern')
-d.HALL[10] = ('blackstone', ['black_concrete', 'purple_terracotta'], 'pearlescent_froglight')
+d.HALL[10] = ('blackstone', ['blue_concrete', 'purple_terracotta'], 'pearlescent_froglight')
 OLD_WALLS = {9: ('tuff_bricks', 'deepslate_tiles', 'waxed_copper_bulb', 'iron_block', 'waxed_oxidized_cut_copper',
                  'waxed_weathered_copper', 'polished_deepslate', 'purpur_block'),
              10: ('polished_blackstone_bricks', 'gilded_blackstone', 'cracked_polished_blackstone_bricks')}
@@ -156,7 +156,7 @@ def boss10(rnd):
             if r < 1.5: b = 'crying_obsidian'
             elif 5.5 <= r <= 6.5: b = 'amethyst_block'
             elif r > 11: b = 'sculk' if rnd.random() < 0.5 else 'obsidian'
-            else: b = rnd.choices(['black_concrete', 'blue_concrete', 'purple_terracotta', 'pearlescent_froglight'], [70, 14, 14, 2])[0]
+            else: b = rnd.choices(['black_concrete', 'blue_concrete', 'purple_terracotta', 'pearlescent_froglight'], [40, 38, 16, 6])[0]
             sb(x, y - 1, z, b)
     for (a, b) in [(-11, -11), (11, -11), (-11, 11), (11, 11)]:
         fill(cx + a, y, cz + b, cx + a, y + 8, cz + b, 'crying_obsidian'); sb(cx + a, y + 9, cz + b, 'pearlescent_froglight')
@@ -191,6 +191,10 @@ boss10(rnd)
 # door_strips 只认 2/4/6/8 层有首领房，10F 北房通往首领房的门口再清一次
 y = FY(10); fill(8, y, 267, 13, y + 4, 273, 'air'); fill(13, y, 268, 20, y + 4, 272, 'air')
 fill(8, y - 1, 267, 12, y - 1, 273, 'black_concrete')
+for (a, b, c, e) in [(-13, 261, 49, 291), (-39, 292, 39, 339)]:  # 8F 留下的红毯
+    fill(a, y, b, c, y, e, 'air', 'replace minecraft:red_carpet')
+x1, z1, x2, z2 = d.BOSS_BOX
+fill(x1, y - 1, z1, x2, y + 9, z2, 'pearlescent_froglight', 'replace minecraft:glowstone')
 steps.append(take())
 
 # ---------- 写数据包 ----------
