@@ -34,6 +34,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -90,7 +91,8 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     private final List<String> lost = new ArrayList<>();
     // 陨石和空投
     private long nextBig;
-    private boolean searching;
+    /** 正在异步找陨石落点的截止时间；过了就当没找到，世界中途重置时不会一直卡着。 */
+    private long searchUntil;
     private int coreHits, coreNeed;
     private final Set<UUID> travelled = new HashSet<>();
     private final Map<UUID, Long> lastHurt = new HashMap<>();
@@ -290,7 +292,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         }
         tickWilds(now);
         tickEvent(now);
-        if (event == null && !searching && now >= nextBig && getConfig().getBoolean("event.big.enabled", true)) {
+        if (event == null && now >= searchUntil && now >= nextBig && getConfig().getBoolean("event.big.enabled", true)) {
             nextBig = now + 60_000L; // 没找到落点或没人在，一分钟后再试；成功开场时会重排
             startBig(null, null, null);
         }
@@ -547,7 +549,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
                 }
             }
         }
-        if (event != null || searching || ps.isEmpty() || pool.isEmpty()) {
+        if (event != null || System.currentTimeMillis() < searchUntil || ps.isEmpty() || pool.isEmpty()) {
             if (report != null) {
                 msg(report, "&c没开成：已有事件，或正在找落点");
             }
@@ -555,9 +557,13 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         }
         String key = pool.get(rnd.nextInt(pool.size()));
         List<Integer> d = getConfig().getIntegerList("event.big.distance");
-        searching = true;
+        long until = System.currentTimeMillis() + 60_000L;
+        searchUntil = until;
         landing.find(ps.get(rnd.nextInt(ps.size())).getLocation(), d.get(0), d.get(1), 10, at -> {
-            searching = false;
+            if (searchUntil != until) {
+                return; // 等太久，已经重新找过了
+            }
+            searchUntil = 0;
             if (!isEnabled() || at == null || event != null) {
                 if (report != null) {
                     msg(report, "&c附近没有合适的平地");
@@ -814,18 +820,29 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             return;
         }
         Location to = eventAt.clone();
+        travelled.add(p.getUniqueId()); // 先占名额，连点不会重复找落点
         landing.find(to, 18, 36, 12, at -> {
             if (at == null || event == null || eventAt == null || !to.equals(eventAt) || !p.isOnline() || p.isDead()) {
+                travelled.remove(p.getUniqueId());
                 msg(p, "&c没找到安全的落脚点，再试一次。");
                 return;
             }
             p.teleportAsync(at.setDirection(to.toVector().subtract(at.toVector()))).thenAccept(ok -> {
                 if (ok) {
-                    travelled.add(p.getUniqueId());
                     msg(p, "&a已到附近，顺着光柱走。");
+                } else {
+                    travelled.remove(p.getUniqueId());
                 }
             });
         });
+    }
+
+    /** 资源世界重置前先收场，趁世界还在把摆的方块收掉。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onUnload(WorldUnloadEvent e) {
+        if (eventAt != null && eventAt.isWorldLoaded() && eventAt.getWorld().equals(e.getWorld())) {
+            endEvent(null);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

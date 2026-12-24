@@ -1,5 +1,6 @@
 package pw.mc1800.sg.yewai;
 
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Material;
@@ -71,7 +72,7 @@ final class Ruins implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onOpen(InventoryOpenEvent e) {
-        if (!(e.getPlayer() instanceof Player p)) {
+        if (!(e.getPlayer() instanceof Player p) || p.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
         InventoryHolder h = e.getInventory().getHolder(false);
