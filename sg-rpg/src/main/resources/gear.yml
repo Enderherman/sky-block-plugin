@@ -107,7 +107,6 @@ tiers:
     # 圣佑：致命一击保住 1 颗心并 guard-seconds 秒不受伤，guard-cooldown 秒一次；玩家打的、虚空不管
     guard-cooldown: 180
     guard-seconds: 5
-    guard-disabled-worlds: [shenyuan]
 
 # 装备。slot：SWORD / BOW / CROSSBOW / SPEAR / MACE / TRIDENT / HELMET / CHESTPLATE / LEGGINGS / BOOTS。
 # upgrade-from：要交上来的上一档装备 id（附魔保留）。cost：材料内部名: 数量（minecraft:xxx 表示原版物品，分解不返）。

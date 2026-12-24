@@ -425,14 +425,18 @@ final class GearListener implements Listener {
     /** 等别的加成减伤都算完再看这一下会不会死。 */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onFatal(EntityDamageEvent e) {
+        guard(e);
+    }
+
+    /** 这一下会打死人、圣佑又没在冷却，就拦下来并返回 true。深渊之塔自己算倒下，它会先来问这里。 */
+    boolean guard(EntityDamageEvent e) {
         if (!(e.getEntity() instanceof Player p) || e.getFinalDamage() < p.getHealth() || !guardable(e) || !eff(p)) {
-            return;
+            return false;
         }
         GearCatalog.Tier t = guardTier(p);
         long now = System.currentTimeMillis();
-        if (t == null || t.guardDisabledWorlds().contains(p.getWorld().getName())
-                || now - guardUsed.getOrDefault(p.getUniqueId(), 0L) < t.guardCooldown() * 1000L) {
-            return;
+        if (t == null || now - guardUsed.getOrDefault(p.getUniqueId(), 0L) < t.guardCooldown() * 1000L) {
+            return false;
         }
         e.setCancelled(true);
         guardUsed.put(p.getUniqueId(), now);
@@ -443,6 +447,7 @@ final class GearListener implements Listener {
         p.getWorld().spawnParticle(org.bukkit.Particle.END_ROD, p.getLocation().add(0, 1, 0), 60, 0.4, 0.8, 0.4, 0.15);
         plugin.sendActionBar(p, "<yellow>圣佑！<white>" + GearItems.fmt(t.guardSeconds()) + " 秒内不会受伤，"
                 + t.guardCooldown() / 60 + " 分钟后能再触发");
+        return true;
     }
 
     @EventHandler

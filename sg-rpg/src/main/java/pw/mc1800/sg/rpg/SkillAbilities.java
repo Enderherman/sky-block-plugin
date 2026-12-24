@@ -27,7 +27,7 @@ import java.util.List;
  * 快速上钩：鱼上钩等待时间 -value%；深海寻宝：钓到刷怪战利品的概率 +value%；水性：水下憋气时间 +value%；
  * 爱惜镐子/铲子/斧头：value% 概率不掉耐久；矿脉狂热 / 伐木狂热：挖到矿石/原木时 value% 概率急迫；
  * 土行：持铲移动速度 +value%；连片收割：value% 概率把周围成熟的同种作物一起收了；
- * 塔中猎手：对 MythicMobs 怪物伤害 +value%。
+ * 怪物猎手（id 仍是 tower_hunter，改了玩家等级会丢）：对所有怪物伤害 +value%，不算玩家、动物和村民。
  * 需要在 AuraSkills 的 skills.yml 里把 sgrpg/xxx 加进对应技能的 abilities 列表。
  */
 final class SkillAbilities implements Listener {
@@ -76,7 +76,7 @@ final class SkillAbilities implements Listener {
         timberFever = make("timber_fever", "伐木狂热", "用斧砍原木时有 {value}% 概率获得 8 秒急迫 II", "{value}% 砍原木触发急迫 ", 5, 2, 5, 0);
         digSprint = make("dig_sprint", "土行", "手里拿铲时移动速度提升 {value}%", "+{value}% 持铲移动速度 ", 4, 1, 5, 0);
         farmRange = make("farm_range", "连片收割", "收成熟作物时有 {value}% 概率把周围 3×3 的同种成熟作物一起收了", "{value}% 连片收割 ", 10, 5, 4, 19);
-        towerHunter = make("tower_hunter", "塔中猎手", "对杀戮尖塔怪物的伤害提升 {value}%", "+{value}% 杀戮尖塔怪物伤害 ", 3, 1.5, 5, 0);
+        towerHunter = make("tower_hunter", "怪物猎手", "对怪物的伤害提升 {value}%", "+{value}% 怪物伤害", 3, 1.5, 5, 0);
         for (CustomAbility a : List.of(pickSpeed, shovelSpeed, axeSpeed, quickHook, towerCatch, breath, pickSave, shovelSave,
                 axeSave, oreFever, timberFever, digSprint, farmRange, towerHunter)) reg.registerAbility(a);
     }
@@ -195,10 +195,14 @@ final class SkillAbilities implements Listener {
     public void onHit(org.bukkit.event.entity.EntityDamageByEntityEvent e) {
         Player p = e.getDamager() instanceof Player d ? d
                 : e.getDamager() instanceof org.bukkit.entity.Projectile pr && pr.getShooter() instanceof Player s ? s : null;
-        if (p == null || e.getEntity() instanceof Player || !mythic
-                || !io.lumine.mythic.bukkit.MythicBukkit.inst().getMobManager().isMythicMob(e.getEntity())) return;
+        if (p == null || e.getEntity() instanceof Player || !monster(e.getEntity())) return;
         double v = value(p, towerHunter);
         if (v > 0) e.setDamage(e.getDamage() * (1 + v / 100.0));
+    }
+
+    private boolean monster(org.bukkit.entity.Entity e) {
+        return e instanceof org.bukkit.entity.Enemy
+                || mythic && io.lumine.mythic.bukkit.MythicBukkit.inst().getMobManager().isMythicMob(e);
     }
 
     @EventHandler

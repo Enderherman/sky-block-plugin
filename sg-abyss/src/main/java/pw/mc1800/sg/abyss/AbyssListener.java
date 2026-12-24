@@ -1,5 +1,6 @@
 package pw.mc1800.sg.abyss;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
@@ -46,6 +47,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /** 塔里的规则：伤害、死亡、传送、指令、保护。 */
 final class AbyssListener implements Listener {
@@ -137,6 +139,9 @@ final class AbyssListener implements Listener {
             e.setDamage(d);
             if (e.getFinalDamage() >= p.getHealth()) {
                 // 不走真正的死亡：不掉落、不消耗图腾、不影响 /back
+                if (guarded(e)) {
+                    return;
+                }
                 e.setCancelled(true);
                 if (!m.survive() && r.down(m)) {
                     plugin.getServer().getScheduler().runTask(plugin, () -> plugin.wipe(r));
@@ -156,6 +161,13 @@ final class AbyssListener implements Listener {
             real = by.onHit(f, real, e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
         }
         e.setDamage(real * f.armor() / f.scale);
+    }
+
+    /** 圣光四件套的圣佑排在塔里的复活和倒下前面。SG-RPG 主类实现了 Predicate，这样不用写依赖（写了会成环，见 plugin.yml）。 */
+    @SuppressWarnings("unchecked")
+    private static boolean guarded(EntityDamageEvent e) {
+        return Bukkit.getPluginManager().getPlugin("SG-RPG") instanceof Predicate<?> rpg
+                && ((Predicate<EntityDamageEvent>) rpg).test(e);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
