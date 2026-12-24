@@ -11,6 +11,7 @@
 
 | 插件 | 最新版本 | 最后更新 | 所在分支 |
 |---|---|---|---|
+| SG-Log | 1.0.0 | 2026-12-23 | `claude/project-thread-vu57fz` |
 | SG-Yewai | 1.0.1 | 2026-12-23 | `claude/project-thread-uu54ua` |
 | SG-Quest | 1.6.1 | 2026-12-23 | `claude/project-thread-gmg3ki` |
 | SG-Abyss | 1.0.3 | 2026-12-23 | `claude/project-thread-4nkbod` |
@@ -36,6 +37,16 @@
 默认分支是 `claude/project-thread-6vq0cs`。标了其他分支的插件，最新版本还没合进默认分支。
 
 ---
+
+## SG-Log（控制台日志）
+
+### 1.0.0 — 2026-12-23
+
+**新增**
+- 控制台静默刷怪击杀、军衔经验修改、扫地娘、RCON 连接等刷屏内容，日志文件照旧保留全部。
+- 指令、聊天、进出、死亡、成就、换世界、金币变动加标签和颜色显示。
+- 登录、注册、改密码指令在控制台和日志文件里都打码。
+- 指令 `sglog all / quiet / reload / status`，规则在 config.yml 里可改。
 
 ## SG-Abyss（深渊之塔）
 

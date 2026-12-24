@@ -1,0 +1,13 @@
+name: SG-Log
+version: '${version}'
+main: pw.mc1800.sg.log.LogPlugin
+api-version: '${apiVersion}'
+description: 控制台只看玩家行为，刷屏日志静默（文件照留），密码打码
+commands:
+  sglog:
+    description: 控制台日志开关：all（全部显示）/ quiet（只看玩家）/ reload / status
+    usage: /sglog <all|quiet|reload|status>
+    permission: sglog.admin
+permissions:
+  sglog.admin:
+    default: op
