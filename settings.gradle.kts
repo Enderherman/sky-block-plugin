@@ -7,6 +7,7 @@ include(
     "sg-carry",
     "sg-guild",
     "sg-hub",
+    "sg-island",
     "sg-lingdi",
     "sg-log",
     "sg-mini",
