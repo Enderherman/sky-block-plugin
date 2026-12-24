@@ -12,7 +12,8 @@ repositories {
 
 dependencies {
     implementation(project(":sg-common"))
-    compileOnly(files("../sg-guild/build/libs/SG-Guild-1.1.1.jar"))
+    // 公会地接口 GuildLandApi，运行时由 SG-Guild 提供
+    compileOnly(files("../sg-guild/build/classes/java/main") { builtBy(":sg-guild:compileJava") })
     compileOnly("com.github.MilkBowl:VaultAPI:${property("vaultApiVersion")}") { isTransitive = false }
     compileOnly("me.clip:placeholderapi:${property("placeholderApiVersion")}") { isTransitive = false }
     compileOnly("com.intellectualsites.plotsquared:plotsquared-core:7.6.1") { isTransitive = false }

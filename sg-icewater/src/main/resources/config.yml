@@ -1,0 +1,15 @@
+# SG-IceWater 配置
+# 主城免费附魔台：打开时青金石槽自动放 64 个青金石（拿不走），经验照常扣。其它附魔台不受影响。
+free-enchant:
+  enabled: true
+  tables:
+    - {world: zhucheng, x: 0, y: 65, z: 24}
+
+# 铁块电梯：单个铁块就是一层。站在铁块上跳 = 去正上方下一个铁块，按 Shift = 去正下方下一个铁块。
+# 目标铁块上方两格要能站人（空气、告示牌、地毯等）。worlds: [] = 所有世界。
+elevator:
+  enabled: true
+  worlds: []
+  block: IRON_BLOCK
+  # true = 每次跳/蹲的电梯判定结果写进服务端日志（排查问题用）
+  debug: false
