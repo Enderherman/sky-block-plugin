@@ -324,6 +324,9 @@ final class BountyManager implements Listener {
         List<String> lore = new ArrayList<>();
         lore.add(kind);
         lore.add("&f进度：&e" + Math.min(s.progress, t.amount()) + "&7/&e" + t.amount());
+        if (t.type().equals("streak")) {
+            lore.addAll(plugin.streak.rules());
+        }
         lore.add("");
         lore.add("&6奖励：");
         if (t.gold() > 0) {

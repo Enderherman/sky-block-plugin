@@ -290,6 +290,7 @@ public final class PvePlugin extends JavaPlugin {
         }
         switch (args[0].toLowerCase()) {
             case "reload" -> {
+                saveData(); // 先存盘再读，不然最近几分钟的悬赏领取、图鉴、连杀榜会退回去
                 loadAll();
                 msg(sender, "&a已重载 config.yml（图鉴 " + codex.entryCount() + " 种，悬赏 " + bounty.dailyPoolSize() + "/" + bounty.weeklyPoolSize() + "）");
             }

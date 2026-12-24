@@ -34,7 +34,8 @@ tower:
 # ---------- A 连杀 ----------
 streak:
   enabled: true
-  timeout-seconds: 8
+  # 两次击杀最多隔多少秒；换层换房间不断，倒下、出塔、下线会断
+  timeout-seconds: 60
   # 达到 min 连杀后：每个刷怪战利品有 loot-chance 的概率多掉 1 个
   tiers:
     - { min: 10, loot-chance: 0.05 }
