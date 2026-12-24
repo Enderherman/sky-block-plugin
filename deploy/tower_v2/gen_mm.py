@@ -146,7 +146,7 @@ IT = [('SG_ShuangPo', 'BLUE_ICE', '&b霜魄', ['&79F 霜寂圣堂的怪身上凝
 wf('Items/shengguang_ta910.yml', '# 9F、10F 材料（gen_mm.py 生成）。先不能卖给系统。\n' + '\n'.join(
     f"{i}:\n  Id: {m}\n  Display: '{d}'\n  Lore:\n" + ''.join(f"  - '{x}'\n" for x in lo) + '  Enchantments:\n  - UNBREAKING:1\n  Hide:\n  - ENCHANTS\n' for i, m, d, lo in IT))
 
-# ---------- 掉落（固定概率，不吃抢夺） ----------
+# ---------- 掉落（这里写无抢夺时的概率；生成后要再跑 looting.py，小怪才吃抢夺） ----------
 wf('DropTables/shengguang_ta910.yml', '''# 9F、10F 掉落（gen_mm.py 生成）。概率固定，不吃抢夺。
 SG_T_Drop_SG_T9_JuXiong:
   Drops:
