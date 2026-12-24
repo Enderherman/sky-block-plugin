@@ -80,7 +80,7 @@ final class Flight implements Listener {
     }
 
     static boolean allowed(Player p, Location loc) {
-        ClaimedResidence r = Residence.getInstance().getResidenceManager().getByLoc(loc);
+        ClaimedResidence r = Residence.getInstance().getResidenceManager().getByLoc(Height.inWorld(loc));
         if (r == null) {
             return false;
         }
