@@ -12,11 +12,11 @@
       health: 55000
       per-extra: 22000
       join-damage: 200
-      solo-mult: 0.3
+      solo-mult: 1.0
       empty-after: 20
       empty-regen: 0.02
       soul: {mob: SG_World_WangHun, heal: 0.015, power: 0.04, max: 8}
-      hint: '&6&l[世界BOSS] &f堕落圣骑士变强了：分担圣裁、光暗站位、破护卫、识破分身、拦亡魂。&e建议 3 人以上，至少 2 人，一个人打不过。'
+      hint: '&6&l[世界BOSS] &f堕落圣骑士变强了：分担圣裁、光暗站位、破护卫、识破分身、拦亡魂。&e建议 3 人以上一起打。'
     # background: true 的招不占出招时间，会和别的招叠在一起
     skills:
       shenpan: {type: zones, target: all, every: 11, first: 8, warn: 1.8, radius: 2.8, damage: 0.3, color: gold, title: '&e&l圣光审判！挪开脚下的金圈'}
