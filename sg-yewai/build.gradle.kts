@@ -1,5 +1,5 @@
 // SG-Yewai：资源世界野外奇遇（野外精英、随机事件）。怪物外观和技能在 MythicMobs，掉落和节奏在本插件 config.yml。
-version = "1.2.1"
+version = "1.2.2"
 
 repositories {
     maven("https://mvn.lumine.io/repository/maven-public/")

@@ -5,6 +5,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
@@ -12,6 +13,7 @@ import org.bukkit.block.Chest;
 import org.bukkit.block.Container;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.block.ShulkerBox;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -26,15 +28,29 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /** 野外遗迹的箱子：建筑由 BetterStructures 生成，箱子里放什么、开箱冒什么由这里管。标记存在箱子方块自己身上，资源世界重置就跟着没了。 */
 final class Ruins implements Listener {
 
     private final YewaiPlugin plugin;
+    private static final Set<Material> BOXES = EnumSet.noneOf(Material.class);
+
+    static {
+        for (Material m : Material.values()) {
+            if (!m.isLegacy() && (m.name().endsWith("CHEST") && m != Material.ENDER_CHEST || m.name().endsWith("SHULKER_BOX"))) {
+                BOXES.add(m);
+            }
+        }
+    }
+
     /** 值是「种类:倍数」；倍数 0 是只放杂物的箱子。 */
     private final NamespacedKey key;
     /** 建筑里 FreeMinecraftModels 摆件的底座。没装那个插件时只剩一个看不见、打不掉的盔甲架，占着格子放不了方块。 */
@@ -45,6 +61,8 @@ final class Ruins implements Listener {
     private int boxes;
     private String last = "";
     private final Map<String, Integer> kinds = new HashMap<>();
+    /** 每个人最近收到过提示的位置和时间，同一座不会一直刷屏。 */
+    private final Map<UUID, Map<Location, Long>> hinted = new HashMap<>();
 
     Ruins(YewaiPlugin plugin) {
         this.plugin = plugin;
@@ -92,6 +110,72 @@ final class Ruins implements Listener {
             boxes += mult > 0 ? 1 : 0;
             c.getPersistentDataContainer().set(key, PersistentDataType.STRING, kind + ":" + mult);
         }
+    }
+
+    /** 走近还没开过的地下遗迹时说一声在哪边。只看已经加载的区块，宝箱被开过标记就没了，自然不再提示。 */
+    void hint() {
+        ConfigurationSection cfg = plugin.section("ruins.hint");
+        if (!cfg.getBoolean("enabled")) {
+            return;
+        }
+        int range = Math.min(cfg.getInt("distance", 48), 96);
+        long now = System.currentTimeMillis();
+        long repeat = cfg.getLong("repeat-minutes", 10) * 60_000L;
+        for (Player p : plugin.players()) {
+            if (p.getGameMode() == GameMode.SPECTATOR || p.isDead()) {
+                continue;
+            }
+            Map<Location, Long> seen = hinted.computeIfAbsent(p.getUniqueId(), k -> new HashMap<>());
+            seen.values().removeIf(t -> now - t > repeat);
+            Location at = p.getLocation();
+            Location box = nearestBox(at, range, cfg.getStringList("kinds"), seen.keySet());
+            if (box != null) {
+                seen.put(box, now);
+                plugin.msg(p, "&f附近地下埋着一座没人开过的遗迹：&e" + where(box.getBlockX() - at.getBlockX(), box.getBlockY() - at.getBlockY(), box.getBlockZ() - at.getBlockZ()));
+                p.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 0.8f);
+            }
+        }
+    }
+
+    void forget(UUID id) {
+        hinted.remove(id);
+    }
+
+    /** 水平 range 格内最近的宝箱；离提示过的位置 48 格内的当成同一座，跳过。 */
+    private Location nearestBox(Location at, int range, List<String> want, Collection<Location> seen) {
+        World w = at.getWorld();
+        Location best = null;
+        double bestD = (double) range * range;
+        for (int x = (at.getBlockX() - range) >> 4; x <= (at.getBlockX() + range) >> 4; x++) {
+            for (int z = (at.getBlockZ() - range) >> 4; z <= (at.getBlockZ() + range) >> 4; z++) {
+                if (!w.isChunkLoaded(x, z)) {
+                    continue;
+                }
+                for (BlockState s : w.getChunkAt(x, z).getTileEntities(b -> BOXES.contains(b.getType()), false)) {
+                    String tag = s instanceof Container c ? c.getPersistentDataContainer().get(key, PersistentDataType.STRING) : null;
+                    if (tag == null || tag.endsWith(":0") || !want.contains(tag.substring(0, tag.lastIndexOf(':')))) {
+                        continue;
+                    }
+                    Location l = s.getLocation();
+                    double d = Math.pow(l.getX() - at.getX(), 2) + Math.pow(l.getZ() - at.getZ(), 2);
+                    if (d < bestD && seen.stream().noneMatch(o -> o.getWorld() == w && o.distanceSquared(l) < 48 * 48)) {
+                        best = l;
+                        bestD = d;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** 「东北方约 30 格，往下约 20 格」，都取整到十；北是 -Z，东是 +X。 */
+    static String where(int dx, int dy, int dz) {
+        long far = Math.round(Math.hypot(dx, dz) / 10) * 10;
+        long deep = Math.round(Math.abs(dy) / 10.0) * 10;
+        String[] names = {"南", "西南", "西", "西北", "北", "东北", "东", "东南"};
+        int i = (int) Math.floorMod(Math.round(Math.atan2(-dx, dz) / (Math.PI / 4)), 8L);
+        String flat = far == 0 ? "就在你" + (deep == 0 ? "旁边" : dy < 0 ? "脚下" : "头顶") : names[i] + "方约 " + far + " 格";
+        return flat + (deep == 0 ? "" : "，往" + (dy < 0 ? "下" : "上") + "约 " + deep + " 格");
     }
 
     /** 箱子、陷阱箱、潜影盒归这里管；木桶留给 BetterStructures 放食物。 */
