@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** 兑换装备的效果：增伤/免伤/套装特效在 effect-worlds（空 = 所有世界）对怪生效（不含玩家对玩家）；套装加血只在 pve-worlds。 */
+/** 兑换装备的效果：增伤/免伤/套装特效在 effect-worlds（空 = 所有世界）对怪生效（不含玩家对玩家）；套装加血 set-health 只在 pve-worlds，set-health-global 所有世界。 */
 final class GearListener implements Listener {
 
     private static final NamespacedKey HEALTH_KEY = new NamespacedKey("sgrpg", "gear_set_health");
@@ -466,7 +466,8 @@ final class GearListener implements Listener {
                     }
                 }
             }
-            double want = pve(p) ? setValue(p, GearCatalog.Tier::setHealth, 0, false) : 0;
+            double want = (pve(p) ? setValue(p, GearCatalog.Tier::setHealth, 0, false) : 0)
+                    + setValue(p, GearCatalog.Tier::setHealthGlobal, 0, false);
             AttributeInstance a = p.getAttribute(Attribute.MAX_HEALTH);
             if (a == null) {
                 continue;

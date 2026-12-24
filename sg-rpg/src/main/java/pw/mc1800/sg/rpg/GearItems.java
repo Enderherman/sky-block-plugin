@@ -211,6 +211,9 @@ final class GearItems {
             if (t.level() > level) {
                 break;
             }
+            if (t.setHealthGlobal() > 0) {
+                out.add("&8 - &f所有世界再 +" + fmt(t.setHealthGlobal()) + " 点生命");
+            }
             if (t.witherImmune()) {
                 out.add("&8 - &f免疫凋零");
             }

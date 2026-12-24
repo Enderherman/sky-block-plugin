@@ -103,10 +103,10 @@ tiers:
     world-boss-scale: 0.75
     sword-lifesteal: 0
     reduction: 0.20         # 和王者一样，四件已到 max-reduction 上限
-    set-health: 20          # 盖掉猎魔的 10，不叠加
+    set-health-global: 10   # 所有世界都 +10，和猎魔那档刷怪区里的 +10 叠加
     # 圣佑：致命一击保住 1 颗心并 guard-seconds 秒不受伤，guard-cooldown 秒一次；玩家打的、虚空不管
-    guard-cooldown: 300
-    guard-seconds: 2
+    guard-cooldown: 180
+    guard-seconds: 5
     guard-disabled-worlds: [shenyuan]
 
 # 装备。slot：SWORD / BOW / CROSSBOW / SPEAR / MACE / TRIDENT / HELMET / CHESTPLATE / LEGGINGS / BOOTS。

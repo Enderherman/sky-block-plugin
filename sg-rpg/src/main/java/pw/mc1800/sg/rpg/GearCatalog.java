@@ -40,7 +40,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
     }
 
     record Tier(int level, String name, String color, Material icon, int minRank, int minFighting, String requireText,
-                double damageBonus, double swordLifesteal, double reduction, double setHealth, boolean witherImmune,
+                double damageBonus, double swordLifesteal, double reduction, double setHealth, double setHealthGlobal, boolean witherImmune,
                 double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus,
                 double worldBossScale, int guardCooldown, double guardSeconds, Set<String> guardDisabledWorlds) {
     }
@@ -137,7 +137,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                         t.getInt("require.rank", 0), t.getInt("require.fighting", 0), t.getString("require-text", ""),
                         t.getDouble("damage-bonus", 0),
                         t.getDouble("sword-lifesteal", 0),
-                        t.getDouble("reduction", 0), t.getDouble("set-health", 0),
+                        t.getDouble("reduction", 0), t.getDouble("set-health", 0), t.getDouble("set-health-global", 0),
                         t.getBoolean("wither-immune", false), t.getDouble("poison-multiplier", 1),
                         t.getDouble("fire-multiplier", 1), t.getBoolean("no-knockback", false),
                         t.getDouble("world-boss-bonus", 0), t.getDouble("world-boss-scale", 1),
