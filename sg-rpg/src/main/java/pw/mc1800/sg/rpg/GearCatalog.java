@@ -42,7 +42,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
     record Tier(int level, String name, String color, Material icon, int minRank, int minFighting, String requireText,
                 double damageBonus, double swordLifesteal, double reduction, double setHealth, double setHealthGlobal, boolean witherImmune,
                 double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus,
-                double worldBossScale, int guardCooldown, double guardSeconds, Set<String> guardDisabledWorlds) {
+                double worldBossScale, int guardCooldown, double guardSeconds) {
     }
 
     /** cost 的键：MythicMobs 物品内部名，或 minecraft:xxx 表示原版物品（如 minecraft:diamond_pickaxe）。 */
@@ -141,8 +141,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                         t.getBoolean("wither-immune", false), t.getDouble("poison-multiplier", 1),
                         t.getDouble("fire-multiplier", 1), t.getBoolean("no-knockback", false),
                         t.getDouble("world-boss-bonus", 0), t.getDouble("world-boss-scale", 1),
-                        t.getInt("guard-cooldown", 0), t.getDouble("guard-seconds", 2),
-                        Set.copyOf(t.getStringList("guard-disabled-worlds"))));
+                        t.getInt("guard-cooldown", 0), t.getDouble("guard-seconds", 2)));
             }
         }
         Map<String, Piece> pieces = new LinkedHashMap<>();

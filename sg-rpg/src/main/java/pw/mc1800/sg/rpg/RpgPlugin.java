@@ -8,12 +8,14 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /** SG-RPG 入口：军衔卡 AuraSkills 技能上限 + 击杀 MythicMobs 怪给军衔经验/战斗经验。 */
-public final class RpgPlugin extends JavaPlugin {
+public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamageEvent> {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
@@ -30,6 +32,12 @@ public final class RpgPlugin extends JavaPlugin {
     private SkillTickets tickets;
     private SkillAbilities abilities;
     private Weapons weapons;
+
+    /** 给 SG-Abyss 用：玩家要被这一下打倒时，先看圣佑拦不拦。 */
+    @Override
+    public boolean test(EntityDamageEvent e) {
+        return gearListener != null && gearListener.guard(e);
+    }
 
     GearListener gearListener() {
         return gearListener;
