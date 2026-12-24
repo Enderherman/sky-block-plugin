@@ -51,7 +51,7 @@ final class AffixManager implements Listener {
         var c = plugin.getConfig();
         enabled = c.getBoolean("affix.enabled", true);
         chance = c.getDouble("affix.chance", 0.08);
-        pattern = Pattern.compile(c.getString("affix.pattern", "^SG_T\\d_(?!JY)[A-Za-z]+_[NSWE]$"));
+        pattern = Pattern.compile(c.getString("affix.pattern", "^SG_T\\d+_(?!JY)[A-Za-z]+_[NSWE]$"));
         lootMult = c.getInt("affix.loot-mult", 2);
         expBonus = c.getDouble("affix.exp-bonus", 1.0);
         types.clear();

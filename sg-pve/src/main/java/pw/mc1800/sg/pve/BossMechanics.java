@@ -116,6 +116,8 @@ final class BossMechanics implements Listener {
         // 祷言
         double channelNeed;
         double channelDealt;
+        // 听声辨位：玩家 → 这几秒弄出的动静；不在听的时候是 null
+        Map<UUID, Double> noise;
         // 囚笼：笼子 → 被关的人
         final Map<UUID, UUID> cages = new HashMap<>();
         // 祝福：玩家 → 到期时间
@@ -672,6 +674,8 @@ final class BossMechanics implements Listener {
             case "polarity" -> polarity(f, s, ps);
             case "cage" -> cage(f, s, ps);
             case "channel" -> channel(f, s);
+            case "listen" -> listen(f, s, ps, col);
+            case "gravity" -> gravity(f, s, col);
             case "summon" -> {
                 f.minions.removeIf(u -> {
                     Entity e = Bukkit.getEntity(u);
@@ -1068,6 +1072,119 @@ final class BossMechanics implements Listener {
                 if (flat(p.getLocation(), to) <= s.radius() && Math.abs(p.getLocation().getY() - to.getY()) < 3) {
                     hurt(p, s.damage(), f);
                     p.setVelocity(p.getVelocity().setY(Math.max(0.9, s.knock())));
+                }
+            }
+        });
+    }
+
+    /** 听声辨位：warn 秒内谁动静最大就轰谁；蹲着不动没有动静。全场都安静时首领扑空，瘫痪 stun 秒。 */
+    private void listen(Fight f, Skill s, List<Player> ps, Color col) {
+        int grace = Math.min(20, s.warn() / 3); // 先给一秒反应
+        double limit = s.raw().getDouble("noise", 1.5);
+        Map<UUID, Location> was = new HashMap<>();
+        Map<UUID, Double> noise = new HashMap<>();
+        f.boss.setAI(false);
+        for (Player p : ps) {
+            if (s.darkness()) {
+                p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, s.warn() + 20, 0, false, false));
+            }
+            title(p, "&3&l它在听……", "&f蹲下别动，也别出手", s.warn());
+        }
+        telegraph(s.warn(), t -> {
+            if (t < grace) {
+                return;
+            }
+            f.noise = noise;
+            for (Player p : players(f)) {
+                Location l = p.getLocation();
+                Location o = was.put(p.getUniqueId(), l);
+                if (o != null && o.getWorld() == l.getWorld() && !p.isSneaking()) {
+                    noise.merge(p.getUniqueId(), Math.min(2, o.distance(l)) * (p.isSprinting() ? 1.5 : 1), Double::sum);
+                }
+                double n = noise.getOrDefault(p.getUniqueId(), 0.0);
+                if (t % 10 == 0) {
+                    p.sendActionBar(PvePlugin.c(n >= limit ? "&c动静太大了，它听见你了！" : "&a它还没听见你"));
+                    p.playSound(l, Sound.ENTITY_WARDEN_HEARTBEAT, 1f, n >= limit ? 1.4f : 0.8f);
+                }
+            }
+            ring(f.boss.getLocation().add(0, 0.2, 0), 1 + (t % 20) * 0.4, col, 1f);
+        }, () -> {
+            f.noise = null;
+            if (!f.boss.isValid() || f.boss.isDead()) {
+                return;
+            }
+            if (!f.stunned() && !f.shielded()) {
+                f.boss.setAI(true);
+            }
+            List<Player> loud = new ArrayList<>();
+            for (Player p : players(f)) {
+                if (noise.getOrDefault(p.getUniqueId(), 0.0) >= limit) {
+                    loud.add(p);
+                }
+            }
+            loud.sort((a, b) -> Double.compare(noise.get(b.getUniqueId()), noise.get(a.getUniqueId())));
+            if (loud.isEmpty()) {
+                double sec = s.raw().getDouble("stun", 0);
+                if (sec > 0 && !f.shielded()) {
+                    tell(f, "&a&l它什么都没听见！", "&f" + f.def.name() + " 愣住 " + trim(sec) + " 秒，快打");
+                    stun(f, sec, s.raw().getDouble("stun-mult", 1.2));
+                }
+                return;
+            }
+            for (Player p : loud.subList(0, Math.min(Math.max(1, s.count()), loud.size()))) {
+                Location a = eye(f.boss);
+                Location b = p.getEyeLocation();
+                Vector step = b.toVector().subtract(a.toVector());
+                int n = (int) Math.max(1, step.length());
+                step.multiply(1.0 / n);
+                for (int i = 1; i <= n; i++) {
+                    a.getWorld().spawnParticle(Particle.SONIC_BOOM, a.clone().add(step.clone().multiply(i)), 1, 0, 0, 0, 0, null, true);
+                }
+                a.getWorld().playSound(a, Sound.ENTITY_WARDEN_SONIC_BOOM, 2f, 1f);
+                hurt(p, s.damage(), f);
+                knock(p, f.boss.getLocation(), s.knock());
+            }
+        });
+    }
+
+    /** 引力：先把全场往首领身边拖，松手后剩下的时间跑出圈，到时间爆开。 */
+    private void gravity(Fight f, Skill s, Color col) {
+        int drag = (int) (s.raw().getDouble("drag", 1.5) * 20);
+        f.boss.setAI(false);
+        Location c = ground(f.boss.getLocation());
+        c.getWorld().playSound(c, Sound.BLOCK_PORTAL_TRIGGER, 1.2f, 1.6f);
+        telegraph(s.warn(), t -> {
+            ring(c, s.radius(), col, 1.4f);
+            if (t < drag) {
+                for (Player p : players(f)) {
+                    double d = flat(p.getLocation(), c);
+                    if (d > 2) {
+                        Vector v = flatDir(p.getLocation(), c).multiply(Math.min(0.55, 0.12 + d * 0.04));
+                        p.setVelocity(v.setY(p.isOnGround() ? 0.08 : Math.min(0, p.getVelocity().getY())));
+                    }
+                }
+                ring(c, Math.max(0.5, s.radius() * 2 * (1 - (double) t / drag)), col, 1f);
+            } else {
+                if (t - drag < 2) {
+                    for (Player p : players(f)) {
+                        p.sendActionBar(PvePlugin.c("&c&l快跑出圈，要爆了！"));
+                    }
+                }
+                c.getWorld().spawnParticle(Particle.REVERSE_PORTAL, c.clone().add(0, 1, 0), 12, 0.6, 0.8, 0.6, 0.05, null, true);
+            }
+        }, () -> {
+            if (!f.boss.isValid() || f.boss.isDead()) {
+                return;
+            }
+            if (!f.stunned() && !f.shielded()) {
+                f.boss.setAI(true);
+            }
+            c.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, c.clone().add(0, 0.5, 0), 2, 1, 0, 1, 0, null, true);
+            c.getWorld().playSound(c, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.6f);
+            for (Player p : players(f)) {
+                if (flat(p.getLocation(), c) <= s.radius()) {
+                    hurt(p, s.damage(), f);
+                    knock(p, c, s.knock());
                 }
             }
         });
@@ -1520,6 +1637,9 @@ final class BossMechanics implements Listener {
         }
         double d = e.getFinalDamage();
         f.channelDealt += d;
+        if (f.noise != null) {
+            f.noise.merge(p.getUniqueId(), 3.0, Double::sum);
+        }
         Raid r = f.def.raid();
         if (r == null) {
             return;

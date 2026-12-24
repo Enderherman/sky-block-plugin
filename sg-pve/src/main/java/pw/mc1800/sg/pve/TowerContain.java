@@ -40,7 +40,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 把塔里 SG_T1_~SG_T8_ 的怪关在自己的房间里。只看房间的四面墙和门，不看离中心多远：
+ * 把塔里 SG_T<层>_ 的怪关在自己的房间里。只看房间的四面墙和门，不看离中心多远：
  * 在房间里（墙角、高处都算）不管；从门口走出去的放回房间中间，并回复一部分已损失的血（防止堵门放风筝）；
  * 瞬移到房间外的一律取消；穿墙、掉到地板下、到了天花板上、卡在方块里的放回，不回血。
  * 坐骑和骑手一起放回，不会拆散；玩家不能骑塔里的怪。
@@ -48,7 +48,7 @@ import java.util.regex.Pattern;
  * 只看 MythicMobs 登记的怪，不搜全世界的实体。
  */
 final class TowerContain implements Listener {
-    private static final Pattern ID = Pattern.compile("SG_T([1-8])_(?:(Boss)_\\w+|\\w+?_([NSWE])|\\w+)");
+    private static final Pattern ID = Pattern.compile("SG_T(\\d+)_(?:(Boss)_\\w+|\\w+?_([NSWE])|\\w+)");
     /** 房间中心 x、z，墙内半径 */
     private static final int[][] ROOMS = {{0, 274, 12}, {0, 326, 12}, {-26, 300, 12}, {26, 300, 12}, {34, 270, 14}};
     private static final int HEIGHT = 10;
@@ -116,9 +116,13 @@ final class TowerContain implements Listener {
         mobs.keySet().retainAll(alive);
     }
 
-    private static Room room(String id, Location at) {
+    private Room room(String id, Location at) {
         Matcher m = ID.matcher(id);
         if (!m.matches() || id.endsWith("_Summoner") || id.contains("_YJ_")) {
+            return null;
+        }
+        Tower.Floor floor = plugin.tower.floors.get(Integer.parseInt(m.group(1)));
+        if (floor == null) {
             return null;
         }
         int[] c;
@@ -138,7 +142,7 @@ final class TowerContain implements Listener {
                 }
             }
         }
-        return new Room(c[0], c[1], c[2], 64 + 24 * (Integer.parseInt(m.group(1)) - 1));
+        return new Room(c[0], c[1], c[2], floor.y());
     }
 
     private void track(String id, Entity e, Location at) {
