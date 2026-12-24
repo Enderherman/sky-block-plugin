@@ -140,7 +140,7 @@ wf('skills/shengguang_ta910.yml', '\n'.join(S) + '\n')
 
 # ---------- 材料 ----------
 IT = [('SG_ShuangPo', 'BLUE_ICE', '&b霜魄', ['&79F 霜寂圣堂的怪身上凝出的寒气。', '&e用来把王者装备升成圣光装备']),
-      ('SG_XingHui', 'AMETHYST_SHARD', '&d星辉碎片', ['&710F 星陨天台的怪身上掉下的星屑。', '&e用来把王者装备升成圣光装备']),
+      ('SG_XingHui', 'GLOWSTONE_DUST', '&d星辉碎片', ['&710F 星陨天台的怪身上掉下的星屑。', '&e用来把王者装备升成圣光装备']),
       ('SG_ShengHui', 'GOLD_NUGGET', '&e&l圣光徽记', ['&79F、10F 精英的徽记，还留着圣光的余温。', '&e用来把王者装备升成圣光装备']),
       ('SG_ShengXin', 'NETHER_STAR', '&6&l圣光之心', ['&7星渊监守者吞下的一颗圣光。', '&e用来把王者装备升成圣光装备'])]
 wf('Items/shengguang_ta910.yml', '# 9F、10F 材料（gen_mm.py 生成）。先不能卖给系统。\n' + '\n'.join(

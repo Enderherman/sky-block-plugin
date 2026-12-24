@@ -68,6 +68,7 @@ public final class PvePlugin extends JavaPlugin {
         damage = new MobDamage(this);
         loadAll();
         Bukkit.getPluginManager().registerEvents(kills, this);
+        Bukkit.getPluginManager().registerEvents(new LootGuard(this), this);
         Bukkit.getPluginManager().registerEvents(affix, this);
         Bukkit.getPluginManager().registerEvents(events, this);
         Bukkit.getPluginManager().registerEvents(bounty, this);
