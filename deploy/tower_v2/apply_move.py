@@ -1,19 +1,21 @@
 # -*- coding: utf-8 -*-
 """杀戮尖塔重排：改配置。先全部算好、都能解析才写，写之前备份原文件。
-python -X utf8 apply_move.py <surv1 目录> <MythicMobs 新文件目录> <备份目录> [--apply]
-坐标：y 63~242 减 127（1F~8F），254~301 加 18（世界 BOSS 场地）。只动塔相关的行。NPC 不在这里改（FancyNpcs 会用内存覆盖文件），用 npc 命令搬。
+python -X utf8 apply_move.py <surv1 目录> <MythicMobs 新文件目录> <搬好的 region 目录> [--write]
+只读线上文件，把新文件和清单写进 plugins/SG-PvE/move（加 --write 才写）；下次重启时 SG-PvE 1.3.0 在加载世界之前一次换完（PendingMove.java）。
+坐标：y 63~242 减 127（1F~8F），254~301 加 18（世界 BOSS 场地）。只动塔相关的行。
 """
 import glob
+import hashlib
 import os
 import re
-import shutil
 import sys
-import time
+import uuid
 
 import yaml
 
-BASE, MM, BAK = os.path.join(sys.argv[1], 'plugins'), sys.argv[2], sys.argv[3]
-APPLY = '--apply' in sys.argv
+ROOT, MM, REGION = sys.argv[1], sys.argv[2], sys.argv[3]
+BASE = os.path.join(ROOT, 'plugins')
+WRITE = '--write' in sys.argv
 out = {}
 
 
@@ -130,7 +132,7 @@ t = re.sub(r'(?m)^(    [1-8]: \{ y: )(\d+)', lambda m: m[1] + my(m[2]), t)
 t = one(t, 'name: 王者之座, rank: 9, fighting: 30 }\n', 'name: 王者之座, rank: 9, fighting: 30 }\n' + ''.join(
     f'    {n}: {{ y: {FY(n)}, name: {f["name"]}, rank: {f["rank"][0]}, fighting: {f["fight"]} }}\n' for n, f in FL.items()), '楼层')
 t = one(t, 'tower:\n  center:', 'tower:\n  # 1F 大厅；在旧位置下线、/back 到旧高度的人送到这里。moved-at 是搬塔的时间（秒），这之前下线的一律送回\n'
-        f'  hall: [0.5, -63, 300.5]\n  moved-at: {int(time.time())}\n  arena-y: 274\n  center:', '塔')
+        f'  hall: [0.5, -63, 300.5]\n  moved-at: 0\n  arena-y: 274\n  center:', '塔')
 t = one(t, '^SG_T\\\\d_', '^SG_T\\\\d+_', '词缀')
 t = one(t, '    8: ["SG_ShenYuanHe 1-2", "SG_HuiJi_JJ 1-2"]\n', '    8: ["SG_ShenYuanHe 1-2", "SG_HuiJi_JJ 1-2"]\n    9: ["SG_ShuangPo 4-8", "SG_ShengHui 1-2"]\n    10: ["SG_XingHui 4-8", "SG_ShengHui 1-2"]\n', '哥布林')
 d = [('d9_a', 9, 'SG_T9_JuXiong', '霜鬃巨熊', 16, 5300, 55, 'SG_ShuangPo 3'), ('d9_b', 9, 'SG_T9_NvWu', '寒潮女巫', 16, 5300, 55, 'SG_ShuangPo 3'),
@@ -179,15 +181,55 @@ for rel, a, b in [('DecentHolograms/holograms/dk_shuaguai.yml', '9 层 PvE', '10
 for rel, t in out.items():
     try: yaml.safe_load(t)
     except yaml.YAMLError as e: die(f'{rel} 解析失败 {e}')
+# ---------- NPC：搬 8 层的电梯员、军需官，9F/10F 照 8F 的抄一份 ----------
+rel = 'FancyNpcs/npcs.yml'
+npc, k = [], 0
+for b in re.split(r'(?m)^(?=  [0-9a-f]{8}-[0-9a-f-]{27}:\n)', read(rel)):
+    nm = re.search(r'(?m)^    name: (sg_ta_\d|sg_dh_sg(?:_\d)?)$', b)
+    if nm and '      world: shuaguai\n' in b:
+        b = re.sub(r'(?m)^(      y: )([\d.]+)$', lambda m: m[1] + '%.1f' % float(my(m[2])), b, count=1); k += 1
+        npc.append(b)
+        if nm[1] in ('sg_ta_8', 'sg_dh_sg_8'):
+            for n in (9, 10):
+                c = b.replace('name: ' + nm[1], 'name: ' + nm[1][:-1] + str(n), 1).replace('<white>8F</white>', f'<white>{n}F</white>')
+                c = c.replace('      y: %.1f' % FY(8), '      y: %.1f' % FY(n), 1)
+                npc.append(re.sub(r'^  [0-9a-f-]{36}', '  ' + str(uuid.uuid5(uuid.NAMESPACE_DNS, 'sg-surv1-' + nm[1][:-1] + str(n))), c))
+    else:
+        npc.append(b)
+if k != 16: die(f'NPC 应有 16 个，实际 {k}')
+out[rel] = ''.join(npc)
+OPT = {rel}
+# ---------- 世界出生点 ----------
+rel = 'Multiverse-Core/worlds.yml'
+t = read(rel); i = t.index('minecraft:shuaguai:'); j = t.index('spawn-location:', i)
+out[rel] = t[:j] + one(t[j:j + 200], 'y: 64.0', 'y: -63.0', '世界出生点') + t[j + 200:]
+OPT.add(rel)
+for rel in OPT: yaml.safe_load(out[rel])
 print('改', sum(os.path.exists(os.path.join(BASE, r)) for r in out), '个，新增', sum(not os.path.exists(os.path.join(BASE, r)) for r in out), '个')
-if APPLY:
-    for rel in out:
-        p = os.path.join(BASE, rel)
-        if os.path.exists(p):
-            q = os.path.join(BAK, 'plugins', rel); os.makedirs(os.path.dirname(q), exist_ok=True); shutil.copy2(p, q)
-    with open(os.path.join(BAK, '新增文件.txt'), 'w', encoding='utf-8') as f:
-        f.write('\n'.join(r for r in out if not os.path.exists(os.path.join(BASE, r))))
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+if WRITE:
+    MOVE = os.path.join(BASE, 'SG-PvE', 'move')
+    if os.path.exists(MOVE): die(MOVE + ' 已经有了，先挪开')
+    lines = []
+
+    def put(how, old, rel, data):
+        p = os.path.join(MOVE, 'files', rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'wb').write(data); lines.append('\t'.join((how, old, sha(data), rel)))
     for rel, t in out.items():
-        p = os.path.join(BASE, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, 'w', encoding='utf-8', newline='\n').write(t)
-    print('已写，备份在', BAK)
+        p = os.path.join(BASE, rel)
+        if not os.path.exists(p): how, old = 'NEW', '-'
+        elif '/Spawners/' in rel: how, old = 'SET', '*'  # MythicMobs 关服时会重写计时，内容不看
+        else: how, old = 'OPT' if rel in OPT else 'SET', sha(open(p, 'rb').read())
+        put(how, old, 'plugins/' + rel, t.encode('utf-8'))
+    dim = 'zhucheng/dimensions/minecraft/shuaguai/'
+    for r in ('r.-1.0.mca', 'r.0.0.mca'):  # 塔和场地都在这两块里；旧怪、旧箭跟着实体文件一起删
+        put('SET', '*', dim + 'region/' + r, open(os.path.join(REGION, r), 'rb').read())
+        lines.append('\t'.join(('DEL', '*', '-', dim + 'entities/' + r)))
+        lines.append('\t'.join(('DEL', '*', '-', dim + 'poi/' + r)))
+    open(os.path.join(MOVE, 'list.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
+    print('写好', MOVE, len(lines), '项')

@@ -362,10 +362,16 @@ final class BossMechanics implements Listener {
         }
     }
 
+    /** 塔里的首领房是方的，按方形算，站在墙角不会被拉回；世界首领的场地是圆的。 */
+    private static boolean outside(Fight f, Location l) {
+        double d = f.def.raid() != null ? flat(l, f.home) : Math.max(Math.abs(l.getX() - f.home.getX()), Math.abs(l.getZ() - f.home.getZ()));
+        return d > f.def.arena() - 1;
+    }
+
     private void tickFight(Fight f) {
         // 跑出场地就拉回中心
         Location bl = f.boss.getLocation();
-        if (!f.hidden && (bl.getWorld() != f.home.getWorld() || flat(bl, f.home) > f.def.arena() - 1 || Math.abs(bl.getY() - f.home.getY()) > f.def.height())) {
+        if (!f.hidden && (bl.getWorld() != f.home.getWorld() || outside(f, bl) || Math.abs(bl.getY() - f.home.getY()) > f.def.height())) {
             Location back = f.home.clone();
             back.setYaw(bl.getYaw());
             f.boss.teleport(back);

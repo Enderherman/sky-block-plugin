@@ -45,6 +45,11 @@ public final class PvePlugin extends JavaPlugin {
     MobDamage damage;
 
     @Override
+    public void onLoad() {
+        PendingMove.run(getServer().getWorldContainer().toPath().toAbsolutePath().normalize(), getDataFolder().toPath().toAbsolutePath().resolve("move"), getLogger());
+    }
+
+    @Override
     public void onEnable() {
         saveDefaultConfig();
         dataFile = new File(getDataFolder(), "data.yml");
