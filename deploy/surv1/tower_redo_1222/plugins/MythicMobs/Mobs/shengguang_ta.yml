@@ -829,6 +829,7 @@ SG_T6_JY_LT_N:
   Display: '&5深渊骆驼'
   Health: 200
   Options:
+    MovementSpeed: 0.09
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true
@@ -866,6 +867,7 @@ SG_T6_JY_LT_S:
   Display: '&5深渊骆驼'
   Health: 200
   Options:
+    MovementSpeed: 0.09
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true
@@ -903,6 +905,7 @@ SG_T6_JY_LT_W:
   Display: '&5深渊骆驼'
   Health: 200
   Options:
+    MovementSpeed: 0.09
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true
@@ -940,6 +943,7 @@ SG_T6_JY_LT_E:
   Display: '&5深渊骆驼'
   Health: 200
   Options:
+    MovementSpeed: 0.09
     PreventOtherDrops: true
     PreventSunburn: true
     PreventRandomEquipment: true

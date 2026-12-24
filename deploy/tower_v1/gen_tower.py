@@ -215,7 +215,7 @@ for n in range(1, 9):
                                   ['summon{type=SG_T8_Boss_ShiWei;amount=2;noise=2} @self ~onDeath', 'potion{type=SPEED;duration=12000;level=0} @Passenger ~onDeath'],
                                   None).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
         if n == 6:
-            mobs.append(mob_block(f'SG_T6_JY_LT_{r}', 'CAMEL_HUSK', '&5深渊骆驼', 200, 0, None, [], {'PreventRandomEquipment': 'true', 'KnockbackResistance': '0.5'},
+            mobs.append(mob_block(f'SG_T6_JY_LT_{r}', 'CAMEL_HUSK', '&5深渊骆驼', 200, 0, None, [], {'PreventRandomEquipment': 'true', 'KnockbackResistance': '0.5', 'MovementSpeed': '0.09'},
                                   ['potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath'], None).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
     mobs.append(f'''SG_T{n}_JY_Summoner:
   Type: ARMOR_STAND
