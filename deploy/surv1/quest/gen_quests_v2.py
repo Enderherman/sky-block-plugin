@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 注意：quests.yml 后来又用脚本改过（杀戮尖塔改名；12-22 章节纪念品换成称号，见 deploy/title/update_1222b/apply.py），别直接重跑覆盖
 """生存一区任务树 v2（2026-12-17 扩展版）生成脚本。
 
 用法：python3 gen_quests_v2.py  →  在同目录写出 quests.yml（CRLF），放到 plugins/SG-Quest/quests.yml。
@@ -303,7 +304,7 @@ s["hejinjia"] = q("全身下界合金", "NETHERITE_CHESTPLATE", "铁匠：这身
 s["shoulie"] = q("百怪图谱", "ZOMBIE_HEAD", "书院先生在编一本怪物图谱，每种都要见过。",
                  "打过 30 种怪物", crit("adventure/kill_all_mobs", 30, "打过的怪物种类"), reward(5000))
 s["junxian"] = q("军中尉官", "IRON_HELMET", "守城要有官衔，兵才听你的。",
-                 ["军衔到少尉", "&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看"],
+                 ["军衔到少尉", "&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看"],
                  ph("%sgrank_level%", 6, "军衔等级"), reward(5000))
 s["jineng"] = q("技艺精通", "ENCHANTED_BOOK", "样样都会一点，才镇得住场子。",
                 ["技能总等级到 120", "&7/skills 查看，技能上限看军衔"],
@@ -332,7 +333,7 @@ shouhu = {
 t = {}
 for k, v in live["tanxian"]["quests"].items():
     t[k] = copy.deepcopy(v)
-t["cunzhuang"] = q("平原村庄", "BELL", None, "找到一座平原村庄", struct("village_plains", "进入平原村庄"), reward(500))
+t["cunzhuang"] = q("村庄", "BELL", None, "找到一座村庄", struct("village", "进入村庄"), reward(500))
 t["shaosuo"] = q("掠夺者前哨", "CROSSBOW", None, "找到掠夺者前哨站", struct("pillager_outpost", "进入掠夺者前哨站"), reward(1000))
 t["xuewu"] = q("雪屋", "SNOW_BLOCK", None, "找到一座雪屋", struct("igloo", "进入雪屋"), reward(800))
 t["wuwu"] = q("女巫小屋", "CAULDRON", None, "找到沼泽里的女巫小屋", struct("swamp_hut", "进入女巫小屋"), reward(800))
@@ -426,7 +427,7 @@ for qid, nm, icon, ent, n in [("jiangshi", "僵尸", "ROTTEN_FLESH", "ZOMBIE", 1
                               ("kulipa", "苦力怕", "GUNPOWDER", "CREEPER", 50),
                               ("huanyi", "幻翼", "PHANTOM_MEMBRANE", "PHANTOM", 20),
                               ("nvwu", "女巫", "GLASS_BOTTLE", "WITCH", 10)]:
-    L[qid] = q(nm, icon, None, ["击杀 %d 个%s" % (n, nm), "&7刷怪塔里打的也算"],
+    L[qid] = q(nm, icon, None, ["击杀 %d 个%s" % (n, nm), "&7杀戮尖塔里打的也算"],
                kill(ent, n, "击杀" + nm), reward(800))
 L["tujian20"] = q("怪物图鉴", "SPYGLASS", "书院先生的图谱，你先帮他填一半。", "打过 20 种怪物",
                   crit("adventure/kill_all_mobs", 20, "打过的怪物种类"), reward(2000))
@@ -434,8 +435,8 @@ L["juji"] = q("狙击手", "BOW", "五十格外一箭封喉。", "在 50 格外�
               adv("adventure/sniper_duel", "狙击手的对决"), reward(1000))
 L["xiji"] = q("保卫者", "WHITE_BANNER", "掠夺者打上门来，守住村子。", "打赢 5 场袭击",
               stat("RAID_WIN", 5, "打赢袭击"), reward(5000))
-L["ta"] = q("刷怪塔", "SPAWNER", "教头：城外有座刷怪塔，一层比一层凶。",
-            ["输入 &e/ta &f去刷怪塔看看", "&7菜单里点进去的不算，要自己输入一次"],
+L["ta"] = q("杀戮尖塔", "SPAWNER", "教头：城外有座杀戮尖塔，一层比一层凶。",
+            ["输入 &e/ta &f去杀戮尖塔看看", "&7菜单里点进去的不算，要自己输入一次"],
             cmd(["ta"], "输入过 /ta"), reward(300))
 L["dh"] = q("兑换商店", "GOLD_INGOT", "塔里掉的战利品，可以换装备。",
             ["输入 &e/dh &f打开兑换", "&7菜单里点进去的不算，要自己输入一次"],
@@ -445,14 +446,14 @@ for qid, nm, lvl, money, extra in [("jx2", "上等兵", 2, 1000, "技能上限 1
                                    ("jx4", "中士", 4, 3000, "技能上限 25 级"),
                                    ("jx5", "上士", 5, 5000, "技能上限 30 级"),
                                    ("jx8", "上尉", 8, 10000, "技能上限 45 级")]:
-    L[qid] = q(nm, "IRON_HELMET", None, ["军衔到%s（%s）" % (nm, extra), "&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看"],
+    L[qid] = q(nm, "IRON_HELMET", None, ["军衔到%s（%s）" % (nm, extra), "&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看"],
                ph("%sgrank_level%", lvl, "军衔等级"), reward(money))
 L["yanwu"] = q("演武场首胜", "TARGET", "教头：演武场上赢一场，才算真本事。", "在演武场击败一名玩家",
                ph("%sgrank_kills%", 1, "演武场胜场"), reward(500))
 
 lieren = {
     "name": "&4&l猎魔人", "icon": "IRON_SWORD", "slot": 22, "ordered": False, "requires": ["anjia"], "requires-count": 10,
-    "desc": ["&7&o怪越来越多。演武场的教头说：会打的人，城里才认。", "&f刷怪、刷怪塔、军衔，随便哪个先做"],
+    "desc": ["&7&o怪越来越多。演武场的教头说：会打的人，城里才认。", "&f刷怪、杀戮尖塔、军衔，随便哪个先做"],
     "reward": reward(10000, ["GOLDEN_APPLE 4",
                              badge("IRON_SWORD", "&4&l猎魔人", ["&7城外的怪都怕你", "&7完成支线「猎魔人」"])]),
     "broadcast": "&4[生存任务] &e{player} &f完成了支线「猎魔人」！",

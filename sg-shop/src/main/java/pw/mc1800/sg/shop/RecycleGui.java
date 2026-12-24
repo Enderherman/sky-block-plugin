@@ -65,7 +65,7 @@ final class RecycleGui implements Listener {
         h.remote = isRemote(p);
         String title = plugin.getConfig().getString(h.remote ? "gui.sell-title-remote" : "gui.sell-title",
                 h.remote ? "&8回收箱 &c(远程，手续费 {fee}%)" : "&8回收箱 &7(放入后关闭即出售)");
-        title = Text.fill(title, "{fee}", Catalog.fmt(plugin.recycler().remoteFee() * 100));
+        title = Text.fill(title, "{fee}", Catalog.fmt(plugin.recycler().remoteFee(p) * 100));
         h.inv = Bukkit.createInventory(h, 54, Text.color(title));
         p.openInventory(h.inv);
     }
@@ -86,6 +86,21 @@ final class RecycleGui implements Listener {
             return;
         }
         report(p, plugin.recycler().sell(p, items, h.remote));
+    }
+
+    /** 插件停用时关闭事件不会再派给我们，箱子里还没卖的先还给玩家。 */
+    static void returnItems(Player p) {
+        if (!(p.getOpenInventory().getTopInventory().getHolder() instanceof SellHolder h)) {
+            return;
+        }
+        List<ItemStack> items = new ArrayList<>();
+        for (ItemStack it : h.inv.getContents()) {
+            if (it != null && !it.getType().isAir()) {
+                items.add(it.clone());
+            }
+        }
+        h.inv.clear();
+        giveBack(p, items);
     }
 
     /** 退回不收的东西并在聊天框列出卖了多少。 */
@@ -207,11 +222,11 @@ final class RecycleGui implements Listener {
         }
         boolean remote = isRemote(p);
         h.inv.setItem(47, icon(Material.HOPPER, "&a&l打开回收箱", List.of("&f把东西放进去，关掉就一起卖掉",
-                remote ? "&c不在主城：远程手续费 " + Catalog.fmt(plugin.recycler().remoteFee() * 100) + "%" : "&a在主城卖免手续费",
+                remote ? "&c不在主城：远程手续费 " + Catalog.fmt(plugin.recycler().remoteFee(p) * 100) + "%" : "&a在主城卖免手续费",
                 "", "&e▶ 点击打开")));
         h.inv.setItem(49, icon(Material.GOLD_INGOT, "&6你的余额",
                 List.of("&e" + Catalog.fmt(Math.floor(plugin.economy().balance(p))) + " &f金币", "",
-                        "&f点回收物，在聊天框输入数量出售", "&f同一种卖得越多价格越低，24 小时恢复")));
+                        "&f点回收物，在聊天框输入数量出售", "&f回收价固定，不限量")));
         h.inv.setItem(51, icon(Material.EMERALD, "&b&l系统商店", List.of("&f买东西去这里", "", "&e▶ 点击打开 &f(/sd)")));
         p.openInventory(h.inv);
     }

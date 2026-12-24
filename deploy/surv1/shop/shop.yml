@@ -54,8 +54,6 @@ categories:
       - {id: red_mushroom, group: flower, material: RED_MUSHROOM, amount: 1, price: 200, name: '&f红色蘑菇'}
       - {id: brown_mushroom, group: flower, material: BROWN_MUSHROOM, amount: 1, price: 200, name: '&f棕色蘑菇'}
       - {id: sea_pickle, group: flower, material: SEA_PICKLE, amount: 1, price: 200, name: '&f海泡菜'}
-      - {id: torchflower_seeds, group: flower, material: TORCHFLOWER_SEEDS, amount: 1, price: 2000, name: '&f火把花种子'}
-      - {id: pitcher_pod, group: flower, material: PITCHER_POD, amount: 1, price: 2000, name: '&f瓶子草荚果'}
       - {id: nether_wart, group: nether, material: NETHER_WART, amount: 1, price: 500, name: '&f下界疣'}
       - {id: crimson_fungus, group: nether, material: CRIMSON_FUNGUS, amount: 1, price: 300, name: '&f绯红菌'}
       - {id: warped_fungus, group: nether, material: WARPED_FUNGUS, amount: 1, price: 300, name: '&f诡异菌'}
@@ -70,6 +68,8 @@ categories:
       ice: {name: '冰与雪', icon: PACKED_ICE}
       nether: {name: '下界与末地', icon: SOUL_SOIL}
       leaves: {name: '树叶', icon: OAK_LEAVES}
+      plant: {name: '花草点缀', icon: PINK_PETALS}
+      coral: {name: '珊瑚', icon: FIRE_CORAL_BLOCK}
     items:
       - {id: grass_block, group: soil, material: GRASS_BLOCK, amount: 1, price: 10, name: '&f草方块'}
       - {id: clay, group: soil, material: CLAY, amount: 1, price: 10, name: '&f黏土'}
@@ -77,6 +77,14 @@ categories:
       - {id: podzol, group: soil, material: PODZOL, amount: 1, price: 500, name: '&f灰化土'}
       - {id: moss_block, group: soil, material: MOSS_BLOCK, amount: 1, price: 20, name: '&f苔藓块'}
       - {id: mycelium, group: soil, material: MYCELIUM, amount: 1, price: 5000, name: '&f菌丝体'}
+      - {id: coarse_dirt, group: soil, material: COARSE_DIRT, amount: 1, price: 5, name: '&f砂土'}
+      - {id: rooted_dirt, group: soil, material: ROOTED_DIRT, amount: 1, price: 5, name: '&f缠根泥土'}
+      - {id: red_sand, group: soil, material: RED_SAND, amount: 1, price: 5, name: '&f红沙'}
+      - {id: pale_moss_block, group: soil, material: PALE_MOSS_BLOCK, amount: 1, price: 20, name: '&f苍白苔藓块'}
+      - {id: tinted_glass, group: soil, material: TINTED_GLASS, amount: 1, price: 60, name: '&f遮光玻璃'}
+      - {id: glass_pane, group: soil, material: GLASS_PANE, amount: 1, price: 2, name: '&f玻璃板'}
+      - {id: hay_block, group: soil, material: HAY_BLOCK, amount: 1, price: 20, name: '&f干草捆'}
+      - {id: dried_kelp_block, group: soil, material: DRIED_KELP_BLOCK, amount: 1, price: 15, name: '&f干海带块'}
       - {id: ice, group: ice, material: ICE, amount: 1, price: 3, name: '&f冰'}
       - {id: packed_ice, group: ice, material: PACKED_ICE, amount: 1, price: 25, name: '&f浮冰'}
       - {id: blue_ice, group: ice, material: BLUE_ICE, amount: 1, price: 1500, name: '&f蓝冰'}
@@ -86,6 +94,10 @@ categories:
       - {id: crimson_nylium, group: nether, material: CRIMSON_NYLIUM, amount: 1, price: 30, name: '&f绯红菌岩'}
       - {id: warped_nylium, group: nether, material: WARPED_NYLIUM, amount: 1, price: 30, name: '&f诡异菌岩'}
       - {id: magma_block, group: nether, material: MAGMA_BLOCK, amount: 1, price: 15, name: '&f岩浆块'}
+      - {id: nether_wart_block, group: nether, material: NETHER_WART_BLOCK, amount: 1, price: 10, name: '&f下界疣块'}
+      - {id: warped_wart_block, group: nether, material: WARPED_WART_BLOCK, amount: 1, price: 10, name: '&f诡异疣块'}
+      - {id: bone_block, group: nether, material: BONE_BLOCK, amount: 1, price: 50, name: '&f骨块'}
+      - {id: sculk, group: nether, material: SCULK, amount: 1, price: 60, name: '&f幽匿块'}
       - {id: oak_leaves, group: leaves, material: OAK_LEAVES, amount: 1, price: 3, name: '&f橡树树叶'}
       - {id: spruce_leaves, group: leaves, material: SPRUCE_LEAVES, amount: 1, price: 3, name: '&f云杉树叶'}
       - {id: birch_leaves, group: leaves, material: BIRCH_LEAVES, amount: 1, price: 3, name: '&f白桦树叶'}
@@ -95,18 +107,63 @@ categories:
       - {id: cherry_leaves, group: leaves, material: CHERRY_LEAVES, amount: 1, price: 3, name: '&f樱花树叶'}
       - {id: mangrove_leaves, group: leaves, material: MANGROVE_LEAVES, amount: 1, price: 3, name: '&f红树树叶'}
       - {id: azalea_leaves, group: leaves, material: AZALEA_LEAVES, amount: 1, price: 3, name: '&f杜鹃树叶'}
+      - {id: pale_oak_leaves, group: leaves, material: PALE_OAK_LEAVES, amount: 1, price: 3, name: '&f苍白橡树树叶'}
+      - {id: flowering_azalea_leaves, group: leaves, material: FLOWERING_AZALEA_LEAVES, amount: 1, price: 5, name: '&f盛开的杜鹃树叶'}
+      - {id: pink_petals, group: plant, material: PINK_PETALS, amount: 1, price: 10, name: '&f粉红色花簇'}
+      - {id: wildflowers, group: plant, material: WILDFLOWERS, amount: 1, price: 10, name: '&f野花簇'}
+      - {id: leaf_litter, group: plant, material: LEAF_LITTER, amount: 1, price: 5, name: '&f枯叶'}
+      - {id: short_grass, group: plant, material: SHORT_GRASS, amount: 1, price: 3, name: '&f矮草丛'}
+      - {id: fern, group: plant, material: FERN, amount: 1, price: 3, name: '&f蕨'}
+      - {id: tall_grass, group: plant, material: TALL_GRASS, amount: 1, price: 5, name: '&f高草丛'}
+      - {id: large_fern, group: plant, material: LARGE_FERN, amount: 1, price: 5, name: '&f大型蕨'}
+      - {id: bush, group: plant, material: BUSH, amount: 1, price: 5, name: '&f灌木丛'}
+      - {id: firefly_bush, group: plant, material: FIREFLY_BUSH, amount: 1, price: 20, name: '&f萤火虫灌木丛'}
+      - {id: dead_bush, group: plant, material: DEAD_BUSH, amount: 1, price: 5, name: '&f枯萎的灌木'}
+      - {id: vine, group: plant, material: VINE, amount: 1, price: 10, name: '&f藤蔓'}
+      - {id: weeping_vines, group: plant, material: WEEPING_VINES, amount: 1, price: 15, name: '&f垂泪藤'}
+      - {id: twisting_vines, group: plant, material: TWISTING_VINES, amount: 1, price: 15, name: '&f缠怨藤'}
+      - {id: hanging_roots, group: plant, material: HANGING_ROOTS, amount: 1, price: 5, name: '&f垂根'}
+      - {id: pale_hanging_moss, group: plant, material: PALE_HANGING_MOSS, amount: 1, price: 10, name: '&f苍白垂须'}
+      - {id: moss_carpet, group: plant, material: MOSS_CARPET, amount: 1, price: 5, name: '&f苔藓地毯'}
+      - {id: pale_moss_carpet, group: plant, material: PALE_MOSS_CARPET, amount: 1, price: 5, name: '&f苍白覆地苔藓'}
+      - {id: lily_pad, group: plant, material: LILY_PAD, amount: 1, price: 10, name: '&f睡莲'}
+      - {id: spore_blossom, group: plant, material: SPORE_BLOSSOM, amount: 1, price: 100, name: '&f孢子花'}
+      - {id: big_dripleaf, group: plant, material: BIG_DRIPLEAF, amount: 1, price: 30, name: '&f大型垂滴叶'}
+      - {id: small_dripleaf, group: plant, material: SMALL_DRIPLEAF, amount: 1, price: 30, name: '&f小型垂滴叶'}
+      - {id: crimson_roots, group: plant, material: CRIMSON_ROOTS, amount: 1, price: 5, name: '&f绯红菌索'}
+      - {id: warped_roots, group: plant, material: WARPED_ROOTS, amount: 1, price: 5, name: '&f诡异菌索'}
+      - {id: sunflower, group: plant, material: SUNFLOWER, amount: 1, price: 20, name: '&f向日葵'}
+      - {id: lilac, group: plant, material: LILAC, amount: 1, price: 20, name: '&f丁香'}
+      - {id: rose_bush, group: plant, material: ROSE_BUSH, amount: 1, price: 20, name: '&f玫瑰丛'}
+      - {id: peony, group: plant, material: PEONY, amount: 1, price: 20, name: '&f牡丹'}
+      - {id: tube_coral_block, group: coral, material: TUBE_CORAL_BLOCK, amount: 1, price: 30, name: '&f管珊瑚块'}
+      - {id: brain_coral_block, group: coral, material: BRAIN_CORAL_BLOCK, amount: 1, price: 30, name: '&f脑纹珊瑚块'}
+      - {id: bubble_coral_block, group: coral, material: BUBBLE_CORAL_BLOCK, amount: 1, price: 30, name: '&f气泡珊瑚块'}
+      - {id: fire_coral_block, group: coral, material: FIRE_CORAL_BLOCK, amount: 1, price: 30, name: '&f火珊瑚块'}
+      - {id: horn_coral_block, group: coral, material: HORN_CORAL_BLOCK, amount: 1, price: 30, name: '&f鹿角珊瑚块'}
+      - {id: tube_coral, group: coral, material: TUBE_CORAL, amount: 1, price: 20, name: '&f管珊瑚'}
+      - {id: brain_coral, group: coral, material: BRAIN_CORAL, amount: 1, price: 20, name: '&f脑纹珊瑚'}
+      - {id: bubble_coral, group: coral, material: BUBBLE_CORAL, amount: 1, price: 20, name: '&f气泡珊瑚'}
+      - {id: fire_coral, group: coral, material: FIRE_CORAL, amount: 1, price: 20, name: '&f火珊瑚'}
+      - {id: horn_coral, group: coral, material: HORN_CORAL, amount: 1, price: 20, name: '&f鹿角珊瑚'}
+      - {id: tube_coral_fan, group: coral, material: TUBE_CORAL_FAN, amount: 1, price: 20, name: '&f管珊瑚扇'}
+      - {id: brain_coral_fan, group: coral, material: BRAIN_CORAL_FAN, amount: 1, price: 20, name: '&f脑纹珊瑚扇'}
+      - {id: bubble_coral_fan, group: coral, material: BUBBLE_CORAL_FAN, amount: 1, price: 20, name: '&f气泡珊瑚扇'}
+      - {id: fire_coral_fan, group: coral, material: FIRE_CORAL_FAN, amount: 1, price: 20, name: '&f火珊瑚扇'}
+      - {id: horn_coral_fan, group: coral, material: HORN_CORAL_FAN, amount: 1, price: 20, name: '&f鹿角珊瑚扇'}
   build:
     name: '&e&l建筑石材'
     icon: STONE_BRICKS
     color: ORANGE
-    desc: ['石砖、深板岩、砂岩、石英', '加工好的石材，省得自己烧']
+    desc: ['石砖、深板岩、砂岩、石英、铜', '蛙明灯、红石灯这类照明方块也在这']
     groups:
       stone: {name: '石头与石砖', icon: STONE_BRICKS}
       deep: {name: '深层石材', icon: DEEPSLATE_BRICKS}
       sand: {name: '砂岩与砖', icon: BRICKS}
       nether: {name: '下界与末地', icon: POLISHED_BLACKSTONE_BRICKS}
       sea: {name: '海晶与石英', icon: PRISMARINE_BRICKS}
-      light: {name: '光源与金属', icon: SEA_LANTERN}
+      light: {name: '照明方块', icon: OCHRE_FROGLIGHT}
+      metal: {name: '铜与金属', icon: CUT_COPPER}
     items:
       - {id: smooth_stone, group: stone, material: SMOOTH_STONE, amount: 1, price: 8, name: '&f平滑石头'}
       - {id: stone_bricks, group: stone, material: STONE_BRICKS, amount: 1, price: 6, name: '&f石砖'}
@@ -117,6 +174,20 @@ categories:
       - {id: polished_andesite, group: stone, material: POLISHED_ANDESITE, amount: 1, price: 8, name: '&f磨制安山岩'}
       - {id: polished_diorite, group: stone, material: POLISHED_DIORITE, amount: 1, price: 8, name: '&f磨制闪长岩'}
       - {id: polished_granite, group: stone, material: POLISHED_GRANITE, amount: 1, price: 8, name: '&f磨制花岗岩'}
+      - {id: calcite, group: stone, material: CALCITE, amount: 1, price: 5, name: '&f方解石'}
+      - {id: dripstone_block, group: stone, material: DRIPSTONE_BLOCK, amount: 1, price: 5, name: '&f滴水石块'}
+      - {id: tuff, group: stone, material: TUFF, amount: 1, price: 5, name: '&f凝灰岩'}
+      - {id: resin_block, group: stone, material: RESIN_BLOCK, amount: 1, price: 30, name: '&f树脂块'}
+      - {id: resin_bricks, group: stone, material: RESIN_BRICKS, amount: 1, price: 12, name: '&f树脂砖'}
+      - {id: chiseled_resin_bricks, group: stone, material: CHISELED_RESIN_BRICKS, amount: 1, price: 12, name: '&f雕纹树脂砖'}
+      - {id: sulfur, group: stone, material: SULFUR, amount: 1, price: 5, name: '&f硫磺块'}
+      - {id: polished_sulfur, group: stone, material: POLISHED_SULFUR, amount: 1, price: 5, name: '&f磨制硫磺'}
+      - {id: sulfur_bricks, group: stone, material: SULFUR_BRICKS, amount: 1, price: 5, name: '&f硫磺砖'}
+      - {id: chiseled_sulfur, group: stone, material: CHISELED_SULFUR, amount: 1, price: 5, name: '&f雕纹硫磺'}
+      - {id: cinnabar, group: stone, material: CINNABAR, amount: 1, price: 5, name: '&f朱砂'}
+      - {id: polished_cinnabar, group: stone, material: POLISHED_CINNABAR, amount: 1, price: 5, name: '&f磨制朱砂'}
+      - {id: cinnabar_bricks, group: stone, material: CINNABAR_BRICKS, amount: 1, price: 5, name: '&f朱砂砖'}
+      - {id: chiseled_cinnabar, group: stone, material: CHISELED_CINNABAR, amount: 1, price: 5, name: '&f雕纹朱砂'}
       - {id: deepslate_bricks, group: deep, material: DEEPSLATE_BRICKS, amount: 1, price: 3, name: '&f深板岩砖'}
       - {id: deepslate_tiles, group: deep, material: DEEPSLATE_TILES, amount: 1, price: 3, name: '&f深板岩瓦'}
       - {id: polished_deepslate, group: deep, material: POLISHED_DEEPSLATE, amount: 1, price: 3, name: '&f磨制深板岩'}
@@ -124,6 +195,10 @@ categories:
       - {id: tuff_bricks, group: deep, material: TUFF_BRICKS, amount: 1, price: 5, name: '&f凝灰岩砖'}
       - {id: polished_tuff, group: deep, material: POLISHED_TUFF, amount: 1, price: 5, name: '&f磨制凝灰岩'}
       - {id: pointed_dripstone, group: deep, material: POINTED_DRIPSTONE, amount: 1, price: 10, name: '&f滴水石锥'}
+      - {id: cracked_deepslate_bricks, group: deep, material: CRACKED_DEEPSLATE_BRICKS, amount: 1, price: 3, name: '&f裂纹深板岩砖'}
+      - {id: cracked_deepslate_tiles, group: deep, material: CRACKED_DEEPSLATE_TILES, amount: 1, price: 3, name: '&f裂纹深板岩瓦'}
+      - {id: chiseled_tuff, group: deep, material: CHISELED_TUFF, amount: 1, price: 5, name: '&f雕纹凝灰岩'}
+      - {id: chiseled_tuff_bricks, group: deep, material: CHISELED_TUFF_BRICKS, amount: 1, price: 5, name: '&f雕纹凝灰岩砖'}
       - {id: sandstone, group: sand, material: SANDSTONE, amount: 1, price: 10, name: '&f砂岩'}
       - {id: cut_sandstone, group: sand, material: CUT_SANDSTONE, amount: 1, price: 10, name: '&f切制砂岩'}
       - {id: chiseled_sandstone, group: sand, material: CHISELED_SANDSTONE, amount: 1, price: 10, name: '&f雕纹砂岩'}
@@ -147,6 +222,14 @@ categories:
       - {id: end_stone_bricks, group: nether, material: END_STONE_BRICKS, amount: 1, price: 5, name: '&f末地石砖'}
       - {id: purpur_block, group: nether, material: PURPUR_BLOCK, amount: 1, price: 5, name: '&f紫珀块'}
       - {id: purpur_pillar, group: nether, material: PURPUR_PILLAR, amount: 1, price: 5, name: '&f紫珀柱'}
+      - {id: cracked_nether_bricks, group: nether, material: CRACKED_NETHER_BRICKS, amount: 1, price: 10, name: '&f裂纹下界砖块'}
+      - {id: chiseled_nether_bricks, group: nether, material: CHISELED_NETHER_BRICKS, amount: 1, price: 10, name: '&f雕纹下界砖块'}
+      - {id: cracked_polished_blackstone_bricks, group: nether, material: CRACKED_POLISHED_BLACKSTONE_BRICKS, amount: 1, price: 3, name: '&f裂纹磨制黑石砖'}
+      - {id: blackstone, group: nether, material: BLACKSTONE, amount: 1, price: 3, name: '&f黑石'}
+      - {id: gilded_blackstone, group: nether, material: GILDED_BLACKSTONE, amount: 1, price: 60, name: '&f镶金黑石'}
+      - {id: basalt, group: nether, material: BASALT, amount: 1, price: 3, name: '&f玄武岩'}
+      - {id: end_stone, group: nether, material: END_STONE, amount: 1, price: 5, name: '&f末地石'}
+      - {id: obsidian_nether, group: nether, material: OBSIDIAN, amount: 1, price: 200, name: '&f黑曜石'}
       - {id: prismarine, group: sea, material: PRISMARINE, amount: 1, price: 100, name: '&f海晶石'}
       - {id: prismarine_bricks, group: sea, material: PRISMARINE_BRICKS, amount: 1, price: 220, name: '&f海晶石砖'}
       - {id: dark_prismarine, group: sea, material: DARK_PRISMARINE, amount: 1, price: 200, name: '&f暗海晶石'}
@@ -160,10 +243,137 @@ categories:
       - {id: shroomlight, group: light, material: SHROOMLIGHT, amount: 1, price: 10, name: '&f菌光体'}
       - {id: lantern, group: light, material: LANTERN, amount: 1, price: 8, name: '&f灯笼'}
       - {id: soul_lantern, group: light, material: SOUL_LANTERN, amount: 1, price: 8, name: '&f灵魂灯笼'}
-      - {id: copper_block, group: light, material: COPPER_BLOCK, amount: 1, price: 45, name: '&f铜块'}
-      - {id: cut_copper, group: light, material: CUT_COPPER, amount: 1, price: 45, name: '&f切制铜块'}
-      - {id: honey_block, group: light, material: HONEY_BLOCK, amount: 1, price: 160, name: '&f蜂蜜块'}
-      - {id: amethyst_block, group: light, material: AMETHYST_BLOCK, amount: 1, price: 100, name: '&f紫水晶块'}
+      - {id: ochre_froglight, group: light, material: OCHRE_FROGLIGHT, amount: 1, price: 100, name: '&f赭黄蛙明灯'}
+      - {id: verdant_froglight, group: light, material: VERDANT_FROGLIGHT, amount: 1, price: 100, name: '&f青翠蛙明灯'}
+      - {id: pearlescent_froglight, group: light, material: PEARLESCENT_FROGLIGHT, amount: 1, price: 100, name: '&f珠光蛙明灯'}
+      - {id: redstone_lamp, group: light, material: REDSTONE_LAMP, amount: 1, price: 60, name: '&f红石灯'}
+      - {id: end_rod, group: light, material: END_ROD, amount: 1, price: 20, name: '&f末地烛'}
+      - {id: jack_o_lantern, group: light, material: JACK_O_LANTERN, amount: 1, price: 5, name: '&f南瓜灯'}
+      - {id: torch, group: light, material: TORCH, amount: 1, price: 2, name: '&f火把'}
+      - {id: soul_torch, group: light, material: SOUL_TORCH, amount: 1, price: 3, name: '&f灵魂火把'}
+      - {id: copper_torch, group: light, material: COPPER_TORCH, amount: 1, price: 3, name: '&f铜火把'}
+      - {id: copper_lantern, group: light, material: COPPER_LANTERN, amount: 1, price: 10, name: '&f铜灯笼'}
+      - {id: copper_bulb, group: light, material: COPPER_BULB, amount: 1, price: 60, name: '&f铜灯'}
+      - {id: exposed_copper_bulb, group: light, material: EXPOSED_COPPER_BULB, amount: 1, price: 60, name: '&f斑驳的铜灯'}
+      - {id: weathered_copper_bulb, group: light, material: WEATHERED_COPPER_BULB, amount: 1, price: 60, name: '&f锈蚀的铜灯'}
+      - {id: oxidized_copper_bulb, group: light, material: OXIDIZED_COPPER_BULB, amount: 1, price: 60, name: '&f氧化的铜灯'}
+      - {id: campfire, group: light, material: CAMPFIRE, amount: 1, price: 15, name: '&f营火'}
+      - {id: soul_campfire, group: light, material: SOUL_CAMPFIRE, amount: 1, price: 15, name: '&f灵魂营火'}
+      - {id: glow_lichen, group: light, material: GLOW_LICHEN, amount: 1, price: 10, name: '&f发光地衣'}
+      - {id: sea_pickle_light, group: light, material: SEA_PICKLE, amount: 1, price: 200, name: '&f海泡菜'}
+      - {id: candle, group: light, material: CANDLE, amount: 1, price: 10, name: '&f蜡烛'}
+      - {id: white_candle, group: light, material: WHITE_CANDLE, amount: 1, price: 10, name: '&f白色蜡烛'}
+      - {id: orange_candle, group: light, material: ORANGE_CANDLE, amount: 1, price: 10, name: '&f橙色蜡烛'}
+      - {id: magenta_candle, group: light, material: MAGENTA_CANDLE, amount: 1, price: 10, name: '&f品红色蜡烛'}
+      - {id: light_blue_candle, group: light, material: LIGHT_BLUE_CANDLE, amount: 1, price: 10, name: '&f淡蓝色蜡烛'}
+      - {id: yellow_candle, group: light, material: YELLOW_CANDLE, amount: 1, price: 10, name: '&f黄色蜡烛'}
+      - {id: lime_candle, group: light, material: LIME_CANDLE, amount: 1, price: 10, name: '&f黄绿色蜡烛'}
+      - {id: pink_candle, group: light, material: PINK_CANDLE, amount: 1, price: 10, name: '&f粉红色蜡烛'}
+      - {id: gray_candle, group: light, material: GRAY_CANDLE, amount: 1, price: 10, name: '&f灰色蜡烛'}
+      - {id: light_gray_candle, group: light, material: LIGHT_GRAY_CANDLE, amount: 1, price: 10, name: '&f淡灰色蜡烛'}
+      - {id: cyan_candle, group: light, material: CYAN_CANDLE, amount: 1, price: 10, name: '&f青色蜡烛'}
+      - {id: purple_candle, group: light, material: PURPLE_CANDLE, amount: 1, price: 10, name: '&f紫色蜡烛'}
+      - {id: blue_candle, group: light, material: BLUE_CANDLE, amount: 1, price: 10, name: '&f蓝色蜡烛'}
+      - {id: brown_candle, group: light, material: BROWN_CANDLE, amount: 1, price: 10, name: '&f棕色蜡烛'}
+      - {id: green_candle, group: light, material: GREEN_CANDLE, amount: 1, price: 10, name: '&f绿色蜡烛'}
+      - {id: red_candle, group: light, material: RED_CANDLE, amount: 1, price: 10, name: '&f红色蜡烛'}
+      - {id: black_candle, group: light, material: BLACK_CANDLE, amount: 1, price: 10, name: '&f黑色蜡烛'}
+      - {id: copper_block, group: metal, material: COPPER_BLOCK, amount: 1, price: 45, name: '&f铜块'}
+      - {id: cut_copper, group: metal, material: CUT_COPPER, amount: 1, price: 45, name: '&f切制铜块'}
+      - {id: honey_block, group: metal, material: HONEY_BLOCK, amount: 1, price: 160, name: '&f蜂蜜块'}
+      - {id: amethyst_block, group: metal, material: AMETHYST_BLOCK, amount: 1, price: 100, name: '&f紫水晶块'}
+      - {id: chiseled_copper, group: metal, material: CHISELED_COPPER, amount: 1, price: 45, name: '&f雕纹铜块'}
+      - {id: copper_grate, group: metal, material: COPPER_GRATE, amount: 1, price: 45, name: '&f铜格栅'}
+      - {id: exposed_copper, group: metal, material: EXPOSED_COPPER, amount: 1, price: 45, name: '&f斑驳的铜块'}
+      - {id: exposed_cut_copper, group: metal, material: EXPOSED_CUT_COPPER, amount: 1, price: 45, name: '&f斑驳的切制铜块'}
+      - {id: exposed_chiseled_copper, group: metal, material: EXPOSED_CHISELED_COPPER, amount: 1, price: 45, name: '&f斑驳的雕纹铜块'}
+      - {id: exposed_copper_grate, group: metal, material: EXPOSED_COPPER_GRATE, amount: 1, price: 45, name: '&f斑驳的铜格栅'}
+      - {id: weathered_copper, group: metal, material: WEATHERED_COPPER, amount: 1, price: 45, name: '&f锈蚀的铜块'}
+      - {id: weathered_cut_copper, group: metal, material: WEATHERED_CUT_COPPER, amount: 1, price: 45, name: '&f锈蚀的切制铜块'}
+      - {id: weathered_chiseled_copper, group: metal, material: WEATHERED_CHISELED_COPPER, amount: 1, price: 45, name: '&f锈蚀的雕纹铜块'}
+      - {id: weathered_copper_grate, group: metal, material: WEATHERED_COPPER_GRATE, amount: 1, price: 45, name: '&f锈蚀的铜格栅'}
+      - {id: oxidized_copper, group: metal, material: OXIDIZED_COPPER, amount: 1, price: 45, name: '&f氧化的铜块'}
+      - {id: oxidized_cut_copper, group: metal, material: OXIDIZED_CUT_COPPER, amount: 1, price: 45, name: '&f氧化的切制铜块'}
+      - {id: oxidized_chiseled_copper, group: metal, material: OXIDIZED_CHISELED_COPPER, amount: 1, price: 45, name: '&f氧化的雕纹铜块'}
+      - {id: oxidized_copper_grate, group: metal, material: OXIDIZED_COPPER_GRATE, amount: 1, price: 45, name: '&f氧化的铜格栅'}
+      - {id: iron_bars, group: metal, material: IRON_BARS, amount: 1, price: 5, name: '&f铁栏杆'}
+      - {id: iron_chain, group: metal, material: IRON_CHAIN, amount: 1, price: 8, name: '&f铁锁链'}
+      - {id: copper_bars, group: metal, material: COPPER_BARS, amount: 1, price: 5, name: '&f铜栏杆'}
+      - {id: copper_chain, group: metal, material: COPPER_CHAIN, amount: 1, price: 8, name: '&f铜锁链'}
+      - {id: lightning_rod, group: metal, material: LIGHTNING_ROD, amount: 1, price: 20, name: '&f避雷针'}
+      - {id: honeycomb_block, group: metal, material: HONEYCOMB_BLOCK, amount: 1, price: 80, name: '&f蜜脾块'}
+      - {id: slime_block, group: metal, material: SLIME_BLOCK, amount: 1, price: 180, name: '&f黏液块'}
+  wood:
+    name: '&2&l木材家具'
+    icon: OAK_PLANKS
+    color: GREEN
+    desc: ['木板、去皮原木', '书架、展示框、工作台这类摆设']
+    groups:
+      planks: {name: '木板', icon: OAK_PLANKS}
+      stripped: {name: '去皮原木', icon: STRIPPED_OAK_LOG}
+      furniture: {name: '家具摆设', icon: BOOKSHELF}
+    items:
+      - {id: oak_planks, group: planks, material: OAK_PLANKS, amount: 1, price: 3, name: '&f橡木木板'}
+      - {id: spruce_planks, group: planks, material: SPRUCE_PLANKS, amount: 1, price: 3, name: '&f云杉木板'}
+      - {id: birch_planks, group: planks, material: BIRCH_PLANKS, amount: 1, price: 3, name: '&f白桦木板'}
+      - {id: jungle_planks, group: planks, material: JUNGLE_PLANKS, amount: 1, price: 3, name: '&f丛林木板'}
+      - {id: acacia_planks, group: planks, material: ACACIA_PLANKS, amount: 1, price: 3, name: '&f金合欢木板'}
+      - {id: dark_oak_planks, group: planks, material: DARK_OAK_PLANKS, amount: 1, price: 3, name: '&f深色橡木木板'}
+      - {id: mangrove_planks, group: planks, material: MANGROVE_PLANKS, amount: 1, price: 3, name: '&f红树木板'}
+      - {id: cherry_planks, group: planks, material: CHERRY_PLANKS, amount: 1, price: 3, name: '&f樱花木板'}
+      - {id: pale_oak_planks, group: planks, material: PALE_OAK_PLANKS, amount: 1, price: 3, name: '&f苍白橡木木板'}
+      - {id: crimson_planks, group: planks, material: CRIMSON_PLANKS, amount: 1, price: 3, name: '&f绯红木板'}
+      - {id: warped_planks, group: planks, material: WARPED_PLANKS, amount: 1, price: 3, name: '&f诡异木板'}
+      - {id: bamboo_planks, group: planks, material: BAMBOO_PLANKS, amount: 1, price: 3, name: '&f竹板'}
+      - {id: bamboo_mosaic, group: planks, material: BAMBOO_MOSAIC, amount: 1, price: 3, name: '&f竹马赛克'}
+      - {id: stripped_oak_log, group: stripped, material: STRIPPED_OAK_LOG, amount: 1, price: 10, name: '&f去皮橡木原木'}
+      - {id: stripped_spruce_log, group: stripped, material: STRIPPED_SPRUCE_LOG, amount: 1, price: 10, name: '&f去皮云杉原木'}
+      - {id: stripped_birch_log, group: stripped, material: STRIPPED_BIRCH_LOG, amount: 1, price: 10, name: '&f去皮白桦原木'}
+      - {id: stripped_jungle_log, group: stripped, material: STRIPPED_JUNGLE_LOG, amount: 1, price: 10, name: '&f去皮丛林原木'}
+      - {id: stripped_acacia_log, group: stripped, material: STRIPPED_ACACIA_LOG, amount: 1, price: 10, name: '&f去皮金合欢原木'}
+      - {id: stripped_dark_oak_log, group: stripped, material: STRIPPED_DARK_OAK_LOG, amount: 1, price: 10, name: '&f去皮深色橡木原木'}
+      - {id: stripped_mangrove_log, group: stripped, material: STRIPPED_MANGROVE_LOG, amount: 1, price: 10, name: '&f去皮红树原木'}
+      - {id: stripped_cherry_log, group: stripped, material: STRIPPED_CHERRY_LOG, amount: 1, price: 10, name: '&f去皮樱花原木'}
+      - {id: stripped_pale_oak_log, group: stripped, material: STRIPPED_PALE_OAK_LOG, amount: 1, price: 10, name: '&f去皮苍白橡木原木'}
+      - {id: stripped_crimson_stem, group: stripped, material: STRIPPED_CRIMSON_STEM, amount: 1, price: 10, name: '&f去皮绯红菌柄'}
+      - {id: stripped_warped_stem, group: stripped, material: STRIPPED_WARPED_STEM, amount: 1, price: 10, name: '&f去皮诡异菌柄'}
+      - {id: stripped_bamboo_block, group: stripped, material: STRIPPED_BAMBOO_BLOCK, amount: 1, price: 10, name: '&f去皮竹块'}
+      - {id: bookshelf, group: furniture, material: BOOKSHELF, amount: 1, price: 100, name: '&f书架'}
+      - {id: chiseled_bookshelf, group: furniture, material: CHISELED_BOOKSHELF, amount: 1, price: 30, name: '&f雕纹书架'}
+      - {id: lectern, group: furniture, material: LECTERN, amount: 1, price: 100, name: '&f讲台'}
+      - {id: ladder, group: furniture, material: LADDER, amount: 1, price: 3, name: '&f梯子'}
+      - {id: scaffolding, group: furniture, material: SCAFFOLDING, amount: 1, price: 5, name: '&f脚手架'}
+      - {id: barrel, group: furniture, material: BARREL, amount: 1, price: 20, name: '&f木桶'}
+      - {id: chest, group: furniture, material: CHEST, amount: 1, price: 20, name: '&f箱子'}
+      - {id: composter, group: furniture, material: COMPOSTER, amount: 1, price: 15, name: '&f堆肥桶'}
+      - {id: loom, group: furniture, material: LOOM, amount: 1, price: 15, name: '&f织布机'}
+      - {id: cartography_table, group: furniture, material: CARTOGRAPHY_TABLE, amount: 1, price: 15, name: '&f制图台'}
+      - {id: fletching_table, group: furniture, material: FLETCHING_TABLE, amount: 1, price: 15, name: '&f制箭台'}
+      - {id: smithing_table, group: furniture, material: SMITHING_TABLE, amount: 1, price: 20, name: '&f锻造台'}
+      - {id: stonecutter, group: furniture, material: STONECUTTER, amount: 1, price: 20, name: '&f切石机'}
+      - {id: grindstone, group: furniture, material: GRINDSTONE, amount: 1, price: 15, name: '&f砂轮'}
+      - {id: bell, group: furniture, material: BELL, amount: 1, price: 500, name: '&f钟'}
+      - {id: flower_pot, group: furniture, material: FLOWER_POT, amount: 1, price: 5, name: '&f花盆'}
+      - {id: decorated_pot, group: furniture, material: DECORATED_POT, amount: 1, price: 20, name: '&f饰纹陶罐'}
+      - {id: painting, group: furniture, material: PAINTING, amount: 1, price: 10, name: '&f画'}
+      - {id: item_frame, group: furniture, material: ITEM_FRAME, amount: 1, price: 20, name: '&f物品展示框'}
+      - {id: glow_item_frame, group: furniture, material: GLOW_ITEM_FRAME, amount: 1, price: 40, name: '&f荧光物品展示框'}
+      - {id: armor_stand, group: furniture, material: ARMOR_STAND, amount: 1, price: 30, name: '&f盔甲架'}
+      - {id: note_block, group: furniture, material: NOTE_BLOCK, amount: 1, price: 20, name: '&f音符盒'}
+      - {id: target, group: furniture, material: TARGET, amount: 1, price: 30, name: '&f标靶'}
+      - {id: cauldron, group: furniture, material: CAULDRON, amount: 1, price: 40, name: '&f炼药锅'}
+      - {id: oak_shelf, group: furniture, material: OAK_SHELF, amount: 1, price: 20, name: '&f橡木展示架'}
+      - {id: spruce_shelf, group: furniture, material: SPRUCE_SHELF, amount: 1, price: 20, name: '&f云杉木展示架'}
+      - {id: birch_shelf, group: furniture, material: BIRCH_SHELF, amount: 1, price: 20, name: '&f白桦木展示架'}
+      - {id: jungle_shelf, group: furniture, material: JUNGLE_SHELF, amount: 1, price: 20, name: '&f丛林木展示架'}
+      - {id: acacia_shelf, group: furniture, material: ACACIA_SHELF, amount: 1, price: 20, name: '&f金合欢木展示架'}
+      - {id: dark_oak_shelf, group: furniture, material: DARK_OAK_SHELF, amount: 1, price: 20, name: '&f深色橡木展示架'}
+      - {id: mangrove_shelf, group: furniture, material: MANGROVE_SHELF, amount: 1, price: 20, name: '&f红树木展示架'}
+      - {id: cherry_shelf, group: furniture, material: CHERRY_SHELF, amount: 1, price: 20, name: '&f樱花木展示架'}
+      - {id: pale_oak_shelf, group: furniture, material: PALE_OAK_SHELF, amount: 1, price: 20, name: '&f苍白橡木展示架'}
+      - {id: crimson_shelf, group: furniture, material: CRIMSON_SHELF, amount: 1, price: 20, name: '&f绯红木展示架'}
+      - {id: warped_shelf, group: furniture, material: WARPED_SHELF, amount: 1, price: 20, name: '&f诡异木展示架'}
+      - {id: bamboo_shelf, group: furniture, material: BAMBOO_SHELF, amount: 1, price: 20, name: '&f竹展示架'}
   color:
     name: '&d&l彩色方块'
     icon: MAGENTA_GLAZED_TERRACOTTA
@@ -321,7 +531,6 @@ categories:
       - {id: slime_ball, group: mob, material: SLIME_BALL, amount: 1, price: 20, name: '&f黏液球'}
       - {id: phantom_membrane, group: mob, material: PHANTOM_MEMBRANE, amount: 1, price: 60, name: '&f幻翼膜'}
       - {id: prismarine_crystals, group: mob, material: PRISMARINE_CRYSTALS, amount: 1, price: 25, name: '&f海晶砂粒'}
-      - {id: shulker_shell, group: mob, material: SHULKER_SHELL, amount: 1, price: 2000, name: '&f潜影壳'}
       - {id: quartz, group: misc, material: QUARTZ, amount: 1, price: 15, name: '&f下界石英'}
       - {id: glowstone_dust, group: misc, material: GLOWSTONE_DUST, amount: 1, price: 15, name: '&f荧石粉'}
       - {id: paper, group: misc, material: PAPER, amount: 1, price: 5, name: '&f纸'}
@@ -354,8 +563,6 @@ categories:
       - {id: saddle, group: tool, material: SADDLE, amount: 1, price: 5000, bulk: false, name: '&f鞍'}
       - {id: sponge, group: tool, material: SPONGE, amount: 1, price: 2000, name: '&f海绵'}
       - {id: experience_bottle, group: tool, material: EXPERIENCE_BOTTLE, amount: 1, price: 50, name: '&f附魔之瓶'}
-      - {id: shulker_box, group: tool, material: SHULKER_BOX, amount: 1, price: 5000, bulk: false, name: '&f潜影盒'}
-      - {id: beacon, group: tool, material: BEACON, amount: 1, price: 50000, bulk: false, name: '&f信标'}
       - {id: ominous_bottle, group: tool, material: OMINOUS_BOTTLE, amount: 1, price: 1000, name: '&f不祥之瓶', lore: ['&f喝下得到「不祥之兆」', '&f带着它走进村庄就会触发袭击']}
       - {id: haste, group: perk, type: haste, minutes: 30, max-minutes: 180, price: 1500, name: '&e急迫 II（30 分钟）', lore: ['&f挖得更快']}
       - {id: xpboost, group: perk, type: xpboost, minutes: 60, max-minutes: 300, price: 2000, name: '&e经验加成 1.5 倍（1 小时）', lore: ['&f下线也照样计时']}
@@ -363,9 +570,10 @@ categories:
     name: '&c&l生物'
     icon: COW_SPAWN_EGG
     color: RED
-    desc: ['刷怪蛋、刷怪笼', '刷怪笼开服第 30 天开放']
+    desc: ['友好生物、生电用的刷怪蛋']
     groups:
-      egg: {name: '刷怪蛋', icon: COW_SPAWN_EGG}
+      egg: {name: '友好生物', icon: COW_SPAWN_EGG}
+      shengdian: {name: '生电用', icon: VILLAGER_SPAWN_EGG}
     items:
       - {id: cow_egg, group: egg, material: COW_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f牛刷怪蛋'}
       - {id: pig_egg, group: egg, material: PIG_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f猪刷怪蛋'}
@@ -391,3 +599,29 @@ categories:
       - {id: allay_egg, group: egg, material: ALLAY_SPAWN_EGG, amount: 1, price: 10000, bulk: false, name: '&f悦灵刷怪蛋'}
       - {id: sniffer_egg, group: egg, material: SNIFFER_SPAWN_EGG, amount: 1, price: 30000, bulk: false, name: '&f嗅探兽刷怪蛋'}
       - {id: bee_nest, group: egg, material: BEE_NEST, amount: 1, price: 8000, bulk: false, name: '&f蜂巢（空，自己放蜜蜂）'}
+      - {id: mule_egg, group: egg, material: MULE_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f骡刷怪蛋'}
+      - {id: trader_llama_egg, group: egg, material: TRADER_LLAMA_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f行商羊驼刷怪蛋'}
+      - {id: ocelot_egg, group: egg, material: OCELOT_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f豹猫刷怪蛋'}
+      - {id: polar_bear_egg, group: egg, material: POLAR_BEAR_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f北极熊刷怪蛋'}
+      - {id: bat_egg, group: egg, material: BAT_SPAWN_EGG, amount: 1, price: 1500, bulk: false, name: '&f蝙蝠刷怪蛋'}
+      - {id: strider_egg, group: egg, material: STRIDER_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f炽足兽刷怪蛋'}
+      - {id: skeleton_horse_egg, group: egg, material: SKELETON_HORSE_SPAWN_EGG, amount: 1, price: 10000, bulk: false, name: '&f骷髅马刷怪蛋'}
+      - {id: happy_ghast_egg, group: egg, material: HAPPY_GHAST_SPAWN_EGG, amount: 1, price: 20000, bulk: false, name: '&f快乐恶魂刷怪蛋'}
+      - {id: cod_egg, group: egg, material: COD_SPAWN_EGG, amount: 1, price: 1500, bulk: false, name: '&f鳕鱼刷怪蛋'}
+      - {id: salmon_egg, group: egg, material: SALMON_SPAWN_EGG, amount: 1, price: 1500, bulk: false, name: '&f鲑鱼刷怪蛋'}
+      - {id: tropical_fish_egg, group: egg, material: TROPICAL_FISH_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f热带鱼刷怪蛋'}
+      - {id: pufferfish_egg, group: egg, material: PUFFERFISH_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f河豚刷怪蛋'}
+      - {id: tadpole_egg, group: egg, material: TADPOLE_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f蝌蚪刷怪蛋'}
+      - {id: squid_egg, group: egg, material: SQUID_SPAWN_EGG, amount: 1, price: 2000, bulk: false, name: '&f鱿鱼刷怪蛋'}
+      - {id: glow_squid_egg, group: egg, material: GLOW_SQUID_SPAWN_EGG, amount: 1, price: 3000, bulk: false, name: '&f发光鱿鱼刷怪蛋'}
+      - {id: dolphin_egg, group: egg, material: DOLPHIN_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f海豚刷怪蛋'}
+      - {id: nautilus_egg, group: egg, material: NAUTILUS_SPAWN_EGG, amount: 1, price: 6000, bulk: false, name: '&f鹦鹉螺刷怪蛋'}
+      - {id: villager_egg, group: shengdian, material: VILLAGER_SPAWN_EGG, amount: 1, price: 15000, bulk: false, name: '&f村民刷怪蛋', lore: ['&7刷铁塔、交易所、自动农田']}
+      - {id: zombie_villager_egg, group: shengdian, material: ZOMBIE_VILLAGER_SPAWN_EGG, amount: 1, price: 12000, bulk: false, name: '&f僵尸村民刷怪蛋', lore: ['&7治好就是打折村民']}
+      - {id: zombie_egg, group: shengdian, material: ZOMBIE_SPAWN_EGG, amount: 1, price: 6000, bulk: false, name: '&f僵尸刷怪蛋', lore: ['&7刷铁塔里吓唬村民用']}
+      - {id: iron_golem_egg, group: shengdian, material: IRON_GOLEM_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f铁傀儡刷怪蛋', lore: ['&7看家']}
+      - {id: snow_golem_egg, group: shengdian, material: SNOW_GOLEM_SPAWN_EGG, amount: 1, price: 3000, bulk: false, name: '&f雪傀儡刷怪蛋', lore: ['&7雪球机、引怪']}
+      - {id: copper_golem_egg, group: shengdian, material: COPPER_GOLEM_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f铜傀儡刷怪蛋', lore: ['&7自动分拣箱子']}
+      - {id: piglin_egg, group: shengdian, material: PIGLIN_SPAWN_EGG, amount: 1, price: 5000, bulk: false, name: '&f猪灵刷怪蛋', lore: ['&7以物易物机，放在下界才不会僵尸化']}
+      - {id: hoglin_egg, group: shengdian, material: HOGLIN_SPAWN_EGG, amount: 1, price: 4000, bulk: false, name: '&f疣猪兽刷怪蛋', lore: ['&7猪肉机，放在下界才不会僵尸化']}
+      - {id: endermite_egg, group: shengdian, material: ENDERMITE_SPAWN_EGG, amount: 1, price: 3000, bulk: false, name: '&f末影螨刷怪蛋', lore: ['&7引末影人']}

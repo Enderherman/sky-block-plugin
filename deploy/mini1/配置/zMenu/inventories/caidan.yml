@@ -1,0 +1,180 @@
+# 小游戏 mini1 总菜单（2026-12-06）。Shift+F、右键时钟或 /caidan（/cd）打开
+# 第一行：回主城 · 我的记录 · 回大厅；第二行「跑酷」；第三行「台球 · 彩蛋」；右下角关闭
+# 改完游戏里 /zm reload 生效
+name: "&8圣光之城 · 小游戏"
+size: 36
+items:
+  background:
+    slots: [1,3,5,7,10,14,19,21,23,25,27,28,29,30,31,32,33,34]
+    item:
+      material: PURPLE_STAINED_GLASS_PANE
+      name: "&r"
+  label_paoku:
+    slots: [9,17]
+    item:
+      material: LIME_STAINED_GLASS_PANE
+      name: "&a&l跑酷"
+  label_qita:
+    slots: [18,26]
+    item:
+      material: ORANGE_STAINED_GLASS_PANE
+      name: "&6&l台球 · 彩蛋"
+
+  zhucheng:
+    slot: 0
+    item:
+      material: SNOW_BLOCK
+      name: "&b&l回主城"
+      lore:
+        - "&f回到圣诞树广场"
+        - "&f也可以输入 /zc"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "zhucheng"
+  jilu:
+    slot: 4
+    item:
+      material: CLOCK
+      name: "&e&l我的跑酷记录"
+      lore:
+        - "&f两张图的进度、最高关、最快通关"
+        - ""
+        - "&e点击查看"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "pk maps"
+  lobby:
+    slot: 8
+    item:
+      material: COMPASS
+      name: "&f&l返回大厅"
+      lore:
+        - "&f去大厅换区或改密码"
+      components:
+        lodestone-tracker:
+          tracked: false
+        tooltip-display:
+          hidden-components:
+            - lodestone_tracker
+    actions:
+      - type: close
+      - type: connect
+        server: "lobby"
+
+  spiral:
+    slot: 11
+    item:
+      material: OAK_SAPLING
+      name: "&a&l螺旋大树"
+      lore:
+        - "&f72 关 · 原作者 Hielke"
+        - "&f有进度就回到当前关，计时继续"
+        - ""
+        - "&e点击前往"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "pk join spiral"
+  rooms:
+    slot: 12
+    item:
+      material: OAK_DOOR
+      name: "&6&l百屋跑酷"
+      lore:
+        - "&f100 关 · 原作者 Kornelkoma"
+        - "&f有进度就回到当前关，计时继续"
+        - ""
+        - "&e点击前往"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "pk join rooms"
+  xuanguan:
+    slot: 13
+    item:
+      material: MAP
+      name: "&b&l选关 / 重新开始"
+      lore:
+        - "&f在跑酷图里：选已解锁的关卡传送"
+        - "&f不在跑酷图里：选择地图"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "pk"
+  top_spiral:
+    slot: 15
+    item:
+      material: GOLDEN_HELMET
+      name: "&6&l螺旋大树排行"
+      lore:
+        - "&f关数榜 + 通关耗时榜前 5"
+        - "&f主城跑酷乐园有完整排行榜"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "pk top spiral"
+  top_rooms:
+    slot: 16
+    item:
+      material: GOLDEN_CHESTPLATE
+      name: "&6&l百屋跑酷排行"
+      lore:
+        - "&f关数榜 + 通关耗时榜前 5"
+        - "&f主城跑酷乐园有完整排行榜"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "pk top rooms"
+
+  taiqiu:
+    slot: 20
+    item:
+      material: BLACK_CONCRETE
+      name: "&6&l台球厅"
+      lore:
+        - "&f中式八球 · 四张球桌"
+        - "&f我的胜场: &a%sgmini_poolwins%"
+        - ""
+        - "&e点击传送到台球厅门口"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "taiqiu"
+  caidan_egg:
+    slot: 22
+    item:
+      material: RED_WOOL
+      name: "&c&l圣诞彩蛋"
+      lore:
+        - "&f主城藏着 6 个圣诞彩蛋"
+        - "&f已找到: &e%sgmini_eggs%"
+        - "&f提示：树下、云端、雪景球、传送门背后、包间、屋顶"
+  shuoming:
+    slot: 24
+    item:
+      material: BOOK
+      name: "&e&l玩法说明"
+      lore:
+        - "&a跑酷&f：每关有记录点，/pk 选关传送"
+        - "&f  离开地图计时暂停，回来接着跑"
+        - "&f  掉下去会回到本关起点"
+        - "&6台球&f：/dump cue get default 领球杆，副手拿着"
+        - "&f  站在球桌短边外按 Shift 加入"
+
+  close:
+    slot: 35
+    item:
+      material: BARRIER
+      name: "&c&l关闭"
+    actions:
+      - type: close

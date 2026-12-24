@@ -1,0 +1,90 @@
+# 排行榜（总菜单「排行榜」打开）。改完 /zm reload
+name: "&8圣光之城 · 排行榜"
+size: 27
+items:
+  background:
+    slots: [0,1,2,3,4,5,6,7,8,9,10,16,17,19,20,21,22,23,24,25]
+    item:
+      material: GRAY_STAINED_GLASS_PANE
+      name: "&r"
+  back:
+    slot: 18
+    item:
+      material: ARROW
+      name: "&f&l返回总菜单"
+    actions:
+      - type: inventory
+        inventory: "caidan"
+  close:
+    slot: 26
+    item:
+      material: BARRIER
+      name: "&c&l关闭"
+    actions:
+      - type: close
+  baltop:
+    slot: 11
+    item:
+      material: GOLD_BLOCK
+      name: "&6&l金币排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "baltop"
+  ranktop:
+    slot: 12
+    item:
+      material: DIAMOND
+      name: "&d&l军衔排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "rank top"
+  istop:
+    slot: 13
+    item:
+      material: GRASS_BLOCK
+      name: "&a&l岛屿等级排行"
+      lore:
+        - "&f按岛屿等级排名"
+        - "&f岛主开放了传送点（岛上放 [WELCOME] 告示牌）的，"
+        - "&f点击岛屿就能传送过去参观"
+        - ""
+        - "&e点击打开排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is top"
+  skilltop:
+    slot: 14
+    item:
+      material: EXPERIENCE_BOTTLE
+      name: "&a&l技能排行"
+      lore:
+        - "&f挖矿、砍树、钓鱼、战斗……谁的技能最高"
+        - ""
+        - "&e点击打开排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "skills top"
+  guildtop:
+    slot: 15
+    item:
+      material: EMERALD
+      name: "&b&l公会排行"
+      lore:
+        - "&f按公会累计捐献排名"
+        - "&f公会开放了传送点（会长/副会长 /g warp）的，"
+        - "&f点击公会就能传送过去参观"
+        - ""
+        - "&e点击打开排行"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild top"

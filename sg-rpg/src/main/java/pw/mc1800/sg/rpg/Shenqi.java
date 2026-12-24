@@ -207,7 +207,9 @@ final class Shenqi implements Listener {
                 boolean off = !toggledOff(it);
                 setMode(it, off ? "off" : "on");
                 p.getInventory().setItemInMainHand(it);
-                bar(p, "<gold>" + piece.name() + "</gold> " + (off ? "<red>已关闭" : "<green>已开启"));
+                bar(p, "<gold>" + piece.name() + "</gold> " + (off ? "<red>已关闭"
+                        : !worldOk(p, piece, p.getWorld()) ? "<green>已开启<yellow>，但这个世界里不生效"
+                        : ab.equals("MAGNET") ? "<green>已开启<gray>（玩家扔出来的不吸）" : "<green>已开启"));
                 if (off && ab.equals("NIGHT_VISION")) {
                     clearNight(p);
                 }
@@ -329,9 +331,8 @@ final class Shenqi implements Listener {
             Location to = p.getLocation();
             for (org.bukkit.entity.Entity en : p.getNearbyEntities(r, r, r)) {
                 if (en instanceof Item item) {
-                    UUID thrower = item.getThrower();
-                    if (thrower != null && !thrower.equals(p.getUniqueId())) {
-                        continue;   // 别人扔的不吸
+                    if (item.getThrower() != null) {
+                        continue;   // 玩家扔的都不吸：别人的不抢，自己扔掉的也不吸回来
                     }
                     if (item.getPickupDelay() > 0 || !item.canPlayerPickup() || !allowedHere(p, piece, item.getLocation())) {
                         continue;
@@ -345,13 +346,19 @@ final class Shenqi implements Listener {
         }
     }
 
-    /** 地皮世界只在自己（主人或被加入）的地皮里吸。 */
+    /** 领地世界除了别人的领地都吸；地皮、岛屿世界只在自己（主人或被加入的成员）的地皮、岛上吸，免得在别人家吸走农场产物。 */
     private boolean allowedHere(Player p, GearCatalog.Piece piece, Location loc) {
-        List<String> own = piece.list("own-plot-worlds");
-        if (!own.contains(loc.getWorld().getName())) {
-            return true;
+        String world = loc.getWorld().getName();
+        if (piece.list("own-plot-worlds").contains(world)) {
+            return PlotHook.isMember(p, loc);
         }
-        return PlotHook.isMember(p, loc);
+        if (piece.list("own-island-worlds").contains(world)) {
+            return IslandHook.isMember(p, loc);
+        }
+        if (piece.list("own-res-worlds").contains(world)) {
+            return ResidenceHook.isOpen(p, loc);
+        }
+        return true;
     }
 
     // ---------- 挖掘：熔炉镐、伐木斧、开山镐 ----------
@@ -426,20 +433,30 @@ final class Shenqi implements Listener {
         return b.getBlockData() instanceof Leaves l && !l.isPersistent();
     }
 
+    /** 树的木头部分：同一种原木；红树的根也算（根和原木是同一棵）。 */
+    private static boolean sameTree(Material type, Material m) {
+        return m == type || type == Material.MANGROVE_LOG && m == Material.MANGROVE_ROOTS;
+    }
+
+    /**
+     * 整棵树：从砍的那块往上下左右（含斜角）找连着的同种原木，一次全倒，掉落物和自己一块块砍一样。
+     * 至少要碰到 min-leaves 片自然树叶才算树，免得把原木房子一起砍了。
+     */
     private void fellTree(Player p, GearCatalog.Piece piece, Block start) {
         Material type = start.getType();
-        if (!isLog(type) || p.isSneaking() || cooling(p, "tree", (long) piece.num("cooldown-ms", 2000))) {
+        if (!isLog(type) || p.isSneaking() || cooling(p, "tree", (long) piece.num("cooldown-ms", 500))) {
             return;
         }
-        int max = (int) piece.num("max-logs", 128);
-        int radius = (int) piece.num("radius", 8);
-        int height = (int) piece.num("height", 32);
+        int max = (int) piece.num("max-logs", 1024);
+        int radius = (int) piece.num("radius", 16);
+        int height = (int) piece.num("height", 48);
+        int minLeaves = Math.max(1, (int) piece.num("min-leaves", 5));
         List<Block> logs = new ArrayList<>();
+        Set<Block> leaves = new java.util.LinkedHashSet<>();
         Set<Block> seen = new HashSet<>();
         ArrayDeque<Block> q = new ArrayDeque<>();
         q.add(start);
         seen.add(start);
-        boolean leaves = false;
         while (!q.isEmpty() && logs.size() < max) {
             Block b = q.poll();
             for (int dx = -1; dx <= 1; dx++) {
@@ -450,13 +467,12 @@ final class Shenqi implements Listener {
                         }
                         Block n = b.getRelative(dx, dy, dz);
                         if (Math.abs(n.getX() - start.getX()) > radius || Math.abs(n.getZ() - start.getZ()) > radius
-                                || n.getY() - start.getY() > height || n.getY() < start.getY() - 1) {
+                                || Math.abs(n.getY() - start.getY()) > height) {
                             continue;
                         }
-                        if (!leaves && naturalLeaf(n)) {
-                            leaves = true;
-                        }
-                        if (n.getType() == type && seen.add(n)) {
+                        if (naturalLeaf(n)) {
+                            leaves.add(n);
+                        } else if (sameTree(type, n.getType()) && seen.add(n)) {
                             logs.add(n);
                             q.add(n);
                         }
@@ -464,37 +480,42 @@ final class Shenqi implements Listener {
                 }
             }
         }
-        if (!leaves || logs.isEmpty()) {
+        if (leaves.size() < minLeaves) {
             return;   // 碰不到自然树叶：可能是玩家用原木盖的东西，只砍这一块
         }
-        // 最低的那块原木（补种用）：起点本身已经被砍了
-        Block base = start;
+        // 最低的那层原木（补种用）：起点本身已经被砍了；2×2 的大树要补四棵
+        int low = start.getY();
         for (Block b : logs) {
-            if (b.getY() < base.getY()) {
-                base = b;
+            if (b.getType() == type) {
+                low = Math.min(low, b.getY());
             }
         }
-        final Block root = base;
-        int perTick = Math.max(1, (int) piece.num("blocks-per-tick", 16));
+        List<Block> roots = new ArrayList<>();
+        if (start.getY() == low) {
+            roots.add(start);
+        }
+        for (Block b : logs) {
+            if (b.getY() == low && b.getType() == type && roots.size() < 4) {
+                roots.add(b);
+            }
+        }
+        logs.sort(java.util.Comparator.comparingInt(Block::getY));
+        int perTick = Math.max(1, (int) piece.num("blocks-per-tick", 128));
         ArrayDeque<Block> todo = new ArrayDeque<>(logs);
         UUID id = p.getUniqueId();
         new org.bukkit.scheduler.BukkitRunnable() {
             @Override
             public void run() {
-                if (!p.isOnline()) {
+                if (!p.isOnline() || own(p, p.getInventory().getItemInMainHand(), "TREE_FELL") == null) {
                     cancel();
-                    return;
-                }
-                ItemStack hand = p.getInventory().getItemInMainHand();
-                if (own(p, hand, "TREE_FELL") == null) {
-                    cancel();
+                    decayLeaves(piece, leaves);
                     return;
                 }
                 busy.add(id);
                 try {
                     for (int i = 0; i < perTick && !todo.isEmpty(); i++) {
                         Block b = todo.poll();
-                        if (b.getType() == type) {
+                        if (sameTree(type, b.getType())) {
                             p.breakBlock(b);
                         }
                     }
@@ -504,15 +525,81 @@ final class Shenqi implements Listener {
                 if (todo.isEmpty()) {
                     cancel();
                     if (piece.flag("replant", true)) {
-                        replant(p, type, root);
+                        for (Block r : roots) {
+                            replant(p, type, r);
+                        }
                     }
+                    decayLeaves(piece, leaves);
                 }
             }
         }.runTaskTimer(plugin, 1L, 1L);
     }
 
+    /**
+     * 树叶加速掉落，节奏照 FastLeafDecay：砍完等 5 tick（leaf-start-ticks），之后每 2 tick（leaf-step-ticks）往外掉一圈。
+     * 和原版同一个标准：离原木 7 格以上（distance = 7）、不是玩家放的才掉，旁边别的树的叶子不动；
+     * 照样触发 LeavesDecayEvent（地皮、领地能拦），掉落物也是原版自然凋落的（树苗、苹果、木棍）。
+     */
+    private void decayLeaves(GearCatalog.Piece piece, Set<Block> first) {
+        if (!piece.flag("fast-leaves", true) || first.isEmpty()) {
+            return;
+        }
+        int limit = (int) piece.num("max-leaves", 4096);
+        int perStep = Math.max(1, (int) piece.num("leaves-per-step", 200));
+        Set<Block> known = new HashSet<>(first);
+        final List<Block> pending = new ArrayList<>(first);
+        // 先把连着的树叶（离原木 6 步以内）都收进来
+        List<Block> ring = new ArrayList<>(first);
+        for (int step = 0; step < 10 && known.size() < limit; step++) {
+            List<Block> next = new ArrayList<>();
+            for (Block b : ring) {
+                for (BlockFace f : SIX) {
+                    Block n = b.getRelative(f);
+                    if (known.size() < limit && n.getBlockData() instanceof Leaves l && !l.isPersistent() && known.add(n)) {
+                        next.add(n);
+                    }
+                }
+            }
+            pending.addAll(next);
+            ring = next;
+        }
+        new org.bukkit.scheduler.BukkitRunnable() {
+            private int idle;
+
+            @Override
+            public void run() {
+                int done = 0;
+                java.util.Iterator<Block> it = pending.iterator();
+                while (it.hasNext() && done < perStep) {
+                    Block b = it.next();
+                    if (!b.getWorld().isChunkLoaded(b.getX() >> 4, b.getZ() >> 4)
+                            || !(b.getBlockData() instanceof Leaves l) || l.isPersistent()) {
+                        it.remove();
+                        continue;
+                    }
+                    if (l.getDistance() < 7) {
+                        continue;   // 还连着原木，或者距离还没更新到（原版每 tick 往外传一格）
+                    }
+                    it.remove();
+                    done++;
+                    org.bukkit.event.block.LeavesDecayEvent ev = new org.bukkit.event.block.LeavesDecayEvent(b);
+                    plugin.getServer().getPluginManager().callEvent(ev);
+                    if (!ev.isCancelled()) {
+                        b.breakNaturally(true);
+                    }
+                }
+                idle = done == 0 ? idle + 1 : 0;
+                if (pending.isEmpty() || idle > 10) {
+                    cancel();   // 剩下的都还连着别的树
+                }
+            }
+        }.runTaskTimer(plugin, Math.max(1, (long) piece.num("leaf-start-ticks", 5)), Math.max(1, (long) piece.num("leaf-step-ticks", 2)));
+    }
+
+    private static final BlockFace[] SIX = {BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
+
     private void replant(Player p, Material log, Block root) {
-        Block spot = root.getY() <= 0 ? root : root;
+        Block spot = root;
         // 找到树根那一列最低的空位
         while (spot.getRelative(BlockFace.DOWN).getType().isAir() && spot.getY() > spot.getWorld().getMinHeight()) {
             spot = spot.getRelative(BlockFace.DOWN);
@@ -537,7 +624,8 @@ final class Shenqi implements Listener {
         Material ground = spot.getRelative(BlockFace.DOWN).getType();
         boolean ok = sap == Material.CRIMSON_FUNGUS || sap == Material.WARPED_FUNGUS
                 ? ground == Material.CRIMSON_NYLIUM || ground == Material.WARPED_NYLIUM
-                : Tag.DIRT.isTagged(ground) || ground == Material.MUD || ground == Material.MOSS_BLOCK;
+                : Tag.DIRT.isTagged(ground) || Set.of(Material.GRASS_BLOCK, Material.PODZOL, Material.MYCELIUM, Material.COARSE_DIRT,
+                Material.ROOTED_DIRT, Material.MUD, Material.MOSS_BLOCK, Material.PALE_MOSS_BLOCK).contains(ground);
         if (!ok) {
             return;
         }

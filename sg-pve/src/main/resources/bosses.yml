@@ -1,0 +1,223 @@
+# 杀戮尖塔 首领机制（SG-PvE）。按 MythicMobs 内部名认首领，改完 /sgpve reload。
+# damage 都是「玩家最大生命的百分比」，0.3 = 30%，直接扣血，不吃兑换装备减伤。躲开就不掉。
+# 时间单位都是秒。warn = 预警多久才落下。
+#
+# 技能类型 type：
+#   zones   地上出圈：target random（场地随机 count 处）/ players（随机 count 名玩家脚下）/ all（每名玩家脚下）
+#   nova    以首领为中心的圈；target: outside 表示圈外挨打（要贴近首领）
+#   cone    首领正前方扇形，angle 角度，range 距离，绕到背后就躲开
+#   beam    锁定 count 名玩家，连一条线；到时间挡住视线（中间有方块）就没事
+#   safe    全场要站到安全点：blocks（站在这些方块上）或 points（相对场地中心的光圈，radius 半径）
+#   spread  点名 count 人，被点名的人 radius 格内的其他人挨打（self 是被点名者自己挨的）
+#   charge  画一条线冲向最远的玩家，radius 是半宽
+#   pull    把最远的玩家拉到身边
+#   burrow  钻地，从最远的玩家脚下钻出
+#   pulse   全场所有人立刻挨一下（护盾阶段的光环用）
+#   soak    分担：点一个人，圈跟着他，圈内的人平摊 damage（1.2 = 总共 120%）；min-each 每人至少挨多少；
+#           两人以上扛住后 bless 秒内对首领伤害 ×bless-mult
+#   polarity 光暗双印：每人分一种印记，站进对应颜色的圈（points 两个点）；站错挨 damage，有圈没人则全场挨 empty-damage；
+#           全对则首领瘫痪 stun 秒、受伤 ×stun-mult
+#   cage    囚笼：关住一个人，队友 warn 秒内打碎 mobs 里的笼子，否则他挨 damage
+#   channel 祷言：warn 秒内全队打出 最大血量×need 的伤害才能打断（瘫痪 stun 秒），否则首领回血 heal、全场挨 damage
+#   summon  召小怪 mobs（MythicMobs 名），场上最多 max 只
+#
+# center：场地中心 [x, y, z]（y 是首领房地面，玩家站的高度）。
+# 阶段 phases：below 是血量比例，低于它进入这个阶段；skills 是这个阶段会放的招；on-enter 是进入时做的事：
+#   message / effect / scale / speed / shield（召 mobs 当护盾，reduce 1=无敌 0.9=减伤 90%，timeout 秒内没打完就 fail-damage，
+#   打完后瘫痪 stun 秒、期间受伤 ×stun-mult；move-to 把首领挪到相对中心的位置）
+#   护盾加 pair-window：第 1 和最后一个、第 2 和倒数第二个是一对，打碎一个后这么多秒内要打碎另一个，否则它重新立起来
+#
+# raid（只给要多人打的首领）：血量 = health + per-extra ×（出力人数 - min-players），出力 = 对首领打满 join-damage；
+#   只有一人出力时对首领伤害 ×solo-mult；场内没人 empty-after 秒后每秒回血 empty-regen，回满就重来
+#
+# 小提示：护盾怪、种子这类最大生命要低于 800（SG-Quest 藏宝图按 800 血以上算首领），名字里不要带 _JY。
+
+bosses:
+
+  # ---------------- 2F 轮换首领：新手层，只教「看到红圈就躲」 ----------------
+  SG_T2_Boss_ShiWang:
+    name: 腐化尸王
+    arena: 16
+    center: [34.5, 88, 270.5]
+    enrage: {after: 300, mult: 2}
+    skills:
+      zhongji: {type: nova, every: 14, first: 8, warn: 2, radius: 3.5, damage: 0.2, knock: 0.8, root: true, title: '&c尸王举起了拳头……'}
+  SG_T2_Boss_JunZhu:
+    name: 骸骨君主
+    arena: 16
+    center: [34.5, 88, 270.5]
+    enrage: {after: 300, mult: 2}
+    skills:
+      jianyu: {type: zones, target: players, count: 2, every: 14, first: 8, warn: 2, radius: 2.5, damage: 0.2, title: '&c箭雨要落下了'}
+  SG_T2_Boss_MuChao:
+    name: 剧毒母巢
+    arena: 16
+    center: [34.5, 88, 270.5]
+    enrage: {after: 300, mult: 2}
+    skills:
+      duye: {type: zones, target: random, count: 3, every: 14, first: 8, warn: 2, radius: 3, damage: 0.2, color: green, title: '&2地上冒出了毒液'}
+
+  # ---------------- 4F 熔狱之主 ----------------
+  SG_T4_Boss_RongYu:
+    name: 熔狱之主
+    arena: 16
+    center: [34.5, 136, 270.5]
+    enrage: {after: 300, mult: 2}
+    skills:
+      penyong: {type: zones, target: random, count: 4, every: 11, first: 6, warn: 2, radius: 3, damage: 0.25, fire: 4, color: orange, title: '&6地面在冒火星……'}
+      xinxing: {type: nova, every: 17, first: 12, warn: 2, radius: 6, damage: 0.3, knock: 1.0, root: true, color: orange, sound: entity.blaze.ambient, title: '&c熔狱之主在蓄力，跑出 6 格！'}
+      huoqiu: {type: zones, target: players, count: 2, every: 13, first: 9, warn: 1.5, radius: 2.5, damage: 0.2, fire: 3, color: orange}
+    phases:
+      - {below: 1.0, skills: [penyong, xinxing]}
+      - below: 0.5
+        skills: [penyong, xinxing, huoqiu]
+        on-enter:
+          - action: shield
+            name: 火灵护盾
+            reduce: 1.0
+            timeout: 25
+            fail-damage: 0.35
+            stun: 6
+            stun-mult: 1.3
+            move-to: [0, 0, 0]
+            title: '&6&l火灵护盾！'
+            subtitle: '&f25 秒内打掉 4 只熔狱火灵'
+            mobs:
+              - {id: SG_T4_Boss_HuoLing, at: [[-8, 2, -8], [8, 2, -8], [-8, 2, 8], [8, 2, 8]]}
+
+  # ---------------- 6F 深渊领主（监守者） ----------------
+  SG_T6_Boss_ShenYuan:
+    name: 深渊领主
+    arena: 16
+    center: [34.5, 184, 270.5]
+    enrage: {after: 420, mult: 2}
+    skills:
+      yinbo: {type: beam, count: 1, every: 13, first: 6, warn: 3, damage: 0.45, knock: 1.2, root: true, color: blue, title: '&3深渊领主盯上了一个人……'}
+      chaoxi:
+        type: safe
+        every: 40
+        first: 25
+        warn: 5
+        damage: 0.6
+        root: true
+        darkness: true
+        blocks: [SEA_LANTERN, VERDANT_FROGLIGHT, OCHRE_FROGLIGHT, PEARLESCENT_FROGLIGHT]
+        title: '&5&l黑暗潮汐！站到发光的回响灯上！'
+      zuandi: {type: burrow, every: 22, first: 16, warn: 2.5, radius: 3, damage: 0.35, knock: 1.1, color: black, title: '&8深渊领主钻进了地下……'}
+      zhongzi: {type: zones, target: players, count: 2, every: 11, first: 9, warn: 2, radius: 2.5, damage: 0.25, color: blue}
+    phases:
+      - {below: 1.0, skills: [yinbo, chaoxi, zuandi]}
+      - below: 0.5
+        skills: [yinbo, chaoxi, zuandi, zhongzi]
+        on-enter:
+          - action: shield
+            name: 回响之种
+            reduce: 0.9
+            timeout: 20
+            fail-damage: 0.3
+            title: '&3&l回响之种长出来了！'
+            subtitle: '&f20 秒内打碎 3 颗种子，否则会爆炸'
+            mobs:
+              - {id: SG_T6_ZhongZi, at: [[-11, 0, -11], [11, 0, -11], [0, 0, 12]]}
+          - {action: speed, mult: 1.2}
+
+  # ---------------- 8F 王座之主 ----------------
+  SG_T8_Boss_WangZuo:
+    name: 王座之主
+    arena: 16
+    center: [34.5, 232, 270.5]
+    enrage: {after: 480, mult: 2.5}
+    skills:
+      shenpan: {type: zones, target: players, count: 3, every: 10, first: 5, warn: 2, radius: 3, damage: 0.35, color: gold, title: '&e王权审判！'}
+      hengsao: {type: cone, every: 12, first: 9, warn: 1.5, angle: 120, range: 6.5, damage: 0.4, knock: 1.3, color: gold, title: '&6王座之主举起了剑，绕到它背后！'}
+      fensan: {type: spread, count: 2, every: 20, first: 15, warn: 4, radius: 4, damage: 0.3, color: purple}
+      bengta: {type: nova, target: outside, every: 25, first: 4, warn: 3, radius: 7, damage: 0.4, color: orange, title: '&4&l王座崩塌！往首领身边靠！'}
+    phases:
+      - {below: 1.0, skills: [shenpan, hengsao, fensan]}
+      - below: 0.6
+        skills: [shenpan, hengsao, fensan]
+        on-enter:
+          - action: shield
+            name: 近卫护驾
+            reduce: 1.0
+            timeout: 30
+            fail-damage: 0.4
+            stun: 8
+            stun-mult: 1.3
+            move-to: [0, 0, 0]
+            title: '&e&l近卫护驾！'
+            subtitle: '&f30 秒内打倒 4 个王权护卫'
+            mobs:
+              - {id: SG_T8_Boss_HuWei, at: [[-9, 0, -9], [9, 0, -9], [-9, 0, 9], [9, 0, 9]]}
+      - below: 0.3
+        skills: [shenpan, hengsao, fensan, bengta]
+        on-enter:
+          - {action: message, title: '&4&l王座开始崩塌', subtitle: '&f外圈会塌，靠近王座之主'}
+          - {action: speed, mult: 1.15}
+
+  # ---------------- 9F 世界首领 堕落圣骑士 ----------------
+  SG_World_DuoLuo:
+    name: 堕落圣骑士
+    arena: 40
+    height: 30
+    center: [0.5, 256, 300.5]
+    enrage: {after: 900, mult: 3, message: '&4&l堕落圣骑士彻底堕落了！所有伤害 ×3！'}
+    raid:
+      min-players: 2
+      max-players: 10
+      health: 30000
+      per-extra: 7000
+      join-damage: 200
+      solo-mult: 0.5
+      empty-after: 20
+      empty-regen: 0.02
+      hint: '&6&l[世界BOSS] &f堕落圣骑士要多人配合：分担圣裁、光暗站位、救人、打断。&e至少 2 人，3 人以上更稳，一个人打不过。'
+    skills:
+      shenpan: {type: zones, target: all, every: 12, first: 8, warn: 2, radius: 2.5, damage: 0.25, color: gold, title: '&e&l圣光审判！挪开脚下的金圈'}
+      hengsao: {type: cone, every: 14, first: 5, warn: 1.5, angle: 120, range: 7, damage: 0.35, knock: 1.4, color: gold, title: '&6圣剑横扫，绕到它背后！'}
+      chongfeng: {type: charge, every: 16, first: 12, warn: 1.5, radius: 1.5, range: 26, damage: 0.4, knock: 1.5, color: red}
+      guanghuan: {type: pulse, every: 5, first: 3, warn: 0, damage: 0.08}
+      yunxing: {type: zones, target: random, count: 8, every: 18, first: 6, warn: 2.5, radius: 3.5, damage: 0.35, fire: 3, color: orange, title: '&6&l天罚陨星！'}
+      xinxing:
+        type: safe
+        every: 36
+        first: 6
+        warn: 4
+        damage: 0.7
+        root: true
+        radius: 3.5
+        points: [[-16, 0, -16], [16, 0, -16], [-16, 0, 16], [16, 0, 16]]
+        title: '&4&l堕落新星！躲进四个圣盾光圈！'
+      # ---- 要队友配合的招 ----
+      shengcai: {type: soak, every: 40, first: 14, warn: 5, radius: 4, damage: 1.2, min-each: 0.15, bless: 10, bless-mult: 1.25, color: gold}
+      shuangyin: {type: polarity, every: 50, first: 12, warn: 6, radius: 4, root: true, damage: 0.4, empty-damage: 0.6, stun: 4, stun-mult: 1.3, points: [[-12, 0, 0], [12, 0, 0]]}
+      qiulong: {type: cage, every: 55, first: 20, warn: 9, damage: 0.9, mobs: [SG_World_QiuLong]}
+      daoyan: {type: channel, every: 60, first: 30, warn: 10, need: 0.016, heal: 0.05, damage: 0.35, stun: 5, stun-mult: 1.3, title: '&5&l堕落祷言！'}
+      suolian: {type: pull, every: 18, first: 10, warn: 0, damage: 0.1}
+      qishi: {type: summon, every: 30, first: 12, warn: 0, count: 1, radius: 6, max: 6, mobs: [SG_World_QiShi, SG_World_QiShi, SG_World_QiShi]}
+    phases:
+      - {below: 1.0, skills: [shenpan, hengsao, chongfeng, shengcai]}
+      - below: 0.7
+        skills: [guanghuan, yunxing]
+        on-enter:
+          - action: shield
+            name: 圣光柱
+            reduce: 1.0
+            timeout: 100
+            pair-window: 8
+            fail-damage: 0.5
+            stun: 10
+            stun-mult: 1.5
+            move-to: [0, 6, 0]
+            title: '&e&l四根圣光柱升起了！'
+            subtitle: '&f对角两根要在 8 秒内先后打碎，分头行动！'
+            mobs:
+              - {id: SG_World_ZhuZi, at: [[-22, 0, -22], [22, 0, -22], [-22, 0, 22], [22, 0, 22]]}
+      - below: 0.69
+        skills: [shenpan, hengsao, chongfeng, yunxing, shengcai, shuangyin]
+      - below: 0.4
+        skills: [hengsao, xinxing, suolian, qishi, shengcai, shuangyin, qiulong, daoyan]
+        on-enter:
+          - {action: message, title: '&4&l堕落圣骑士堕落了', subtitle: '&f速度变快，新招：新星、囚笼、祷言，盯紧队友'}
+          - {action: speed, mult: 1.25}
+          - {action: scale, value: 1.3}

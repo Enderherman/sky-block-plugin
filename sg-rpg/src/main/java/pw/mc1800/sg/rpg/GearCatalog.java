@@ -18,10 +18,21 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                    Map<String, String> materials, Map<Integer, Tier> tiers, Map<String, Piece> pieces,
                    Set<String> auctionCommands, Set<String> auctionSubcommands,
                    List<String> shenqiDisabledWorlds, int shenqiTier,
-                   Map<String, Object> shenqiLabels, double recoverRatio, int recoverCooldownHours) {
+                   Map<String, Object> shenqiLabels, double recoverRatio, int recoverCooldownHours,
+                   Set<String> weaponAbilityWorlds) {
 
     enum Slot {
-        SWORD, BOW, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
+        SWORD, BOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
+
+        /** 吃「对怪物伤害」加成的武器。 */
+        boolean weapon() {
+            return this == SWORD || this == BOW || this == SPEAR || this == MACE || this == TRIDENT;
+        }
+
+        /** 拿在手里近战算加成的（弓只有射出的箭算）。 */
+        boolean melee() {
+            return weapon() && this != BOW;
+        }
 
         boolean armor() {
             return this == HELMET || this == CHESTPLATE || this == LEGGINGS || this == BOOTS;
@@ -183,6 +194,11 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 log.warning("gear.yml pieces." + p.id() + " 的 upgrade-from " + p.upgradeFrom() + " 不存在");
             }
         }
+        List<String> abilityWorlds = y.getStringList("weapon-ability-worlds");
+        if (!y.contains("weapon-ability-worlds")) {
+            abilityWorlds = ABILITY_WORLDS;
+            log.warning("gear.yml 没写 weapon-ability-worlds，重锤腾空和三叉戟落雷先按默认世界 " + abilityWorlds);
+        }
         return new GearCatalog(Set.copyOf(lower(y.getStringList("pve-worlds"), false)),
                 Set.copyOf(lower(y.getStringList("effect-worlds"), false)), y.getBoolean("effect-mythic-only", false),
                 y.getDouble("salvage-ratio", 0.85),
@@ -193,8 +209,13 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 List.copyOf(y.getStringList("shenqi-disabled-worlds")), y.getInt("shenqi-tier", 5),
                 y.getConfigurationSection("shenqi-labels") == null ? Map.of()
                         : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(y.getConfigurationSection("shenqi-labels").getValues(false))),
-                y.getDouble("shenqi-recover-ratio", 0.10), y.getInt("shenqi-recover-cooldown-hours", 24));
+                y.getDouble("shenqi-recover-ratio", 0.10), y.getInt("shenqi-recover-cooldown-hours", 24),
+                Set.copyOf(abilityWorlds));
     }
+
+    /** gear.yml 没写 weapon-ability-worlds 时用。 */
+    private static final List<String> ABILITY_WORLDS = List.of("shuaguai", "shenyuan",
+            "ziyuan", "ziyuan_nether", "ziyuan_the_end", "lingdi", "lingdi_nether", "lingdi_the_end", "jianzhu", "gonghui");
 
     private static List<String> lower(List<String> in, boolean lower) {
         List<String> out = new ArrayList<>();
@@ -206,6 +227,12 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
 
     Tier tier(int level) {
         return tiers.get(level);
+    }
+
+    /** 这件武器对怪物的伤害加成：params.damage-bonus 优先，没写就按档位。 */
+    double damageBonus(Piece p) {
+        Tier t = tiers.get(p.tier());
+        return p.num("damage-bonus", t == null ? 0 : t.damageBonus());
     }
 
     List<Piece> piecesOf(int tier) {

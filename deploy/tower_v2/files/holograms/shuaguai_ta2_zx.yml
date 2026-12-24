@@ -1,0 +1,16 @@
+location: shuaguai:0.5:92.2:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&l✦ 2F · 枯骨回廊 ✦'
+  - content: '&f推荐装备：&e铁甲铁剑'
+  - content: '&f进入条件：&e军衔 上等兵 或 战斗 Lv.3'
+  - content: '&6层精英 骸骨队长 &f每 5 分钟出现在随机一个房间'
+  - content: '&4首领 腐化尸王/骸骨君主/剧毒母巢 &f在北房东边的首领房'
+  - content: '&f精英掉落：&6精英徽记'
+  - content: '&b右键电梯 NPC 或 /ta 换层'

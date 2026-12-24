@@ -1,0 +1,12 @@
+location: shuaguai:12.6:235.9:270.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&4&l☠ 首领房 ▶'
+  - content: '&c王座之主'
+  - content: '&f45 分钟一只 &8· &7掉落 &f深渊之核 6~10、王者精华'

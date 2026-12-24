@@ -1,96 +1,177 @@
 # 圣光之城 · 自写插件
 
-Paper 26.1.2（Java 25）插件，Gradle 多模块工程。每个功能一个独立插件，互不依赖，公共代码 `sg-common` 打进各自的 jar。
+Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给第三方插件打的补丁。Paper 26.3，Java 25，Gradle 多模块工程：每个功能一个独立插件，可以单独编译、单独更新。
 
-| 插件 | 功能 | 数据库 | 装在哪 |
-|---|---|---|---|
-| `SG-Rank` | 军衔：PVP 世界击杀攒经验，16 级（列兵→海陆空大元帅），LuckPerms 前缀，全服晋升广播 | `sg_global`（全服共用） | 有 PVP 世界的区（空岛一区） |
-| `SG-Guild` | 公会 + 公会岛（只有指令，没有 GUI） | 本区库 `sg_sky1` | 每个区一份 |
-| `SG-Hub` | 大厅与游玩体验：Shift+F 菜单、大厅道具与保护、进服标题、动作栏小贴士、聊天格式 | 不用数据库 | 大厅 + 每个区（用配置开关功能） |
-| `SG-Sign` | 个人每日签到：连续签到递增奖励（封顶 30 天）、上线聊天提醒带可点击按钮、30 天日历界面 | 插件目录 `data.yml` | 每个区一份 |
-| `SG-Shop` | 系统回收（个人递减价 + 全服动态价 + 异常自动停收，`/huishou`）、系统商店（`/shangdian`，含刷怪笼、限时增益）、岛上付费飞行（`/feixing`）、新号在线时长门槛、同 IP 转账拦截。设计：项目文件 `设计/金融经济架构-v2.md` | 本区库 `sg_sky1`（`sg_shop_*`） | 每个空岛区一份（飞行要 BentoBox） |
-| `SG-Artifact` | 神器 | — | **后续再做**（见文末待办） |
+每个版本改了什么看 [update.md](update.md)。
 
-设计稿：项目文件 `设计/自写插件设计-公会军衔神器.md`。
+## 各服
+
+| 服 | 服务端 | 内容 |
+|---|---|---|
+| velocity | Velocity 4.3.1 | 代理，玩家从这里进 |
+| lobby | Paper 26.3（12-24 从 26.1.2 升） | 登录大厅 |
+| sky1 | Paper 26.3 | 空岛一区（BSkyBlock） |
+| acid1 | Paper 26.3 | 酸岛一区（AcidIsland） |
+| surv1 | Paper 26.3 | 生存一区（资源、建筑、领地、公会世界） |
+| mini1 | Paper 26.3 | 小游戏服（跑酷、台球） |
+
+## 项目结构
+
+```
+├─ sg-*/                 每个目录是一个插件（清单见下）
+│   ├─ build.gradle.kts        版本号和依赖
+│   └─ src/main/
+│       ├─ java/pw/mc1800/sg/  代码
+│       └─ resources/          plugin.yml、默认配置（config.yml 等）
+├─ sg-common/            公共库：数据库连接池、文案、版本检查。打进用到它的插件，不单独安装
+├─ shared/yaml/          yml 存档的安全读写，源码直接编进用到它的插件
+├─ stubs/residence/      Residence 的编译用空壳，只有方法签名，不会打进插件
+├─ patches/              给第三方插件打的补丁源码
+├─ deploy/               部署包：配置、数据包、合并脚本、部署说明
+│   ├─ surv1/ sky1/ acid1/ mini1/   按区分，里面按功能或日期分
+│   ├─ review_1224/            12-24 整体检查的修复和汉化
+│   ├─ tower_v1/ tower_v2/     杀戮尖塔的场地和怪物生成脚本
+│   └─ skills_v2/ skin_1223/ log_1223/ title/ …   几个区共用的
+├─ build.gradle.kts      所有模块共用的编译设置
+├─ settings.gradle.kts   模块列表，加新插件要在这里加一行
+├─ gradle.properties     Paper 版本和依赖版本
+├─ README.md
+└─ update.md             更新日志
+```
+
+用到 `sg-common` 的：SG-Board、SG-Guild、SG-Mini、SG-Rank、SG-Shop、SG-Title。
+用到 `shared/yaml` 的：SG-Abyss、SG-Board、SG-PvE、SG-Qiugou、SG-Quest、SG-RPG、SG-Surv。
+
+## 自写插件
+
+「数据」一栏写玩家数据存在哪；没写的不存数据。
+
+### 各区通用
+
+| 插件 | 功能 | 装在 | 数据 | 主要指令 |
+|---|---|---|---|---|
+| SG-Chat | 聊天和私聊改用系统消息，离线客户端收消息不卡 | 全部 Paper 服 | | `/msg` `/r`（没装 EssentialsX 的服） |
+| SG-Hub | 菜单物品、大厅道具和保护、进服标题、小贴士、聊天格式 | 全部 Paper 服 | | `/sghub` |
+| SG-Log | 控制台只看玩家行为，刷屏日志静默，密码打码 | 全部 Paper 服 | | `sglog all / quiet` |
+| SG-Title | 全服称号，部分称号带效果 | 全部 Paper 服 | 全服库 `sg_global` | `/chenghao` |
+| SG-Rank | 军衔：PVP 击杀攒经验，16 级，全服共用 | 大厅、三个玩法区 | 全服库 `sg_global` | `/rank` `/junxian` |
+| SG-Skin | 读 LittleSkin 同名角色的皮肤，交给 SkinsRestorer 显示 | 代理 | | `/pifu` |
+
+### 玩法区（空岛、酸岛、生存一区）
+
+| 插件 | 功能 | 装在 | 数据 | 主要指令 |
+|---|---|---|---|---|
+| SG-Shop | 系统回收、系统商店、付费飞行、限时增益 | 三区 | 本区库 | `/huishou` `/shangdian` `/feixing` |
+| SG-Sign | 每日签到，连续签到奖励递增 | 三区 | `data.yml` | `/qd` |
+| SG-RPG | 刷怪奖励、战利品兑换装备、神器、技能券、世界 BOSS | 三区 | yml | `/dh` |
+| SG-PvE | 杀戮尖塔：连杀、悬赏、词缀、图鉴、首领机制 | 三区 | `data.yml` | `/xs` `/tujian` |
+| SG-Quest | 任务树、远征悬赏、地皮评选、钓鱼大赛、每日委托、藏宝图（各区可单独开关） | 三区 | `data/` 每人一个 yml | `/renwu` `/yz` `/px` `/dy` `/wt` `/cbt` |
+| SG-Carry | 抱生物的保护和中文名，配合 ClickMobs | 三区 | | `/sgcarry` |
+| SG-IceWater | 打碎冰留水、免费附魔台、铁块电梯、金币榜 | 三区 | | `/baltop` |
+| SG-Guild | 公会、公会地、等级增益、周目标、公会宴 | 空岛、生存 | 本区库 + `weekly.yml` | `/g` `/公会` |
+| SG-Abyss | 深渊之塔：随机场景、祝福三选一 | 空岛、生存 | `data.yml` | `/shenyuan` |
+| SG-Qiugou | 求购：预扣货款，卖家交货拿钱 | 空岛、生存 | `orders.yml` | `/qg` |
+| SG-Respawn | 在主城等世界死亡时回自己的岛 | 空岛、酸岛 | | |
+| SG-Island | 岛屿设置里加「幻翼生成」开关 | 空岛 | BentoBox | |
+| SG-Thirst | 口渴值 | 酸岛 | 玩家身上 | `/shuifen` |
+
+### 生存一区和小游戏服专用
+
+| 插件 | 功能 | 装在 | 数据 | 主要指令 |
+|---|---|---|---|---|
+| SG-Surv | 演武场、资源世界复活和定时重置、随机传送 | 生存 | `data.yml` | `/rtp` `/yanwu` `/jianzhu` |
+| SG-Board | 主城告示亭：租牌子给店铺打广告 | 生存 | 本区库 | `/ggl` |
+| SG-Lingdi | 领地面板、地皮面板、领地飞行 | 生存 | | `/ldgl` `/dpgl` |
+| SG-Visit | 随机参观别人的公开地皮，清理路面下的草径 | 生存 | | `/guangdipi` |
+| SG-Yewai | 资源世界的野外精英和随机事件 | 生存 | | `/yewai` |
+| SG-ResTool | 控制台按坐标建服务器领地，只在搭建时用 | 生存 | | `/sgres` |
+| SG-Mini | 跑酷记录、台球胜场 | 小游戏 | 库 `sg_mini1` | `/pk` `/back` `/zc` |
+
+酸岛的 SG-Quest 还是 1.0.4，没跟着升，升之前要单独测。
 
 ## 编译
 
 需要 JDK 25。
 
 ```bash
-./gradlew build          # Windows 用 gradlew.bat build
+./gradlew build              # 全部，带单元测试；Windows 用 gradlew.bat
+./gradlew :sg-shop:build     # 只编一个
 ```
 
-产物：`sg-rank/build/libs/SG-Rank-1.0.2.jar`、`sg-guild/build/libs/SG-Guild-1.0.2.jar`、`sg-hub/build/libs/SG-Hub-1.0.0.jar`。
+成品在 `sg-*/build/libs/`，文件名带版本号。
 
-1.0.2：变量前缀改为 `sgrank_` / `sgguild_`（PlaceholderAPI 的标识符不能带下划线，原来的 `sg_rank_` 解析不了）。1.0.1 新增排行榜变量（悬浮字用）：`%sgrank_top_name_N%` `%sgrank_top_rank_N%` `%sgrank_top_exp_N%`，`%sgguild_top_name_N%` `%sgguild_top_funds_N%` `%sgguild_top_members_N%`（N=1~10），以及聊天用 `%sgguild_chat_tag%`（没有公会时为空）。
+- 改了哪个插件，就升它 `build.gradle.kts` 里的 `version`，并在 `update.md` 加一节。
+- 编译按 `gradle.properties` 里的 Paper 26.1.2 接口，26.3 上能直接用。要用 26.3 新增的内容再改 `paperVersion`、`paperApiVersion`。
+- 用到 Residence 的新方法时，照真 jar 的签名在 `stubs/residence` 里补一个。
 
-升级 MC 版本：只改 `gradle.properties` 里的 `paperVersion` / `paperApiVersion`，重新编译。
+## 部署
 
-## 部署到空岛一区
+1. 新 jar 放进该服的 `plugins/update/`，**文件名要和 `plugins/` 里现有的那个一样**，重启时自动换上。线上文件名里的版本号常常是旧的，真实版本看 `/version 插件名`。
+2. 配置不整份覆盖，线上有手工改过的地方。用 `deploy/` 里的合并脚本，先带 `--check` 看要改什么，脚本会自动备份。
+3. 用数据库的插件，在 `plugins/<插件>/config.yml` 的 `database` 段填密码，表会自动建。
 
-### 1. 数据库
+### 容易踩的坑
 
-用项目文件里的 `配置/v1-代理与大厅/mysql/init.sql`（已加上 `sg_global` 库和授权）。已经执行过旧版的话，补执行：
+- SG-Guild 的 `softdepend` 不能写 AuraSkills 和 BentoBox：会和 `loadbefore: Multiverse-Core` 成环，服务端有时起不来。
+- SG-RPG 用反射调 SG-Shop 的 `Recycler`、`Catalog`、`Settings`，改这几个类的方法签名时，要一起改 SG-RPG 的 `ShopBridge`。
+- PlaceholderAPI 变量前缀不能带下划线，所以是 `%sgrank_…%`、`%sgguild_…%`。
+- 日志里出现「读不出来，原文件已另存为 …broken-…」，说明存档坏了：先停服，用另存的那份修好再开。
+- 所有玩家在后端看到的 IP 都一样，新插件里按 IP 判断的限制要关掉。
 
-```sql
-CREATE DATABASE IF NOT EXISTS sg_global DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-GRANT ALL PRIVILEGES ON sg_global.* TO 'shengguang'@'localhost';
-FLUSH PRIVILEGES;
-```
+### 别放进仓库
 
-表不用手动建：插件第一次启动时自动建（`sg_rank_*`、`sg_guild_*`）。
+本仓库是公开的。数据库和 RCON 密码、线上完整配置、玩家数据、付费插件的 jar 都不要提交。示例配置里的密码写 `CHANGE_ME`。
 
-### 2. 前置插件（空岛一区）
+## 打过补丁的第三方插件
 
-| 插件 | 必需？ | 用途 |
+| 插件 | 改了什么 | 源码 |
 |---|---|---|
-| VaultUnlocked（或 Vault）+ OpenEco | SG-Guild 必需 | 创建公会、捐献扣金币 |
-| LuckPerms | SG-Rank 建议 | 军衔前缀写进权限系统，TAB/聊天显示 |
-| PlaceholderAPI | 可选 | `%sgrank_*%`、`%sgguild_*%` 变量 |
-| Multiverse-Core + VoidGen | SG-Guild 必需 | 建 `pvp` 世界和虚空的 `gonghui` 公会世界（命令见 `配置/v1-空岛一区/sky1/worlds/命令.md`） |
-| WorldEdit / FAWE | 可选 | 用 schematic 做初始公会岛；没装就生成内置 15 格小圆岛 |
+| X-Clearlag 1.8-sgfix3（扫地娘） | 不再把 Paper 误判成 Folia；修扫描数量溢出；加空的 bStats 类 | `patches/x-clearlag`、`deploy/xclearlag-stub` |
+| DummyPool 1.0.4-sg4（台球） | 控制台建桌、离桌指令；提示只发给桌边的人；球杆能正常出杆 | `deploy/mini1/dummypool-1.0.4-sg4.patch` |
+| MagicCobblestoneGenerator 2.10.1（刷石机） | 购买确认从聊天框改成界面 | `patches/magiccobblestonegenerator` |
 
-MySQL 驱动由 Paper 按 `plugin.yml` 的 `libraries` 自动从 Maven 中央仓库下载（第一次启动要能上网）。
+## 第三方插件清单
 
-### 3. 放 jar、改配置
+版本是 2026-12-24 凌晨在线上读到的。「三区」指空岛、酸岛、生存一区。jar 不放在仓库里，要用去来源下载。
 
-1. 把两个 jar 放进 `sky1/plugins/`，启动一次生成配置后关服。
-2. 改 `plugins/SG-Rank/config.yml` 和 `plugins/SG-Guild/config.yml` 的 `database.password`（和 init.sql 里设的一样）。
-3. 跨区晋升广播：Velocity 的 `velocity.toml` 要有 `bungee-plugin-message-channel = true`（v1 配置包里默认就是开的）。不开也能用，只是广播只在本区。
-4. 再启动，控制台看到下面几行就是装好了：
-   - `[SG-Rank] ...`（无报错）
-   - `[SG-Guild] 已加载 0 个公会、0 名成员、0 块公会地`
-   - 如果提示「找不到公会世界 gonghui」，先按命令.md 建世界再重启。
-
-### 4. 上线后手动验收（设计稿 4.6 / 5.7）
-
-- 两个号在 `pvp` 世界互杀：击杀方 +10，被杀方 -3；10 分钟内再杀同一人不加。（新号保护：被杀者在本服累计在线不足 30 分钟不给经验，测试时可在配置里把 `newbie-protect-minutes` 设成 0。）
-- `/rank admin set <玩家> 50`：前缀变成「上等兵」并全服广播。
-- `/g create 测试`（扣 20000）：自动分到 50×50 公会岛并传送上去；`/g donate 20000` → `/g land buy` → `/g confirm` 扩到 100×100。
-- 外人在公会岛上不能拆、不能开箱子；岛外谁都不能建。
-
-## 指令速查
-
-**军衔** `/rank`、`/rank info <玩家>`、`/rank top [页]`、`/rank admin set|add <玩家> <经验>`、`/rank admin reload`
-
-**公会**（`/g` 或 `/公会`）`create` `invite` `accept` `deny` `leave` `kick` `role` `transfer` `disband` `rename` `confirm` `donate` `upgrade` `signin` `land [buy]` `home` `sethome` `c [消息]` `info` `list` `top [funds|members|land]` `notice` `ff` `build`，管理员 `/g admin disband|funds|land|tp|reload`
-
-权限：`sg.rank.use`、`sg.rank.admin`、`sg.guild.use`、`sg.guild.create`、`sg.guild.admin`、`sg.guild.bypass`（公会世界无视保护）。
-
-## 和设计稿不一样的地方
-
-- 公会格子中心 = 格子号 × 1024 **+ 256**（2026-12-03 公会岛满级改为 500×500 后从 512 加大到 1024），每块公会岛仍然只在一个 region 文件里，满级岛之间隔 500 多格。
-- 创建公会免费送 50×50 公会岛（1.0.4 起）；档位 50→500 每 50 一档，公会等级 1~5 对应边长上限 100/200/300/400/500。
-- 解散 7 天后的清空：在游戏里分批把方块设成空气（每 tick 2 万格），不删 region 文件（世界由 Multiverse 加载着，删文件不安全）。清完才释放格子。
-- 军衔新号保护用的是被杀者「在本服的累计在线时长」（游戏自带统计）。
-- 被防刷规则拦下的击杀，被杀方照样扣经验、计死亡数。
-- 公会世界默认允许刷怪（和 `命令.md` 一致），要关就设 `land.block-monster-spawn: true`。
-- 签到给的公会资金不算进「累计捐献」排行。
-- 公会标签（tag）只在数据库留了字段，第一版没有设置指令，变量 `%sgguild_tag%` 先显示公会名。
-
-## 待办
-
-- [ ] **SG-Artifact 神器**（2026-12-02 用户定：先不做，优先部署）。草稿代码存档在项目文件 `代码存档/sg-artifact-草稿-2026-12-02.tar.gz`。
-- [ ] 公会 GUI、QuickShop 箱子商店对外人放行。
-- [ ] 还没在真服务器上跑过，上线前按上面的验收步骤过一遍。
+| 插件 | 版本 | 用途 | 装在 | 来源 |
+|---|---|---|---|---|
+| LuckPerms | 5.5.71 | 权限 | 全部 | Modrinth |
+| SkinsRestorer | 15.12.6 | 皮肤 | 全部 | Modrinth |
+| AuthMe | 6.0.1-b2770 | 登录注册 | 大厅 | Modrinth（AuthMeReloaded） |
+| AuthMeVelocity | 4.3.0 | 登录状态同步到代理 | 代理、大厅 | Modrinth |
+| ViaVersion / ViaBackwards | 代理 5.12.3；三区 5.13.1 快照 / 5.13.0 | 不同版本的客户端都能进 | 代理、三区 | Modrinth |
+| PlaceholderAPI | 2.12.3 | 变量 | 全部 Paper 服 | Modrinth |
+| TAB | 6.2.1 | 玩家列表、侧边栏 | 全部 Paper 服 | Modrinth |
+| DecentHolograms | 2.10.2 | 悬浮字 | 全部 Paper 服 | Modrinth |
+| zMenu | 1.1.2.1 | 菜单 | 全部 Paper 服 | Modrinth |
+| FancyNpcs | 2.12.1 | NPC | 大厅、三区 | Modrinth |
+| Vault（VaultUnlocked） | 2.20.3 | 经济接口 | 三区、小游戏 | Modrinth |
+| Multiverse-Core | 5.8.2 | 多世界 | 三区、小游戏 | Modrinth |
+| VoidGen | 2.3.9 | 虚空世界 | 三区、小游戏 | Modrinth |
+| WorldEdit | 7.4.6 | 建筑工具 | 三区、小游戏 | Modrinth |
+| OpenEco | 1.8.0 快照 | 金币 | 三区 | Modrinth |
+| EssentialsX（含 Spawn） | 2.22.1-dev+29 | 传送、家、私聊等基础指令 | 三区 | Modrinth |
+| AuraSkills | 2.4.0 | 技能 | 三区 | Modrinth |
+| MythicMobs | 5.14.0 快照 | 自定义怪物 | 三区 | Modrinth |
+| CoreProtect | 25.0 | 方块和物品记录、回滚 | 三区 | Modrinth |
+| QuickShop-Hikari | 6.3.0.4 | 箱子商店 | 三区 | Modrinth |
+| zAuctionHouse | 4.0.1.6 | 拍卖行 | 三区 | Modrinth |
+| MarriageMaster | 2.9.4 | 结婚 | 三区 | 作者发布页 |
+| ClickMobs | 1.3.1 | 抱生物 | 三区 | Modrinth |
+| Scythe | 6.1.0 | 右键收割 | 三区 | Modrinth |
+| X-Clearlag | 1.8-sgfix3 | 扫地娘，清掉落物 | 三区 | GitHub 上游 + 本仓库补丁 |
+| BentoBox | 3.26.0 | 空岛框架 | 空岛、酸岛 | Modrinth |
+| 　BSkyBlock | 1.21.0 | 空岛玩法 | 空岛 | BentoBox 附加包 |
+| 　AcidIsland | 2.1.2 | 酸岛玩法 | 酸岛 | BentoBox 附加包 |
+| 　Biomes / Challenges / Level | 2.4.2 / 1.9.0 / 2.33.0 | 群系、任务、岛屿等级 | 空岛、酸岛 | BentoBox 附加包 |
+| 　Limits / Upgrades / Warps | 1.33.2 / 1.0.5 / 1.19.2 | 数量上限、扩岛、岛屿传送 | 空岛、酸岛 | BentoBox 附加包 |
+| 　MagicCobblestoneGenerator | 2.10.1 | 刷石机 | 空岛、酸岛 | BentoBox 附加包 + 本仓库补丁 |
+| Residence | 6.0.4.2 | 领地 | 生存 | 作者 Zrips 发布页（付费） |
+| CMILib | 1.6.1.5 | Residence 的前置 | 生存 | 作者 Zrips 发布页 |
+| QuickShop 领地兼容 | 6.3.0.4 | 领地里开箱子商店 | 生存 | QuickShop-Hikari 附加包 |
+| PlotSquared | 7.6.1 | 地皮 | 生存 | IntellectualSites 发布页 |
+| Insights | 6.23.1 | 每区块漏斗上限 | 生存 | Modrinth |
+| ChunkSpawnerLimiter | 5.1.0 | 每区块生物上限 | 生存 | Modrinth |
+| Multiverse-NetherPortals | 5.1.0 | 下界门对应到哪个世界 | 生存 | Modrinth |
+| DummyPool | 1.0.4-sg4 | 台球 | 小游戏 | Modrinth + 本仓库补丁 |

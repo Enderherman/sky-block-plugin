@@ -1,5 +1,5 @@
 // SG-Hub：大厅与通用体验小功能，不连数据库，不依赖 sg-common
-version = "1.0.3"
+version = "1.0.4"
 
 dependencies {
     compileOnly("me.clip:placeholderapi:${property("placeholderApiVersion")}") {

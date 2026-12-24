@@ -18,15 +18,10 @@ chapters:
       money: 3000
       items:
       - GOLDEN_APPLE 2
-      - material: PAPER
-        amount: 1
-        name: '&a&l拓荒令'
-        lore:
-        - '&7盖着村长的红印'
-        - '&7完成第一章「安家落户」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
+      text:
+      - '&a称号 [拓荒先锋]&f：多摔 3 格不掉血'
     broadcast: '&a[生存任务] &e{player} &f完成了第一章「安家落户」！'
+    title: tuohuang
     quests:
       dipi:
         name: '&e领第一块地皮'
@@ -277,19 +272,13 @@ chapters:
       money: 8000
       items:
       - GOLDEN_APPLE 2
-      - material: AMETHYST_SHARD
-        amount: 1
-        name: '&b&l深渊矿工'
-        lore:
-        - '&7在地底见过古城的人'
-        - '&7完成第二章「深入地下」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
       commands:
       - rank admin add {player} 50
       text:
+      - '&b称号 [深渊矿工]&f：挖掘速度 +10%'
       - 军衔经验 50
     broadcast: '&b[生存任务] &e{player} &f完成了第二章「深入地下」！'
+    title: shenkuang
     quests:
       yanjiang:
         name: '&e熔岩之桶'
@@ -529,19 +518,13 @@ chapters:
       money: 15000
       items:
       - GOLDEN_APPLE 4
-      - material: MAGMA_CREAM
-        amount: 1
-        name: '&c&l烈焰远征'
-        lore:
-        - '&7从下界全身而退'
-        - '&7完成第三章「下界远征」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
       commands:
       - rank admin add {player} 100
       text:
+      - '&c称号 [烈焰远征]&f：着火时间减半'
       - 军衔经验 100
     broadcast: '&c[生存任务] &e{player} &f完成了第三章「下界远征」！'
+    title: lieyan
     quests:
       jinru:
         name: '&e进入下界'
@@ -761,19 +744,13 @@ chapters:
       money: 30000
       items:
       - TOTEM_OF_UNDYING 1
-      - material: DRAGON_BREATH
-        amount: 1
-        name: '&d&l屠龙者'
-        lore:
-        - '&7亲手击败过末影龙'
-        - '&7完成第四章「终末之地」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
       commands:
       - rank admin add {player} 200
       text:
+      - '&d称号 [屠龙勇士]&f：攻击力 +1'
       - 军衔经验 200
     broadcast: '&d[生存任务] &e{player} &f完成了第四章「终末之地」！'
+    title: tulong
     quests:
       moyingren:
         name: '&e收集珍珠'
@@ -931,22 +908,15 @@ chapters:
     - '&f凋灵、信标、下界合金、军衔与技能'
     reward:
       money: 50000
-      items:
-      - material: NETHER_STAR
-        amount: 1
-        name: '&6&l圣光守护者'
-        lore:
-        - '&7圣光之城的守护者'
-        - '&7通关生存主线'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
       commands:
       - minecraft:give {player} minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:mending":1}]
       - rank admin add {player} 300
       text:
+      - '&6称号 [圣光守护者]&f：生命上限 +2 颗心'
       - 附魔书 · 经验修补
       - 军衔经验 300
     broadcast: '&6[生存任务] &e{player} &f成为了圣光守护者，通关生存主线！'
+    title: shouhu
     quests:
       zhaohuan:
         name: '&e召唤凋灵'
@@ -1032,7 +1002,7 @@ chapters:
         desc:
         - '&7&o守城要有官衔，兵才听你的。'
         - '&f军衔到少尉'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1091,16 +1061,10 @@ chapters:
     - '&f探索各种结构和群系，随便哪个先做'
     reward:
       money: 10000
-      items:
-      - material: FILLED_MAP
-        amount: 1
-        name: '&6&l大探险家'
-        lore:
-        - '&7走遍了这片大陆'
-        - '&7完成支线「大探险家」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
+      text:
+      - '&e称号 [大探险家]&f：一格高的台阶直接走上去'
     broadcast: '&6[生存任务] &e{player} &f完成了支线「大探险家」！'
+    title: tanxian
     quests:
       qunxi20:
         name: '&e行万里路'
@@ -1190,7 +1154,7 @@ chapters:
         - '&f找到海底神殿'
         conditions:
         - type: structure
-          key: minecraft:ocean_monument
+          key: minecraft:monument
           text: 进入海底神殿
         reward:
           money: 2000
@@ -1252,14 +1216,14 @@ chapters:
         reward:
           money: 5000
       cunzhuang:
-        name: '&e平原村庄'
+        name: '&e村庄'
         icon: BELL
         desc:
-        - '&f找到一座平原村庄'
+        - '&f找到一座村庄'
         conditions:
         - type: structure
-          key: minecraft:village_plains
-          text: 进入平原村庄
+          key: minecraft:village
+          text: 进入村庄
         reward:
           money: 500
       shaosuo:
@@ -1406,15 +1370,10 @@ chapters:
       money: 10000
       items:
       - GOLDEN_CARROT 64
-      - material: WHEAT
-        amount: 1
-        name: '&a&l田园牧歌'
-        lore:
-        - '&7五谷丰登，六畜兴旺'
-        - '&7完成支线「田园牧歌」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
+      text:
+      - '&2称号 [田园牧歌]&f：钓鱼运气 +1'
     broadcast: '&a[生存任务] &e{player} &f完成了支线「田园牧歌」！'
+    title: tianyuan
     quests:
       shouge:
         name: '&e丰收'
@@ -1659,20 +1618,15 @@ chapters:
     requires-count: 10
     desc:
     - '&7&o怪越来越多。演武场的教头说：会打的人，城里才认。'
-    - '&f刷怪、刷怪塔、军衔，随便哪个先做'
+    - '&f刷怪、杀戮尖塔、军衔，随便哪个先做'
     reward:
       money: 10000
       items:
       - GOLDEN_APPLE 4
-      - material: IRON_SWORD
-        amount: 1
-        name: '&4&l猎魔人'
-        lore:
-        - '&7城外的怪都怕你'
-        - '&7完成支线「猎魔人」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
+      text:
+      - '&4称号 [猎魔人]&f：护甲 +2'
     broadcast: '&4[生存任务] &e{player} &f完成了支线「猎魔人」！'
+    title: liemo
     quests:
       sha100:
         name: '&e初次狩猎'
@@ -1718,7 +1672,7 @@ chapters:
         icon: ROTTEN_FLESH
         desc:
         - '&f击杀 100 个僵尸'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1733,7 +1687,7 @@ chapters:
         icon: BONE
         desc:
         - '&f击杀 100 个骷髅'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1748,7 +1702,7 @@ chapters:
         icon: STRING
         desc:
         - '&f击杀 100 个蜘蛛'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1763,7 +1717,7 @@ chapters:
         icon: GUNPOWDER
         desc:
         - '&f击杀 50 个苦力怕'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1778,7 +1732,7 @@ chapters:
         icon: PHANTOM_MEMBRANE
         desc:
         - '&f击杀 20 个幻翼'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1793,7 +1747,7 @@ chapters:
         icon: GLASS_BOTTLE
         desc:
         - '&f击杀 10 个女巫'
-        - '&7刷怪塔里打的也算'
+        - '&7杀戮尖塔里打的也算'
         conditions:
         - type: stat
           statistic: KILL_ENTITY
@@ -1842,11 +1796,11 @@ chapters:
         reward:
           money: 5000
       ta:
-        name: '&e刷怪塔'
+        name: '&e杀戮尖塔'
         icon: SPAWNER
         desc:
-        - '&7&o教头：城外有座刷怪塔，一层比一层凶。'
-        - '&f输入 &e/ta &f去刷怪塔看看'
+        - '&7&o教头：城外有座杀戮尖塔，一层比一层凶。'
+        - '&f输入 &e/ta &f去杀戮尖塔看看'
         - '&7菜单里点进去的不算，要自己输入一次'
         conditions:
         - type: command
@@ -1875,7 +1829,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到上等兵（技能上限 15 级）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1888,7 +1842,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到下士（能进暗影地窟）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1901,7 +1855,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到中士（技能上限 25 级）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1914,7 +1868,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到上士（技能上限 30 级）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -1927,7 +1881,7 @@ chapters:
         icon: IRON_HELMET
         desc:
         - '&f军衔到上尉（技能上限 45 级）'
-        - '&7刷怪、刷怪塔、演武场都涨军衔，/rank 查看'
+        - '&7刷怪、杀戮尖塔、演武场都涨军衔，/rank 查看'
         conditions:
         - type: placeholder
           placeholder: '%sgrank_level%'
@@ -2228,16 +2182,10 @@ chapters:
     - '&7列兵最高 10 级，中士 25 级，到 /rank 看军衔'
     reward:
       money: 10000
-      items:
-      - material: ENCHANTED_BOOK
-        amount: 1
-        name: '&e&l身怀绝技'
-        lore:
-        - '&7样样精通'
-        - '&7完成支线「身怀绝技」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
+      text:
+      - '&e称号 [身怀绝技]&f：攻击速度 +5%'
     broadcast: '&e[生存任务] &e{player} &f完成了支线「身怀绝技」！'
+    title: jueji
     quests:
       mining10:
         name: '&e挖矿 10 级'
@@ -2538,16 +2486,10 @@ chapters:
     - '&f签到、地皮、公会、商店和活动'
     reward:
       money: 8000
-      items:
-      - material: EMERALD
-        amount: 1
-        name: '&b&l城中名士'
-        lore:
-        - '&7城里谁都认识你'
-        - '&7完成支线「城中名士」'
-        - '&8纪念品 · 不能卖给系统'
-        trophy: true
+      text:
+      - '&3称号 [城中名士]&f：放方块、挖方块远 1 格'
     broadcast: '&b[生存任务] &e{player} &f完成了支线「城中名士」！'
+    title: mingshi
     quests:
       qiandao7:
         name: '&e常客'

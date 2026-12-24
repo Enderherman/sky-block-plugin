@@ -19,6 +19,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -58,7 +59,7 @@ final class ShenqiStore implements Listener {
         if (!file.exists()) {
             return;
         }
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration y = SafeYaml.load(file, plugin.getLogger());
         next = y.getLong("next", 1);
         ConfigurationSection rs = y.getConfigurationSection("items");
         if (rs != null) {
@@ -101,7 +102,7 @@ final class ShenqiStore implements Listener {
             y.set("last-recover." + e.getKey(), e.getValue());
         }
         try {
-            y.save(file);
+            SafeYaml.save(y, file);
         } catch (IOException e) {
             plugin.getLogger().warning("保存 shenqi-data.yml 失败：" + e);
         }

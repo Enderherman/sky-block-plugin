@@ -1,0 +1,15 @@
+# 漏斗：每个区块（16×16）最多 64 个。只拦新放的，已放的不拆
+limit:
+  name: "漏斗"
+  type: "GROUP"
+  bypass-permission: "insights.bypass.limit.hopper"
+  limit: 64
+  materials:
+    - "HOPPER"
+  settings:
+    enabled-worlds:
+      whitelist: true
+      worlds: ["jianzhu", "gonghui", "lingdi", "lingdi_nether", "lingdi_the_end", "ziyuan", "ziyuan_nether", "ziyuan_the_end"]
+    enabled-addons:
+      whitelist: false
+      addons: []

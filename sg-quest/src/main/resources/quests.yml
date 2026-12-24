@@ -472,7 +472,7 @@ chapters:
         - '&f找到海底神殿'
         conditions:
         - type: structure
-          key: minecraft:ocean_monument
+          key: minecraft:monument
           text: 进入海底神殿
         reward:
           money: 2000

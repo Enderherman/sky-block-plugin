@@ -1,0 +1,7 @@
+name: SG-Chat
+version: '${version}'
+main: pw.mc1800.sg.chat.ChatPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 聊天和私聊改用系统消息发出（避免离线客户端收消息时卡顿）
+authors: [shengguang]
+softdepend: [SG-Hub, SG-Guild]

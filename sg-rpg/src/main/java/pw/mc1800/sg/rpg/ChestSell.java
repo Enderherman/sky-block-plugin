@@ -111,12 +111,12 @@ final class ChestSell implements Listener {
         }
         ShopBridge.Quote q = shop.quote(items);
         boolean remote = shop.remote(p);
-        double fee = remote ? q.value() * shop.remoteFee() : 0;
+        double fee = remote ? q.value() * shop.remoteFee(p) : 0;
         String token = Long.toString(now, 36) + Integer.toString((int) (Math.random() * 1296), 36);
         pending.put(p.getUniqueId(), new Pending(token, b.getLocation(), now + CONFIRM_MS));
         plugin.send(p, "<gradient:#7fdbff:#b19cd9>━━━━━━ 旋风棒 · 卖箱子 ━━━━━━</gradient>");
         plugin.send(p, "<gray>能回收的物品 <white><n></white> 个，约 <gold><money></gold> 金币"
-                        + (remote ? "（已扣远程手续费 <red><fee></red>，在主城卖免手续费）" : ""),
+                        + (fee > 0 ? "（已扣远程手续费 <red><fee></red>，在主城卖免手续费）" : ""),
                 unparsed("n", String.valueOf(q.items())),
                 unparsed("money", GearItems.fmt(Math.floor(q.value() - fee))),
                 unparsed("fee", GearItems.fmt(Math.round(fee * 10) / 10.0)));

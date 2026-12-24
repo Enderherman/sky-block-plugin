@@ -1,0 +1,12 @@
+location: shuaguai:-7.6:139.9:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&6&l◀ 西房 ◀'
+  - content: '&7地窟掠夺者 &752 血'
+  - content: '&7掉落 &f掠夺者徽章'

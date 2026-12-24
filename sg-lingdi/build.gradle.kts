@@ -1,8 +1,11 @@
-// SG-Lingdi：领地管理菜单（Residence 领地列表 + 单块管理）
-version = "1.0.0"
+// SG-Lingdi：领地面板（Residence）和地皮面板（PlotSquared）
+version = "1.3.0"
 
 dependencies {
-    compileOnly(files("../sg-board/libs/Residence6.0.4.2.jar"))
+    compileOnly("com.intellectualsites.plotsquared:plotsquared-core:7.6.1") { isTransitive = false }
+    compileOnly("com.google.inject:guice:7.0.0") { isTransitive = false }
+    compileOnly("com.sk89q.worldedit:worldedit-core:7.3.15") { isTransitive = false }
+    compileOnly(project(":stubs:residence"))
 }
 
 tasks.processResources {

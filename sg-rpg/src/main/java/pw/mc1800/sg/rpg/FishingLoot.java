@@ -71,7 +71,7 @@ final class FishingLoot implements Listener {
         }
         int luck = rod.getType() == org.bukkit.Material.FISHING_ROD
                 ? rod.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.LUCK_OF_THE_SEA) : 0;
-        double mult = 1 + luckBonus * luck;
+        double mult = (1 + luckBonus * luck) * plugin.abilities().fishLootMultiplier(p);
         // 每次上钩最多额外给一样：按表依次掷骰
         ThreadLocalRandom r = ThreadLocalRandom.current();
         for (Entry en : entries) {

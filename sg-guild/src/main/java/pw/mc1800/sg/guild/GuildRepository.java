@@ -100,9 +100,11 @@ final class GuildRepository {
              ResultSet rs = st.executeQuery("SELECT * FROM sg_guild_member")) {
             while (rs.next()) {
                 Date d = rs.getDate("last_signin");
+                Timestamp joined = rs.getTimestamp("joined_at");
                 list.add(new Member(UUID.fromString(rs.getString("uuid")), rs.getInt("guild_id"), rs.getString("name"),
                         Role.of(rs.getInt("role")), rs.getBigDecimal("donated").doubleValue(),
-                        d == null ? null : d.toLocalDate()));
+                        d == null ? null : d.toLocalDate(),
+                        joined == null ? LocalDateTime.now() : joined.toLocalDateTime()));
             }
         }
         return list;
@@ -229,7 +231,7 @@ final class GuildRepository {
 
     void upsertMember(Connection c, Member m) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
-                "INSERT INTO sg_guild_member (uuid, guild_id, name, role, donated, last_signin) VALUES (?, ?, ?, ?, ?, ?) "
+                "INSERT INTO sg_guild_member (uuid, guild_id, name, role, donated, last_signin, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
                         + "ON DUPLICATE KEY UPDATE guild_id = VALUES(guild_id), name = VALUES(name), role = VALUES(role), "
                         + "donated = VALUES(donated), last_signin = VALUES(last_signin)")) {
             ps.setString(1, m.uuid().toString());
@@ -238,6 +240,7 @@ final class GuildRepository {
             ps.setInt(4, m.role().code());
             ps.setDouble(5, m.donated());
             ps.setDate(6, m.lastSignin() == null ? null : Date.valueOf(m.lastSignin()));
+            ps.setTimestamp(7, Timestamp.valueOf(m.joinedAt()));
             ps.executeUpdate();
         }
     }

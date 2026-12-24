@@ -148,8 +148,32 @@ final class GuildCommand {
                         .executes(ctx -> asPlayer(ctx, p -> svc().notice(p, StringArgumentType.getString(ctx, "text"))))));
         root.then(Commands.literal("ff").executes(ctx -> asPlayer(ctx, svc()::toggleFriendlyFire)));
         root.then(Commands.literal("build").executes(ctx -> asPlayer(ctx, svc()::toggleMemberBuild)));
+        for (String s : List.of("perks", "zengyi")) {
+            root.then(Commands.literal(s).executes(ctx -> asPlayer(ctx, plugin.infoGui()::openPerks)));
+        }
+        for (String s : List.of("weekly", "zhou")) {
+            root.then(Commands.literal(s).executes(ctx -> asPlayer(ctx, plugin.infoGui()::openWeekly)));
+        }
+        for (String s : List.of("banquet", "yan")) {
+            root.then(Commands.literal(s).executes(ctx -> asPlayer(ctx, svc()::banquet)));
+        }
         root.then(admin());
         return root.build();
+    }
+
+    /** sgguild activity 玩家 类型 数量：别的插件用控制台报公会周目标进度。 */
+    LiteralCommandNode<CommandSourceStack> buildConsole() {
+        return Commands.literal("sgguild").requires(Cmd.perm("sg.guild.admin"))
+                .then(Commands.literal("activity")
+                        .then(Commands.argument("player", NameArgument.onlinePlayer())
+                                .then(Commands.argument("type", NameArgument.name(() -> plugin.weeklyConfig().goals().keySet()))
+                                        .then(Commands.argument("count", IntegerArgumentType.integer(1))
+                                                .executes(ctx -> {
+                                                    plugin.weekly().activity(Cmd.sender(ctx), str(ctx, "player"), str(ctx, "type"),
+                                                            IntegerArgumentType.getInteger(ctx, "count"));
+                                                    return Cmd.OK;
+                                                })))))
+                .build();
     }
 
     /** 补全：自己公会的成员名。 */

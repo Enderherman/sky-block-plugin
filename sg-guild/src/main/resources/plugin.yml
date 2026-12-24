@@ -6,6 +6,8 @@ description: 圣光之城 · 公会与公会岛（每区独立）
 authors: [shengguang]
 # 平地模式的公会世界用本插件的生成器（mv create ... -g SG-Guild），所以要比 Multiverse 先启用；
 # 公会世界在本插件启用之后才加载，用到时再取
+# AuraSkills、BentoBox 也用到，但绝对不要写进 softdepend：它们依赖 MythicMobs，MythicMobs 又依赖 Multiverse，和下面的 loadbefore 成环，
+# Paper 会按插件读取顺序时而拒绝启动（1.3.0 在空岛测试副本上出过事）
 softdepend: [Vault, VaultUnlocked, PlaceholderAPI, WorldEdit, FastAsyncWorldEdit]
 loadbefore: [Multiverse-Core]
 libraries:

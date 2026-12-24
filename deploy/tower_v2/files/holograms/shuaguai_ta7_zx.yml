@@ -1,0 +1,15 @@
+location: shuaguai:0.5:212.2:300.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&d&l✦ 7F · 虚空裂隙 ✦'
+  - content: '&f推荐装备：&e暗影全套 + 王者散件'
+  - content: '&f进入条件：&e军衔 上尉 或 战斗 Lv.25'
+  - content: '&6层精英 裂隙巨兽 &f每 5 分钟出现在随机一个房间'
+  - content: '&f精英掉落：&6进阶徽记 ×2、深渊之核 50%'
+  - content: '&b右键电梯 NPC 或 /ta 换层'

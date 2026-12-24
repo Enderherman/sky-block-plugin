@@ -3,12 +3,22 @@ version: '${version}'
 main: pw.mc1800.sg.lingdi.LingdiPlugin
 api-version: '${apiVersion}'
 depend: [Residence]
-description: 领地管理菜单（领地列表、单块管理）
+softdepend: [Essentials, PlotSquared]
+description: 领地和地皮管理面板
 commands:
   lingdiguanli:
     description: 打开领地管理菜单
     aliases: [ldgl, 领地管理]
     permission: sglingdi.use
+  dipiguanli:
+    description: 打开地皮管理面板
+    aliases: [dpgl, 地皮管理]
+    permission: sglingdi.use
 permissions:
   sglingdi.use:
     default: true
+  sglingdi.admin:
+    default: op
+  sglingdi.fly.bypass:
+    description: 领地世界里不受飞行限制
+    default: op

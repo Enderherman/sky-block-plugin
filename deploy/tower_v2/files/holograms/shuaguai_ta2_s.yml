@@ -1,0 +1,12 @@
+location: shuaguai:0.5:91.9:308.6
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&f&l▼ 南房 ▼'
+  - content: '&7枯骨射手 &728 血'
+  - content: '&7掉落 &f风化骨片'

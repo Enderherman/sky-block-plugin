@@ -1,0 +1,435 @@
+# 空岛一区总菜单（2026-12-23 照生存一区的排布重排）。Shift+F、右键时钟或 /caidan（/cd）打开
+# 第一行 签到 · 个人信息 · 回大厅
+# 第二行「传送」：我的岛屿 公会岛 圣光主城 参观岛屿 免费附魔
+# 第三行「战斗」：杀戮尖塔 （21 格留给深渊之塔）悬赏板 怪物图鉴 PVP 区
+# 第四行「交易」：系统商店 系统回收 商店门口 拍卖行 神器商店-道具兑换
+# 第五行「功能」：我的技能 我的军衔 空岛设置 我的公会
+# 最后一行：排行榜（paihang.yml）· 空岛任务（renwu.yml）· 经济指南 · 关闭。每日委托、每周大单在空岛任务里，不放主菜单。改完 /zm reload
+name: "&8圣光之城 · 空岛一区"
+size: 54
+items:
+  background:
+    slots: [1,2,3,5,6,7,45,46,48,50,52]
+    item:
+      material: GRAY_STAINED_GLASS_PANE
+      name: "&r"
+  label_chuansong:
+    slots: [9,17]
+    item:
+      material: LIGHT_BLUE_STAINED_GLASS_PANE
+      name: "&b&l传送"
+      lore:
+        - "&f这一行点了就走"
+  label_zhandou:
+    slots: [18,26]
+    item:
+      material: RED_STAINED_GLASS_PANE
+      name: "&c&l战斗"
+      lore:
+        - "&f刷怪、悬赏、PVP"
+  label_jiaoyi:
+    slots: [27,35]
+    item:
+      material: YELLOW_STAINED_GLASS_PANE
+      name: "&e&l交易"
+      lore:
+        - "&f买、卖、兑换、拍卖"
+  label_gongneng:
+    slots: [36,44]
+    item:
+      material: LIME_STAINED_GLASS_PANE
+      name: "&a&l功能"
+      lore:
+        - "&f技能、军衔、空岛、公会"
+
+  # ---------- 第一行 ----------
+  qiandao:
+    slot: 0
+    item:
+      material: SUNFLOWER
+      name: "&e&l每日签到"
+      lore:
+        - "&f今天：%sgsign_signed% &f· 已连续 &a%sgsign_streak% &f天"
+        - "&f连续签到越久奖励越多（最多 30 天）"
+        - ""
+        - "&e点击打开签到日历"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "qd gui"
+  info:
+    slot: 4
+    item:
+      playerHead: "%player%"
+      name: "&e&l个人信息"
+      lore:
+        - ""
+        - "&f金币：&6%openeco_balance_formatted%"
+        - "&f军衔：&d%sgrank_name% &f（经验 &a%sgrank_exp%&f/&a%sgrank_next_exp%&f）"
+        - "&f称号：%sgtitle_name%"
+        - "&f公会：&b%sgguild_name%"
+        - ""
+        - "&e点击更换称号"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "chenghao"
+  lobby:
+    slot: 8
+    item:
+      material: COMPASS
+      name: "&f&l返回大厅"
+      lore:
+        - "&f去大厅换区或改密码"
+      # 26.x 客户端会给普通指南针加「出生点在 x, y, z」提示：加一个不指向任何地方的磁石追踪并隐藏它
+      components:
+        lodestone-tracker:
+          tracked: false
+        tooltip-display:
+          hidden-components:
+            - lodestone_tracker
+    actions:
+      - type: close
+      - type: connect
+        server: "lobby"
+
+  # ---------- 第二行：传送 ----------
+  island:
+    slot: 11
+    item:
+      material: GRASS_BLOCK
+      name: "&a&l我的岛屿"
+      lore:
+        - "&f回到自己的岛；还没有岛会帮你建一座"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is"
+  gonghui_home:
+    slot: 12
+    item:
+      material: WHITE_BANNER
+      name: "&b&l公会岛"
+      lore:
+        - "&f回到自己公会的岛"
+        - ""
+        - "&e点击传送"
+      components:
+        tooltip-display:
+          hidden-components:
+            - banner_patterns
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "guild home"
+  spawn:
+    slot: 13
+    item:
+      material: BEACON
+      name: "&f&l圣光主城"
+      lore:
+        - "&f商店、回收、拍卖、免费附魔台都在主城"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "zhucheng"
+  warps:
+    slot: 14
+    item:
+      material: OAK_SIGN
+      name: "&f&l参观岛屿"
+      lore:
+        - "&f去别人开放的岛屿逛逛"
+        - "&f在岛上放 [WELCOME] 告示牌即可开放自己的"
+        - ""
+        - "&e点击打开"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "is warps"
+  fumo:
+    slot: 15
+    item:
+      material: ENCHANTING_TABLE
+      name: "&d&l免费附魔台"
+      lore:
+        - "&f主城南边的附魔屋"
+        - "&f不用青金石，附魔台自动放好"
+        - ""
+        - "&e点击传送"
+    actions:
+      - type: close
+      - type: teleport
+        world: zhucheng
+        x: 0.5
+        y: 65.0
+        z: 21.5
+        yaw: 0.0
+        pitch: 0.0
+      - type: message
+        messages:
+          - "&d已到附魔屋，附魔台就在你面前。"
+
+  # ---------- 第三行：战斗 ----------
+  shuaguai:
+    slot: 20
+    item:
+      material: IRON_SWORD
+      name: "&6&l杀戮尖塔"
+      lore:
+        - "&f8 层，越往上怪越强、掉落越值钱"
+        - "&f战利品卖给系统换金币，或 /dh 兑换装备"
+        - "&f还能涨军衔经验和战斗技能"
+        - ""
+        - "&a死亡不掉落 &f· 也可以输入 &e/ta"
+        - "&e点击打开电梯，选择楼层"
+    actions:
+      - type: inventory
+        inventory: "ta"
+  xuanshang:
+    slot: 22
+    item:
+      material: TARGET
+      name: "&c&l悬赏板"
+      lore:
+        - "&f接悬赏任务，打指定的怪拿额外奖励"
+        - "&f也可以输入 /xs"
+        - ""
+        - "&e点击打开悬赏板"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "xs"
+  tujian:
+    slot: 23
+    item:
+      material: SPIDER_EYE
+      name: "&2&l怪物图鉴"
+      lore:
+        - "&f看看打过哪些怪、各自掉什么"
+        - "&f也可以输入 /tujian"
+        - ""
+        - "&e点击打开图鉴"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "tujian"
+  pvp:
+    slot: 24
+    item:
+      material: DIAMOND_SWORD
+      name: "&c&lPVP 区"
+      lore:
+        - "&f击杀玩家提升军衔"
+        - "&c开启 PVP &f· &a死亡不掉落"
+    actions:
+      - type: close
+      - type: console-command
+        commands:
+          - "mvtp %player% pvp"
+
+  # ---------- 第四行：交易 ----------
+  sd:
+    slot: 29
+    item:
+      material: EMERALD
+      name: "&a&l系统商店"
+      lore:
+        - "&f9 大类：种子、方块、石材、彩色、木头、材料……"
+        - "&f输入 &e/sd 名字 &f直接搜索，比如 &e/sd 陶瓦"
+        - ""
+        - "&e点击打开商店界面"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "sd"
+  huishou:
+    slot: 30
+    item:
+      material: HOPPER
+      name: "&6&l系统回收"
+      lore:
+        - "&f看看什么东西能卖多少钱，点物品直接卖"
+        - "&f在主城回收免手续费，在别处收 5%"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "hs list"
+  shangdian:
+    slot: 31
+    item:
+      material: CHEST
+      name: "&6&l商店门口"
+      lore:
+        - "&f左边买、右边卖，右键告示牌交易"
+        - "&f在这里回收免手续费"
+        - ""
+        - "&e点击传送到系统商店"
+    actions:
+      - type: close
+      - type: teleport
+        world: zhucheng
+        x: 27.5
+        y: 65.0
+        z: 0.5
+        yaw: -90.0
+        pitch: 0.0
+      - type: message
+        messages:
+          - "&e已到系统商店门口，左边买、右边卖。"
+  auction:
+    slot: 32
+    item:
+      material: GOLD_INGOT
+      name: "&e&l拍卖行"
+      lore:
+        - "&f买卖其他玩家上架的物品"
+        - "&f也可以输入 /pm"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "zauctionhouse"
+  duihuan:
+    slot: 33
+    item:
+      material: NETHERITE_SWORD
+      name: "&5&l神器商店-道具兑换"
+      lore:
+        - "&f用杀戮尖塔的战利品兑换装备"
+        - "&f武器、金币神器、技能经验券也在这里"
+        - "&f也可以输入 /dh"
+        - ""
+        - "&e点击打开兑换界面"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "dh"
+
+  # ---------- 第五行：功能 ----------
+  skills:
+    slot: 38
+    item:
+      material: ENCHANTED_BOOK
+      name: "&3&l我的技能"
+      lore:
+        - "&f查看各项技能等级和加成"
+        - "&f技能上限跟着军衔涨"
+        - ""
+        - "&e点击打开技能界面"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "skills"
+  rank:
+    slot: 39
+    item:
+      material: NETHERITE_HELMET
+      name: "&d&l我的军衔"
+      lore:
+        - "&f当前：&d%sgrank_name%"
+        - "&f经验：&a%sgrank_exp%&f/&a%sgrank_next_exp%"
+        - "&f击杀 &c%sgrank_kills% &f· 阵亡 &7%sgrank_deaths%"
+        - ""
+        - "&fPVP 击杀、刷怪都能涨军衔经验"
+        - "&f军衔越高，技能上限越高"
+        - ""
+        - "&e点击查看详情"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "rank"
+  island_settings:
+    slot: 40
+    item:
+      material: COMPARATOR
+      name: "&a&l空岛设置"
+      lore:
+        - "&f魔法刷石机、岛屿权限、团队、"
+        - "&f扩展范围、生物群系、重置岛屿等"
+        - ""
+        - "&e点击打开"
+    actions:
+      - type: inventory
+        inventory: "daoyu"
+  guild:
+    slot: 41
+    item:
+      material: SHIELD
+      name: "&b&l我的公会"
+      lore:
+        - "&f我的公会：&b%sgguild_name%"
+        - "&f签到、公会增益、本周公会目标、公会岛、升级……"
+        - ""
+        - "&e点击打开公会菜单"
+    actions:
+      - type: inventory
+        inventory: "gonghui"
+
+  # ---------- 最后一行 ----------
+  paihang:
+    slot: 47
+    item:
+      material: GOLD_BLOCK
+      name: "&6&l排行榜"
+      lore:
+        - "&f金币 · 军衔 · 岛屿等级 · 技能 · 公会"
+        - ""
+        - "&e点击打开"
+    actions:
+      - type: inventory
+        inventory: "paihang"
+  renwu:
+    slot: 49
+    item:
+      material: WRITABLE_BOOK
+      name: "&e&l空岛任务 · 每日委托"
+      lore:
+        - "&f空岛任务、每日委托、每周大单"
+        - "&f今天的委托做完 &a%sgquest_daily_done%&f/%sgquest_daily_total%"
+        - ""
+        - "&e点击打开 &f(/renwu)"
+    actions:
+      - type: inventory
+        inventory: "renwu"
+  jingji:
+    slot: 51
+    item:
+      material: BOOK
+      name: "&6&l经济指南"
+      lore:
+        - "&f货币：&e金币 &f（新人起步 666）"
+        - "&a赚钱：&f种田 · 养殖 · 挖矿 · 刷怪 → &e/hs &f卖给系统"
+        - "&f回收价固定，卖多少都是原价"
+        - "&b花钱：&f系统商店 &e/sd &f· 拍卖行 &e/pm &f· 玩家箱子店"
+        - "&d转账：&e/pay 玩家 金额 &f（收 2% 手续费）"
+    actions:
+      - type: close
+      - type: message
+        messages:
+          - "&f货币：&e金币 &f（新人起步 666）"
+          - "&a赚钱：&f种田 · 养殖 · 挖矿 · 刷怪 → &e/hs &f卖给系统"
+          - "&f回收价固定，卖多少都是原价"
+          - "&b花钱：&f系统商店 &e/sd &f· 拍卖行 &e/pm &f· 玩家箱子店"
+          - "&d转账：&e/pay 玩家 金额 &f（收 2% 手续费）"
+          - "&f在主城回收免手续费，在别处用 /hs 收 5%"
+  close:
+    slot: 53
+    item:
+      material: BARRIER
+      name: "&c&l关闭"
+    actions:
+      - type: close

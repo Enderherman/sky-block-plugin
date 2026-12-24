@@ -26,6 +26,7 @@ word:
 
 placeholder:
   none: "无"
+  no-champion: "虚位以待"
 
 help: |-
   <aqua>===== 公会指令 =====
@@ -40,6 +41,7 @@ help: |-
   <yellow>/g warp</yellow> <gray>对外开放/关闭传送点 · <yellow>/g visit <公会></yellow> <gray>去别的公会参观 · <yellow>/g top</yellow> <gray>排行界面
   <yellow>/g c [消息]</yellow> <gray>公会聊天（不带消息 = 切换聊天模式）
   <yellow>/g info [公会]</yellow> · <yellow>/g list</yellow> · <yellow>/g top [funds|members|land]</yellow>
+  <yellow>/g zengyi</yellow> <gray>公会增益 · <yellow>/g zhou</yellow> <gray>本周公会目标 · <yellow>/g yan</yellow> <gray>摆公会宴
   <yellow>/g notice <内容></yellow> <gray>公告 · <yellow>/g ff</yellow> <gray>友伤开关 · <yellow>/g build</yellow> <gray>成员建造开关
 
 confirm:
@@ -51,6 +53,26 @@ confirm:
   rename-player: "<prefix><yellow>把公会 <old> 改名为 <white><name></white>，花费你的 <cost> 金币？"
   land-buy: "<prefix><yellow>买下 <side>×<side> 的公会岛，花费公会资金 <cost>？"
   land-expand: "<prefix><yellow>把公会岛扩到 <side>×<side>，花费公会资金 <cost>？"
+
+  banquet: "<prefix><yellow>花公会资金 <cost> 摆一桌公会宴？全公会急迫 I <minutes> 分钟，在线成员吃饱"
+
+perks:
+  disabled: "<prefix><gray>本区没有开这个功能"
+  join: "<prefix><gray>加入满 <hours> 小时后公会增益生效，<yellow>/g zengyi</yellow> 查看"
+  upgraded: "<prefix><green>现在的公会增益：<white><perks>"
+  fly-on: "<green>自家公会地，可以飞行（连按两下跳跃）"
+  fly-off: "<yellow>离开公会地，飞行已关闭"
+
+weekly:
+  new: "<prefix><aqua>新一周的公会目标来了！<yellow>/g zhou</yellow> 查看"
+  done: "<prefix><gold>公会目标「<goal>」完成！公会资金 +<funds>"
+  reward: "<prefix><green>你的公会目标奖励：<white><reward></white> <gray>×<times> 份"
+  boss: "<prefix><gold><count> 名成员一起打倒了世界 BOSS，公会资金 +<funds>"
+  champion: "<gold>[公会对抗周]</gold> <white><name></white> 以 <yellow><score></yellow> 分夺得上周冠军！第二名 <white><second></white>（<second_score> 分）"
+
+banquet:
+  running: "<prefix><yellow>公会宴还在进行，还剩 <minutes> 分钟"
+  start: "<prefix><light_purple><player> 摆了一桌公会宴！吃饱喝足，急迫 I <minutes> 分钟"
 
 create:
   bad-name: "<prefix><red>公会名要 <min>~<max> 个字，只能用中文、字母、数字、下划线"
@@ -105,6 +127,7 @@ upgrade:
 
 signin:
   already: "<prefix><gray>今天已经签到过了"
+  too-early: "<prefix><yellow>今天在线满 <need> 分钟才能签到，还差 <left> 分钟"
   success: "<prefix><green>签到成功，公会资金 +<amount>（当前 <funds>）"
 
 notice:

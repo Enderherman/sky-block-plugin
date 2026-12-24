@@ -22,10 +22,9 @@ HALL_BOX = (-9, 291, 9, 309)
 BOSS_C = (34, 270)
 BOSS_BOX = (19, 255, 49, 285)
 ROOM_NAME = {'N': '北', 'S': '南', 'W': '西', 'E': '东'}
-PULL_ROOM, PULL_BOSS = 17, 21
 
 # 武器给伤害加的值（最终伤害 = MM Damage + 武器加成）
-WEAP = {'STONE_SWORD': 4, 'IRON_SWORD': 5, 'DIAMOND_SWORD': 6, 'NETHERITE_SWORD': 7, 'GOLDEN_AXE': 6, 'IRON_AXE': 8, 'IRON_SPEAR': 3, 'NETHERITE_SPEAR': 5}
+WEAP = {'STONE_SWORD': 4, 'IRON_SWORD': 5, 'DIAMOND_SWORD': 6, 'NETHERITE_SWORD': 7, 'GOLDEN_AXE': 6, 'IRON_AXE': 8, 'IRON_SPEAR': 3, 'NETHERITE_SPEAR': 5, 'NETHERITE_AXE': 10, 'GOLDEN_SWORD': 4}
 
 RANKS = {2: '上等兵', 3: '下士', 4: '中士', 5: '上士', 6: '少尉', 8: '上尉', 9: '少校'}
 
@@ -89,8 +88,9 @@ F[6] = dict(name='深渊回廊', color='&5', gear='暗影全套', theme=('deepsl
     reward=(4, 15), ereward=(40, 250), maxmobs=1, cd=20)
 F[7] = dict(name='虚空裂隙', color='&d', gear='暗影全套 + 王者散件', theme=('purpur_block', 'end_stone_bricks', 'sea_lantern'), gate=(8, 25),
     rooms={'N': 'A', 'S': 'A', 'W': 'B', 'E': 'B'},
-    mobs={'A': ('SG_T7_XingZhe', 'SHULKER', '&d裂隙炮台', 120, 0, None, [], {},
-                ['skill{s=SG_T_XuKongDan} @target ~onTimer:120'], [('pick', 'ANY4', 3), ('fix', 'SG_HuiJi_JJ', 1, 0.06)], 18),
+    mobs={'A': ('SG_T7_XingZhe', 'IRON_GOLEM', '&d裂隙铁傀儡', 120, 14, None, [], {'MovementSpeed': '0.28', 'KnockbackResistance': '0.8', 'FollowRange': '24',
+           '_AIGoalSelectors': ['0 clear', '1 meleeattack', '2 randomstroll'], '_AITargetSelectors': ['0 clear', '1 players']},
+                ['skill{s=SG_T7_ZhenDi} @self ~onTimer:160'], [('pick', 'ANY4', 3), ('fix', 'SG_HuiJi_JJ', 1, 0.06)], 18),
           'B': ('SG_T7_LieXi', 'BREEZE', '&b裂隙魔', 130, 0, None, [], {},
                 ['skill{s=SG_T7_LieXiZhiRen} @target ~onTimer:100'], [('fix', 'SG_HuiJi_JJ', 1, 0.15)], 18)},
     elite=('SG_T7_JY', 'BREEZE', '&d&l风暴之眼', 600, 0, None, [], {'Scale': '2.5', 'KnockbackResistance': '1'},
@@ -103,13 +103,15 @@ F[8] = dict(name='王者之座', color='&6', gear='王者全套', theme=('quartz
     mobs={'A': ('SG_T8_WeiShi', 'PIGLIN_BRUTE', '&6王座斧卫', 175, 18, 'GOLDEN_AXE', ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST'],
                 {'PreventRandomEquipment': 'true', 'PreventConversion': 'true', 'PreventTransformation': 'true'},
                 ['skill{s=SG_T8_ZhongPi} @self ~onTimer:160'], [('fix', 'SG_ShenYuanHe', 1, 0.08), ('fix', 'SG_HuiJi_JJ', 1, 0.08)], 22),
-          'B': ('SG_T8_FaShi', 'ILLUSIONER', '&9虚空法师', 175, 0, None, ['SG_T_Gong_3 HAND'],
-                {'_AIGoalSelectors': ['clear', 'float', 'bowattack', 'randomstroll', 'lookatplayers'], '_AITargetSelectors': ['clear', 'hurtbytarget', 'players']},
-                ['skill{s=SG_T_XuKongDan} @target ~onTimer:100'], [('fix', 'SG_HuiJi_JJ', 1, 0.25)], 22)},
-    elite=('SG_T8_JY', 'WITHER_SKELETON', '&6&l王座近卫长', 700, 32, 'NETHERITE_SWORD',
-           ['NETHERITE_HELMET HEAD', 'NETHERITE_CHESTPLATE CHEST', 'NETHERITE_LEGGINGS LEGS', 'NETHERITE_BOOTS FEET'], {'KnockbackResistance': '0.8'},
-           ['setvariable{var=caster.dun;value=0;type=INTEGER} @self ~onSpawn', 'skill{s=SG_T8_JY_JuDun} @self ~onTimer:300',
-            'skill{s=SG_T8_JY_FanTan;sync=true} @trigger ~onDamaged'],
+          'B': ('SG_T8_FaShi', 'PILLAGER', '&9王庭弩手', 175, 0, None, ['SG_T_Nu_8 HAND'],
+                {'PreventRandomEquipment': 'true'},
+                ['arrowvolley{amount=7;spread=20;velocity=2.2;removeDelay=60} @target ~onTimer:140', 'potion{type=SLOWNESS;duration=40;level=0} @target ~onAttack 0.5'],
+                [('fix', 'SG_HuiJi_JJ', 1, 0.25)], 22)},
+    elite=('SG_T8_JY', 'ZOMBIE', '&6&l王座骑士长', 700, 32, 'NETHERITE_SPEAR',
+           ['NETHERITE_HELMET HEAD', 'NETHERITE_CHESTPLATE CHEST', 'NETHERITE_LEGGINGS LEGS', 'NETHERITE_BOOTS FEET'],
+           {'KnockbackResistance': '0.8', 'PreventRandomEquipment': 'true', 'PreventSunburn': 'true', 'PreventConversion': 'true', '_mount': 'SG_T8_JY_MA'},
+           ['skill{s=SG_T6_JY_ChongFeng} @target ~onTimer:200', 'setvariable{var=caster.dun;value=0;type=INTEGER} @self ~onSpawn',
+            'skill{s=SG_T8_JY_JuDun} @self ~onTimer:300', 'skill{s=SG_T8_JY_FanTan;sync=true} @trigger ~onDamaged'],
            [('fix', 'SG_ShenYuanHe', 1, 1), ('fix', 'SG_HuiJi_JJ', 2, 1)], 80),
     reward=(6, 22), ereward=(60, 400), maxmobs=1, cd=20)
 
@@ -157,12 +159,11 @@ def wfile(rel, text):
     p = os.path.join(OUT, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8', newline='\n').write(text)
 
-def hf_name(n, r): return f'SG_T{n}_HF_{r}'
 
 # ---------------- Mobs ----------------
 mobs = ['# 圣光之城 分层刷怪塔（shuaguai 世界，塔心 0,300，1F y64，每层 +24）。gen_tower.py 生成，改数值改生成器再生成。',
         '# 最终伤害（无甲） = Damage + 武器加成（石剑+4 铁剑+5 下界合金剑+7 金斧+6）。远程怪的 Damage 不影响箭。', '']
-def mob_block(mid, typ, disp, hp, dmg, weap, equip, opts, skills, droptable, pull, extra_opts=None, header=None):
+def mob_block(mid, typ, disp, hp, dmg, weap, equip, opts, skills, droptable, extra_opts=None, header=None):
     L = []
     if header: L.append(header)
     L += [f'{mid}:', f'  Type: {typ}', f'  Display: {q(disp)}', f'  Health: {hp}']
@@ -178,9 +179,8 @@ def mob_block(mid, typ, disp, hp, dmg, weap, equip, opts, skills, droptable, pul
     eq = ([f'{weap} HAND'] if weap else []) + list(equip)
     if eq:
         L.append('  Equipment:'); L += [f'  - {e}' for e in eq]
-    L.append('  Skills:')
-    if pull: L.append(f'  - skill{{s={pull}}} @self ~onTimer:20')
-    L += [f'  - {s}' for s in skills]
+    if skills:
+        L.append('  Skills:'); L += [f'  - {s}' for s in skills]
     if droptable:
         L += ['  Drops:', f'  - {droptable}']
     return '\n'.join(L) + '\n'
@@ -189,14 +189,14 @@ rewards = []  # (mid, name, rank, fxp, broadcast)
 for n in range(1, 9):
     f = F[n]; c = f['color']
     mobs.append(f'# ==================== {n}F {f["name"]} ====================')
-    # 普通怪：每种怪每个房间一个变体（拉回点不同）
+    # 普通怪：每种怪每个房间一个变体（SG-PvE 按后缀认它是哪间房的）
     for key, m in f['mobs'].items():
         mid, typ, disp, hp, dmg, weap, equip, opts, skills, drops, xp = m
         rewards.append((mid, strip(disp), f['reward'][0], f['reward'][1], False, 'room'))
         for r, k in f['rooms'].items():
             if k != key: continue
             rc = room_cfg(n, r)
-            mobs.append(mob_block(f'{mid}_{r}', typ, disp, rc['hp'], rc['damage'], weap, equip, opts, skills, f'SG_T_Drop_{mid}', hf_name(n, r)))
+            mobs.append(mob_block(f'{mid}_{r}', typ, disp, rc['hp'], rc['damage'], weap, equip, opts, skills, f'SG_T_Drop_{mid}'))
     # 精英：4 个房间变体 + 召唤器
     mid, typ, disp, hp, dmg, weap, equip, opts, skills, drops, xp = f['elite']
     rewards.append((mid, strip(disp), f['ereward'][0], f['ereward'][1], False, 'room'))
@@ -208,11 +208,15 @@ for n in range(1, 9):
         ec = elite_cfg(n)
         eo = dict(opts)
         if '_mount' in eo: eo['_Mount'] = f"{eo.pop('_mount')}_{r}"
-        mobs.append(mob_block(f'{mid}_{r}', typ, disp, ec['hp'], ec['damage'], weap, equip, eo, sk, f'SG_T_Drop_{mid}', hf_name(n, r),
+        mobs.append(mob_block(f'{mid}_{r}', typ, disp, ec['hp'], ec['damage'], weap, equip, eo, sk, f'SG_T_Drop_{mid}',
                               {'AlwaysShowName': 'true', 'KnockbackResistance': opts.get('KnockbackResistance', '0.5')}))
+        if n == 8:
+            mobs.append(mob_block(f'SG_T8_JY_MA_{r}', 'ZOMBIE_HORSE', '&6王座战马', 250, 0, None, [], {'PreventRandomEquipment': 'true', 'KnockbackResistance': '0.6', 'MovementSpeed': '0.3'},
+                                  ['summon{type=SG_T8_Boss_ShiWei;amount=2;noise=2} @self ~onDeath', 'potion{type=SPEED;duration=12000;level=0} @Passenger ~onDeath'],
+                                  None).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
         if n == 6:
             mobs.append(mob_block(f'SG_T6_JY_LT_{r}', 'CAMEL_HUSK', '&5深渊骆驼', 200, 0, None, [], {'PreventRandomEquipment': 'true', 'KnockbackResistance': '0.5'},
-                                  ['potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath'], None, hf_name(n, r)).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
+                                  ['potion{type=SPEED;duration=12000;level=1} @Passenger ~onDeath'], None).rstrip('\n') + '\n  Drops:\n  - experience 10 1\n')
     mobs.append(f'''SG_T{n}_JY_Summoner:
   Type: ARMOR_STAND
   Display: '精英召唤器'
@@ -239,14 +243,13 @@ def boss_common(n, disp, color_bar, hp, dmg, weap, equip, typ, extra_skills, dro
     eq = ([f'{weap} HAND'] if weap else []) + equip
     if eq: L += ['  Equipment:'] + [f'  - {e}' for e in eq]
     L += ['  Skills:', '  - setvariable{var=caster.wuren;value=0;type=INTEGER} @self ~onSpawn', '  - skill{s=SG_Boss_WuRen} @self ~onTimer:20',
-          f'  - skill{{s={hf_name(n, "B")}}} @self ~onTimer:20',
           f'  - message{{m="{spawn_msg}"}} @Server ~onSpawn', '  - sound{s=entity.wither.spawn;v=0.6;p=1} @PlayersInRadius{r=60} ~onSpawn']
     L += [f'  - {s}' for s in extra_skills]
     L += [f'  - message{{m="{kill_msg}"}} @Server ~onDeath', '  Drops:', f'  - {droptable}']
     return '\n'.join(L) + '\n'
 
 def minion(mid, typ, disp, hp, dmg, weap, equip, n, xp, extra=None):
-    return mob_block(mid, typ, disp, hp, dmg, weap, equip, {'PreventRandomEquipment': 'true'}, extra or [], None, hf_name(n, 'B')).rstrip('\n') + f'\n  Drops:\n  - experience {xp} 1\n'
+    return mob_block(mid, typ, disp, hp, dmg, weap, equip, {'PreventRandomEquipment': 'true'}, extra or [], None).rstrip('\n') + f'\n  Drops:\n  - experience {xp} 1\n'
 
 mobs.append('# ==================== 首领 ====================')
 mobs.append('# 2F 轮换首领：首领房刷怪点刷出看不见的召唤器，房里没有首领时三选一召唤（同旧新手区，数值同旧版）')
@@ -284,18 +287,14 @@ mobs.append(minion('SG_T2_Boss_XiaoGu', 'SKELETON', '&c君主侍从', 20, 3, Non
 mobs.append(minion('SG_T2_Boss_XiaoZhu', 'CAVE_SPIDER', '&c母巢幼蛛', 12, 2, None, [], 2, 2))
 
 s, k = bmsg(4, '熔狱之主')
-mobs.append('# 4F 熔狱之主（新）：烈焰新星（点燃 + 伤害）、挨打召唤熔狱火灵\nSG_T4_Boss_RongYu:\n' + boss_common(4, '&6&l熔狱之主', 'RED', *bhd(4, 'SG_T4_Boss_RongYu', 3000, 14), 'NETHERITE_SWORD',
+mobs.append('# 4F 熔狱之主：大招和火灵护盾在 SG-PvE bosses.yml\nSG_T4_Boss_RongYu:\n' + boss_common(4, '&6&l熔狱之主', 'RED', *bhd(4, 'SG_T4_Boss_RongYu', 3000, 14), 'NETHERITE_SWORD',
     ['NETHERITE_HELMET HEAD', 'NETHERITE_CHESTPLATE CHEST'], 'WITHER_SKELETON',
-    ['skill{s=SG_T4_RongYu_XinXing} @self ~onTimer:200', 'skill{s=SG_T4_RongYu_ZhaoHuan} @self ~onDamaged 0.06', 'ignite{ticks=80} @target ~onAttack 0.5',
-     'throw{velocity=10;velocityY=3} @target ~onAttack 0.2'], 'SG_T_Drop_Boss4', s, k + '下一只 15 分钟内出现。', {'KnockbackResistance': '1'}))
-mobs.append(minion('SG_T4_Boss_HuoLing', 'BLAZE', '&6熔狱火灵', 30, 6, None, [], 4, 5, ['velocity{m=add;x=0;y=-0.3;z=0} @self ~onTimer:2']))
+    ['ignite{ticks=80} @target ~onAttack 0.5', 'throw{velocity=10;velocityY=3} @target ~onAttack 0.2'], 'SG_T_Drop_Boss4', s, k + '下一只 15 分钟内出现。', {'KnockbackResistance': '1'}))
+mobs.append(minion('SG_T4_Boss_HuoLing', 'BLAZE', '&6熔狱火灵', 60, 6, None, [], 4, 5, ['particles{p=flame;amount=8;hS=0.3;vS=0.5} @self ~onTimer:10']).replace('  Options:\n', '  Options:\n    NoAI: true\n    Glowing: true\n    AlwaysShowName: true\n', 1))
 
 s, k = bmsg(6, '深渊领主')
-mobs.append('# 6F 深渊领主：回响标记、寂静领域、回响之种（种子不碎首领不掉血）、低于 20% 狂暴\nSG_T6_Boss_ShenYuan:\n' + boss_common(6, '&5&l深渊领主', 'PURPLE', *bhd(6, 'SG_T6_Boss_ShenYuan', 4000, 22), None, [], 'WARDEN',
-    ['setvariable{var=caster.zz;value=0;type=INTEGER} @self ~onSpawn', 'setvariable{var=caster.kb;value=0;type=INTEGER} @self ~onSpawn',
-     'skill{s=SG_T6_HX_A} @self ~onTimer:300', 'skill{s=SG_T6_HX_B} @self ~onTimer:160', 'skill{s=SG_T6_JiJing} @self ~onTimer:500',
-     'skill{s=SG_T6_ZhongXia} @self ~onDamaged', 'skill{s=SG_T6_KuangBao} @self ~onDamaged', 'skill{s=SG_T6_DunZi;sync=true} @self ~onDamaged',
-     'skill{s=SG_T6_ZZ_Hui} @self ~onTimer:100'],
+mobs.append('# 6F 深渊领主（监守者）：大招、回响之种、阶段都在 SG-PvE bosses.yml\nSG_T6_Boss_ShenYuan:\n' + boss_common(6, '&5&l深渊领主', 'PURPLE', *bhd(6, 'SG_T6_Boss_ShenYuan', 4000, 22), None, [], 'WARDEN',
+    ['potion{type=DARKNESS;duration=60;level=0} @target ~onAttack 0.3'],
     'SG_T_Drop_Boss6', s, k + '下一只 15 分钟内出现。', {'KnockbackResistance': '1'}))
 def fixed(mid, typ, disp, hp, extra_opts, equip, xp):
     L = [f'{mid}:', f'  Type: {typ}', f'  Display: {q(disp)}', f'  Health: {hp}', '  Options:', '    NoAI: true', '    AlwaysShowName: true', '    Glowing: true',
@@ -304,19 +303,16 @@ def fixed(mid, typ, disp, hp, extra_opts, equip, xp):
     if equip: L += ['  Equipment:'] + [f'  - {e}' for e in equip]
     L += ['  Drops:', f'  - experience {xp} 1']
     return '\n'.join(L) + '\n'
-mobs.append(fixed('SG_T6_ZhongZi', 'ZOMBIE', '&3&l回响之种', 150, {'Invisible': 'true', 'Silent': 'true'}, ['SCULK_SHRIEKER HEAD'], 10))
+mobs.append(fixed('SG_T6_ZhongZi', 'ZOMBIE', '&3&l回响之种', 150, {'Invisible': 'true', 'Silent': 'true', 'Scale': '1.4'}, ['SCULK_SHRIEKER HEAD'], 10))
 
 s, k = bmsg(8, '王座之主')
-mobs.append('# 8F 王座之主：王之审判（脚下金圈）、王权护盾（60%/30% 召护卫，护卫不死首领无敌）、君临（贴脸虚弱）、追猎\nSG_T8_Boss_WangZuo:\n' + boss_common(8, '&6&l王座之主', 'YELLOW', *bhd(8, 'SG_T8_Boss_WangZuo', 6000, 40), 'NETHERITE_SWORD',
-    ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST', 'GOLDEN_LEGGINGS LEGS', 'GOLDEN_BOOTS FEET'], 'WITHER_SKELETON',
-    ['setvariable{var=caster.hd;value=0;type=INTEGER} @self ~onSpawn',
-     'skill{s=SG_T8_WangZuo_ShenPan} @self ~onTimer:300', 'skill{s=SG_T8_JunLin} @self ~onTimer:200', 'skill{s=SG_T8_ZhuiLie_A} @self ~onTimer:400',
-     'skill{s=SG_T8_HuDun_1} @self ~onDamaged', 'skill{s=SG_T8_HuDun_2} @self ~onDamaged', 'skill{s=SG_T8_DunZi;sync=true} @self ~onDamaged',
-     'skill{s=SG_T8_DunLi} @self ~onTimer:20', 'skill{s=SG_T8_WangZuo_ZhaoHuan} @self ~onDamaged 0.05'],
-    'SG_T_Drop_Boss8', s, k + '下一只 30 分钟内出现。', {'KnockbackResistance': '1', 'MovementSpeed': '0.26'}))
-mobs.append(minion('SG_T8_Boss_ShiWei', 'WITHER_SKELETON', '&6王座侍卫', 80, 12, 'IRON_SWORD', ['GOLDEN_HELMET HEAD'], 8, 8))
-mobs.append(minion('SG_T8_Boss_HuWei', 'WITHER_SKELETON', '&e&l王权护卫', 200, 16, 'NETHERITE_SWORD', ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST'], 8, 15,
-                   ['particles{p=wax_on;amount=6;hS=0.3;vS=0.6} @self ~onTimer:10']))
+mobs.append('# 8F 王座之主（放大的卫道士）：大招、护盾、阶段都在 SG-PvE bosses.yml\nSG_T8_Boss_WangZuo:\n' + boss_common(8, '&6&l王座之主', 'YELLOW', *bhd(8, 'SG_T8_Boss_WangZuo', 6000, 40), 'NETHERITE_AXE',
+    [], 'VINDICATOR',
+    ['skill{s=SG_T8_JunLin} @self ~onTimer:200', 'particles{p=wax_on;amount=4;hS=0.6;vS=1;y=2.6} @self ~onTimer:20'],
+    'SG_T_Drop_Boss8', s, k + '下一只 30 分钟内出现。', {'KnockbackResistance': '1', 'MovementSpeed': '0.3', 'Scale': '1.7'}))
+mobs.append(minion('SG_T8_Boss_ShiWei', 'PIGLIN', '&6王座侍卫', 80, 12, 'GOLDEN_SWORD', ['GOLDEN_HELMET HEAD'], 8, 8).replace('  Options:\n', '  Options:\n    PreventConversion: true\n    PreventTransformation: true\n', 1))
+mobs.append(minion('SG_T8_Boss_HuWei', 'PIGLIN_BRUTE', '&e&l王权护卫', 300, 16, 'GOLDEN_AXE', ['GOLDEN_HELMET HEAD', 'GOLDEN_CHESTPLATE CHEST'], 8, 15,
+                   ['particles{p=wax_on;amount=6;hS=0.3;vS=0.6} @self ~onTimer:10']).replace('  Options:\n', '  Options:\n    PreventConversion: true\n    PreventTransformation: true\n    Glowing: true\n', 1))
 mobs.append('# 5F、7F 精英的召唤物（30 秒后消失）')
 mobs.append(mob_block('SG_T5_JY_EGui', 'VEX', '&8暗影恼鬼', 14, 6, None, [], {'PreventRandomEquipment': 'true'}, ['remove{delay=600} @self ~onSpawn'], None, None).rstrip('\n') + '\n  Drops:\n  - experience 3 1\n')
 mobs.append(mob_block('SG_T7_JY_XiaoFeng', 'BREEZE', '&b小旋风', 40, 0, None, [], {}, ['remove{delay=600} @self ~onSpawn'], None, None).rstrip('\n') + '\n  Drops:\n  - experience 3 1\n')
@@ -362,17 +358,9 @@ wfile('plugins/MythicMobs/Mobs/shengguang_ta.yml', '\n'.join(mobs))
 
 # ---------------- Skills ----------------
 sk = ['# 圣光之城 分层刷怪塔技能（MythicMobs 5.14.0 免费版）。gen_tower.py 生成。',
-      '# 拉回：每只怪每秒检查一次，离自己房间中心超过 17 格（首领房 21 格）就拉回中心并回复约 50% 已损失血量（SG_HuiXue 在 shengguang.yml）。', '']
+      '# 拉回：由 SG-PvE 负责，走出房门才放回（tower-contain）。', '']
 for n in range(1, 9):
     y = FY(n)
-    for r, (x, z) in list(ROOM_C.items()) + ([('B', BOSS_C)] if n in BOSS else []):
-        d = PULL_BOSS if r == 'B' else PULL_ROOM
-        sk.append(f'''{hf_name(n, r)}:
-  Conditions:
-  - distanceFromLocation{{w={W};x={x};y={y};z={z};d=>{d}}} true
-  Skills:
-  - skill{{s=SG_HuiXue}} @self
-  - teleportto{{location={x + 0.5},{y},{z + 0.5};world={W}}} @self''')
     # 精英召唤：本层没有精英时随机挑一个房间
     eid = F[n]['elite'][0]
     types = ','.join(f'{eid}_{r}' for r in 'NSWE')
@@ -608,6 +596,18 @@ SG_T_XuKongDan:
   Skills:
   - particleline{p=witch;amount=2;distanceBetween=0.5} @target
   - damage{amount=8} @target
+# 7F 裂隙铁傀儡：每 8 秒砸地，1 秒预警圈
+SG_T7_ZhenDi:
+  Conditions:
+  - playerwithin{d=5} true
+  Skills:
+  - sound{s=entity.iron_golem.repair;v=1.5;p=0.5} @self
+  - particlering{p=crit;radius=4;points=40;amount=1;y=0.2;repeat=4;repeatInterval=5} @self
+  - delay 20
+  - sound{s=entity.iron_golem.attack;v=1.5;p=0.6} @self
+  - particlering{p=campfire_cosy_smoke;radius=3;points=20;amount=1;y=0.1} @self
+  - damage{amount=8} @PlayersInRadius{r=4}
+  - potion{type=SLOWNESS;duration=40;level=0} @PlayersInRadius{r=4}
 ''')
 for mid, (r, part, dl, pct, extra, fx) in YJ.items():
     sk.append(f'''{mid}_S:
@@ -705,6 +705,12 @@ SG_T_Gong_3:
   Id: BOW
   Enchantments:
   - POWER:3
+SG_T_Nu_8:
+  Id: CROSSBOW
+  Enchantments:
+  - MULTISHOT:1
+  - PIERCING:2
+  - QUICK_CHARGE:1
 ''')
 
 # ---------------- Spawners ----------------
@@ -953,6 +959,12 @@ for n in range(1, 9):
             f'npc displayname {nm} <gold><b>刷怪塔电梯</b></gold> <white>{n}F</white> <aqua>(右键换层)</aqua>',
             f'npc turn_to_player {nm} true',
             f'npc action {nm} ANY_CLICK add player_command ta']
+    # 兑换商人「军需官」：每层大厅同一位置
+    nm = 'sg_dh_sg' + ('' if n == 1 else f'_{n}')
+    cmd += [f'npc create {nm} --type vindicator --location -4.5 {y} 304.5 --world shuaguai',
+            f'npc displayname {nm} <gold><b>军需官</b></gold> <white>战利品兑换</white>',
+            f'npc rotate {nm} -135 0',
+            f'npc action {nm} ANY_CLICK add player_command dh']
 wfile('搭建命令-刷怪塔.txt', '\n'.join(cmd) + '\n')
 
 print('spawners', nsp, 'commands', len(cmd), 'rewards lines', len(rw) - 1)

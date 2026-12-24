@@ -1,0 +1,76 @@
+# 当天在线满几分钟才能公会签到（防小号刷资金），0 = 不限
+signin-min-online-minutes: 20
+
+# ---------- 公会等级增益（1.2.0）----------
+perks:
+  enabled: true
+  # 加入公会满多少小时才生效（建会的人立刻生效）
+  join-hours: 24
+  # 这些地方不生效
+  disabled-worlds: [pvp, shenyuan]
+  disabled-regions: []
+  # 增益界面里说明哪里不生效的那句话
+  disabled-text: PVP 区和深渊之塔里不生效
+  # 每级写的是总数，不和低等级相加。
+  # xp 技能经验加成；dig 挖掘速度；speed 移动速度；health 生命（2 = 1 颗心）；fee 远程买卖手续费要乘几（0 = 免）
+  levels:
+    - { level: 1, xp: 0.05 }
+    - { level: 2, xp: 0.08, dig: 0.05 }
+    - { level: 3, xp: 0.10, dig: 0.05, speed: 0.05, health: 2, fee: 0.5 }
+    - { level: 4, xp: 0.12, dig: 0.10, speed: 0.05, health: 2, fee: 0.5 }
+    - { level: 5, xp: 0.15, dig: 0.10, speed: 0.10, health: 4, fee: 0 }
+  # 只在自家公会岛上有的：几级开始有
+  land:
+    fly-level: 1
+    no-hunger-level: 1
+    crop-level: 3
+    crop-bonus: 0.25
+    crops: [WHEAT, CARROTS, POTATOES, BEETROOTS, NETHER_WART, COCOA, SWEET_BERRY_BUSH]
+    regen-level: 5
+  # 成员自己的空岛上：几级开始有，0 = 不开。庄稼看岛主在哪个公会，种类和上面共用
+  island: { no-hunger-level: 2, crop-level: 3, crop-bonus: 0.15 }
+  # 附近有同公会的人，打怪的技能经验再加多少
+  buddy: { xp: 0.05, radius: 32 }
+  # 公会宴：花公会资金，全公会急迫 I，在线成员吃饱。cost 0 = 关
+  banquet: { cost: 5000, minutes: 30 }
+
+# ---------- 公会周目标、对抗周（1.2.0）----------
+weekly:
+  enabled: true
+  zone: Asia/Shanghai
+  # 周一几点换新
+  reset-hour: 4
+  # 每周抽几个
+  draw: 3
+  # 目标 = 每人份 × 活跃人数（最近 active-days 天签过到的），最少按 min-active 人算
+  min-active: 2
+  active-days: 7
+  reward:
+    funds: 8000
+    # 出力满目标的这么多才有个人奖励
+    share: 0.1
+    commands: ["dh giveticket {player} xiao 1", "mm items give {player} SG_HuiJi_JJ 1"]
+    text: "技能经验券·小 1 张、进阶徽记 1 个"
+  # 在这些世界打怪算「ta」
+  kill-worlds: [shuaguai]
+  # 挖这些方块算「kuang」（刷石机能刷出来的都在里面）
+  mine-blocks: [COBBLESTONE, STONE, DEEPSLATE, COBBLED_DEEPSLATE, COAL_ORE, IRON_ORE, COPPER_ORE, GOLD_ORE, LAPIS_ORE, REDSTONE_ORE, DIAMOND_ORE, EMERALD_ORE, BASALT, NETHERRACK, NETHER_QUARTZ_ORE, NETHER_GOLD_ORE, ANCIENT_DEBRIS]
+  # 同公会这么多人一起打倒世界 BOSS，公会资金加多少（由 SG-RPG 的 world-boss 指令报上来）
+  world-boss: { funds: 1500, min-members: 2 }
+  rivalry:
+    enabled: true
+    # 至少几个公会有得分才评冠军
+    min-guilds: 2
+    # 冠军成员的称号（SG-Title 的 id），下一周交接；空 = 不发
+    title: yunduan
+  # plugin / min-version：要这个插件到这个版本才会报进度，不够就不会抽到
+  goals:
+    ta: { name: 清剿刷怪塔, icon: IRON_SWORD, per: 150, unit: 只, hint: 在塔里打怪，输入 /ta 过去 }
+    kuang: { name: 机器轰鸣, icon: COBBLESTONE, per: 3000, unit: 块, hint: 挖石头和矿，刷石机刷的都算 }
+    shouge: { name: 五谷丰登, icon: WHEAT, per: 600, unit: 株, hint: 亲手收成熟的庄稼 }
+    fanzhi: { name: 六畜兴旺, icon: LEATHER, per: 40, unit: 次, hint: 喂动物繁殖 }
+    diaoyu: { name: 满船鱼货, icon: FISHING_ROD, per: 60, unit: 次, hint: 在哪里钓都算 }
+    weituo: { name: 有求必应, icon: WRITABLE_BOOK, per: 8, unit: 个, hint: 完成每日委托并领奖, plugin: SG-Quest, min-version: 1.6.0 }
+    worldboss: { name: 讨伐世界首领, icon: DRAGON_HEAD, per: 2, unit: 场, hint: 参与打倒世界 BOSS, plugin: SG-RPG, min-version: 1.9.0 }
+    # 空岛还没装深渊之塔，装上以后的下一周自动进题库
+    shenyuan: { name: 深入深渊, icon: ENDER_EYE, per: 15, unit: 层, hint: 深渊之塔每清一层算一层，几局加起来, plugin: SG-Abyss, min-version: 1.0.2 }

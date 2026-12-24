@@ -1,0 +1,135 @@
+# SG-Abyss 深渊之塔。改完 /shenyuan reload 生效（正在打的那一局从下一层起生效）
+config-version: 2
+world: shenyuan
+# 同时最多几队人在塔里（每队一套独立房间）
+max-runs: 6
+
+# 难度：第 n 层 = 基础 × 每层倍率^(n-1)；过了 late-floor 层改用 late 倍率
+difficulty:
+  hp: 20.0
+  hp-growth: 1.13
+  hp-growth-late: 1.16
+  damage: 4.0
+  damage-growth: 1.15
+  damage-growth-late: 1.12
+  late-floor: 30
+  # 首领 / 精英 = 同层小怪的多少倍
+  boss-hp: 16.0
+  boss-damage: 1.4
+  elite-hp: 5.0
+  # 每波怪数 = base + 层数/step，最多 max；到 third-wave-floor 层起每层 3 波，之前 2 波
+  wave-base: 3
+  wave-step: 4
+  wave-max: 7
+  third-wave-floor: 12
+
+# 组队：每多一个站着的人，怪的血 / 数量 / 首领额外的血加多少（0.45 = +45%）
+team:
+  hp-per-player: 0.45
+  count-per-player: 0.3
+  boss-extra: 0.25
+
+# 侵蚀：玩家自己选的额外难度。每级怪的血、攻击、玩家拿的碎片各加多少
+heat:
+  max: 10
+  unlock-floor: 20
+  hp: 0.08
+  damage: 0.06
+  shards: 0.15
+
+# 挑下一层时，出现精英门、不打怪的门的几率（%）
+doors:
+  elite: 55
+  quiet: 40
+
+# 塔币（只在这一局有用）
+coins:
+  kill: 2
+  elite: 25
+  boss: 40
+  floor: 12
+
+# 势如破竹：这么多秒内清完一层战斗，直接跳过下一层，奖励和祝福照给。0 = 关
+skip-seconds: 20
+# 每清一层回复最大生命的比例
+heal-per-floor: 0.15
+# 选择多少秒不选就自动替他选
+choose-seconds: 45
+
+rewards:
+  # 第 n 层金币 = gold-base + gold-per-floor × n，最多 gold-max
+  gold-base: 80
+  gold-per-floor: 10
+  gold-max: 400
+  # 今天已经打到过的层再打，金币只给这个比例，材料和军衔经验不再给（每天 day-start-hour 点重新算）
+  repeat-ratio: 0.15
+  day-start-hour: 4
+  # 首领层奖励：今天第一次打过才给。没写到的首领层用比它低的最近一档。{player} = 玩家名，text 是给玩家看的说明
+  boss:
+    5:
+      text: "精英徽记 ×2、军衔经验 ×20"
+      commands: ["mm items give {player} SG_HuiJi 2", "rank admin add {player} 20"]
+    10:
+      text: "进阶徽记 ×1、军衔经验 ×40"
+      commands: ["mm items give {player} SG_HuiJi_JJ 1", "rank admin add {player} 40"]
+    15:
+      text: "进阶徽记 ×2、军衔经验 ×60"
+      commands: ["mm items give {player} SG_HuiJi_JJ 2", "rank admin add {player} 60"]
+    20:
+      text: "深渊之核 ×1、军衔经验 ×80"
+      commands: ["mm items give {player} SG_ShenYuanHe 1", "rank admin add {player} 80"]
+    25:
+      text: "深渊之核 ×2、军衔经验 ×80"
+      commands: ["mm items give {player} SG_ShenYuanHe 2", "rank admin add {player} 80"]
+    30:
+      text: "深渊之核 ×3、军衔经验 ×100"
+      commands: ["mm items give {player} SG_ShenYuanHe 3", "rank admin add {player} 100"]
+    40:
+      text: "深渊之核 ×4、军衔经验 ×120"
+      commands: ["mm items give {player} SG_ShenYuanHe 4", "rank admin add {player} 120"]
+
+# 深渊碎片（局外养成）：每层 floor + 层数/10，首领层再加 boss；今天打过的层只给 repeat-ratio
+shards:
+  floor: 2
+  boss: 8
+  repeat-ratio: 0.4
+
+# 碎片宝库：每周限量，周一 day-start-hour 点刷新
+vault:
+  huiji:
+    name: "&b精英徽记 ×3"
+    icon: ECHO_SHARD
+    price: 15
+    weekly: 10
+    commands: ["mm items give {player} SG_HuiJi 3"]
+  huiji_jj:
+    name: "&d进阶徽记 ×2"
+    icon: OMINOUS_TRIAL_KEY
+    price: 25
+    weekly: 10
+    commands: ["mm items give {player} SG_HuiJi_JJ 2"]
+  he:
+    name: "&5深渊之核 ×2"
+    icon: AMETHYST_SHARD
+    price: 50
+    weekly: 6
+    commands: ["mm items give {player} SG_ShenYuanHe 2"]
+
+# 每周榜前三名的奖励（组队榜每个队员都拿这么多）
+week:
+  # 单人榜第一拿的 SG-Title 称号，每周交接；空 = 不发
+  champion-title: shenyuan
+  solo:
+    1: {gold: 8000, shards: 120}
+    2: {gold: 5000, shards: 80}
+    3: {gold: 3000, shards: 50}
+  team:
+    1: {gold: 5000, shards: 80}
+    2: {gold: 3000, shards: 50}
+    3: {gold: 2000, shards: 30}
+
+# 打破自己的最高纪录、而且到了这一层以上，全服播报。0 = 关
+broadcast-floor: 10
+
+# 塔里能用的指令（第一个词），其余拦下；有 sg.abyss.admin 的人不拦
+allowed-commands: [shenyuan, syt, abyss, 深渊之塔, msg, tell, w, r, m, g, gonghui, jineng, skills, stats, xiaoxi]

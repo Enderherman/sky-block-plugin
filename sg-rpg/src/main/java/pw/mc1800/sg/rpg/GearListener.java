@@ -138,28 +138,42 @@ final class GearListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent e) {
         Entity victim = e.getEntity();
+        // 重锤砸玩家单下封顶（params.player-max-hit），免得演武场一锤一个
+        if (victim instanceof Player && e.getDamager() instanceof Player p) {
+            GearCatalog.Piece piece = cat().pieces().get(String.valueOf(GearItems.pieceId(p.getInventory().getItemInMainHand())));
+            double cap = piece == null ? 0 : piece.num("player-max-hit", 0);
+            if (cap > 0 && e.getDamage() > cap) {
+                e.setDamage(cap);
+            }
+        }
         if (!eff(victim)) {
             return;
         }
         // 玩家打怪
         Entity src = source(e.getDamager());
         if (src instanceof Player p && mob(victim)) {
+            if (plugin.weapons() != null && plugin.weapons().thundering()) {
+                return;   // 三叉戟落雷是固定伤害
+            }
             int t;
+            GearCatalog.Piece piece = null;
             if (e.getDamager() instanceof Projectile pr) {
                 Integer a = pr.getPersistentDataContainer().get(GearItems.ARROW_TIER, PersistentDataType.INTEGER);
                 t = a == null ? 0 : a;
+                piece = cat().pieces().get(pr.getPersistentDataContainer()
+                        .getOrDefault(GearItems.PIECE, PersistentDataType.STRING, ""));
             } else {
                 ItemStack hand = p.getInventory().getItemInMainHand();
                 t = GearItems.ownTier(hand, p.getUniqueId());
-                if (t > 0 && cat().pieces().get(GearItems.pieceId(hand)) != null
-                        && cat().pieces().get(GearItems.pieceId(hand)).slot() != GearCatalog.Slot.SWORD) {
+                piece = t > 0 ? cat().pieces().get(GearItems.pieceId(hand)) : null;
+                if (piece != null && !piece.slot().melee()) {
                     t = 0;   // 拿弓近战不算
                 }
             }
             double mult = 1;
             GearCatalog.Tier tier = t > 0 ? cat().tier(t) : null;
             if (tier != null) {
-                mult += tier.damageBonus();
+                mult += piece == null ? tier.damageBonus() : cat().damageBonus(piece);
             }
             double wb = setValue(p, GearCatalog.Tier::worldBossBonus, 0, false);
             if (wb > 0 && isWorldBoss(victim)) {
@@ -167,6 +181,10 @@ final class GearListener implements Listener {
             }
             if (mult != 1) {
                 e.setDamage(e.getDamage() * mult);
+            }
+            double cap = t > 0 && piece != null ? piece.num("max-hit", 0) : 0;
+            if (cap > 0 && e.getDamage() > cap) {
+                e.setDamage(cap);
             }
             return;
         }
@@ -345,7 +363,8 @@ final class GearListener implements Listener {
     public void onVelocity(PlayerVelocityEvent e) {
         Player p = e.getPlayer();
         Long t = lastMobHit.get(p.getUniqueId());
-        if (t == null || System.currentTimeMillis() - t > 500 || !eff(p)) {
+        if (t == null || System.currentTimeMillis() - t > 500 || !eff(p)
+                || (plugin.weapons() != null && plugin.weapons().leaping(p))) {
             return;
         }
         if (setHas(p, GearCatalog.Tier::noKnockback)) {

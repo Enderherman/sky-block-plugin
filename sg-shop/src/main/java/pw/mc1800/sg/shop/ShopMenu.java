@@ -416,7 +416,7 @@ final class ShopMenu implements Listener {
     /** 一次最多买几份。 */
     /** 不在免手续费世界（主城）时的购买手续费比例。 */
     double feeRate(Player p) {
-        return plugin.settings().freeWorlds.contains(p.getWorld().getName()) ? 0 : Math.max(0, plugin.settings().buyFee);
+        return plugin.settings().freeWorlds.contains(p.getWorld().getName()) ? 0 : Math.max(0, plugin.settings().buyFee) * Recycler.guildFee(p);
     }
 
     /** 含手续费的单价。 */

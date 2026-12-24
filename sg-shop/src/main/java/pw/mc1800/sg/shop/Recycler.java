@@ -69,8 +69,14 @@ final class Recycler {
         this.globalFactor = f;
     }
 
-    double remoteFee() {
-        return remoteFee;
+    /** 不在主城时的回收手续费比例，算上公会减免。 */
+    double remoteFee(Player p) {
+        return remoteFee * guildFee(p);
+    }
+
+    /** SG-Guild 按公会等级写在玩家身上的手续费倍数：1 = 照收，0 = 全免。 */
+    static double guildFee(Player p) {
+        return p.hasMetadata("sgguild_fee") ? Math.clamp(p.getMetadata("sgguild_fee").getFirst().asDouble(), 0, 1) : 1;
     }
 
     Set<String> paused() {
@@ -170,7 +176,7 @@ final class Recycler {
         if (acc.isEmpty()) {
             return new Sale(rejected, List.of(), 0, 0, null);
         }
-        double fee = remote ? total * remoteFee : 0;
+        double fee = remote ? total * remoteFee(p) : 0;
         double gross = total - fee + row.remainder;
         int payout = (int) Math.floor(gross + 1e-9);
         double newRem = Math.max(0, gross - payout);

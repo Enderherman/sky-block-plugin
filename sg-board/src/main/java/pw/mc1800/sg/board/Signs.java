@@ -29,6 +29,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Transformation;
+import pw.mc1800.sg.yaml.SafeYaml;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
@@ -84,7 +85,7 @@ final class Signs {
             plugin.getLogger().warning("没有 slots.yml：告示亭还没搭（先跑告示亭搭建脚本，或 /ggl admin bind 逐块绑定）");
             return;
         }
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration y = SafeYaml.load(file, plugin.getLogger());
         for (String k : y.getKeys(false)) {
             try {
                 int no = Integer.parseInt(k.trim());
@@ -109,9 +110,9 @@ final class Signs {
         Pos p = new Pos(block.getWorld().getName(), block.getX(), block.getY(), block.getZ(), facing);
         positions.put(no, p);
         byBlock.put(p.key(), no);
-        YamlConfiguration y = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
+        YamlConfiguration y = SafeYaml.load(file, plugin.getLogger());
         y.set(String.valueOf(no), p.toString());
-        y.save(file);
+        SafeYaml.save(y, file);
     }
 
     Integer slotAt(Block b) {

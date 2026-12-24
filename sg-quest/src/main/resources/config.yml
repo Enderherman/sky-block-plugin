@@ -1,6 +1,9 @@
 # SG-Quest 配置。改完 /sgquest reload（任务内容在 quests.yml）
 # 任务界面「返回菜单」执行的指令
 menu-command: caidan
+# 没有任务树的区（quests.yml 为空）：/renwu 和委托界面的返回改开这个任务小菜单，由控制台执行，留空 = 不用
+# 例：task-menu: "zm open renwu %player%"
+task-menu: ""
 
 # 任务界面样式（1.0.7 起）。不写的项用默认值
 gui:
@@ -23,6 +26,12 @@ gui:
     3: {pane: LIME_STAINED_GLASS_PANE, name: "&a&l委托", lore: ["&f每天、每周都能重新接", "&f交物品换金币"]}
     4: {pane: ORANGE_STAINED_GLASS_PANE, name: "&6&l活动", lore: ["&f远征悬赏、建筑评选、钓鱼大赛"]}
 
+# 每日委托：true = 没有 daily.yml 时自动生成一份。daily.yml 存在就启用，不要就删掉它
+daily: true
+
+# 藏宝图：true = 没有 treasure.yml 时自动生成一份。不要就写 false 并删掉 treasure.yml
+treasure: true
+
 # 新手引导：chapter 写 quests.yml 里的章节 id，留空不启用。/xinshou 直接打开这一章
 newbie:
   chapter: ""
@@ -30,6 +39,28 @@ newbie:
   delay-ticks: 100
   welcome: []
   remind: []
+
+# ---------------- 新人引导：第一次进服给几个能点的按钮，做完一步说下一步 ----------------
+guide:
+  enabled: true
+  # 跟着哪一章走；只管进服不到 new-days 天、这一章没做完的人
+  chapter: anjia
+  new-days: 7
+  delay-ticks: 100
+  welcome:
+    - "&a&m                                                  "
+    - "&e{player}&f，欢迎来到 &a生存一区&f！先做这三件事，点下面的字就行："
+  buttons:
+    - {text: "&a&l[① 领一块地皮]", command: "/p auto", hover: "&f第一块免费，在上面盖家"}
+    - {text: "&6&l[② 去资源世界]", command: "/rtp", hover: "&f砍树挖矿，两周重置一次，别在那盖家"}
+    - {text: "&b&l[③ 看第一章任务]", command: "/renwu", hover: "&f跟着做，每一步都有奖励"}
+  # 下一步提示后面的按钮：任务 id -> 按钮。没写的给「看任务」
+  steps:
+    dipi: {text: "&a&l[领地皮]", command: "/p auto", hover: "&f第一块免费"}
+    chuang: {text: "&a&l[回我的地皮]", command: "/p home", hover: "&f放张床，右键睡一下"}
+    qiandao: {text: "&a&l[签到]", command: "/qd", hover: "&f每天来一次"}
+    rtp: {text: "&6&l[去资源世界]", command: "/rtp", hover: "&f随机传送到资源世界"}
+    maimai: {text: "&a&l[打开回收]", command: "/hs", hover: "&f把用不完的东西卖掉"}
 
 # ---------------- 远征悬赏：跟资源世界一起两周一期 ----------------
 bounty:
@@ -52,7 +83,7 @@ bounty:
   pool:
     gucheng: {name: 找到古代城市, icon: SCULK_CATALYST, type: structure, key: ancient_city, desc: ["&f深暗之域里的古城，小心监守者"]}
     fudi: {name: 找到林地府邸, icon: DARK_OAK_LOG, type: structure, key: mansion, desc: ["&f黑森林深处的大宅子"]}
-    haidi: {name: 找到海底神殿, icon: PRISMARINE, type: structure, key: ocean_monument, desc: ["&f深海里，有守卫者"]}
+    haidi: {name: 找到海底神殿, icon: PRISMARINE, type: structure, key: monument, desc: ["&f深海里，有守卫者"]}
     shilian: {name: 找到试炼密室, icon: TRIAL_KEY, type: structure, key: trial_chambers, desc: ["&f地下的铜色迷宫"]}
     baolei: {name: 找到堡垒遗迹, icon: GILDED_BLACKSTONE, type: structure, key: bastion_remnant, desc: ["&f资源下界里，猪灵的老窝"]}
     mocheng: {name: 找到末地城, icon: PURPUR_BLOCK, type: structure, key: end_city, desc: ["&f资源末地外岛"]}
@@ -67,7 +98,8 @@ bounty:
     beike: {name: 带回 4 个潜影壳, icon: SHULKER_SHELL, type: item, material: SHULKER_SHELL, amount: 4, desc: ["&f末地城的潜影贝"]}
     xingxing: {name: 带回 1 个凋灵骷髅头, icon: WITHER_SKELETON_SKULL, type: item, material: WITHER_SKELETON_SKULL, amount: 1, desc: ["&f下界要塞的凋灵骷髅"]}
 
-# ---------------- 每周地皮建筑评选 ----------------
+# ---------------- 每周地皮评选 ----------------
+# 走进别人的地皮，聊天框弹 1~10 分，点一下就打；/px 看排行，/px next 去下一块。分数存 contest.yml
 build-contest:
   enabled: true
   world: jianzhu
@@ -75,13 +107,38 @@ build-contest:
   settle-day: SUNDAY
   settle-time: "20:00"
   # 至少几个人打过分才上榜
-  min-raters: 3
-  # 结算后清空这个世界所有地皮的评分，下周重新打
-  clear-ratings: true
+  min-raters: 2
+  # 没打过分的地皮，几分钟内再进不重复弹；打过分的隔 60 分钟再弹
+  prompt-gap-minutes: 3
+  prompt-again-minutes: 60
+  # 综合分 =（总分 + pull-count × pull-to）÷（人数 + pull-count）
+  score: {pull-count: 2, pull-to: 6}
+  # 名次奖励，写几名就发几名
   rewards:
-    "1": {money: 30000}
-    "2": {money: 15000}
-    "3": {money: 8000}
+    "1": {money: 100000}
+    "2": {money: 60000}
+    "3": {money: 40000}
+    "4": {money: 20000}
+    "5": {money: 20000}
+    "6": {money: 10000}
+    "7": {money: 10000}
+    "8": {money: 10000}
+    "9": {money: 10000}
+    "10": {money: 10000}
+  # 有足够的人打分、但没进奖励名次的，每人给这么多
+  participation: 3000
+  # 打分的人
+  rater:
+    per-plot: 200            # 每块地皮每周一次
+    max-paid: 30             # 每周最多给几块的钱
+    milestones: {5: 2000, 10: 5000, 20: 10000}   # 打满几块另给
+    min-stay-seconds: 15     # 先在地皮里待这么久
+    min-play-minutes: 60     # 在本服玩满这么久才能打分（防小号）
+  # 主题每周按顺序换一个；切题票最多的拿主题奖
+  themes: [中式庭院, 海边小屋, 童话蘑菇屋, 蒸汽工坊, 田园农庄, 地下城, 高空浮岛, 现代别墅, 冰雪王国, 市集小街]
+  theme-reward: {money: 30000, min-votes: 2}
+  # 冠军：地皮休赛几周；称号（SG-Title 的 id，空 = 不发，下一届冠军产生时收回）；给冠军打高分的人得伯乐奖
+  champion: {rest-weeks: 2, title: luban, scout-score: 9, scout-money: 3000}
 
 # ---------------- 每日钓鱼大赛 ----------------
 fishing:

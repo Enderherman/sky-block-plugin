@@ -1,0 +1,122 @@
+# Main toggle and debug settings
+enabled: true
+debug-messages: false
+metrics: false
+
+# This config is written with 1.21.10 in mind, but is still compatible with earlier versions. Make sure to convert the values
+# Event monitoring configuration
+events:
+  spawn:
+    creature: true
+    vehicle: true
+    entity: true
+  inspections:
+    # This will recheck loaded chunks every {frequency} seconds
+    enabled: false
+    frequency: 60
+    # Maximum queued chunks inspected during one scheduler tick
+    max-chunks-per-tick: 8
+
+# Entity management settings
+entities:
+  entity-groups:
+    ANIMALS:
+      - COW
+      - MOOSHROOM
+      - SHEEP
+      - PIG
+      - CHICKEN
+      - RABBIT
+      - GOAT
+      - HORSE
+      - DONKEY
+      - MULE
+      - LLAMA
+      - CAMEL
+      - WOLF
+      - CAT
+      - FOX
+      - TURTLE
+      - PANDA
+      - FROG
+      - AXOLOTL
+      - ARMADILLO
+      - STRIDER
+      - HOGLIN
+      - SNIFFER
+      - POLAR_BEAR
+      - PARROT
+    NPC:
+      - VILLAGER
+  limits:
+    ANIMALS: 40
+    NPC: 32
+  compatibility:
+    # When enabled, CSL waits one tick before counting freshly spawned entities.
+    # This lets stacking plugins such as WildStacker merge and discard transient
+    # spawn entities so CSL counts the surviving stack entity instead.
+    # Options: auto, true, false
+    # "auto" enables this when a known stacking plugin is installed.
+    defer-count-until-next-tick: auto
+  preservation:
+    named-entities: true
+    raid-entities: true
+  removal:
+    mode: "prevent"
+    # Options:
+    # "enforce" - Actively clean up existing chunks (remove) AND prevent new violations
+    # "enforce-kill" - Actively clean up existing chunks (kill) AND prevent new violations
+    # "prevent" - Only prevent new entities/blocks from exceeding limits
+    # "remove" - Instantly remove excess entities without effects
+    # "kill" - Kill excess entities with death effects/drops
+    armor-stand:
+      drop: false
+      log-warnings: true
+    # This will allow players to be killed by CSL, if they reach the set limit in entities.
+    # This will work with kill, remove, enforce & enforce kill. Since we can't "remove" players in those modes the players will be killed.
+    kill-players: false
+  ignore:
+    metadata:
+      - shopkeeper
+    # This will only work if you have NBTAPI Installed https://modrinth.com/plugin/nbtapi
+    nbt:
+      - "tag"
+
+# Spawn reason filtering
+# To disable, just remove what you don't want.
+spawn-reasons:
+  - "BREEDING"
+  - "EGG"
+  - "DISPENSE_EGG"
+  - "SPAWNER_EGG"
+
+# Block restrictions
+blocks:
+  block-groups:
+    basic:
+      - "STONE"
+      - "DIRT"
+    ores:
+      - "DIAMOND_BLOCK"
+      - "GOLD_BLOCK"
+  limits: {}
+
+# World configuration
+worlds:
+  mode: included  # "excluded" or "included"
+  list: ["jianzhu", "gonghui", "lingdi", "lingdi_nether", "lingdi_the_end"]
+
+# Player notification settings
+notifications:
+  enabled: true
+  cooldown-seconds: 10
+  method:
+    title: false
+    message: true
+  messages:
+    entities-blocked: "&d[生存一区]&r &e这个区块（16×16）的生物满了，每种动物最多 40 只、村民最多 32 个，换个区块再养吧"
+    entities-removed: "&7Removed {count} {type} in your chunk."
+    reload-complete: "&cReloaded csl config."
+    max-blocks: "&6Cannot place more &4{material}&6. Max amount per chunk &2{amount}."
+    max-blocks-title: "&6Cannot place more &4{material}&6."
+    max-blocks-subtitle: "&6Max amount per chunk &2{amount}."

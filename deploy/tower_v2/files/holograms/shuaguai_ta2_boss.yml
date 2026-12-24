@@ -1,0 +1,12 @@
+location: shuaguai:12.6:91.9:270.5
+enabled: true
+display-range: 32
+update-range: 32
+update-interval: 20
+facing: 0.0
+down-origin: false
+pages:
+- lines:
+  - content: '&4&l☠ 首领房 ▶'
+  - content: '&c腐化尸王/骸骨君主/剧毒母巢'
+  - content: '&f10 分钟一只 &8· &7掉落 &f尸王王冠碎片、精英徽记'

@@ -1,0 +1,18 @@
+# SG-Chat 配置。改完要重启这个服才生效。
+
+chat:
+  # 玩家聊天改成系统消息发给原来的接收者（格式仍由 SG-Hub 等插件决定，这里不改样子）。
+  # 原因：带发送者身份的聊天会让离线启动器的客户端去微软服务器查屏蔽名单，收消息的人会卡一下。
+  system-broadcast: true
+
+private-message:
+  # 由本插件接管 /msg /tell /w /r 并用系统消息发送。
+  # 装了 EssentialsX 的服保持 false（Essentials 的私聊本来就是系统消息，不卡）。
+  # 没装 Essentials 的服（大厅、小游戏）设为 true，否则用的是原版 /msg，会卡。
+  enabled: false
+  # 发送者看到的样子；{to} 对方名字，{message} 内容。& 颜色码。
+  format-sent: "&7[&f我 &7-> &f{to}&7] &f{message}"
+  # 接收者看到的样子；{from} 发送者名字。
+  format-received: "&7[&f{from} &7-> &f我&7] &f{message}"
+  # 控制台日志
+  format-console: "[私聊] {from} -> {to}: {message}"

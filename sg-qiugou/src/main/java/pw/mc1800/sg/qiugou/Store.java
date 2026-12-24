@@ -3,6 +3,7 @@ package pw.mc1800.sg.qiugou;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
+import pw.mc1800.sg.yaml.SafeYaml;
 
 import java.io.File;
 import java.io.IOException;
@@ -33,7 +34,7 @@ final class Store {
         if (!file.exists()) {
             return;
         }
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration y = SafeYaml.load(file, log);
         seq = y.getLong("seq");
         ConfigurationSection os = y.getConfigurationSection("orders");
         if (os != null) {
@@ -46,7 +47,8 @@ final class Store {
                 }
                 orders.put(id, new Order(id, UUID.fromString(s.getString("buyer")), s.getString("buyer-name"), t,
                         s.getDouble("price"), s.getInt("total"), s.getInt("remaining"),
-                        s.getLong("created"), s.getLong("expires")));
+                        s.getLong("created"), s.getLong("expires"),
+                        s.getDouble("tax-rate", 0), s.getDouble("tax-held", 0)));
             }
         }
         ConfigurationSection ms = y.getConfigurationSection("mailbox");
@@ -78,6 +80,8 @@ final class Store {
             y.set(p + "remaining", o.remaining);
             y.set(p + "created", o.created);
             y.set(p + "expires", o.expires);
+            y.set(p + "tax-rate", o.taxRate);
+            y.set(p + "tax-held", o.taxHeld);
         }
         for (Map.Entry<UUID, List<ItemStack>> e : mailbox.entrySet()) {
             if (!e.getValue().isEmpty()) {
@@ -85,11 +89,7 @@ final class Store {
             }
         }
         try {
-            File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
-            y.save(tmp);
-            if (!tmp.renameTo(file)) {
-                java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            }
+            SafeYaml.save(y, file);
         } catch (IOException ex) {
             log.severe("保存 orders.yml 失败：" + ex.getMessage());
         }

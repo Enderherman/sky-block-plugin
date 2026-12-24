@@ -1,0 +1,31 @@
+# 圣光之城 分层刷怪塔新物品
+SG_WangZheJingHua:
+  Id: PRISMARINE_CRYSTALS
+  Display: '&6&l王者精华'
+  Lore:
+  - '&7王座之主留下的精华，蕴含王者之力。'
+  - '&e留着！以后用于装备强化'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+# 怪物用的弓（不会掉落）
+SG_T_Gong_1:
+  Id: BOW
+  Enchantments:
+  - POWER:1
+SG_T_Gong_2:
+  Id: BOW
+  Enchantments:
+  - POWER:2
+SG_T_Gong_3:
+  Id: BOW
+  Enchantments:
+  - POWER:3
+SG_T_Nu_8:
+  Id: CROSSBOW
+  Enchantments:
+  - MULTISHOT:1
+  - PIERCING:2
+  - QUICK_CHARGE:1

@@ -28,17 +28,27 @@ public final class VisitPlugin extends JavaPlugin {
     private final Map<UUID, String> lastPlot = new HashMap<>();
     private PlotAPI api;
 
+    private RoadFixListener roadFix;
+
     @Override
     public void onEnable() {
         saveDefaultConfig();
         api = new PlotAPI();
         getServer().getPluginManager().registerEvents(new GolemListener(this), this);
+        roadFix = new RoadFixListener(this);
+        getServer().getPluginManager().registerEvents(roadFix, this);
+        roadFix.load();
         getLogger().info("随机参观地皮已启用（刷铁塔放行世界：" + getConfig().getStringList("village-golem-worlds") + "）");
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (cmd.getName().equalsIgnoreCase("sgvisit")) {
+            if (args.length > 0 && args[0].equalsIgnoreCase("roadfix")) {
+                sender.sendMessage("路面下草径清理：已处理 " + roadFix.fixedChunks + " 个区块，换了 "
+                        + roadFix.fixedBlocks + " 格，排队 " + roadFix.queued() + " 个");
+                return true;
+            }
             reloadConfig();
             send(sender, "reloaded");
             return true;

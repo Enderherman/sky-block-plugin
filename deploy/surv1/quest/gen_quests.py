@@ -93,7 +93,7 @@ ch["tanxian"] = {
         "shamo": q("&e沙漠神殿", "SANDSTONE", ["&f找到沙漠神殿"], [struct("desert_pyramid", "进入沙漠神殿")], 1000),
         "conglin": q("&e丛林神庙", "MOSSY_COBBLESTONE", ["&f找到丛林神庙"], [struct("jungle_pyramid", "进入丛林神庙")], 1000),
         "chenchuan": q("&e沉船", "OAK_BOAT", ["&f找到一艘沉船"], [struct("shipwreck", "进入沉船")], 800),
-        "haidi": q("&e海底神殿", "PRISMARINE", ["&f找到海底神殿"], [struct("ocean_monument", "进入海底神殿")], 2000),
+        "haidi": q("&e海底神殿", "PRISMARINE", ["&f找到海底神殿"], [struct("monument", "进入海底神殿")], 2000),
         "shilian": q("&e试炼密室", "TRIAL_KEY", ["&f找到试炼密室"], [struct("trial_chambers", "进入试炼密室")], 2000),
         "fanzhi": q("&e牧场主", "WHEAT", ["&f繁殖动物 20 次"], [stat("ANIMALS_BRED", "繁殖次数", 20)], 500),
         "xunfu": q("&e忠实伙伴", "BONE", ["&f驯服一只动物"], [adv("husbandry/tame_an_animal", "驯服动物")], 300),

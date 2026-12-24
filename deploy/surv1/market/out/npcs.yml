@@ -1,0 +1,9 @@
+# 村民新位置（FancyNpcs，世界 zhucheng）：站在柜台后面，脸朝主街
+sg_sd_daogou: {x: 34.5, y: 65.0, z: -6.5, yaw: 0, command: "/sd", shop: 商店总目录}
+sg_sd_tools: {x: 40.5, y: 65.0, z: -6.5, yaw: 0, command: "/sd tools", shop: 工具与药水}
+sg_sd_farm: {x: 34.5, y: 65.0, z: 7.5, yaw: 180, command: "/sd farm", shop: 农业种子}
+sg_sd_mobs: {x: 40.5, y: 65.0, z: 7.5, yaw: 180, command: "/sd mobs", shop: 生物刷怪蛋}
+sg_sd_blocks: {x: 60.5, y: 65.0, z: -6.5, yaw: 0, command: "/sd blocks", shop: 基础方块}
+sg_sd_build: {x: 66.5, y: 65.0, z: -6.5, yaw: 0, command: "/sd build", shop: 建筑石材}
+sg_sd_color: {x: 60.5, y: 65.0, z: 7.5, yaw: 180, command: "/sd color", shop: 染色方块}
+sg_sd_material: {x: 66.5, y: 65.0, z: 7.5, yaw: 180, command: "/sd material", shop: 稀缺材料}

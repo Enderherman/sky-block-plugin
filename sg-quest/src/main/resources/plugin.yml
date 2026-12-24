@@ -2,9 +2,9 @@ name: SG-Quest
 version: '${version}'
 main: pw.mc1800.sg.quest.QuestPlugin
 api-version: '${apiVersion}'
-description: 圣光之城 · 生存任务树、远征悬赏、每周地皮评选、每日钓鱼大赛
+description: 圣光之城 · 生存任务树、远征悬赏、每周地皮评选、每日钓鱼大赛、每日委托、藏宝图
 authors: [shengguang]
-softdepend: [Vault, PlaceholderAPI, PlotSquared, AuraSkills]
+softdepend: [Vault, PlaceholderAPI, PlotSquared, AuraSkills, SG-Title]
 commands:
   renwu:
     description: 打开生存任务
@@ -15,12 +15,20 @@ commands:
     aliases: [yz, 远征]
     permission: sg.quest.use
   pingxuan:
-    description: 每周地皮建筑评选
+    description: 每周地皮评选（rate 分数、next 去下一块、tips 开关提示）
     aliases: [px, 评选]
     permission: sg.quest.use
   diaoyu:
     description: 钓鱼大赛
     aliases: [dy, 钓鱼大赛]
+    permission: sg.quest.use
+  weituo:
+    description: 每日委托、全城委托、每周大单（zhou）
+    aliases: [wt, 委托, 每日委托]
+    permission: sg.quest.use
+  cangbaotu:
+    description: 藏宝图（拼残片、看玩法）
+    aliases: [cbt, 藏宝图]
     permission: sg.quest.use
   xinshou:
     description: 新手引导任务

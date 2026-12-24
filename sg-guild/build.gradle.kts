@@ -3,10 +3,20 @@ plugins {
 }
 
 // 每个插件版本号独立，只发布改过的那个 jar
-version = "1.1.1"
+version = "1.3.2"
+
+repositories {
+    maven("https://repo.codemc.org/repository/bentoboxworld/") {
+        content { includeGroup("world.bentobox") }
+    }
+}
 
 dependencies {
     implementation(project(":sg-common"))
+    compileOnly("dev.aurelium:auraskills-api-bukkit:${property("auraSkillsApiVersion")}")
+    compileOnly("world.bentobox:bentobox:${property("bentoboxVersion")}") {
+        isTransitive = false
+    }
     compileOnly("net.luckperms:api:${property("luckpermsVersion")}")
     compileOnly("com.github.MilkBowl:VaultAPI:${property("vaultApiVersion")}") {
         isTransitive = false
