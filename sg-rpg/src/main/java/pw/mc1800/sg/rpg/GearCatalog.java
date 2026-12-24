@@ -22,16 +22,16 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                    Set<String> weaponAbilityWorlds) {
 
     enum Slot {
-        SWORD, BOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
+        SWORD, BOW, CROSSBOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
 
         /** 吃「对怪物伤害」加成的武器。 */
         boolean weapon() {
-            return this == SWORD || this == BOW || this == SPEAR || this == MACE || this == TRIDENT;
+            return this == SWORD || this == BOW || this == CROSSBOW || this == SPEAR || this == MACE || this == TRIDENT;
         }
 
-        /** 拿在手里近战算加成的（弓只有射出的箭算）。 */
+        /** 拿在手里近战算加成的（弓和弩只有射出的箭算）。 */
         boolean melee() {
-            return weapon() && this != BOW;
+            return weapon() && this != BOW && this != CROSSBOW;
         }
 
         boolean armor() {
@@ -40,8 +40,9 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
     }
 
     record Tier(int level, String name, String color, Material icon, int minRank, int minFighting, String requireText,
-                double damageBonus, double swordLifesteal, double reduction, double setHealth, boolean witherImmune,
-                double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus) {
+                double damageBonus, double swordLifesteal, double reduction, double setHealth, double setHealthGlobal, boolean witherImmune,
+                double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus,
+                double worldBossScale, int guardCooldown, double guardSeconds, Set<String> guardDisabledWorlds) {
     }
 
     /** cost 的键：MythicMobs 物品内部名，或 minecraft:xxx 表示原版物品（如 minecraft:diamond_pickaxe）。 */
@@ -136,10 +137,12 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                         t.getInt("require.rank", 0), t.getInt("require.fighting", 0), t.getString("require-text", ""),
                         t.getDouble("damage-bonus", 0),
                         t.getDouble("sword-lifesteal", 0),
-                        t.getDouble("reduction", 0), t.getDouble("set-health", 0),
+                        t.getDouble("reduction", 0), t.getDouble("set-health", 0), t.getDouble("set-health-global", 0),
                         t.getBoolean("wither-immune", false), t.getDouble("poison-multiplier", 1),
                         t.getDouble("fire-multiplier", 1), t.getBoolean("no-knockback", false),
-                        t.getDouble("world-boss-bonus", 0)));
+                        t.getDouble("world-boss-bonus", 0), t.getDouble("world-boss-scale", 1),
+                        t.getInt("guard-cooldown", 0), t.getDouble("guard-seconds", 2),
+                        Set.copyOf(t.getStringList("guard-disabled-worlds"))));
             }
         }
         Map<String, Piece> pieces = new LinkedHashMap<>();

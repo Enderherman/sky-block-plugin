@@ -26,7 +26,13 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import pw.mc1800.sg.yaml.SafeYaml;
+
 import java.io.File;
+import java.io.IOException;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -66,7 +72,8 @@ final class SkillTickets implements Listener {
     record Ticket(String id, String name, Material material, double xp) {
     }
 
-    record Recipe(int slot, Ticket ticket, int amount, double gold, Map<String, Integer> cost) {
+    /** weekly：每人每周最多换几次，0 = 不限。 */
+    record Recipe(String id, int slot, Ticket ticket, int amount, double gold, int weekly, Map<String, Integer> cost) {
     }
 
     private static final class Holder implements InventoryHolder {
@@ -85,9 +92,14 @@ final class SkillTickets implements Listener {
     private final Map<String, Ticket> tickets = new LinkedHashMap<>();
     private final List<Recipe> recipes = new ArrayList<>();
     private boolean enabled;
+    private final File weeklyFile;
+    /** 本周换过几次：玩家 uuid.配方 id = 次数；week = 哪一周。 */
+    private final YamlConfiguration weekly;
 
     SkillTickets(RpgPlugin plugin) {
         this.plugin = plugin;
+        this.weeklyFile = new File(plugin.getDataFolder(), "tickets-weekly.yml");
+        this.weekly = weeklyFile.exists() ? SafeYaml.load(weeklyFile, plugin.getLogger()) : new YamlConfiguration();
     }
 
     void load() {
@@ -133,7 +145,8 @@ final class SkillTickets implements Listener {
                     cost.put(k, n);
                 }
                 if (ok && !cost.isEmpty()) {
-                    recipes.add(new Recipe(slot, t, Math.max(1, r.getInt("amount", 1)), Math.max(0, r.getDouble("gold", 0)), cost));
+                    recipes.add(new Recipe(id, slot, t, Math.max(1, r.getInt("amount", 1)), Math.max(0, r.getDouble("gold", 0)),
+                            Math.max(0, r.getInt("weekly-limit", 0)), cost));
                 }
             }
         }
@@ -194,9 +207,12 @@ final class SkillTickets implements Listener {
                 net.milkbowl.vault.economy.Economy eco = plugin.economy();
                 lore.add((eco != null && eco.has(p, r.gold()) ? "&a✔ " : "&c✘ ") + "&6金币 &7×" + ExchangeMenu.money(r.gold()));
             }
+            if (r.weekly() > 0) {
+                lore.add("&f这周还能换 &e" + weeklyLeft(p, r) + " &f次（每周 " + r.weekly() + " 次）");
+            }
             lore.add("");
             int can = affordable(p, r);
-            lore.add(can > 0 ? "&e左键换 1 次，Shift+左键全换（" + can + " 次）" : "&c材料不够");
+            lore.add(can > 0 ? "&e左键换 1 次，Shift+左键全换（" + can + " 次）" : weeklyLeft(p, r) <= 0 ? "&c这周换满了" : "&c材料不够");
             m.lore(GearItems.lines(lore));
             it.setItemMeta(m);
             h.inv.setItem(r.slot(), it);
@@ -209,9 +225,35 @@ final class SkillTickets implements Listener {
         p.openInventory(h.inv);
     }
 
-    /** 材料和金币最多够换几次（一次点击最多 64 次）。 */
+    /** 这一周（周一开始）还能换几次。 */
+    private int weeklyLeft(Player p, Recipe r) {
+        if (r.weekly() <= 0) {
+            return Integer.MAX_VALUE;
+        }
+        String week = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString();
+        if (!week.equals(weekly.getString("week"))) {
+            weekly.getKeys(false).forEach(k -> weekly.set(k, null));
+            weekly.set("week", week);
+        }
+        return Math.max(0, r.weekly() - weekly.getInt(p.getUniqueId() + "." + r.id()));
+    }
+
+    private void countWeekly(Player p, Recipe r, int times) {
+        if (r.weekly() <= 0) {
+            return;
+        }
+        String k = p.getUniqueId() + "." + r.id();
+        weekly.set(k, weekly.getInt(k) + times);
+        try {
+            SafeYaml.save(weekly, weeklyFile);
+        } catch (IOException ex) {
+            plugin.getLogger().warning("tickets-weekly.yml 存盘失败：" + ex.getMessage());
+        }
+    }
+
+    /** 材料、金币和每周次数最多够换几次（一次点击最多 64 次）。 */
     private int affordable(Player p, Recipe r) {
-        int n = 64;
+        int n = Math.min(64, weeklyLeft(p, r));
         for (Map.Entry<String, Integer> e : r.cost().entrySet()) {
             n = Math.min(n, GearItems.count(p, e.getKey()) / e.getValue());
         }
@@ -225,7 +267,7 @@ final class SkillTickets implements Listener {
     private void exchange(Player p, Recipe r, boolean all) {
         int can = affordable(p, r);
         if (can <= 0) {
-            plugin.send(p, "<red>材料不够，换不了");
+            plugin.send(p, weeklyLeft(p, r) <= 0 ? "<red>这一条这周换满了，周一再来" : "<red>材料不够，换不了");
             return;
         }
         int times = all ? can : 1;
@@ -236,6 +278,7 @@ final class SkillTickets implements Listener {
         for (Map.Entry<String, Integer> e : r.cost().entrySet()) {
             GearItems.take(p, e.getKey(), e.getValue() * times);
         }
+        countWeekly(p, r, times);
         int left = r.amount() * times;
         while (left > 0) {
             int n = Math.min(64, left);

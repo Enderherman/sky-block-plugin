@@ -31,6 +31,10 @@ public final class RpgPlugin extends JavaPlugin {
     private SkillAbilities abilities;
     private Weapons weapons;
 
+    GearListener gearListener() {
+        return gearListener;
+    }
+
     Weapons weapons() {
         return weapons;
     }
@@ -84,6 +88,7 @@ public final class RpgPlugin extends JavaPlugin {
             weapons = new Weapons(this);
             getServer().getPluginManager().registerEvents(weapons, this);
             getServer().getPluginManager().registerEvents(new HeavyShield(this), this);
+            getServer().getPluginManager().registerEvents(new RepeatingCrossbow(this), this);
             getServer().getScheduler().runTaskTimer(this, weapons::tick, 20L, 10L);
             getServer().getScheduler().runTaskTimer(this, weapons::tickPending, 100L, 100L);
             getServer().getPluginManager().registerEvents(exchange, this);
@@ -117,6 +122,7 @@ public final class RpgPlugin extends JavaPlugin {
         }
         if (gearListener != null) {
             for (Player p : getServer().getOnlinePlayers()) {
+                gearListener.keepHealth(p);
                 gearListener.removeHealth(p);
             }
         }
@@ -334,8 +340,9 @@ public final class RpgPlugin extends JavaPlugin {
             shenqiStore.openRecover(p, ExchangeMenu.PAGE_ITEM);
             return true;
         }
-        // hujia、shenqi、jinbi 是旧写法，留着给用惯的人；其余（包括 zhandou）都进战斗页
+        // shenqi、jinbi 是旧写法，留着给用惯的人；其余（包括 zhandou）都进战斗页
         exchange.open(p, switch (args.length == 0 ? "" : args[0].toLowerCase(java.util.Locale.ROOT)) {
+            case "hujia" -> ExchangeMenu.PAGE_ARMOR;
             case "gongju" -> ExchangeMenu.PAGE_TOOL;
             case "daoju", "shenqi", "jinbi" -> ExchangeMenu.PAGE_ITEM;
             case "jineng" -> ExchangeMenu.PAGE_SKILL;
