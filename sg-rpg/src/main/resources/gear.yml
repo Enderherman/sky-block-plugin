@@ -110,7 +110,7 @@ tiers:
 
 # 装备。slot：SWORD / BOW / CROSSBOW / SPEAR / MACE / TRIDENT / HELMET / CHESTPLATE / LEGGINGS / BOOTS。
 # upgrade-from：要交上来的上一档装备 id（附魔保留）。cost：材料内部名: 数量（minecraft:xxx 表示原版物品，分解不返）。
-# 三档以外的东西在 /dh 里自动分页，要自己指定就写 menu-page: zhandou / gongju / daoju（战斗 / 工具 / 道具）和 menu-slot: 格子号（9~44）；只写 menu-slot 不算。
+# 三档以外的东西在 /dh 里自动分页，要自己指定就写 menu-page: wuqi / gongju / daoju（武器 / 护甲·工具 / 道具）和 menu-slot: 格子号（9~44）；只写 menu-slot 不算。
 # gold：另外要扣的金币（分解不返）。enchants：自带附魔（可超原版上限）。held-effects：拿在主手时的药水效果和等级。
 pieces:
   lm_sword:   { tier: 1, slot: SWORD,      material: IRON_SWORD,       name: 猎魔之刃, gold: 10000, cost: { SG_YaChi: 60, SG_HuoYaoHe: 30, SG_HuiJi: 6 } }

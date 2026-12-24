@@ -348,13 +348,12 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
             shenqiStore.openRecover(p, ExchangeMenu.PAGE_ITEM);
             return true;
         }
-        // shenqi、jinbi 是旧写法，留着给用惯的人；其余（包括 zhandou）都进战斗页
+        // shenqi、jinbi 是旧写法，留着给用惯的人；其余（包括 wuqi、zhandou）都进武器页
         exchange.open(p, switch (args.length == 0 ? "" : args[0].toLowerCase(java.util.Locale.ROOT)) {
-            case "hujia" -> ExchangeMenu.PAGE_ARMOR;
-            case "gongju" -> ExchangeMenu.PAGE_TOOL;
+            case "hujia", "gongju" -> ExchangeMenu.PAGE_TOOL;
             case "daoju", "shenqi", "jinbi" -> ExchangeMenu.PAGE_ITEM;
             case "jineng" -> ExchangeMenu.PAGE_SKILL;
-            default -> ExchangeMenu.PAGE_FIGHT;
+            default -> ExchangeMenu.PAGE_WEAPON;
         });
         return true;
     }

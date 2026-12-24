@@ -22,7 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** /dh 战利品兑换界面：战斗、工具、道具、技能四页（技能页在 SkillTickets），战斗页里再分武器和护甲，点了进确认页。 */
+/** /dh 战利品兑换界面：武器、护甲·工具、道具、技能四页（技能页在 SkillTickets），点了进确认页。 */
 final class ExchangeMenu implements Listener {
 
     private final RpgPlugin plugin;
@@ -54,34 +54,33 @@ final class ExchangeMenu implements Listener {
 
     // ---------- 主界面 ----------
 
-    static final int PAGE_FIGHT = 0;
+    static final int PAGE_WEAPON = 0;
+    /** 护甲·工具：左边四列护甲，右边三列工具。 */
     static final int PAGE_TOOL = 1;
     static final int PAGE_ITEM = 2;
     static final int PAGE_SKILL = 3;
-    /** 战斗页的护甲那半边，不占页签。 */
-    static final int PAGE_ARMOR = 4;
     private static final int[] TABS = {1, 3, 5, 7};
     private static final int SALVAGE_SLOT = 45;
     static final int INFO_SLOT = 49;
     private static final int RECOVER_SLOT = 52;
     static final int CLOSE_SLOT = 53;
-    /** 战斗页：武器和护甲互相切换。 */
-    private static final int SWAP_SLOT = 49;
+    /** 护甲·工具页里工具从第几列开始（从 0 数），左边是护甲。 */
+    private static final int TOOL_COLUMN = 6;
 
-    /** 武器、护甲每种固定一列，从第 2 格起；第 1 格是这一档的说明。 */
+    /** 武器、护甲每种固定一列；第 0 列是这一档的说明。 */
     private static final Map<GearCatalog.Slot, Integer> FIGHT_COLUMNS = Map.of(
             GearCatalog.Slot.SWORD, 2, GearCatalog.Slot.BOW, 3, GearCatalog.Slot.CROSSBOW, 4,
             GearCatalog.Slot.SPEAR, 5, GearCatalog.Slot.MACE, 6, GearCatalog.Slot.TRIDENT, 7,
-            GearCatalog.Slot.HELMET, 3, GearCatalog.Slot.CHESTPLATE, 4, GearCatalog.Slot.LEGGINGS, 5, GearCatalog.Slot.BOOTS, 6);
+            GearCatalog.Slot.HELMET, 1, GearCatalog.Slot.CHESTPLATE, 2, GearCatalog.Slot.LEGGINGS, 3, GearCatalog.Slot.BOOTS, 4);
     private static final Map<GearCatalog.Slot, String> WEAPON_NAMES = Map.of(
             GearCatalog.Slot.SWORD, "剑", GearCatalog.Slot.BOW, "弓", GearCatalog.Slot.CROSSBOW, "弩",
             GearCatalog.Slot.SPEAR, "矛", GearCatalog.Slot.MACE, "重锤", GearCatalog.Slot.TRIDENT, "三叉戟");
 
     /** 各档装备以外的东西默认放哪格（装备 id → 格子）。gear.yml 写了 menu-page 的按那边。 */
     private static final Map<String, Integer> DEFAULT_SLOTS = Map.ofEntries(
-            Map.entry("xuantie_dun", 47), Map.entry("shenjian", 51),
-            Map.entry("ay_pickaxe", 21), Map.entry("wz_pickaxe", 23),
-            Map.entry("ronglu_gao", 28), Map.entry("shuangmo_gao", 30), Map.entry("famu_fu", 32), Map.entry("kaishan_gao", 34),
+            Map.entry("xuantie_dun", 47), Map.entry("shenjian", 49),
+            Map.entry("ay_pickaxe", 15), Map.entry("wz_pickaxe", 16),
+            Map.entry("ronglu_gao", 24), Map.entry("shuangmo_gao", 25), Map.entry("famu_fu", 33), Map.entry("kaishan_gao", 34),
             Map.entry("baibao_dai", 20), Map.entry("yemingzhu", 22), Map.entry("cishi_hufu", 24),
             Map.entry("xuanfeng", 30), Map.entry("latiao", 32));
 
@@ -103,15 +102,15 @@ final class ExchangeMenu implements Listener {
         return t != null && (t.damageBonus() > 0 || t.reduction() > 0);
     }
 
-    /** 这件在哪一页。gear.yml 的 menu-page（zhandou / gongju / daoju）优先，没写就按东西的用处分。 */
+    /** 这件在哪一页。gear.yml 的 menu-page（wuqi / gongju / daoju）优先，没写就按东西的用处分。 */
     static int pageOf(GearCatalog cat, GearCatalog.Piece pc) {
         if (combatTier(cat.tier(pc.tier()))) {
-            return PAGE_FIGHT;
+            return pc.slot().weapon() ? PAGE_WEAPON : PAGE_TOOL;
         }
         if (pc.menuPage() != null) {
             switch (pc.menuPage()) {
-                case "zhandou":
-                    return PAGE_FIGHT;
+                case "wuqi", "zhandou":
+                    return PAGE_WEAPON;
                 case "gongju":
                     return PAGE_TOOL;
                 case "daoju":
@@ -120,7 +119,7 @@ final class ExchangeMenu implements Listener {
                     break;
             }
         }
-        if (pc.slot() == GearCatalog.Slot.PICKAXE) {
+        if (pc.slot() == GearCatalog.Slot.PICKAXE || pc.material() == Material.SHIELD) {
             return PAGE_TOOL;
         }
         if (pc.ability() != null) {
@@ -129,7 +128,7 @@ final class ExchangeMenu implements Listener {
                 default -> PAGE_ITEM;
             };
         }
-        return pc.attackDamage() > 0 || pc.material() == Material.SHIELD ? PAGE_FIGHT : PAGE_ITEM;
+        return pc.attackDamage() > 0 ? PAGE_WEAPON : PAGE_ITEM;
     }
 
     void open(Player p, int page) {
@@ -143,20 +142,19 @@ final class ExchangeMenu implements Listener {
                 plugin.tickets().openExchange(p);
                 return;
             }
-            page = PAGE_FIGHT;
+            page = PAGE_WEAPON;
         }
         GearItems.refresh(cat, p);
         Holder h = new Holder();
         h.tier = page;
         h.inv = Bukkit.createInventory(h, 54, GearItems.c("&8战利品兑换 · "
-                + (page == PAGE_FIGHT ? "&c战斗 · 武器" : page == PAGE_ARMOR ? "&c战斗 · 护甲" : page == PAGE_TOOL ? "&9工具" : "&6道具")));
-        boolean fight = page == PAGE_FIGHT || page == PAGE_ARMOR;
-        tabs(h.inv, fight ? PAGE_FIGHT : page);
+                + (page == PAGE_WEAPON ? "&c武器" : page == PAGE_TOOL ? "&9护甲·工具" : "&6道具")));
+        tabs(h.inv, page);
         for (int i = 0; i < TABS.length; i++) {
             h.tierSlots.put(TABS[i], i);
         }
-        if (fight) {
-            tierRows(p, h, page == PAGE_FIGHT);
+        if (page != PAGE_ITEM) {
+            tierRows(p, h, page == PAGE_WEAPON);
         }
         extras(p, h, page);
         if (page != PAGE_ITEM) {
@@ -165,23 +163,24 @@ final class ExchangeMenu implements Listener {
                             "&7返还 &f" + GearItems.pct(cat.salvageRatio()) + " &7材料（不返金币）",
                             "&7升级时交上来的上一档装备不返")));
         }
-        if (!fight) {
+        if (page != PAGE_WEAPON) {
             h.inv.setItem(RECOVER_SLOT, icon(Material.RECOVERY_COMPASS, "&b&l找回神器",
                     List.of("&7神器丢了（箱子被炸、掉进虚空……）点这里", "&7花原价 &f" + GearItems.pct(cat.recoverRatio())
                             + " &7补发一件，旧的那件立刻作废", "&7每件 " + cat.recoverCooldownHours() + " 小时只能找回一次")));
             h.inv.setItem(INFO_SLOT, page == PAGE_TOOL
-                    ? icon(Material.BOOK, "&9&l工具说明", List.of(
-                            "&7没有等级门槛，都不会坏", "&7上面一行要杀戮尖塔材料，下面一行只要金币",
-                            "&7买后绑定给你：别人拿着没效果", "&7下面一行每人每种一件，在主城、杀戮尖塔里不生效"))
+                    ? icon(Material.BOOK, "&9&l说明", List.of(
+                            "&7左边是护甲，一行一档，门槛看最左边那格", "&7右边是工具，没有等级门槛，都不会坏",
+                            "&7第一行工具要杀戮尖塔材料，其余只要金币", "&7买后绑定给你：别人拿着没效果",
+                            "&7金币工具每人每种一件，在主城、杀戮尖塔里不生效"))
                     : icon(Material.BOOK, "&6&l道具说明", List.of(
                             "&7没有等级门槛，只要金币", "&7买后绑定给你：别人拿着没效果",
                             "&7百宝袋、夜明珠、磁石护符每人一件", "&7夜明珠、磁石护符在主城、杀戮尖塔里不生效")));
         }
-        border(h.inv, pane(fight ? "&c" : page == PAGE_TOOL ? "&9" : "&6"));
+        border(h.inv, pane(page == PAGE_WEAPON ? "&c" : page == PAGE_TOOL ? "&9" : "&6"));
         p.openInventory(h.inv);
     }
 
-    /** 战斗页：一行一档，最左边是这一档的说明，每种装备固定一列。 */
+    /** 武器和护甲：一行一档，最左边是这一档的说明，每种装备固定一列。 */
     private void tierRows(Player p, Holder h, boolean weapons) {
         GearCatalog cat = cat();
         int row = 1;
@@ -225,10 +224,6 @@ final class ExchangeMenu implements Listener {
             }
             row++;
         }
-        h.inv.setItem(SWAP_SLOT, weapons
-                ? icon(Material.NETHERITE_CHESTPLATE, "&9&l看护甲", List.of("&7头盔、胸甲、护腿、战靴", "&e点击切换"))
-                : icon(Material.NETHERITE_SWORD, "&c&l看武器", List.of("&7剑、弓、弩、矛、重锤、三叉戟", "&e点击切换")));
-        h.tierSlots.put(SWAP_SLOT, weapons ? PAGE_ARMOR : PAGE_FIGHT);
     }
 
     /** 各档装备以外的东西：先放有固定格子的，再把剩下的补进空格。 */
@@ -248,7 +243,7 @@ final class ExchangeMenu implements Listener {
         }
         int next = 9;
         for (GearCatalog.Piece pc : rest) {
-            while (next < 45 && h.inv.getItem(next) != null) {
+            while (next < 45 && (h.inv.getItem(next) != null || page == PAGE_TOOL && next % 9 < TOOL_COLUMN)) {
                 next++;
             }
             if (next >= 45) {
@@ -267,8 +262,8 @@ final class ExchangeMenu implements Listener {
 
     /** 四页共用的页签和右下角的关闭。 */
     static void tabs(Inventory inv, int page) {
-        tab(inv, PAGE_FIGHT, Material.NETHERITE_SWORD, "&c", "战斗", "&7各档武器和护甲，还有盾牌", page);
-        tab(inv, PAGE_TOOL, Material.NETHERITE_PICKAXE, "&9", "工具", "&7挖矿、砍树用的", page);
+        tab(inv, PAGE_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7剑、弓、弩、矛、重锤、三叉戟", page);
+        tab(inv, PAGE_TOOL, Material.NETHERITE_CHESTPLATE, "&9", "护甲·工具", "&7各档护甲和盾牌，挖矿、砍树的工具", page);
         tab(inv, PAGE_ITEM, Material.BUNDLE, "&6", "道具", "&7随身带着用的", page);
         tab(inv, PAGE_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用杀戮尖塔战利品换技能经验券", page);
         inv.setItem(CLOSE_SLOT, icon(Material.BARRIER, "&c关闭", List.of()));
