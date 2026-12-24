@@ -193,16 +193,17 @@ event:
 
 # ---------- 野外遗迹：建筑由 BetterStructures 生成（没装就没有），箱子里的东西由这里放 ----------
 # 每座最多两个宝箱（只有一个箱子时放双份），头一次打开会放进 loot、点亮图鉴、冒出一只守卫；其余箱子只有 filler
+# filler 是每个箱子都有的补给，只能写原版物品；loot 只能写 MythicMobs 物品
 ruins:
-  filler: ["BREAD 2-5 1", "TORCH 4-12 0.6", "COAL 3-8 0.5", "IRON_INGOT 1-4 0.4", "ARROW 6-16 0.4", "GOLDEN_CARROT 1-3 0.25", "EXPERIENCE_BOTTLE 1-4 0.3"]
+  filler: ["BREAD 2-5 1", "TORCH 4-12 0.6", "COAL 3-8 0.5", "IRON_INGOT 1-4 0.4", "ARROW 6-16 0.4", "GOLDEN_CARROT 1-3 0.25", "EXPERIENCE_BOTTLE 1-4 0.3", "EMERALD 2-5 0.6", "DIAMOND 1-2 0.4", "NETHERITE_INGOT 1 0.02"]
   kinds:
-    surface: { loot: ["SG_YaChi 1-2 1", "SG_GuPian 1-2 1", "SG_HuiJi 1 0.3"] }
-    shallow: { loot: ["SG_XianNang 1-2 1", "SG_HuoYaoHe 1-2 1", "SG_HuiJi 1 0.35"] }
-    deep:    { loot: ["SG_CanRen 1-2 1", "SG_HuiJi 1 0.4"] }
-    sky:     { loot: ["SG_GuPian 1-2 1", "SG_HuiZhang 1 1", "SG_HuiJi 1 0.3"] }
-    liquid:  { loot: ["SG_XianNang 1-2 1", "SG_HuiZhang 1 1", "SG_HuiJi 1 0.3"] }
-    nether:  { loot: ["SG_YuJin 1-2 1", "SG_HuiJi 1 0.3"] }
-    end:     { loot: ["SG_CanRen 1-2 1", "SG_HuiJi 1 0.4", "SG_HuiJi_JJ 1 0.05"] }
+    surface: { loot: ["SG_CanRen 1-2 1", "SG_HuiZhang 1-2 1", "SG_HuiJi 1 0.5"] }
+    shallow: { loot: ["SG_CanRen 1-2 1", "SG_YuJin 1-2 1", "SG_HuiJi 1 0.5"] }
+    deep:    { loot: ["SG_CanRen 2-3 1", "SG_YaoZha 1-2 1", "SG_HuiJi 1 0.6", "SG_HuiJi_JJ 1 0.08"] }
+    sky:     { loot: ["SG_HuiZhang 2-3 1", "SG_CanRen 1 1", "SG_HuiJi 1 0.5"] }
+    liquid:  { loot: ["SG_HuiZhang 1-2 1", "SG_CanRen 1-2 1", "SG_HuiJi 1 0.5"] }
+    nether:  { loot: ["SG_YuJin 2-3 1", "SG_YaoZha 1-2 1", "SG_HuiJi 1 0.6", "SG_HuiJi_JJ 1 0.08"] }
+    end:     { loot: ["SG_CanRen 2-3 1", "SG_HuiZhang 1-2 1", "SG_HuiJi 1 0.7", "SG_HuiJi_JJ 1 0.15"] }
 
 # ---------- 探索图鉴 /yewai tujian：开遗迹宝箱点亮 yj_种类，打倒精英点亮它的编号；一排集齐自动发奖，每人一次 ----------
 # 每排最多 8 格、最多 6 排；上线后再加格子，已经领过那一排的人不会重发
