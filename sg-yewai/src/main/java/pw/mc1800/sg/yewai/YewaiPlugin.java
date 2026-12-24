@@ -4,6 +4,7 @@ import io.lumine.mythic.bukkit.MythicBukkit;
 import io.lumine.mythic.core.mobs.ActiveMob;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -28,8 +29,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -81,6 +87,18 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     private long eventStart, eventEnd, nextEvent, eventLonely;
     private final Map<UUID, Double> eventDamage = new HashMap<>();
     private BossBar bar;
+    /** 没被打死就不见了的事件怪（区块卸载、被清理），清完场前要补回来，不能当成打赢。 */
+    private final List<String> lost = new ArrayList<>();
+    // 陨石和空投
+    private long nextBig;
+    /** 正在异步找陨石落点的截止时间；过了就当没找到，世界中途重置时不会一直卡着。 */
+    private long searchUntil;
+    private int coreHits, coreNeed;
+    private final Set<UUID> travelled = new HashSet<>();
+    private final Map<UUID, Long> lastHurt = new HashMap<>();
+    private Landing landing;
+    private Codex codex;
+    private Ruins ruins;
     private final Set<UUID> viewers = new HashSet<>();
     private boolean aura;
 
@@ -88,8 +106,19 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         aura = Bukkit.getPluginManager().getPlugin("AuraSkills") != null;
-        Bukkit.getPluginManager().registerEvents(this, this);
+        landing = new Landing(this);
+        codex = new Codex(this);
+        ruins = new Ruins(this);
+        for (Listener l : List.of(this, landing, codex, ruins)) {
+            Bukkit.getPluginManager().registerEvents(l, this);
+        }
+        if (Bukkit.getPluginManager().isPluginEnabled("BetterStructures")) {
+            Bukkit.getPluginManager().registerEvents(new RuinHook(this), this);
+            getLogger().info("已接上 BetterStructures 的野外遗迹");
+        }
+        Bukkit.getScheduler().runTaskLater(this, landing::recover, 200L); // 资源世界可能由别的插件晚一点加载
         scheduleEvent();
+        scheduleBig();
         Bukkit.getScheduler().runTaskTimer(this, this::tick, 40L, 20L);
         Bukkit.getScheduler().runTask(this, this::check);
     }
@@ -119,6 +148,9 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
                 w.forEach(s -> mobs.add(s.split("\\s+")[0]));
             }
         }
+        for (String k : section("ruins.kinds").getKeys(false)) {
+            loot.addAll(section("ruins.kinds").getStringList(k + ".loot"));
+        }
         for (String m : mobs) {
             if (MythicBukkit.inst().getMobManager().getMythicMob(m).isEmpty()) {
                 getLogger().warning("MythicMobs 里没有怪物 " + m);
@@ -138,15 +170,27 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
 
     // ------------------------------------------------------------------ 小工具
 
-    private static Component c(String s) {
+    Random rnd() {
+        return rnd;
+    }
+
+    Codex codex() {
+        return codex;
+    }
+
+    Ruins ruins() {
+        return ruins;
+    }
+
+    static Component c(String s) {
         return LEGACY.deserialize(s);
     }
 
-    private void msg(CommandSender s, String text) {
+    void msg(CommandSender s, String text) {
         s.sendMessage(c(getConfig().getString("prefix", "") + text));
     }
 
-    private ConfigurationSection section(String path) {
+    ConfigurationSection section(String path) {
         ConfigurationSection s = getConfig().getConfigurationSection(path);
         return s != null ? s : getConfig().createSection(path);
     }
@@ -158,7 +202,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         return range.get(0) + rnd.nextInt(Math.max(1, range.get(1) - range.get(0) + 1));
     }
 
-    private boolean allowed(World w) {
+    boolean allowed(World w) {
         return w != null && getConfig().getStringList("worlds").contains(w.getName());
     }
 
@@ -193,6 +237,15 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
 
     private void scheduleEvent() {
         nextEvent = System.currentTimeMillis() + between(getConfig().getIntegerList("event.interval-minutes"), 45) * 60_000L;
+    }
+
+    private void scheduleBig() {
+        nextBig = System.currentTimeMillis() + between(getConfig().getIntegerList("event.big.interval-minutes"), 90) * 60_000L;
+    }
+
+    /** 陨石、空投返回 yunshi / kongtou，普通事件返回空。 */
+    private String kind(String type) {
+        return section("event.types." + type).getString("kind", "");
     }
 
     private void scheduleElite(Walker w) {
@@ -239,6 +292,10 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         }
         tickWilds(now);
         tickEvent(now);
+        if (event == null && now >= searchUntil && now >= nextBig && getConfig().getBoolean("event.big.enabled", true)) {
+            nextBig = now + 60_000L; // 没找到落点或没人在，一分钟后再试；成功开场时会重排
+            startBig(null, null, null);
+        }
     }
 
     private boolean ready(Player p) {
@@ -269,6 +326,9 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             Entity e = Bukkit.getEntity(en.getKey());
             Wild w = en.getValue();
             if (e == null || !e.isValid()) {
+                if (w.event && event != null) {
+                    lost.add(w.id + " 1");
+                }
                 it.remove();
                 continue;
             }
@@ -330,7 +390,28 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             return false;
         }
         List<Integer> d = getConfig().getIntegerList("elite.distance");
-        List<Location> spots = SpotFinder.find(at, d.get(0), d.get(1), mobs.getInt(id + ".height", 3), mobs.getBoolean(id + ".wide"), 1, rnd);
+        return spawnElite(p, id, at, d.get(0), d.get(1), "&f附近出现了 ");
+    }
+
+    /** 开遗迹宝箱时冒出来的守卫：按箱子所在的地方挑一种精英，出在箱子旁边。 */
+    void guard(Player p, Location chest) {
+        if (!p.isOnline() || p.getWorld() != chest.getWorld()) {
+            return;
+        }
+        ConfigurationSection mobs = section("mobs");
+        String env = envOf(chest);
+        List<String> pool = mobs.getKeys(false).stream().filter(m -> mobs.getStringList(m + ".env").contains(env)
+                && mobs.getStringList(m + ".biomes").isEmpty()).toList();
+        for (int i = 0; i < 4 && !pool.isEmpty(); i++) { // 地方太矮就换一种矮的
+            if (spawnElite(p, pool.get(rnd.nextInt(pool.size())), p.getLocation(), 2, 10, "&f宝箱惊动了守卫 ")) {
+                return;
+            }
+        }
+    }
+
+    private boolean spawnElite(Player p, String id, Location at, int min, int max, String lead) {
+        ConfigurationSection mobs = section("mobs");
+        List<Location> spots = SpotFinder.find(at, min, max, mobs.getInt(id + ".height", 3), mobs.getBoolean(id + ".wide"), 1, rnd);
         if (spots.isEmpty()) {
             return false;
         }
@@ -349,7 +430,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         }
         String name = mobs.getString(id + ".name", id);
         String tag = affix == null ? "" : getConfig().getString("affix.types." + affix + ".name", "") + "·";
-        msg(p, "&f附近出现了 " + (tag.isEmpty() ? "&e" : tag + "&e") + name + "&f！打倒它有杀戮尖塔的战利品");
+        msg(p, lead + (tag.isEmpty() ? "&e" : tag + "&e") + name + "&f！打倒它有杀戮尖塔的战利品");
         p.playSound(p.getLocation(), Sound.ENTITY_EVOKER_PREPARE_SUMMON, 0.7f, 0.9f);
         return true;
     }
@@ -419,6 +500,9 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         List<String> pool = new ArrayList<>();
         for (String t : types.getKeys(false)) {
             List<String> es = types.getStringList(t + ".env");
+            if (!kind(t).isEmpty()) {
+                continue; // 陨石和空投另外排时间
+            }
             if (es.isEmpty() || es.contains(env)) {
                 for (int i = 0; i < types.getInt(t + ".weight", 1); i++) {
                     pool.add(t);
@@ -429,7 +513,6 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         if (key == null || !types.contains(key)) {
             return false;
         }
-        ConfigurationSection t = types.getConfigurationSection(key);
         boolean hunt = !waves(key).isEmpty();
         if (hunt) {
             List<Integer> d = getConfig().getIntegerList("event.distance");
@@ -437,24 +520,9 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             if (s.isEmpty()) {
                 return false;
             }
-            eventAt = s.get(0);
+            begin(key, s.get(0));
         } else {
-            eventAt = null;
-        }
-        event = key;
-        wave = 0;
-        eventDamage.clear();
-        eventLonely = 0;
-        eventStart = System.currentTimeMillis();
-        eventEnd = eventStart + t.getLong("seconds", 300) * 1000L;
-        bar = BossBar.bossBar(c(t.getString("name", key)), 1f, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
-        String where = eventAt == null ? "" : "&7（" + worldName(eventAt.getWorld()) + " " + eventAt.getBlockX() + ", " + eventAt.getBlockY() + ", " + eventAt.getBlockZ() + "）";
-        String text = t.getString("name", key) + " &f" + t.getString("desc", "") + where;
-        for (Player q : t.getBoolean("broadcast") ? new ArrayList<Player>(Bukkit.getOnlinePlayers()) : players()) {
-            msg(q, text);
-            if (allowed(q.getWorld())) {
-                q.playSound(q.getLocation(), Sound.EVENT_RAID_HORN, 60f, 1f);
-            }
+            begin(key, null);
         }
         if (!hunt) { // 血月：把已经排好的精英时间提前
             players().forEach(q -> {
@@ -470,6 +538,80 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
+    /** 陨石、空投：在资源主世界某个玩家附近找一块平地落下。要异步读区块，结果晚一点才有。 */
+    private void startBig(String force, Player only, CommandSender report) {
+        List<Player> ps = only != null ? List.of(only) : players().stream().filter(p -> p.getWorld().getEnvironment() == World.Environment.NORMAL).toList();
+        List<String> pool = new ArrayList<>();
+        for (String t : section("event.types").getKeys(false)) {
+            if (force != null ? t.equals(force) : !kind(t).isEmpty()) {
+                for (int i = 0; i < section("event.types").getInt(t + ".weight", 1); i++) {
+                    pool.add(t);
+                }
+            }
+        }
+        if (event != null || System.currentTimeMillis() < searchUntil || ps.isEmpty() || pool.isEmpty()) {
+            if (report != null) {
+                msg(report, "&c没开成：已有事件，或正在找落点");
+            }
+            return;
+        }
+        String key = pool.get(rnd.nextInt(pool.size()));
+        List<Integer> d = getConfig().getIntegerList("event.big.distance");
+        long until = System.currentTimeMillis() + 60_000L;
+        searchUntil = until;
+        landing.find(ps.get(rnd.nextInt(ps.size())).getLocation(), d.get(0), d.get(1), 10, at -> {
+            if (searchUntil != until) {
+                return; // 等太久，已经重新找过了
+            }
+            searchUntil = 0;
+            if (!isEnabled() || at == null || event != null) {
+                if (report != null) {
+                    msg(report, "&c附近没有合适的平地");
+                }
+                return;
+            }
+            scheduleBig();
+            begin(key, at);
+            travelled.clear();
+            coreHits = 0;
+            coreNeed = section("event.types." + key).getInt("core-hits", 24);
+            if (kind(key).equals("yunshi")) {
+                landing.meteor(at);
+                at.getWorld().strikeLightningEffect(at);
+                at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 6f, 0.6f);
+                at.getWorld().spawnParticle(Particle.EXPLOSION, at, 10, 3, 1, 3);
+            } else {
+                landing.crate(at);
+                at.getWorld().playSound(at, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 6f, 0.8f);
+            }
+            for (Player q : Bukkit.getOnlinePlayers()) {
+                q.sendMessage(c(getConfig().getString("prefix", "") + "&e&n点这里前往&r &7或输入 /yewai go，每次只能传一回")
+                        .clickEvent(ClickEvent.runCommand("/yewai go")));
+            }
+        });
+    }
+
+    private void begin(String key, Location at) {
+        ConfigurationSection t = section("event.types." + key);
+        eventAt = at;
+        event = key;
+        wave = 0;
+        lost.clear();
+        eventDamage.clear();
+        eventLonely = 0;
+        eventStart = System.currentTimeMillis();
+        eventEnd = eventStart + t.getLong("seconds", 300) * 1000L;
+        bar = BossBar.bossBar(c(t.getString("name", key)), 1f, BossBar.Color.RED, BossBar.Overlay.PROGRESS);
+        String where = eventAt == null ? "" : "&7（" + worldName(eventAt.getWorld()) + " " + eventAt.getBlockX() + ", " + eventAt.getBlockY() + ", " + eventAt.getBlockZ() + "）";
+        String text = t.getString("name", key) + " &f" + t.getString("desc", "") + where;
+        for (Player q : t.getBoolean("broadcast") ? new ArrayList<Player>(Bukkit.getOnlinePlayers()) : players()) {
+            msg(q, text);
+            if (allowed(q.getWorld())) {
+                q.playSound(q.getLocation(), Sound.EVENT_RAID_HORN, 60f, 1f);
+            }
+        }
+    }
+
     private String worldName(World w) {
         return switch (w.getEnvironment()) {
             case NETHER -> "资源下界";
@@ -483,25 +625,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         if (wave >= ws.size()) {
             return false;
         }
-        int near = 0;
-        for (Player p : eventAt.getWorld().getPlayers()) {
-            if (p.getLocation().distanceSquared(eventAt) < 64 * 64) {
-                near++;
-            }
-        }
-        double hp = 1 + Math.max(0, near - 1) * getConfig().getDouble("event.hp-per-extra-player", 0.5);
-        Player target = nearest(eventAt, 64);
-        int made = 0;
-        for (String spec : ws.get(wave)) {
-            String[] a = spec.trim().split("\\s+");
-            int n = a.length > 1 ? Integer.parseInt(a[1]) : 1;
-            List<Location> spots = SpotFinder.find(eventAt, 0, 6, 3, a[0].equals("SG_Y_JieLue"), n, rnd);
-            for (int i = 0; i < n; i++) {
-                if (spawn(a[0], i < spots.size() ? spots.get(i) : eventAt, null, hp, true, target) != null) {
-                    made++;
-                }
-            }
-        }
+        int made = spawnGroup(ws.get(wave));
         wave++;
         if (wave > 1) {
             for (Player p : eventAt.getWorld().getPlayers()) {
@@ -511,6 +635,34 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             }
         }
         return made > 0;
+    }
+
+    private int nearCount() {
+        int near = 0;
+        for (Player p : eventAt.getWorld().getPlayers()) {
+            if (p.getLocation().distanceSquared(eventAt) < 64 * 64) {
+                near++;
+            }
+        }
+        return near;
+    }
+
+    private int spawnGroup(List<String> specs) {
+        int near = nearCount();
+        double hp = 1 + Math.max(0, near - 1) * getConfig().getDouble("event.hp-per-extra-player", 0.5);
+        Player target = nearest(eventAt, 64);
+        int made = 0;
+        for (String spec : specs) {
+            String[] a = spec.trim().split("\\s+");
+            int n = a.length > 1 ? Integer.parseInt(a[1]) : 1;
+            List<Location> spots = SpotFinder.find(eventAt, 0, 6, 3, a[0].equals("SG_Y_JieLue"), n, rnd);
+            for (int i = 0; i < n; i++) {
+                if (spawn(a[0], i < spots.size() ? spots.get(i) : eventAt, null, hp, true, target) != null) {
+                    made++;
+                }
+            }
+        }
+        return made;
     }
 
     private int eventAlive() {
@@ -536,6 +688,22 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         }
         ConfigurationSection t = section("event.types." + event);
         String name = t.getString("name", event);
+        if (eventAt != null && !eventAt.isWorldLoaded()) { // 资源世界正在重置
+            endEvent(null);
+            return;
+        }
+        if (eventAt != null && eventAlive() == 0 && !lost.isEmpty() && nearest(eventAt, 48) != null) {
+            List<String> back = new ArrayList<>(lost);
+            lost.clear();
+            if (spawnGroup(back) == 0) {
+                endEvent(name + " &f散去了。");
+                return;
+            }
+        }
+        if (!kind(event).isEmpty()) {
+            tickBig(now, name);
+            return;
+        }
         if (eventAt == null) {
             if (now >= eventEnd) {
                 endEvent(name + " &f结束了。");
@@ -543,7 +711,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             }
         } else {
             int alive = eventAlive();
-            if (alive == 0) {
+            if (alive == 0 && lost.isEmpty()) {
                 if (wave >= waves(event).size()) {
                     reward(t, name);
                     return;
@@ -562,10 +730,136 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         updateBar(now, name);
     }
 
+    /** 守卫都打完了没有（还没出场也算没打完）。 */
+    private boolean guardsDown() {
+        return wave >= waves(event).size() && eventAlive() == 0 && lost.isEmpty();
+    }
+
+    private void tickBig(long now, String name) {
+        if (now >= eventEnd) {
+            endEvent(name + " &f没人来拿，消失了。");
+            return;
+        }
+        // 有人走近才出守卫，前一波打完出下一波
+        if (eventAlive() == 0 && lost.isEmpty() && wave < waves(event).size() && nearest(eventAt, 32) != null) {
+            if (!nextWave()) {
+                endEvent(name + " &f消失了。");
+                return;
+            }
+        }
+        if (now / 1000 % 2 == 0) { // 光柱指路
+            for (int y = 3; y < 40; y += 2) {
+                eventAt.getWorld().spawnParticle(Particle.END_ROD, eventAt.clone().add(0, y, 0), 2, 0.1, 0.5, 0.1, 0, null, true);
+            }
+        }
+        updateBar(now, name);
+    }
+
+    /** 陨石核心挖一下记一下，挖够了到场出过力的人各拿一份。 */
+    void coreHit(Player p) {
+        if (event == null || !kind(event).equals("yunshi")) {
+            return;
+        }
+        if (!guardsDown()) {
+            p.sendActionBar(c("&c先打倒守着陨石的怪"));
+            return;
+        }
+        coreHits++;
+        eventDamage.merge(p.getUniqueId(), 1.0, Double::sum);
+        eventAt.getWorld().playSound(eventAt, Sound.BLOCK_ANVIL_LAND, 0.4f, 1.6f);
+        eventAt.getWorld().spawnParticle(Particle.LAVA, eventAt.clone().add(0, 1.5, 0), 6, 0.6, 0.6, 0.6);
+        if (coreHits >= coreNeed) {
+            finishBig();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onCrate(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null || !landing.isCore(e.getClickedBlock())
+                || event == null || !kind(event).equals("kongtou")) {
+            return;
+        }
+        e.setCancelled(true);
+        if (e.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (!guardsDown()) {
+            e.getPlayer().sendActionBar(c("&c先打倒守着空投的怪"));
+        } else {
+            eventDamage.merge(e.getPlayer().getUniqueId(), 1.0, Double::sum);
+            finishBig();
+        }
+    }
+
+    /** 到场（48 格内）并且出过力的人各拿一份，不看伤害占比。 */
+    private void finishBig() {
+        ConfigurationSection t = section("event.types." + event);
+        String name = t.getString("name", event);
+        Map<UUID, Double> here = new HashMap<>();
+        for (UUID u : eventDamage.keySet()) {
+            Player p = Bukkit.getPlayer(u);
+            if (p != null && p.getWorld() == eventAt.getWorld() && p.getLocation().distanceSquared(eventAt) < 48 * 48) {
+                here.put(u, 1.0);
+            }
+        }
+        List<String> names = payout(here, t, 1, "&f拿下 " + name, 0);
+        endEvent(name + " &f被拿下了！到场的人：&a" + String.join("、", names));
+    }
+
+    private void go(Player p) {
+        if (event == null || kind(event).isEmpty()) {
+            msg(p, "&7现在没有陨石或空投。");
+            return;
+        }
+        if (travelled.contains(p.getUniqueId())) {
+            msg(p, "&c这次已经传过一回了，坐标 &f" + eventAt.getBlockX() + ", " + eventAt.getBlockY() + ", " + eventAt.getBlockZ());
+            return;
+        }
+        if (p.isDead() || System.currentTimeMillis() - lastHurt.getOrDefault(p.getUniqueId(), 0L) < 10_000L) {
+            msg(p, "&c刚受过伤，等 10 秒再传。");
+            return;
+        }
+        Location to = eventAt.clone();
+        travelled.add(p.getUniqueId()); // 先占名额，连点不会重复找落点
+        landing.find(to, 18, 36, 12, at -> {
+            if (at == null || event == null || eventAt == null || !to.equals(eventAt) || !p.isOnline() || p.isDead()) {
+                travelled.remove(p.getUniqueId());
+                msg(p, "&c没找到安全的落脚点，再试一次。");
+                return;
+            }
+            p.teleportAsync(at.setDirection(to.toVector().subtract(at.toVector()))).thenAccept(ok -> {
+                if (ok) {
+                    msg(p, "&a已到附近，顺着光柱走。");
+                } else {
+                    travelled.remove(p.getUniqueId());
+                }
+            });
+        });
+    }
+
+    /** 资源世界重置前先收场，趁世界还在把摆的方块收掉。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onUnload(WorldUnloadEvent e) {
+        if (eventAt != null && eventAt.isWorldLoaded() && eventAt.getWorld().equals(e.getWorld())) {
+            endEvent(null);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHurt(EntityDamageEvent e) {
+        if (e.getEntity() instanceof Player p) {
+            lastHurt.put(p.getUniqueId(), System.currentTimeMillis());
+        }
+    }
+
     private void updateBar(long now, String name) {
         bar.progress((float) Math.max(0, Math.min(1, (eventEnd - now) / (double) (eventEnd - eventStart))));
         long left = Math.max(0, (eventEnd - now) / 1000);
-        bar.name(c(name + (eventAt == null ? "" : " &f第 " + wave + "/" + waves(event).size() + " 波  剩 " + eventAlive() + " 只  &7" + eventAt.getBlockX() + ", " + eventAt.getBlockZ())
+        String doing = " &f第 " + wave + "/" + waves(event).size() + " 波  剩 " + eventAlive() + " 只";
+        if (!kind(event).isEmpty() && (wave == 0 || guardsDown())) {
+            doing = wave == 0 ? " &f等人来拿" : kind(event).equals("yunshi") ? " &f挖核心 " + coreHits + "/" + coreNeed : " &a守卫已清，快开箱";
+        }
+        bar.name(c(name + (eventAt == null ? "" : doing + "  &7" + eventAt.getBlockX() + ", " + eventAt.getBlockZ())
                 + "  &f" + left / 60 + ":" + String.format("%02d", left % 60)));
         for (Player p : Bukkit.getOnlinePlayers()) {
             boolean see = allowed(p.getWorld()) && (eventAt == null || p.getWorld() == eventAt.getWorld() && p.getLocation().distanceSquared(eventAt) < 160 * 160);
@@ -578,7 +872,7 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     }
 
     private void reward(ConfigurationSection t, String name) {
-        List<String> names = payout(eventDamage, t, 1, "&f完成 " + name);
+        List<String> names = payout(eventDamage, t, 1, "&f完成 " + name, getConfig().getDouble("share-threshold", 0.1));
         endEvent(names.isEmpty() ? name + " &f结束了。" : name + " &f被打退了！参与者：&a" + String.join("、", names));
     }
 
@@ -604,6 +898,8 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
                 msg(p, text);
             }
         }
+        landing.clear();
+        lost.clear();
         event = null;
         eventAt = null;
         bar = null;
@@ -702,7 +998,10 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
         if (event != null) {
             mult *= section("event.types." + event).getDouble("loot-mult", 1);
         }
-        payout(w.damage, m, mult, "&f打倒 &e" + m.getString("name", w.id)).forEach(YewaiPlugin::guildActivity);
+        for (String n : payout(w.damage, m, mult, "&f打倒 &e" + m.getString("name", w.id), getConfig().getDouble("share-threshold", 0.1))) {
+            guildActivity(n);
+            codex.light(Bukkit.getPlayerExact(n), w.id);
+        }
     }
 
     /** 给 SG-Guild 的公会周目标报一只精英；没装或版本低于 1.2（不认识这个指令）就跳过。 */
@@ -713,12 +1012,12 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     }
 
     /** 按伤害占比给参与者各发一份，返回名单。 */
-    private List<String> payout(Map<UUID, Double> dmg, ConfigurationSection r, double mult, String name) {
+    private List<String> payout(Map<UUID, Double> dmg, ConfigurationSection r, double mult, String name, double share) {
         double total = dmg.values().stream().mapToDouble(Double::doubleValue).sum();
         List<String> names = new ArrayList<>();
         for (var en : dmg.entrySet()) {
             Player p = Bukkit.getPlayer(en.getKey());
-            if (p == null || total <= 0 || en.getValue() / total < getConfig().getDouble("share-threshold", 0.1)) {
+            if (p == null || total <= 0 || en.getValue() / total < share) {
                 continue;
             }
             names.add(p.getName());
@@ -753,23 +1052,26 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     }
 
     /** 「物品 数量或最少-最多 概率」，没掉返回 null。 */
-    private ItemStack item(String spec, double mult) {
+    ItemStack item(String spec, double mult) {
         String[] a = spec.trim().split("\\s+");
         if (a.length > 2 && rnd.nextDouble() >= Double.parseDouble(a[2])) {
             return null;
         }
-        int n = 1;
-        if (a.length > 1) {
-            String[] r = a[1].split("-");
-            int lo = Integer.parseInt(r[0]);
-            n = r.length > 1 ? lo + rnd.nextInt(Integer.parseInt(r[1]) - lo + 1) : lo;
-        }
+        int n = a.length > 1 ? amount(a[1], rnd) : 1;
         return MythicBukkit.inst().getItemManager().getItemStack(a[0], Math.max(1, (int) Math.round(n * mult)));
+    }
+
+    /** 「3」或「3-5」。 */
+    static int amount(String s, Random rnd) {
+        String[] r = s.split("-");
+        int lo = Integer.parseInt(r[0]);
+        return r.length > 1 ? lo + rnd.nextInt(Integer.parseInt(r[1]) - lo + 1) : lo;
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         viewers.remove(e.getPlayer().getUniqueId());
+        lastHurt.remove(e.getPlayer().getUniqueId());
         Walker w = walkers.get(e.getPlayer().getUniqueId());
         if (w != null) { // 留着计时，重进不会重新抽
             w.lastPos = null;
@@ -781,7 +1083,18 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender s, Command command, String label, String[] args) {
         if (command.getName().equals("yewai")) {
+            if (args.length > 0 && s instanceof Player p) {
+                if (args[0].equalsIgnoreCase("tujian")) {
+                    codex.open(p);
+                    return true;
+                }
+                if (args[0].equalsIgnoreCase("go")) {
+                    go(p);
+                    return true;
+                }
+            }
             msg(s, "&f在资源世界走动、挖矿时，每隔几分钟会遇到一只野外精英；还会不时发生随机事件。掉的是杀戮尖塔的战利品，&e/dh &f能换装备。");
+            msg(s, "&f野外的遗迹宝箱、陨石和空投也出这些。&e/yewai tujian &f看探索图鉴，&e/yewai go &f去陨石或空投那里。");
             if (event == null) {
                 msg(s, "&7现在没有随机事件。");
             } else {
@@ -802,6 +1115,8 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             case "event" -> {
                 if (args.length < 2 || to == null || !allowed(to.getWorld())) {
                     msg(s, "&e/sgyewai event <" + String.join("|", section("event.types").getKeys(false)) + "> [玩家]（人要在资源世界）");
+                } else if (!kind(args[1]).isEmpty()) {
+                    startBig(args[1], to, s);
                 } else {
                     msg(s, startEvent(args[1], to) ? "&a已开始" : "&c没开成：可能已有事件、名字不对，或附近没有合适的空地");
                 }
@@ -819,7 +1134,8 @@ public final class YewaiPlugin extends JavaPlugin implements Listener {
             }
             case "status" -> {
                 msg(s, "&f本插件的怪 " + wilds.size() + " 只，事件 " + (event == null ? "无" : event) + "，下次事件约 "
-                        + Math.max(0, (nextEvent - System.currentTimeMillis()) / 60_000L) + " 分钟后");
+                        + Math.max(0, (nextEvent - System.currentTimeMillis()) / 60_000L) + " 分钟后，下次陨石或空投约 " + Math.max(0, (nextBig - System.currentTimeMillis()) / 60_000L) + " 分钟后");
+                msg(s, ruins.status());
                 for (var en : wilds.entrySet()) {
                     Entity e = Bukkit.getEntity(en.getKey());
                     if (e != null) {
