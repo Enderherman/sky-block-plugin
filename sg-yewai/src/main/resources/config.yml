@@ -195,7 +195,10 @@ event:
 # 每座最多两个宝箱（只有一个箱子时放双份），头一次打开会放进 loot、点亮图鉴、冒出一只守卫；其余箱子只有 filler
 # filler 是每个箱子都有的补给，只能写原版物品；loot 只能写 MythicMobs 物品
 ruins:
-  filler: ["BREAD 2-5 1", "TORCH 4-12 0.6", "COAL 3-8 0.5", "IRON_INGOT 1-4 0.4", "ARROW 6-16 0.4", "GOLDEN_CARROT 1-3 0.25", "EXPERIENCE_BOTTLE 1-4 0.3", "EMERALD 2-5 0.6", "DIAMOND 1-2 0.4", "NETHERITE_INGOT 1 0.02"]
+  filler: ["TORCH 4-12 0.6", "COAL 3-8 0.5", "IRON_INGOT 1-4 0.4", "ARROW 6-16 0.4", "EXPERIENCE_BOTTLE 1-4 0.3", "EMERALD 2-5 0.6", "DIAMOND 1-2 0.4", "NETHERITE_INGOT 1 0.02",
+    # 吃的，平均每箱 5 样左右。整个 filler 别超过 23 样，不然箱子可能放不下
+    "BREAD 2-5 1", "COOKED_BEEF 2-4 0.4", "COOKED_PORKCHOP 2-4 0.4", "COOKED_CHICKEN 2-5 0.4", "COOKED_MUTTON 2-4 0.3", "COOKED_SALMON 2-4 0.3", "BAKED_POTATO 3-6 0.4", "PUMPKIN_PIE 1-3 0.3",
+    "COOKIE 4-8 0.3", "APPLE 1-4 0.3", "GLOW_BERRIES 3-6 0.3", "HONEY_BOTTLE 1-2 0.2", "GOLDEN_CARROT 1-3 0.3", "GOLDEN_APPLE 1 0.1"]
   kinds:
     surface: { loot: ["SG_CanRen 1-2 1", "SG_HuiZhang 1-2 1", "SG_HuiJi 1 0.5"] }
     shallow: { loot: ["SG_CanRen 1-2 1", "SG_YuJin 1-2 1", "SG_HuiJi 1 0.5"] }
