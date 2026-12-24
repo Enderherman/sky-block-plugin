@@ -74,7 +74,8 @@ final class BossMechanics implements Listener {
 
     /** 多人讨伐：血量按出力的人数涨；只有一个人出力时伤害打折；场内没人时回血并重置。 */
     record Raid(int minPlayers, int maxPlayers, double health, double perExtra, double joinDamage, double soloMult,
-                int emptyAfter, double emptyRegen, String hint) {
+                int emptyAfter, double emptyRegen, String hint, String soulMob, double soulHeal, double soulPower,
+                int soulMax) {
     }
 
     // ---------- 战斗状态 ----------
@@ -123,6 +124,26 @@ final class BossMechanics implements Listener {
         // 祝福：玩家 → 到期时间
         final Map<UUID, Long> blessed = new HashMap<>();
         double blessMult = 1;
+        // 护卫：活着的时候首领减伤、回血
+        final Set<UUID> wards = new HashSet<>();
+        double wardReduce;
+        double wardRegen;
+        // 真假分身：不在放这招时 mirrorNeed 为 0
+        final Set<UUID> clones = new HashSet<>();
+        double mirrorNeed;
+        double mirrorDealt;
+        double mirrorHurt;
+        // 倒下的人化成的亡魂，被首领吸收几个
+        final Set<UUID> souls = new HashSet<>();
+        int eaten;
+        // 缩圈：0 = 没缩
+        double shrink;
+        double shrinkDamage;
+        // 出招间隔的倍数
+        double haste = 1;
+        // 战报：谁最后被什么打中、倒在什么招下
+        final Map<UUID, String> lastHit = new HashMap<>();
+        final Map<String, Integer> deaths = new LinkedHashMap<>();
 
         Fight(LivingEntity boss, Def def) {
             this.boss = boss;
@@ -151,7 +172,7 @@ final class BossMechanics implements Listener {
         }
 
         double mult() {
-            return enraged ? def.enrageMult() : 1;
+            return (enraged ? def.enrageMult() : 1) * (1 + (def.raid() == null ? 0 : def.raid().soulPower() * eaten));
         }
 
         void schedulePhase() {
@@ -256,7 +277,8 @@ final class BossMechanics implements Listener {
         int min = Math.max(1, r.getInt("min-players", 2));
         return new Raid(min, Math.max(min, r.getInt("max-players", 10)), r.getDouble("health", 30000), r.getDouble("per-extra", 7000),
                 r.getDouble("join-damage", 200), r.getDouble("solo-mult", 0.5), r.getInt("empty-after", 20) * 20,
-                r.getDouble("empty-regen", 0.02), r.getString("hint", ""));
+                r.getDouble("empty-regen", 0.02), r.getString("hint", ""), r.getString("soul.mob", ""), r.getDouble("soul.heal", 0.02),
+                r.getDouble("soul.power", 0.05), r.getInt("soul.max", 10));
     }
 
     private Skill skill(String id, ConfigurationSection s) {
@@ -328,6 +350,7 @@ final class BossMechanics implements Listener {
     public void onMythicDeath(MythicMobDeathEvent e) {
         Fight f = fights.remove(e.getEntity().getUniqueId());
         if (f != null) {
+            report(f);
             cleanupAll(f);
             return;
         }
@@ -338,6 +361,10 @@ final class BossMechanics implements Listener {
                 of.adds.remove(e.getEntity().getUniqueId());
                 pairBroken(of, e.getEntity().getUniqueId());
                 of.minions.remove(e.getEntity().getUniqueId());
+                of.souls.remove(e.getEntity().getUniqueId());
+                if (of.wards.remove(e.getEntity().getUniqueId()) && of.wards.isEmpty()) {
+                    tell(of, "&a&l护卫全倒了！", "&f" + of.def.name() + " 不再减伤，快打");
+                }
             }
         }
     }
@@ -376,6 +403,9 @@ final class BossMechanics implements Listener {
             back.setYaw(bl.getYaw());
             f.boss.teleport(back);
             f.boss.getWorld().spawnParticle(Particle.PORTAL, back.clone().add(0, 1, 0), 40, 0.5, 1, 0.5, 0.2, null, true);
+        }
+        if (f.def.raid() != null && !f.hidden && !f.shielded() && now % 10 == 0) {
+            inside(f, f.boss, false); // 变大、冲锋后蹭进墙里的
         }
         AttributeInstance mh = f.boss.getAttribute(Attribute.MAX_HEALTH);
         double frac = mh == null ? 1 : f.boss.getHealth() / mh.getValue();
@@ -435,25 +465,43 @@ final class BossMechanics implements Listener {
         if (f.stunned() && now % 10 == 0) {
             f.boss.getWorld().spawnParticle(Particle.WAX_OFF, f.boss.getLocation().add(0, f.boss.getHeight() + 0.3, 0), 6, 0.4, 0.1, 0.4, 0, null, true);
         }
+        fieldTick(f);
         // 放招
-        if (f.stunned() || f.hidden || now < f.busyUntil || players(f).isEmpty()) {
+        if (f.stunned() || f.hidden || players(f).isEmpty()) {
             return;
         }
-        String due = null;
-        long most = Long.MAX_VALUE;
-        for (String s : f.def.phases().get(f.phase).skills()) {
-            Long t = f.next.get(s);
-            if (t != null && t <= now && t < most) {
-                most = t;
-                due = s;
-            }
+        Skill bg = f.shielded() || f.mirrorNeed > 0 ? null : due(f, true); // 背景招不占出招时间，和主招叠在一起
+        if (bg != null) {
+            cast(f, bg);
         }
-        if (due != null) {
-            Skill sk = f.def.skills().get(due);
-            f.next.put(due, now + Math.max(40, sk.every()));
+        if (now < f.busyUntil) {
+            return;
+        }
+        Skill sk = due(f, false);
+        if (sk != null) {
             f.busyUntil = now + sk.warn() + 20;
             cast(f, sk);
         }
+    }
+
+    /** 到时间的招里等得最久的一个，顺便排好下一次。 */
+    private Skill due(Fight f, boolean background) {
+        Skill best = null;
+        long most = Long.MAX_VALUE;
+        for (String s : f.def.phases().get(f.phase).skills()) {
+            Long t = f.next.get(s);
+            Skill sk = f.def.skills().get(s);
+            if (t == null || t > now || t >= most || sk.raw().getBoolean("background", false) != background
+                    || f.shielded() && ("mirror".equals(sk.type()) || "guard".equals(sk.type()) || "channel".equals(sk.type()))) {
+                continue;
+            }
+            most = t;
+            best = sk;
+        }
+        if (best != null) {
+            f.next.put(best.id(), now + Math.max(40, (long) (best.every() * f.haste)));
+        }
+        return best;
     }
 
     // ---------- 阶段动作 ----------
@@ -525,6 +573,12 @@ final class BossMechanics implements Listener {
                 tell(f, a.getString("title", "&b&l" + f.shieldName), a.getString("subtitle", "&f先打掉召出来的怪，首领才会受伤"));
                 f.boss.getWorld().playSound(f.boss.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 2f, 0.7f);
             }
+            case "shrink" -> {
+                f.shrink = a.getDouble("radius", 24);
+                f.shrinkDamage = a.getDouble("damage", 0.08);
+                tell(f, a.getString("title", "&4&l场地在缩小！"), a.getString("subtitle", "&f待在红圈里面，圈外每秒掉血"));
+            }
+            case "haste" -> f.haste = a.getDouble("mult", 0.8);
             default -> plugin.getLogger().warning("bosses.yml 未知阶段动作：" + type);
         }
     }
@@ -542,6 +596,9 @@ final class BossMechanics implements Listener {
                 addOwner.put(u, f.boss.getUniqueId());
                 if (f.def.raid() != null && Bukkit.getEntity(u) instanceof LivingEntity le) {
                     le.setMaximumNoDamageTicks(0);
+                    if (!shield && le.hasAI()) {
+                        inside(f, le, true); // 首领贴着墙召唤时别刷进墙里或场地外
+                    }
                 }
                 return u;
             } else {
@@ -551,6 +608,25 @@ final class BossMechanics implements Listener {
             plugin.getLogger().warning("召唤 " + id + " 失败：" + ex);
         }
         return null;
+    }
+
+    /** 身体卡进方块（或刷到场地外）时往场地中心挪到能站的地方。 */
+    private void inside(Fight f, LivingEntity le, boolean spawned) {
+        Location l = le.getLocation();
+        boolean out = spawned && flat(l, f.home) > f.def.arena() - 4;
+        if (!out && !blocked(le, l)) {
+            return;
+        }
+        double d = flat(l, f.home);
+        Vector v = flatDir(l, f.home);
+        for (double i = out ? d - f.def.arena() + 4 : 0.5; i < d; i += 0.5) {
+            Location to = ground(l.clone().add(v.clone().multiply(i)).add(0, 0.5, 0));
+            to.setYaw(l.getYaw());
+            if (Math.abs(to.getY() - f.home.getY()) < 3 && !blocked(le, to)) {
+                le.teleport(to);
+                return;
+            }
+        }
     }
 
     private void cleanupAdds(Fight f) {
@@ -563,6 +639,10 @@ final class BossMechanics implements Listener {
     private void cleanupAll(Fight f) {
         cleanupAdds(f);
         cleanup(f.minions);
+        cleanup(f.clones);
+        cleanup(f.souls);
+        f.wards.clear();
+        f.mirrorNeed = 0;
     }
 
     private void cleanup(Set<UUID> set) {
@@ -674,6 +754,12 @@ final class BossMechanics implements Listener {
             case "polarity" -> polarity(f, s, ps);
             case "cage" -> cage(f, s, ps);
             case "channel" -> channel(f, s);
+            case "wave" -> wave(f, s, col);
+            case "wall" -> wall(f, s, col);
+            case "laser" -> laser(f, s, col);
+            case "tether" -> tether(f, s, ps);
+            case "guard" -> guard(f, s);
+            case "mirror" -> mirror(f, s);
             case "listen" -> listen(f, s, ps, col);
             case "gravity" -> gravity(f, s, col);
             case "summon" -> {
@@ -1190,6 +1276,398 @@ final class BossMechanics implements Listener {
         });
     }
 
+    // ---------- 讨伐首领的新招（12-24） ----------
+
+    /** 这场还在打。 */
+    private boolean live(Fight f) {
+        return f.boss.isValid() && !f.boss.isDead() && fights.get(f.boss.getUniqueId()) == f;
+    }
+
+    /** 场上一直在的东西：护卫回血、缩圈。 */
+    private void fieldTick(Fight f) {
+        f.wards.removeIf(u -> {
+            Entity e = Bukkit.getEntity(u);
+            return e == null || !e.isValid() || e.isDead();
+        });
+        if (!f.wards.isEmpty()) {
+            if (now % 20 == 0) {
+                heal(f, f.wardRegen * f.wards.size());
+            }
+            if (now % 6 == 0) {
+                for (UUID u : f.wards) {
+                    Entity e = Bukkit.getEntity(u);
+                    if (e != null) {
+                        line(e.getLocation().add(0, 1.4, 0), f.boss.getLocation().add(0, 2, 0), color("gold"), 0.8f, 0.7);
+                    }
+                }
+            }
+        }
+        if (f.def.raid() != null && now % 20 == 0) {
+            for (UUID u : f.minions) {
+                if (Bukkit.getEntity(u) instanceof LivingEntity le && le.isValid() && le.hasAI()) {
+                    inside(f, le, false);
+                }
+            }
+        }
+        if (f.shrink > 0) {
+            if (now % 10 == 0) {
+                ring(f.home.clone().add(0, 0.2, 0), f.shrink, color("red"), 2f);
+            }
+            if (now % 20 == 0) {
+                String was = f.last;
+                f.last = "缩圈";
+                for (Player p : players(f)) {
+                    if (flat(p.getLocation(), f.home) > f.shrink) {
+                        hurt(p, f.shrinkDamage, f);
+                        p.sendActionBar(PvePlugin.c("&c&l你在圈外！快回到红圈里"));
+                    }
+                }
+                f.last = was;
+            }
+        }
+    }
+
+    /** 记成这招打中的（背景招和主招会叠在一起，不能只看最后放的是哪招）。 */
+    private void hurtBy(Player p, double pct, Fight f, Skill s) {
+        String was = f.last;
+        f.last = s.id();
+        hurt(p, pct, f);
+        f.last = was;
+    }
+
+    /** 圣光浪潮：一圈圈光环贴地往外扩，碰到时跳起来就没事。 */
+    private void wave(Fight f, Skill s, Color col) {
+        double speed = s.raw().getDouble("speed", 7) / 10; // 每 2 tick 走几格
+        int gap = (int) (s.raw().getDouble("gap", 1.6) * 20);
+        Location c = ground(f.boss.getLocation());
+        for (Player p : players(f)) {
+            p.playSound(p.getLocation(), Sound.BLOCK_BELL_RESONATE, 1.2f, 1.6f);
+        }
+        new BukkitRunnable() {
+            int t = -s.warn();
+            final List<Set<UUID>> done = new ArrayList<>();
+
+            @Override
+            public void run() {
+                if (!live(f)) {
+                    cancel();
+                    return;
+                }
+                if (t < 0) {
+                    ring(c, 1.5 + (-t % 10) * 0.1, col, 1.6f);
+                    t += 2;
+                    return;
+                }
+                boolean any = false;
+                for (int k = 0; k < Math.max(1, s.count()); k++) {
+                    int age = t - k * gap;
+                    double r = 1 + age / 2.0 * speed;
+                    if (age < 0) {
+                        any = true;
+                        continue;
+                    }
+                    if (r > s.range()) {
+                        continue;
+                    }
+                    any = true;
+                    while (done.size() <= k) {
+                        done.add(new HashSet<>());
+                    }
+                    ring(c, r, col, 1.8f);
+                    for (Player p : players(f)) {
+                        Location l = p.getLocation();
+                        if (Math.abs(flat(l, c) - r) <= 0.3 + speed / 2 && l.getY() - c.getY() < 0.35 && l.getY() - c.getY() > -2
+                                && done.get(k).add(p.getUniqueId())) {
+                            hurtBy(p, s.damage(), f, s);
+                            knock(p, c, s.knock());
+                        }
+                    }
+                }
+                if (!any) {
+                    cancel();
+                }
+                t += 2;
+            }
+        }.runTaskTimer(plugin, 0L, 2L);
+    }
+
+    /** 剑墙：一排光剑从场地一边推到另一边，只有一个缺口能过。 */
+    private void wall(Fight f, Skill s, Color col) {
+        double speed = s.raw().getDouble("speed", 7) / 10;
+        double half = s.raw().getDouble("gap-width", 5) / 2;
+        double reach = f.shrink > 0 ? Math.min(s.range(), f.shrink) : s.range();
+        int n = Math.max(1, s.count());
+        Vector[] dir = new Vector[n];
+        double[] hole = new double[n];
+        int turn = rnd.nextInt(4);
+        for (int i = 0; i < n; i++) {
+            dir[i] = rotate(new Vector(0, 0, 1), Math.PI / 2 * ((turn + i * 2) % 4)); // 第二面从对面来
+            hole[i] = (rnd.nextDouble() * 2 - 1) * reach * 0.55;
+        }
+        Location c = f.home.clone();
+        c.setY(ground(f.home).getY());
+        for (int i = 0; i < n; i++) {
+            log(f, String.format("剑墙 %d 朝 %.0f,%.0f 缺口 %.1f", i + 1, dir[i].getX(), dir[i].getZ(), hole[i]));
+        }
+        int gap = (int) (s.raw().getDouble("gap", 3) * 20);
+        new BukkitRunnable() {
+            int t = 0;
+            final Set<String> done = new HashSet<>();
+
+            @Override
+            public void run() {
+                if (!live(f)) {
+                    cancel();
+                    return;
+                }
+                boolean any = false;
+                for (int k = 0; k < n; k++) {
+                    int age = t - k * gap;
+                    if (age < 0) {
+                        any = true;
+                        continue;
+                    }
+                    double at = -reach + Math.max(0, age - s.warn()) / 2.0 * speed;
+                    if (at > reach) {
+                        continue;
+                    }
+                    any = true;
+                    Vector side = new Vector(-dir[k].getZ(), 0, dir[k].getX());
+                    Location mid = c.clone().add(dir[k].clone().multiply(at));
+                    if (t % 4 == 0) {
+                        for (double x = -reach; x <= reach; x += 1) {
+                            boolean open = Math.abs(x - hole[k]) <= half;
+                            Location l = mid.clone().add(side.clone().multiply(x));
+                            dust(l.clone().add(0, 0.3, 0), open ? color("green") : col, 1.8f);
+                            if (!open) {
+                                dust(l.clone().add(0, 1.3, 0), col, 1.4f);
+                                dust(l.add(0, 2.2, 0), Color.WHITE, 1f);
+                            }
+                        }
+                        // 缺口的路线一直画在地上，好提前跑过去
+                        for (double d = at; d <= reach; d += 3) {
+                            Location l = c.clone().add(dir[k].clone().multiply(d)).add(side.clone().multiply(hole[k]));
+                            dust(l.clone().add(side.clone().multiply(half)).add(0, 0.2, 0), color("green"), 1.2f);
+                            dust(l.subtract(side.clone().multiply(half)).add(0, 0.2, 0), color("green"), 1.2f);
+                        }
+                    }
+                    if (age < s.warn()) {
+                        continue;
+                    }
+                    for (Player p : players(f)) {
+                        Vector v = p.getLocation().toVector().subtract(c.toVector());
+                        double d = v.getX() * dir[k].getX() + v.getZ() * dir[k].getZ();
+                        double x = v.getX() * side.getX() + v.getZ() * side.getZ();
+                        if (Math.abs(d - at) <= 0.4 + speed / 2 && Math.abs(x) <= reach && Math.abs(x - hole[k]) > half + 0.3
+                                && v.getY() < 3 && done.add(k + ":" + p.getUniqueId())) {
+                            hurtBy(p, s.damage(), f, s);
+                            p.setVelocity(dir[k].clone().multiply(Math.max(0.2, s.knock())).setY(0.35));
+                        }
+                    }
+                }
+                if (!any) {
+                    cancel();
+                }
+                t += 2;
+            }
+        }.runTaskTimer(plugin, 0L, 2L);
+    }
+
+    /** 十字光刃：几道光从首领身上射出来绕圈转，跟着转或者躲在外面。 */
+    private void laser(Fight f, Skill s, Color col) {
+        int arms = Math.max(1, s.count());
+        double seconds = s.raw().getDouble("seconds", 8);
+        double turn = Math.toRadians(s.raw().getDouble("turn", 40)) / 10 * (rnd.nextBoolean() ? 1 : -1); // 每 2 tick 转多少
+        double off = rnd.nextDouble() * Math.PI;
+        Location c = ground(f.boss.getLocation());
+        new BukkitRunnable() {
+            int t = 0;
+            final Map<UUID, Integer> last = new HashMap<>();
+
+            @Override
+            public void run() {
+                if (!live(f) || f.shielded() || t > s.warn() + seconds * 20) {
+                    cancel();
+                    return;
+                }
+                boolean hot = t >= s.warn();
+                double a = off + (hot ? (t - s.warn()) / 2.0 * turn : 0);
+                for (int k = 0; k < arms; k++) {
+                    Vector d = rotate(new Vector(0, 0, 1), a + Math.PI * 2 * k / arms);
+                    for (double r = 1.5; r <= s.range(); r += hot ? 0.8 : 1.6) {
+                        dust(c.clone().add(d.clone().multiply(r)).add(0, 0.8, 0), hot ? col : Color.WHITE, hot ? 1.9f : 0.9f);
+                    }
+                    if (!hot) {
+                        continue;
+                    }
+                    for (Player p : players(f)) {
+                        Vector v = p.getLocation().toVector().subtract(c.toVector());
+                        double y = v.getY();
+                        double along = v.getX() * d.getX() + v.getZ() * d.getZ();
+                        double across = Math.abs(v.getX() * -d.getZ() + v.getZ() * d.getX());
+                        if (along > 1 && along <= s.range() && across <= s.radius() && y > -2 && y < 2.5 && t - last.getOrDefault(p.getUniqueId(), -99) >= 20) {
+                            last.put(p.getUniqueId(), t);
+                            hurtBy(p, s.damage(), f, s);
+                        }
+                    }
+                }
+                if (hot && t % 10 == 0) {
+                    c.getWorld().playSound(c, Sound.BLOCK_BEACON_AMBIENT, 2f, 1.8f);
+                }
+                t += 2;
+            }
+        }.runTaskTimer(plugin, 0L, 2L);
+    }
+
+    /** 同命锁链：两两连在一起，金链要靠近，紫链要拉开，做不到就每秒掉血。 */
+    private void tether(Fight f, Skill s, List<Player> ps) {
+        List<Player> copy = new ArrayList<>(ps);
+        java.util.Collections.shuffle(copy, rnd);
+        int time = (int) (s.raw().getDouble("seconds", 10) * 20);
+        for (int i = 0; i + 1 < copy.size(); i += 2) {
+            Player a = copy.get(i);
+            Player b = copy.get(i + 1);
+            boolean close = rnd.nextBoolean();
+            double limit = close ? s.raw().getDouble("near", 6) : s.raw().getDouble("far", 12);
+            for (Player p : List.of(a, b)) {
+                title(p, close ? "&6&l金链：靠近 " + (p == a ? b : a).getName() : "&5&l紫链：远离 " + (p == a ? b : a).getName(),
+                        "&f" + trim(limit) + (close ? " 格以内" : " 格以外") + "，坚持 " + time / 20 + " 秒", 60);
+                p.playSound(p.getLocation(), Sound.BLOCK_CHAIN_PLACE, 1.5f, 0.6f);
+            }
+            new BukkitRunnable() {
+                int t = -s.warn();
+
+                @Override
+                public void run() {
+                    if (!live(f) || t > time || !a.isValid() || !b.isValid() || a.isDead() || b.isDead() || a.getWorld() != b.getWorld()
+                            || a.getWorld() != f.home.getWorld()) {
+                        cancel();
+                        return;
+                    }
+                    double d = flat(a.getLocation(), b.getLocation());
+                    boolean ok = close ? d <= limit : d >= limit;
+                    if (t % 4 == 0) {
+                        line(a.getLocation().add(0, 1, 0), b.getLocation().add(0, 1, 0), ok ? color(close ? "gold" : "purple") : color("red"), 1.2f, 0.6);
+                    }
+                    if (t > 0 && t % 20 == 0 && !ok) {
+                        for (Player p : List.of(a, b)) {
+                            hurtBy(p, s.damage(), f, s);
+                            p.sendActionBar(PvePlugin.c(close ? "&c&l太远了，靠近队友！" : "&c&l太近了，拉开距离！"));
+                        }
+                    }
+                    t += 2;
+                }
+            }.runTaskTimer(plugin, 0L, 2L);
+        }
+    }
+
+    /** 召唤护卫：活着时首领大幅减伤并持续回血。 */
+    private void guard(Fight f, Skill s) {
+        if (!f.wards.isEmpty()) {
+            return; // 上一批还没打完
+        }
+        f.wardReduce = s.raw().getDouble("reduce", 0.7);
+        f.wardRegen = s.raw().getDouble("regen", 0.002);
+        int extra = Math.max(0, players(f).size() - 2) / 2; // 每多两个人多一只
+        int n = s.mobs().size() + Math.min(s.raw().getInt("extra", 3), extra);
+        for (int i = 0; i < n; i++) {
+            double a = Math.PI * 2 * i / n;
+            Location at = ground(f.boss.getLocation().add(Math.cos(a) * s.radius(), 0.5, Math.sin(a) * s.radius()));
+            UUID u = spawnAdd(f, s.mobs().get(i % s.mobs().size()), at, false);
+            if (u != null) {
+                f.wards.add(u);
+                at.getWorld().strikeLightningEffect(at);
+            }
+        }
+        tell(f, s.title().isEmpty() ? "&6&l护驾！" : s.title(), "&f护卫活着时他减伤 " + Math.round(f.wardReduce * 100) + "% 还会回血，先打护卫");
+    }
+
+    /** 真假圣骑士：真身和假身站成一圈，真身脚下有金圈。打错会炸，时限内打够真身他就瘫痪。 */
+    private void mirror(Fight f, Skill s) {
+        if (s.mobs().isEmpty()) {
+            return;
+        }
+        int n = Math.max(2, s.count());
+        int real = rnd.nextInt(n);
+        double off = rnd.nextDouble() * Math.PI * 2;
+        AttributeInstance mh = f.boss.getAttribute(Attribute.MAX_HEALTH);
+        f.mirrorDealt = 0;
+        f.mirrorNeed = (mh == null ? 1000 : mh.getValue()) * s.raw().getDouble("need", 0.01);
+        f.mirrorHurt = s.damage();
+        double health = f.boss.getHealth();
+        for (int i = 0; i < n; i++) {
+            double a = off + Math.PI * 2 * i / n;
+            Location at = ground(f.home.clone().add(Math.cos(a) * s.radius(), 0.5, Math.sin(a) * s.radius()));
+            at.setDirection(flatDir(at, f.home));
+            at.getWorld().spawnParticle(Particle.LARGE_SMOKE, at.clone().add(0, 1.5, 0), 40, 0.6, 1.2, 0.6, 0.02, null, true);
+            if (i == real) {
+                f.boss.setAI(false);
+                f.boss.teleport(room(f.boss, at));
+                continue;
+            }
+            UUID u = spawnAdd(f, s.mobs().get(0), at, false);
+            if (u == null) {
+                continue;
+            }
+            f.minions.remove(u);
+            f.clones.add(u);
+            if (Bukkit.getEntity(u) instanceof LivingEntity le) {
+                AttributeInstance sc = le.getAttribute(Attribute.SCALE);
+                if (sc != null) {
+                    sc.setBaseValue(base(f.boss, Attribute.SCALE));
+                }
+                AttributeInstance h = le.getAttribute(Attribute.MAX_HEALTH);
+                if (h != null && mh != null) {
+                    h.setBaseValue(mh.getValue());
+                    le.setHealth(Math.max(1, Math.min(h.getValue(), health)));
+                }
+            }
+        }
+        tell(f, s.title().isEmpty() ? "&d&l哪个才是真的？" : s.title(), "&f真身脚下有金圈，打错会炸");
+        f.boss.getWorld().playSound(f.home, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 3f, 0.7f);
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                boolean won = f.mirrorDealt >= f.mirrorNeed;
+                if (!live(f) || f.shielded() || won || t >= s.warn()) {
+                    cancel();
+                    int left = f.clones.size();
+                    cleanup(f.clones);
+                    f.mirrorNeed = 0;
+                    if (!live(f) || f.shielded()) {
+                        return;
+                    }
+                    unroot(f);
+                    log(f, "分身 " + (won ? "找到真身" : "超时，剩 " + left));
+                    f.busyUntil = now + 20;
+                    if (won) {
+                        double st = s.raw().getDouble("stun", 5);
+                        stun(f, st, s.raw().getDouble("stun-mult", 1.3));
+                        tell(f, "&a&l识破了！", "&f" + f.def.name() + " 瘫痪 " + trim(st) + " 秒，快打");
+                        return;
+                    }
+                    tell(f, "&4&l没找出真身！", "&c所有分身一起爆开");
+                    for (Player p : players(f)) {
+                        hurtBy(p, s.raw().getDouble("fail-damage", 0.6), f, s);
+                    }
+                    return;
+                }
+                if (t % 4 == 0) {
+                    ring(f.boss.getLocation().add(0, 0.1, 0), 1.6, color("gold"), 1.3f);
+                    for (UUID u : f.clones) {
+                        Entity e = Bukkit.getEntity(u);
+                        if (e != null) {
+                            ring(e.getLocation().add(0, 0.1, 0), 1.6, color("purple"), 1.3f);
+                        }
+                    }
+                }
+                t += 2;
+            }
+        }.runTaskTimer(plugin, 0L, 2L);
+    }
+
     // ---------- 多人讨伐 ----------
 
     private static double base(LivingEntity le, Attribute a) {
@@ -1259,6 +1737,10 @@ final class BossMechanics implements Listener {
         f.stunUntil = 0;
         f.raiders = 0;
         f.dealt.clear();
+        f.eaten = 0;
+        f.shrink = 0;
+        f.haste = 1;
+        f.deaths.clear();
         f.blessed.clear();
         f.next.clear();
         f.start = now;
@@ -1568,6 +2050,7 @@ final class BossMechanics implements Listener {
         AttributeInstance mh = p.getAttribute(Attribute.MAX_HEALTH);
         double max = mh == null ? 20 : mh.getValue();
         double amount = max * pct * f.mult();
+        f.lastHit.put(p.getUniqueId(), f.last);
         if (debug) {
             plugin.getLogger().info("[首领调试] " + f.def.mobId() + " " + f.last + " 打中 " + p.getName() + " " + String.format("%.1f", amount) + " 血（" + Math.round(pct * 100) + "%）");
         }
@@ -1606,6 +2089,9 @@ final class BossMechanics implements Listener {
                 && f.blessed.getOrDefault(p.getUniqueId(), 0L) > now) {
             e.setDamage(e.getDamage() * f.blessMult);
         }
+        if (!f.wards.isEmpty()) {
+            e.setDamage(e.getDamage() * (1 - f.wardReduce));
+        }
         if (f.def.raid() != null) {
             double m = f.hpFactor * (f.raiders < 2 ? f.def.raid().soloMult() : 1);
             if (m != 1) {
@@ -1637,6 +2123,7 @@ final class BossMechanics implements Listener {
         }
         double d = e.getFinalDamage();
         f.channelDealt += d;
+        f.mirrorDealt += d;
         if (f.noise != null) {
             f.noise.merge(p.getUniqueId(), 3.0, Double::sum);
         }
@@ -1715,6 +2202,113 @@ final class BossMechanics implements Listener {
         Fight f = fights.get(src.getUniqueId());
         if (f != null && f.enraged) {
             e.setDamage(e.getDamage() * f.def.enrageMult());
+        }
+    }
+
+    /** 打到假身：假身炸开，伤到打它的人和旁边的人。 */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onCloneHit(EntityDamageEvent e) {
+        UUID id = e.getEntity().getUniqueId();
+        UUID owner = addOwner.get(id);
+        Fight f = owner == null ? null : fights.get(owner);
+        if (f == null || !f.clones.contains(id)) {
+            return;
+        }
+        e.setCancelled(true);
+        if (!(e instanceof EntityDamageByEntityEvent be) || !(attacker(be.getDamager()) instanceof Player p)) {
+            return;
+        }
+        f.clones.remove(id);
+        addOwner.remove(id);
+        Location c = e.getEntity().getLocation();
+        e.getEntity().remove();
+        c.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, c.clone().add(0, 1, 0), 1, 0, 0, 0, 0, null, true);
+        c.getWorld().playSound(c, Sound.ENTITY_GENERIC_EXPLODE, 2f, 1.2f);
+        p.sendActionBar(PvePlugin.c("&c打错了，这是假的！真身脚下有金圈"));
+        String was = f.last;
+        f.last = "打错分身";
+        for (Player o : players(f)) {
+            if (o == p || o.getLocation().distance(c) <= 5) {
+                hurt(o, f.mirrorHurt, f);
+            }
+        }
+        f.last = was;
+    }
+
+    /** 倒下的人化成亡魂，慢慢飘向首领；到了就给首领回血、加伤害，路上可以打散。 */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
+        Player p = e.getEntity();
+        for (Fight f : fights.values()) {
+            Raid r = f.def.raid();
+            Location l = p.getLocation();
+            if (r == null || l.getWorld() != f.home.getWorld() || flat(l, f.home) > f.def.arena()
+                    || Math.abs(l.getY() - f.home.getY()) > f.def.height()) {
+                continue;
+            }
+            f.deaths.merge(p.getLastDamageCause() instanceof EntityDamageByEntityEvent be && be.getCause() != EntityDamageEvent.DamageCause.MAGIC
+                    ? "普攻和小怪" : f.lastHit.getOrDefault(p.getUniqueId(), "其他"), 1, Integer::sum);
+            if (!r.soulMob().isEmpty() && f.souls.size() < 4 && f.eaten + f.souls.size() < r.soulMax() && !f.boss.isDead()) { // 吸满就不再出
+                soul(f, r, ground(l), p.getName());
+            }
+            return;
+        }
+    }
+
+    private void soul(Fight f, Raid r, Location at, String name) {
+        UUID u = spawnAdd(f, r.soulMob(), at.add(0, 0.6, 0), false);
+        if (u == null) {
+            return;
+        }
+        f.minions.remove(u);
+        f.souls.add(u);
+        for (Player p : players(f)) {
+            p.sendMessage(PvePlugin.c("&6&l[" + f.def.name() + "] &d" + name + " 的亡魂正飘向首领，&f半路打散它，不然首领会回血、变强"));
+        }
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                Entity s = Bukkit.getEntity(u);
+                if (s == null || !s.isValid() || s.isDead() || !live(f)) {
+                    f.souls.remove(u);
+                    addOwner.remove(u);
+                    cancel();
+                    return;
+                }
+                Location l = s.getLocation();
+                Location b = f.boss.getLocation();
+                l.getWorld().spawnParticle(Particle.SOUL, l.clone().add(0, 0.6, 0), 2, 0.2, 0.3, 0.2, 0.01, null, true);
+                if (flat(l, b) > 2.2) {
+                    Vector v = flatDir(l, b);
+                    Location to = l.clone().add(v.clone().multiply(0.26));
+                    to.setDirection(v);
+                    s.teleport(to);
+                    return;
+                }
+                cancel();
+                f.souls.remove(u);
+                addOwner.remove(u);
+                s.remove();
+                f.eaten = Math.min(r.soulMax(), f.eaten + 1);
+                heal(f, r.soulHeal());
+                log(f, "吸收亡魂 " + f.eaten);
+                tell(f, "&5&l亡魂被吸收了", "&c" + f.def.name() + " 回了血，伤害提高到 ×" + String.format("%.2f", f.mult()));
+            }
+        }.runTaskTimer(plugin, 20L, 2L);
+    }
+
+    private static void heal(Fight f, double pct) {
+        AttributeInstance mh = f.boss.getAttribute(Attribute.MAX_HEALTH);
+        if (mh != null && !f.boss.isDead()) {
+            f.boss.setHealth(Math.min(mh.getValue(), f.boss.getHealth() + mh.getValue() * pct));
+        }
+    }
+
+    /** 讨伐首领倒下时在控制台留一行战报，方便以后调数值。 */
+    private void report(Fight f) {
+        if (f.def.raid() != null) {
+            plugin.getLogger().info("[讨伐战报] " + f.def.name() + " 用时 " + (now - f.start) / 20 + " 秒，出力 " + f.raiders + " 人，吸收亡魂 " + f.eaten
+                    + (f.enraged ? "，已狂暴" : "") + "，倒下 " + f.deaths.values().stream().mapToInt(Integer::intValue).sum() + " 次 " + f.deaths);
         }
     }
 
