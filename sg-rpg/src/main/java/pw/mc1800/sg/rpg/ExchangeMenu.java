@@ -338,6 +338,8 @@ final class ExchangeMenu implements Listener {
         ItemStack it = icon(piece.material(), GearItems.displayName(cat, piece), lore);
         if (!gateOk) {
             it = it.withType(Material.GRAY_DYE);
+        } else {
+            it.editMeta(m -> GearItems.applyLook(m, cat, piece));
         }
         return it;
     }
