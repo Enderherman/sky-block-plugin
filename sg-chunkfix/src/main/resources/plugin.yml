@@ -1,0 +1,13 @@
+name: SG-ChunkFix
+version: '${version}'
+main: pw.mc1800.sg.chunkfix.ChunkFixPlugin
+api-version: '${apiVersion}'
+description: 自动救活生成到一半卡死的区块（Paper 自身的 bug）
+commands:
+  sgchunk:
+    description: 看开服以来救活了多少区块
+    usage: /sgchunk
+    permission: sgchunk.admin
+permissions:
+  sgchunk.admin:
+    default: op
