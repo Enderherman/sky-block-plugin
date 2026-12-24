@@ -19,8 +19,8 @@ dependencies {
     compileOnly("com.intellectualsites.plotsquared:plotsquared-core:7.6.1") { isTransitive = false }
     compileOnly("com.google.inject:guice:7.0.0") { isTransitive = false }
     compileOnly("com.sk89q.worldedit:worldedit-core:7.3.15") { isTransitive = false }
-    // Residence 没有公开的 Maven 仓库，编译时用作者网站下载的 6.0.4.2（只编译，不打包）
-    compileOnly(files("libs/Residence6.0.4.2.jar"))
+    // Residence 是付费插件，编译用只有方法签名的空壳（见 stubs/residence）
+    compileOnly(project(":stubs:residence"))
 }
 
 tasks.processResources {

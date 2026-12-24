@@ -19,7 +19,7 @@ dependencies {
     }
     compileOnly("com.intellectualsites.plotsquared:plotsquared-core:7.6.1") { isTransitive = false }
     compileOnly("world.bentobox:bentobox:3.25.0") { isTransitive = false }
-    compileOnly(files("../sg-board/libs/Residence6.0.4.2.jar"))
+    compileOnly(project(":stubs:residence"))
     compileOnly("com.google.inject:guice:7.0.0") { isTransitive = false }
     compileOnly("com.sk89q.worldedit:worldedit-core:7.3.15") { isTransitive = false }
     compileOnly("me.clip:placeholderapi:${property("placeholderApiVersion")}") {

@@ -2,6 +2,7 @@ rootProject.name = "shengguang-plugins"
 
 include(
     "sg-common",
+    "stubs:residence",
     "sg-abyss",
     "sg-board",
     "sg-carry",
@@ -18,6 +19,7 @@ include(
     "sg-quest",
     "sg-rank",
     "sg-respawn",
+    "sg-restool",
     "sg-rpg",
     "sg-shop",
     "sg-sign",
