@@ -64,7 +64,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 |---|---|---|---|---|
 | SG-Shop | 系统回收、系统商店、付费飞行、限时增益 | 三区 | 本区库 | `/huishou` `/shangdian` `/feixing` |
 | SG-Sign | 每日签到，连续签到奖励递增 | 三区 | `data.yml` | `/qd` |
-| SG-RPG | 刷怪奖励、战利品兑换装备、神器、技能券、世界 BOSS | 三区 | yml | `/dh` |
+| SG-RPG | 刷怪奖励、战利品兑换装备、宝石镶嵌（目前只有生存一区）、神器、技能券、世界 BOSS | 三区 | yml | `/dh` |
 | SG-PvE | 杀戮尖塔：连杀、悬赏、词缀、图鉴、首领机制 | 三区 | `data.yml` | `/xs` `/tujian` |
 | SG-Quest | 任务树、远征悬赏、地皮评选、钓鱼大赛、每日委托、藏宝图（各区可单独开关） | 三区 | `data/` 每人一个 yml | `/renwu` `/yz` `/px` `/dy` `/wt` `/cbt` |
 | SG-Carry | 抱生物的保护和中文名，配合 ClickMobs | 三区 | | `/sgcarry` |

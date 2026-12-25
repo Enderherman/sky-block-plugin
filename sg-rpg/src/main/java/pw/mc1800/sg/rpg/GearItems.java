@@ -51,6 +51,11 @@ final class GearItems {
 
     /** 装备说明（加成、套装效果、绑定）。 */
     static List<String> describe(GearCatalog cat, GearCatalog.Piece piece, String ownerName) {
+        return describe(cat, piece, ownerName, null);
+    }
+
+    /** pdc 是装备身上的标记，用来写镶了哪些宝石；没有实物时传 null。 */
+    static List<String> describe(GearCatalog cat, GearCatalog.Piece piece, String ownerName, PersistentDataContainer pdc) {
         GearCatalog.Tier t = cat.tier(piece.tier());
         List<String> lore = new ArrayList<>();
         if (piece.slot() == GearCatalog.Slot.TRINKET) {
@@ -115,6 +120,7 @@ final class GearItems {
                 lore.add("&7吸血 &c" + pct(t.swordLifesteal()) + " &7（打怪时按伤害回血）");
             }
         }
+        lore.addAll(org.bukkit.plugin.java.JavaPlugin.getPlugin(RpgPlugin.class).gems().describe(piece, pdc));
         lore.add("&7不可损坏");
         lore.add(ownerName == null ? "&e兑换后绑定，不能丢弃、上架" : "&e绑定：" + ownerName);
         if (piece.slot() != GearCatalog.Slot.PICKAXE) {
@@ -283,7 +289,7 @@ final class GearItems {
             ItemMeta meta = it.getItemMeta();
             String on = meta.getPersistentDataContainer().get(OWNER_NAME, PersistentDataType.STRING);
             meta.displayName(c(displayName(cat, piece)));
-            List<String> lore = new ArrayList<>(describe(cat, piece, on == null ? "?" : on));
+            List<String> lore = new ArrayList<>(describe(cat, piece, on == null ? "?" : on, meta.getPersistentDataContainer()));
             Long serial = meta.getPersistentDataContainer().get(ShenqiStore.SERIAL, PersistentDataType.LONG);
             if (serial != null) {
                 lore.add("&8神器编号 #" + serial);
@@ -299,7 +305,7 @@ final class GearItems {
         ItemStack it = new ItemStack(piece.material());
         ItemMeta meta = it.getItemMeta();
         meta.displayName(c(displayName(cat, piece)));
-        meta.lore(lines(describe(cat, piece, owner.getName())));
+        meta.lore(lines(describe(cat, piece, owner.getName(), meta.getPersistentDataContainer())));
         meta.setUnbreakable(true);
         meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
         applyEnchants(meta, piece);

@@ -109,7 +109,7 @@ final class RepeatingCrossbow implements Listener {
             a.setCritical(true);
             a.setPierceLevel(pierce);
             a.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
-            GearListener.markArrow(a, piece.tier(), pieceId);
+            GearListener.markArrow(a, piece.tier(), pieceId, p.getInventory().getItem(hand));
             mark(a, 1);
             p.getWorld().playSound(p.getLocation(), Sound.ITEM_CROSSBOW_SHOOT, 0.7f, 1.4f);
         }

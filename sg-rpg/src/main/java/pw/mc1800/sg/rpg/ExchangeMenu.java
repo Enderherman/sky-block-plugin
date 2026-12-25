@@ -176,8 +176,17 @@ final class ExchangeMenu implements Listener {
                             "&7没有等级门槛，只要金币", "&7买后绑定给你：别人拿着没效果",
                             "&7百宝袋、夜明珠、磁石护符每人一件", "&7夜明珠、磁石护符在主城、杀戮尖塔里不生效")));
         }
+        if (gemSlot(page) >= 0) {
+            h.inv.setItem(gemSlot(page), icon(Material.AMETHYST_CLUSTER, "&d&l宝石台",
+                    List.of("&7给王者、圣光装备镶宝石", "&7合成、拆卸也在这里", "&e点击打开")));
+        }
         border(h.inv, pane(page == PAGE_WEAPON ? "&c" : page == PAGE_TOOL ? "&9" : "&6"));
         p.openInventory(h.inv);
+    }
+
+    /** 宝石台按钮在哪格：武器页正中，护甲·工具页的 47。没开宝石的区没有。 */
+    private int gemSlot(int page) {
+        return !plugin.gems().enabled() ? -1 : page == PAGE_WEAPON ? INFO_SLOT : page == PAGE_TOOL ? 47 : -1;
     }
 
     /** 武器和护甲：一行一档，最左边是这一档的说明，每种装备固定一列。 */
@@ -390,6 +399,9 @@ final class ExchangeMenu implements Listener {
         for (Map.Entry<String, Integer> e : GearItems.salvage(cat, piece).entrySet()) {
             lore.add("&f" + cat.materialName(e.getKey()) + " &7×" + e.getValue());
         }
+        for (Gems.Gem g : plugin.gems().sockets(hand)) {
+            lore.add("&f" + g.title() + " &7×1");
+        }
         lore.add("&c装备上的附魔会消失，上一档装备不返");
         h.inv.setItem(11, icon(Material.LIME_CONCRETE, "&a&l确认分解", lore));
         h.inv.setItem(13, hand.clone());
@@ -425,6 +437,10 @@ final class ExchangeMenu implements Listener {
                 }
                 if (s == RECOVER_SLOT && (h.tier == PAGE_TOOL || h.tier == PAGE_ITEM)) {
                     later(() -> plugin.shenqiStore().openRecover(p, h.tier));
+                    return;
+                }
+                if (s == gemSlot(h.tier)) {
+                    later(() -> plugin.gemMenu().open(p));
                     return;
                 }
                 if (s == SALVAGE_SLOT && h.tier != PAGE_ITEM) {
@@ -539,6 +555,8 @@ final class ExchangeMenu implements Listener {
                 if (m instanceof ArmorMeta am && prev.getItemMeta() instanceof ArmorMeta pm && pm.hasTrim()) {
                     am.setTrim(pm.getTrim());   // 升级时纹饰跟着走
                 }
+                Gems.copy(prev.getItemMeta().getPersistentDataContainer(), m.getPersistentDataContainer());   // 宝石也跟着走
+                m.lore(GearItems.lines(GearItems.describe(cat, piece, p.getName(), m.getPersistentDataContainer())));
                 made.setItemMeta(m);
             }
         }
@@ -586,7 +604,15 @@ final class ExchangeMenu implements Listener {
                 return;
             }
         }
+        if (plugin.gems().unreadable(it)) {
+            plugin.send(p, "<red>这件镶着宝石，现在认不出来，没有分解，请告诉管理员");
+            return;
+        }
+        List<Gems.Gem> gems = plugin.gems().sockets(it);
         inv.setItem(h.salvageSlot, null);
+        for (Gems.Gem g : gems) {
+            GearItems.give(p, plugin.gems().item(g, 1));
+        }
         for (Map.Entry<String, Integer> e : back.entrySet()) {
             GearItems.giveMythic(p, e.getKey(), e.getValue());
         }

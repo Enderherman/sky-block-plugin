@@ -1,0 +1,38 @@
+# 宝石镶嵌（SG-RPG 1.13.0）。没有这个文件就等于没开。改完 /sgrpg reload。
+# 方案：项目文件 设计/生存一区-锻造与宝石镶嵌-可行性-1225.md
+enabled: true
+
+# 哪几档装备有几个孔（档位号见 gear.yml：3 王者，6 圣光）
+holes: { 3: 1, 6: 2 }
+
+# 宝石在这些世界里完全不起作用（深渊之塔；主城有演武场）。对世界 BOSS 和玩家的伤害也不加
+disabled-worlds: [shenyuan, zhucheng]
+
+# 拆下一颗要多少金币，宝石还给玩家
+remove-gold: 10000
+
+# 合成：需要 gems 颗低一级的同种宝石，加金币和 MythicMobs 材料
+upgrade:
+  2: { gems: 3, gold: 5000, cost: { SG_ShuangPo: 10 } }
+  3: { gems: 3, gold: 20000, cost: { SG_XingHui: 20 } }
+
+# 猎首石认哪些怪（MythicMobs 内部名，正则整串匹配）
+elite-pattern: "SG_T\\d+_JY_(LT_|MA_)?[NSWE]|SG_T\\d+_Boss_(ShiWang|JunZhu|MuChao|RongYu|ShenYuan|WangZuo|XingYuan)|SG_Y_(QiShi|ShiJiang|ZhuMu|BaoPo|ShuangGu|NvWu|DuiZhang|YouYing|WangHun|TaiGu|ShiWei|YouNi|ManBing|HuiJin|YouXia|GuWang|JieLue|DuJun)"
+
+# 宝石对这些怪不加伤害（世界 BOSS 和它的护卫、亡魂等）
+immune-pattern: "SG_World_.*"
+
+# 「未鉴定的宝石」和「自选宝石袋」是 MythicMobs 物品，掉落表里直接写这两个内部名
+random-item: SG_BaoShi_SuiJi
+choose-item: SG_BaoShi_ZiXuan
+
+# kind：MOB_DAMAGE 对怪伤害 / ELITE_DAMAGE 对精英首领伤害 / HEALTH 生命 / SPEED 移速 / KILL_HEAL 杀怪回血 / GUARD_COOLDOWN 圣佑冷却减少几秒
+# values：一、二、三级各多少；cap：全身加起来最多多少；tiers：只能镶在这些档位（不写 = 有孔就行）；weight：未鉴定的宝石开出它的份量
+# MOB_DAMAGE、ELITE_DAMAGE 和装备自带的加成相加：圣光 +300% 再 +30% 就是 +330%
+gems:
+  chiyan:   { name: 赤焰石, color: "&c", model: fire_charge,         kind: MOB_DAMAGE,     values: [0.10, 0.20, 0.30], cap: 0.60, weight: 1 }
+  lieshou:  { name: 猎首石, color: "&5", model: amethyst_shard,      kind: ELITE_DAMAGE,   values: [0.15, 0.30, 0.45], cap: 0.90, weight: 1 }
+  shengming: { name: 生命石, color: "&a", model: emerald,            kind: HEALTH,         values: [1, 2, 3],          cap: 10,   weight: 1 }
+  jifeng:   { name: 疾风石, color: "&b", model: prismarine_crystals, kind: SPEED,          values: [0.01, 0.02, 0.03], cap: 0.12, weight: 1 }
+  huichun:  { name: 回春石, color: "&d", model: ghast_tear,          kind: KILL_HEAL,      values: [0.5, 1, 1.5],      cap: 3,    weight: 1 }
+  shengyou: { name: 圣佑石, color: "&e", model: raw_gold,            kind: GUARD_COOLDOWN, values: [5, 10, 15],        cap: 60,   weight: 1, tiers: [6] }

@@ -32,6 +32,8 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
     private SkillTickets tickets;
     private SkillAbilities abilities;
     private Weapons weapons;
+    private Gems gems;
+    private GemMenu gemMenu;
 
     /** 给 SG-Abyss 用：玩家要被这一下打倒时，先看圣佑拦不拦。 */
     @Override
@@ -45,6 +47,14 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
 
     Weapons weapons() {
         return weapons;
+    }
+
+    Gems gems() {
+        return gems;
+    }
+
+    GemMenu gemMenu() {
+        return gemMenu;
     }
 
     SkillAbilities abilities() {
@@ -90,6 +100,11 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
             tickets = new SkillTickets(this);
             tickets.load();
             getServer().getPluginManager().registerEvents(tickets, this);
+            gems = new Gems(this);
+            gems.load();
+            getServer().getPluginManager().registerEvents(gems, this);
+            gemMenu = new GemMenu(this);
+            getServer().getPluginManager().registerEvents(gemMenu, this);
             exchange = new ExchangeMenu(this);
             gearListener = new GearListener(this);
             GearGuard guard = new GearGuard(this);
@@ -256,8 +271,9 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
                 worldBoss.load(getConfig().getConfigurationSection("world-boss"));
                 loadGear();
                 tickets.load();
+                gems.load();
             }
-            send(sender, "<green>SG-RPG 配置已重载（含 gear.yml、skill-tickets.yml）");
+            send(sender, "<green>SG-RPG 配置已重载（含 gear.yml、skill-tickets.yml、gems.yml）");
             return true;
         }
         if (args.length > 0 && args[0].equalsIgnoreCase("worldboss")) {
@@ -337,6 +353,20 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
             send(sender, "<green>已给 " + t.getName() + " 技能经验券 " + args[2] + " ×" + n);
             return true;
         }
+        if (args.length >= 3 && args[0].equalsIgnoreCase("givegem")) {
+            if (!sender.hasPermission("sg.rpg.admin")) {
+                send(sender, "<red>没有权限");
+                return true;
+            }
+            int n = 1;
+            try {
+                n = args.length > 3 ? Math.clamp(Integer.parseInt(args[3]), 1, 64) : 1;
+            } catch (NumberFormatException ignored) {
+                // 按 1 颗
+            }
+            send(sender, gems.grant(args[1], args[2], n));
+            return true;
+        }
         if (args.length >= 2 && args[0].equalsIgnoreCase("sellchest") && sender instanceof Player sp) {
             chestSell.confirm(sp, args[1]);
             return true;
@@ -347,6 +377,10 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
         }
         if (args.length > 0 && args[0].equalsIgnoreCase("zhaohui")) {
             shenqiStore.openRecover(p, ExchangeMenu.PAGE_ITEM);
+            return true;
+        }
+        if (args.length > 0 && args[0].equalsIgnoreCase("baoshi")) {
+            gemMenu.open(p);
             return true;
         }
         // shenqi、jinbi 是旧写法，留着给用惯的人；其余（包括 wuqi、zhandou）都进武器页
@@ -366,10 +400,13 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
                 return List.of();
             }
             if (args.length == 1) {
-                return List.of("give", "giveticket");
+                return List.of("give", "giveticket", "givegem");
             }
             if (args.length == 3 && args[0].equalsIgnoreCase("giveticket") && tickets != null) {
                 return List.copyOf(tickets.ids());
+            }
+            if (args.length == 3 && args[0].equalsIgnoreCase("givegem") && gems != null) {
+                return gems.prizeIds();
             }
             if (args.length == 3 && gear != null) {
                 return List.copyOf(gear.pieces().keySet());
