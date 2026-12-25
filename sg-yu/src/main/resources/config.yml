@@ -1,0 +1,101 @@
+# SG-Yu：在哪种水域钓鱼，加成就不一样；40 种鱼和图鉴。改完 /sgyu reload。
+
+# 加成给满的世界；其余世界按 other-worlds 打折（稀有鱼的机会也一起打折）；off-worlds 里完全不管
+full-worlds: [ziyuan, ziyuan_nether, ziyuan_the_end]
+other-worlds: 0.5
+off-worlds: [shenyuan, pvp]
+# 比这个高度低、又照不到天光的水算地下溶洞
+cave-below-y: 50
+# 三格内连着钓这么多分钟，加成和稀有鱼就停，挪几步恢复。普通鱼照钓
+idle-minutes: 30
+
+# 钓到普通鱼时抽成稀有鱼、鱼王的机会（宝藏和垃圾不受影响）
+rare-chance: 0.064
+king-chance: 0.006
+# 溶洞的矿物和宝石
+minerals: ['RAW_IRON 2', 'RAW_COPPER 4', 'RAW_GOLD 1', 'LAPIS_LAZULI 3', 'REDSTONE 4', 'AMETHYST_SHARD 2', 'DIAMOND 1']
+gem-per-day: 2                  # 每人每天最多从溶洞钓到几颗宝石
+gem-command: 'dh givegem {player} suiji 1'
+
+reward:
+  zone:
+    text: '&d自选宝石袋 ×1&f、&b中号技能经验券 ×1'
+    commands: ['dh givegem {player} zixuan 1', 'dh giveticket {player} zhong 1']
+  all:
+    text: '&6称号「江湖钓客」&f、&d自选宝石袋 ×3'
+    commands: ['sgtitle give {player} diaoke', 'dh givegem {player} zixuan 3']
+
+# faster 上钩快 | twin 一次两条 | xp 钓鱼技能经验 | longer 个头 | mineral 带矿物 | gem 宝石，都是 0~1
+# 鱼：编号: '名字 原版鱼 最小厘米 最大厘米 [rare|king] [night|rain]'，一种水域最多 8 种。稀有鱼和鱼王要有同名的 MythicMobs 物品 SG_Yu_编号
+zones:
+  he:
+    name: '河流湖泊'
+    icon: WATER_BUCKET
+    faster: 0.3
+    text: ['河边、湖边，还有认不出是哪儿的水。', '鱼多，做菜、交材料都用得上。']
+    fish:
+      ji: '鲫鱼 COD 8 30'
+      li: '鲤鱼 COD 20 75'
+      cao: '草鱼 COD 30 95'
+      lian: '鲢鱼 SALMON 25 85'
+      huanggu: '黄骨鱼 COD 8 28 night'
+      gui: '鳜鱼 SALMON 20 60 rare'
+      heman: '河鳗 COD 40 110 rare night'
+      xun: '中华鲟 SALMON 150 380 king'
+  hai:
+    name: '大海'
+    icon: PRISMARINE_SHARD
+    twin: 0.25
+    text: ['海里和沙滩边。', '大家伙多，还常常一次上来两条。']
+    fish:
+      xue: '鳕鱼 COD 30 100'
+      shading: '沙丁鱼 COD 10 25'
+      qing: '鲭鱼 COD 20 50'
+      dahuang: '大黄鱼 COD 20 60'
+      diao: '鲷鱼 SALMON 20 70'
+      shiban: '石斑鱼 COD 40 150 rare'
+      qi: '旗鱼 SALMON 120 300 rare rain'
+      jinqiang: '蓝鳍金枪鱼 COD 150 400 king'
+  zhao:
+    name: '沼泽丛林'
+    icon: LILY_PAD
+    xp: 0.3
+    text: ['沼泽、红树林和丛林里的水。', '热带鱼多，练钓鱼技能最快。']
+    fish:
+      niqiu: '泥鳅 COD 8 25 rain'
+      hei: '黑鱼 COD 25 90'
+      luofei: '罗非鱼 TROPICAL_FISH 12 45'
+      kongque: '孔雀鱼 TROPICAL_FISH 2 6'
+      nian: '鲶鱼 SALMON 30 130 night'
+      long: '金龙鱼 TROPICAL_FISH 40 90 rare'
+      shirenchang: '食人鲳 TROPICAL_FISH 15 45 rare night'
+      jugu: '巨骨舌鱼 SALMON 150 350 king'
+  xue:
+    name: '雪地'
+    icon: SNOW_BLOCK
+    longer: 0.25
+    text: ['雪原、冻河、冻洋和雪山。', '鱼长得慢，个头大，稀有鱼最值钱。']
+    fish:
+      gui2: '鲑鱼 SALMON 40 120'
+      hongdian: '红点鲑 SALMON 20 60'
+      hui: '北极茴鱼 COD 20 50'
+      bing: '冰鱼 COD 8 20'
+      gou: '狗鱼 COD 40 120 night'
+      yinxue: '银鳕鱼 COD 40 120 rare'
+      jiguang: '极光鱼 TROPICAL_FISH 20 60 rare night'
+      diwang: '霜冠帝王鲑 SALMON 100 180 king'
+  dong:
+    name: '地下溶洞'
+    icon: GLOW_BERRIES
+    mineral: 0.15
+    gem: 0.002
+    text: ['地下深处、看不到天的水。', '鱼钩会带上矿物，极少数时候有宝石。']
+    fish:
+      mang: '盲鱼 COD 5 12'
+      ba: '洞穴鲃 COD 8 25'
+      denglong: '灯笼鱼 SALMON 5 20'
+      dongyuan: '洞螈 COD 15 30'
+      yanqiu: '岩鳅 COD 10 28'
+      ankang: '荧光鮟鱇 PUFFERFISH 20 90 rare'
+      shuijing: '水晶鱼 TROPICAL_FISH 15 50 rare'
+      shenyuan: '深渊龙鱼 SALMON 100 260 king'

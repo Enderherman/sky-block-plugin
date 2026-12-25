@@ -251,6 +251,13 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
                 p.sendMessage(Text.c("&6[共建] &f你不在的时候有奖励，已经发到背包。"));
             }, 80);
         }
+        if (project.open() || kitchen.open()) {
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                if (p.isOnline()) {
+                    p.sendMessage(project.hint(kitchen.open()));
+                }
+            }, 200); // 等进服的欢迎消息刷完
+        }
         if (project.xpBonus() > 0) {
             p.sendMessage(Text.c("&6[共建] &a全服技能经验 +50% &f还剩 " + Math.max(1, (project.xpUntil() - System.currentTimeMillis()) / 3_600_000L) + " 小时。"));
         }
@@ -281,7 +288,7 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
 
     private void keepEntities() {
         if (project.open()) {
-            foreman = keepVillager(foreman, "foreman", "&6&l共建工头", Villager.Profession.MASON);
+            foreman = keepVillager(foreman, "foreman", "&6&l共建工头 &f右键我交材料", Villager.Profession.MASON);
             Location l = point("display");
             if (l != null && l.isChunkLoaded()) {
                 if (board == null || !board.isValid()) {
@@ -296,7 +303,7 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
         }
         keepLabels();
         if (kitchen.open()) {
-            cook = keepVillager(cook, "cook", "&6&l食肆厨娘", Villager.Profession.BUTCHER);
+            cook = keepVillager(cook, "cook", "&6&l食肆厨娘 &f右键我做菜", Villager.Profession.BUTCHER);
         }
     }
 

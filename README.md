@@ -40,7 +40,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 ```
 
 用到 `sg-common` 的：SG-Board、SG-Guild、SG-Mini、SG-Rank、SG-Shop、SG-Title。
-用到 `shared/yaml` 的：SG-Abyss、SG-Board、SG-PvE、SG-Qiugou、SG-Quest、SG-RPG、SG-Surv、SG-Taoyuan、SG-Yewai。
+用到 `shared/yaml` 的：SG-Abyss、SG-Board、SG-PvE、SG-Qiugou、SG-Quest、SG-RPG、SG-Surv、SG-Taoyuan、SG-Yewai、SG-Yu。
 
 ## 自写插件
 
@@ -86,6 +86,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 | SG-Lingdi | 领地面板、地皮面板、领地飞行 | 生存 | | `/ldgl` `/dpgl` |
 | SG-Visit | 随机参观别人的公开地皮，清理路面下的草径 | 生存 | | `/guangdipi` |
 | SG-Taoyuan | 共建桃花源（交材料一截一截盖主城建筑）和农夫厨房（优质作物、做菜、每日订单） | 生存 | `state.yml` | `/gongjian` `/chufang` |
+| SG-Yu | 各水域不同的钓鱼加成、40 种鱼、鱼类图鉴 | 生存 | `codex.yml` | `/yutu` |
 | SG-Yewai | 资源世界的野外精英、随机事件、遗迹宝箱、陨石空投、探索图鉴（遗迹的建筑靠 BetterStructures） | 生存 | `codex.yml` | `/yewai` |
 | SG-ResTool | 控制台按坐标建服务器领地，只在搭建时用 | 生存 | | `/sgres` |
 | SG-Mini | 跑酷记录、台球胜场 | 小游戏 | 库 `sg_mini1` | `/pk` `/back` `/zc` |

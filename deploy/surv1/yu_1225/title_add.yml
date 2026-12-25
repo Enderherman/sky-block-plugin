@@ -1,0 +1,5 @@
+  diaoke:
+    display: "&b&l[江湖钓客]"
+    how: "生存一区集齐 40 种鱼（/yutu）"
+    attributes: ["luck 1"]
+    effect-text: "钓鱼运气 +1"

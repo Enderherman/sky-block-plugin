@@ -1,6 +1,7 @@
 package pw.mc1800.sg.taoyuan;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
@@ -307,7 +308,7 @@ final class Project {
     Component board() {
         StringBuilder s = new StringBuilder("&6&l共建 · " + name());
         if (finished()) {
-            s.append("\n&a已经盖好了");
+            s.append("\n&a已经盖好了，").append(unlock());
             for (Pack p : packs.values()) {
                 s.append("\n&7").append(p.name).append(" &7出力第一 &e").append(topName(p));
             }
@@ -315,9 +316,28 @@ final class Project {
             for (Pack p : packs.values()) {
                 s.append("\n&f").append(p.name).append(" ").append(p.done() ? "&a已交满" : Text.bar(p.progress()) + " &e" + (int) (p.progress() * 100) + "%");
             }
-            s.append("\n&7右键木牌旁的工头交材料");
+            s.append("\n&f每交满一个包，房子就盖高一截");
+            s.append("\n&f全部交满就开张，").append(unlock());
+            s.append("\n&a右键旁边的工头交材料");
         }
         return Text.c(s.toString());
+    }
+
+    /** 盖好有什么用。旧 config.yml 里没有这一项时用插件自带的。 */
+    private String unlock() {
+        String u = plugin.getConfig().getString("phases." + phase + ".unlock");
+        return u == null ? "盖好就有新玩法" : u;
+    }
+
+    /** 进服时说一句：盖到哪了、还缺什么、去哪交；盖好了就说能干什么。点一下直接打开。 */
+    Component hint(boolean kitchen) {
+        if (!open() || finished()) {
+            return Text.c("&6[食肆] &f" + (kitchen ? "桃源食肆开着门，亲手收庄稼掉的优质作物可以做菜，今天的订单也能交。&a&n点这里进厨房" : ""))
+                    .clickEvent(ClickEvent.runCommand("/chufang"));
+        }
+        List<String> left = packs.values().stream().filter(p -> !p.done()).map(p -> p.name + " &e" + (int) (p.progress() * 100) + "%&f").toList();
+        return Text.c("&6[共建] &f主城南门旁正在盖 &e" + name() + "&f，" + unlock() + "。还没交满的：" + String.join("、", left) + "。&a&n点这里交材料")
+                .clickEvent(ClickEvent.runCommand("/gongjian"));
     }
 
     ItemStack icon(Player viewer, Pack p) {

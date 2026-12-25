@@ -29,6 +29,7 @@ include(
     "sg-stall",
     "sg-surv",
     "sg-taoyuan",
+    "sg-yu",
     "sg-thirst",
     "sg-title",
     "sg-visit",
