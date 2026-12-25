@@ -30,6 +30,7 @@ include(
     "sg-surv",
     "sg-taoyuan",
     "sg-yu",
+    "sg-gengxin",
     "sg-thirst",
     "sg-title",
     "sg-visit",
