@@ -52,6 +52,8 @@ final class Member {
     Choice current;
     /** 倒下了，等队友清完这一层。 */
     boolean down;
+    /** 这一局用掉的不死图腾。 */
+    int totems;
     int kills;
     int cleared;
 

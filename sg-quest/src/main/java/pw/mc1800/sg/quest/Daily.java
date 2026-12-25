@@ -1055,6 +1055,35 @@ final class Daily implements Listener {
         p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.8f);
     }
 
+    /** 做完了、不用交物品、还没领的委托。 */
+    private boolean ready(Player p, String kind, Entry e) {
+        Task t = task(kind, e);
+        return t != null && !t.item && !e.claimed && (e.done || progress(p, t, e) >= t.goal);
+    }
+
+    int claimable(Player p) {
+        int n = 0;
+        for (String kind : new String[]{DAY, WEEK}) {
+            n += (int) board(p, kind).entries.stream().filter(e -> ready(p, kind, e)).count();
+        }
+        return n;
+    }
+
+    /** 一键领取里委托的部分；背包满了就停。返回领了几个。 */
+    int claimAll(Player p) {
+        int n = 0;
+        for (String kind : new String[]{DAY, WEEK}) {
+            Board b = board(p, kind);
+            for (Entry e : List.copyOf(b.entries)) {
+                if (!QuestPlugin.bagFull(p) && ready(p, kind, e)) {
+                    claim(p, kind, b, task(kind, e), e);
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
     private void claim(Player p, String kind, Board b, Task t, Entry e) {
         if (t.item) {
             long left = t.goal;

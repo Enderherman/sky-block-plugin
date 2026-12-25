@@ -197,6 +197,8 @@ event:
 ruins:
   # 走到离没开过的遗迹宝箱水平 distance 格内，提示大概方向和深浅；同一座 repeat-minutes 分钟内不重复。kinds 是哪些遗迹要提示
   hint: { enabled: true, distance: 48, repeat-minutes: 10, kinds: [shallow, deep] }
+  # 会盖到要塞、古城、村庄这类原版建筑的遗迹不生成；这里列的不用避开（矿井到处都是，全避开地下就没几座遗迹了）
+  ignore-structures: [mineshaft, mineshaft_mesa, nether_fossil]
   filler: ["TORCH 4-12 0.6", "COAL 3-8 0.5", "IRON_INGOT 1-4 0.4", "ARROW 6-16 0.4", "EXPERIENCE_BOTTLE 1-4 0.3", "EMERALD 2-5 0.6", "DIAMOND 1-2 0.4", "NETHERITE_INGOT 1 0.02",
     # 吃的，平均每箱 5 样左右。整个 filler 别超过 23 样，不然箱子可能放不下
     "BREAD 2-5 1", "COOKED_BEEF 2-4 0.4", "COOKED_PORKCHOP 2-4 0.4", "COOKED_CHICKEN 2-5 0.4", "COOKED_MUTTON 2-4 0.3", "COOKED_SALMON 2-4 0.3", "BAKED_POTATO 3-6 0.4", "PUMPKIN_PIE 1-3 0.3",

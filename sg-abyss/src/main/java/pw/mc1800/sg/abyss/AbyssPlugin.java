@@ -293,6 +293,11 @@ public final class AbyssPlugin extends JavaPlugin {
         return r;
     }
 
+    /** 每人每局最多靠不死图腾站起来几次。 */
+    int totemLimit() {
+        return getConfig().getInt("totem-limit", 5);
+    }
+
     /** 全队都倒了。 */
     void wipe(Run r) {
         for (Member m : new ArrayList<>(r.members())) {

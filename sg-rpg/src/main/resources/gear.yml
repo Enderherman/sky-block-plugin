@@ -15,6 +15,9 @@ max-reduction: 0.8
 broadcast-tier: 3
 broadcast: "<gold>[兑换]</gold> <white><player></white> 兑换了 <item>！"
 
+# 改过名字或说明的材料：旧物品在进服、开箱子、捡起来时自动换成新样子，能和新的叠在一起
+refresh-materials: [SG_WangZheJingHua]
+
 # 兑换材料：MythicMobs 物品内部名 → 显示名
 materials:
   SG_YaChi: "&f僵尸獠牙"
@@ -29,7 +32,7 @@ materials:
   SG_HuiZhang: "&f掠夺者徽章"
   SG_HuiJi_JJ: "&d进阶徽记"
   SG_ShenYuanHe: "&5深渊之核"
-  SG_WangZheJingHua: "&6王者精华"
+  SG_WangZheJingHua: "&6王者之核"
   SG_ShuangPo: "&b霜魄"
   SG_XingHui: "&d星辉碎片"
   SG_ShengHui: "&e圣光徽记"
@@ -107,10 +110,12 @@ tiers:
     # 圣佑：致命一击保住 1 颗心并 guard-seconds 秒不受伤，guard-cooldown 秒一次；玩家打的、虚空不管
     guard-cooldown: 180
     guard-seconds: 5
+    # 护甲只换外观：看起来是锁链甲，护甲值、韧性、抗击退、不怕火烧仍是下界合金的。去掉这行只对新兑换的有效
+    armor-look: chainmail
 
 # 装备。slot：SWORD / BOW / CROSSBOW / SPEAR / MACE / TRIDENT / HELMET / CHESTPLATE / LEGGINGS / BOOTS。
 # upgrade-from：要交上来的上一档装备 id（附魔保留）。cost：材料内部名: 数量（minecraft:xxx 表示原版物品，分解不返）。
-# 三档以外的东西在 /dh 里自动分页，要自己指定就写 menu-page: zhandou / gongju / daoju（战斗 / 工具 / 道具）和 menu-slot: 格子号（9~44）；只写 menu-slot 不算。
+# 三档以外的东西在 /dh 里自动分页，要自己指定就写 menu-page: wuqi / gongju / daoju（武器 / 护甲·工具 / 道具）和 menu-slot: 格子号（9~44）；只写 menu-slot 不算。
 # gold：另外要扣的金币（分解不返）。enchants：自带附魔（可超原版上限）。held-effects：拿在主手时的药水效果和等级。
 pieces:
   lm_sword:   { tier: 1, slot: SWORD,      material: IRON_SWORD,       name: 猎魔之刃, gold: 10000, cost: { SG_YaChi: 60, SG_HuoYaoHe: 30, SG_HuiJi: 6 } }
@@ -163,20 +168,20 @@ pieces:
                 enchants: { quick_charge: 3 }, params: { damage-bonus: 2.8 } }
 
   # ===== 第四档「圣光」（2026-12-24 用户确认，方案：设计/杀戮尖塔-加层拓展）=====
-  sg_sword:    { tier: 6, slot: SWORD,      material: NETHERITE_SWORD,      name: 圣光之刃, upgrade-from: wz_sword,  gold: 80000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 20, SG_ShengXin: 3, SG_ShenYuanHe: 10 } }
-  sg_bow:      { tier: 6, slot: BOW,        material: BOW,                  name: 圣光长弓, upgrade-from: wz_bow,    gold: 80000, cost: { SG_ShuangPo: 100, SG_XingHui: 100, SG_ShengHui: 16, SG_ShengXin: 2, SG_ShenYuanHe: 10 } }
-  sg_crossbow: { tier: 6, slot: CROSSBOW,   material: CROSSBOW,             name: 诸葛连弩, upgrade-from: wz_crossbow, gold: 100000, cost: { SG_ShuangPo: 110, SG_XingHui: 110, SG_ShengHui: 18, SG_ShengXin: 3, SG_ShenYuanHe: 10 },
+  sg_sword:    { tier: 6, slot: SWORD,      material: NETHERITE_SWORD,      name: 圣光之刃, upgrade-from: wz_sword,  gold: 80000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 20, SG_ShengXin: 3, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 } }
+  sg_bow:      { tier: 6, slot: BOW,        material: BOW,                  name: 圣光长弓, upgrade-from: wz_bow,    gold: 80000, cost: { SG_ShuangPo: 100, SG_XingHui: 100, SG_ShengHui: 16, SG_ShengXin: 2, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 } }
+  sg_crossbow: { tier: 6, slot: CROSSBOW,   material: CROSSBOW,             name: 诸葛连弩, upgrade-from: wz_crossbow, gold: 100000, cost: { SG_ShuangPo: 110, SG_XingHui: 110, SG_ShengHui: 18, SG_ShengXin: 3, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 },
                  enchants: { quick_charge: 3 }, params: { damage-bonus: 0.7, burst-shots: 10, burst-interval: 3 } }
-  sg_spear:    { tier: 6, slot: SPEAR,      material: NETHERITE_SPEAR,      name: 圣光长矛, upgrade-from: wz_spear,  gold: 120000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 18, SG_ShengXin: 3, SG_ShenYuanHe: 10 },
+  sg_spear:    { tier: 6, slot: SPEAR,      material: NETHERITE_SPEAR,      name: 圣光长矛, upgrade-from: wz_spear,  gold: 120000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 18, SG_ShengXin: 3, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 },
                  enchants: { lunge: 3 }, params: { damage-bonus: 5.7 }, description: ["&7一下捅穿前面一排怪，&f2 格内打不到"] }
-  sg_mace:     { tier: 6, slot: MACE,       material: MACE,                 name: 圣光重锤, upgrade-from: wz_mace,   gold: 160000, cost: { SG_ShuangPo: 150, SG_XingHui: 150, SG_ShengHui: 24, SG_ShengXin: 4, SG_ShenYuanHe: 15 },
+  sg_mace:     { tier: 6, slot: MACE,       material: MACE,                 name: 圣光重锤, upgrade-from: wz_mace,   gold: 160000, cost: { SG_ShuangPo: 150, SG_XingHui: 150, SG_ShengHui: 24, SG_ShengXin: 4, SG_ShenYuanHe: 15, SG_WangZheJingHua: 1 },
                  enchants: { density: 5, wind_burst: 1 }, params: { damage-bonus: 1.7, max-hit: 400, player-max-hit: 12, leap-velocity: 1.05, leap-cooldown: 8 } }
-  sg_trident:  { tier: 6, slot: TRIDENT,    material: TRIDENT,              name: 圣光三叉戟, upgrade-from: wz_trident, gold: 200000, cost: { SG_ShuangPo: 140, SG_XingHui: 140, SG_ShengHui: 22, SG_ShengXin: 4, SG_ShenYuanHe: 12 },
+  sg_trident:  { tier: 6, slot: TRIDENT,    material: TRIDENT,              name: 圣光三叉戟, upgrade-from: wz_trident, gold: 200000, cost: { SG_ShuangPo: 140, SG_XingHui: 140, SG_ShengHui: 22, SG_ShengXin: 4, SG_ShenYuanHe: 12, SG_WangZheJingHua: 1 },
                  enchants: { loyalty: 3 }, params: { thunder-damage: 54, thunder-radius: 4, thunder-cooldown: 4 } }
-  sg_helmet:   { tier: 6, slot: HELMET,     material: NETHERITE_HELMET,     name: 圣光头盔, upgrade-from: wz_helmet, gold: 60000, cost: { SG_ShuangPo: 80, SG_XingHui: 80, SG_ShengHui: 12, SG_ShengXin: 1, SG_ShenYuanHe: 10 } }
-  sg_chest:    { tier: 6, slot: CHESTPLATE, material: NETHERITE_CHESTPLATE, name: 圣光胸甲, upgrade-from: wz_chest,  gold: 60000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 16, SG_ShengXin: 2, SG_ShenYuanHe: 10 } }
-  sg_legs:     { tier: 6, slot: LEGGINGS,   material: NETHERITE_LEGGINGS,   name: 圣光护腿, upgrade-from: wz_legs,   gold: 60000, cost: { SG_ShuangPo: 100, SG_XingHui: 100, SG_ShengHui: 14, SG_ShengXin: 2, SG_ShenYuanHe: 10 } }
-  sg_boots:    { tier: 6, slot: BOOTS,      material: NETHERITE_BOOTS,      name: 圣光战靴, upgrade-from: wz_boots,  gold: 60000, cost: { SG_ShuangPo: 80, SG_XingHui: 80, SG_ShengHui: 12, SG_ShengXin: 1, SG_ShenYuanHe: 10 } }
+  sg_helmet:   { tier: 6, slot: HELMET,     material: NETHERITE_HELMET,     name: 圣光头盔, upgrade-from: wz_helmet, gold: 60000, cost: { SG_ShuangPo: 80, SG_XingHui: 80, SG_ShengHui: 12, SG_ShengXin: 1, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 } }
+  sg_chest:    { tier: 6, slot: CHESTPLATE, material: NETHERITE_CHESTPLATE, name: 圣光胸甲, upgrade-from: wz_chest,  gold: 60000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 16, SG_ShengXin: 2, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 } }
+  sg_legs:     { tier: 6, slot: LEGGINGS,   material: NETHERITE_LEGGINGS,   name: 圣光护腿, upgrade-from: wz_legs,   gold: 60000, cost: { SG_ShuangPo: 100, SG_XingHui: 100, SG_ShengHui: 14, SG_ShengXin: 2, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 } }
+  sg_boots:    { tier: 6, slot: BOOTS,      material: NETHERITE_BOOTS,      name: 圣光战靴, upgrade-from: wz_boots,  gold: 60000, cost: { SG_ShuangPo: 80, SG_XingHui: 80, SG_ShengHui: 12, SG_ShengXin: 1, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 } }
 
   # 不可损坏工具（先只做镐）。2026-12-05 用户要求放进「特殊」档、不要等级门槛。暗影镐的「4F/5F 材料」先用残刃/药渣占位，等杀戮尖塔 4F/5F 新战利品定了再换。
   ay_pickaxe: { tier: 4, slot: PICKAXE, material: DIAMOND_PICKAXE,   name: 暗影之镐, gold: 50000,

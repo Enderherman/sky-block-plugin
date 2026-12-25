@@ -94,7 +94,9 @@ final class Menus {
                 "&f" + skip + " 秒内清完一层，&a直接跳过下一层",
                 "",
                 "&f你自己的装备和技能照常有用",
-                "&a死亡不掉落，也不消耗图腾"), null);
+                "&a死亡不掉落 &f· &6不死图腾&f拿在手里能保命，每局最多用 &e" + pl.totemLimit() + " &f个",
+                "&f图腾打劫掠塔最好拿，先用祝福和遗物的复活，最后才用它",
+                "&c服务器重启会中断这一局&f，按已经清完的层数发奖"), null);
         List<String> go = new ArrayList<>();
         go.add("&f从第 &d" + set[0] + " &f层开始" + (set[1] > 0 ? "，侵蚀 &c" + set[1] : ""));
         go.add(y == null ? "&f单人" : "&f队伍 " + y.members.size() + " 人");

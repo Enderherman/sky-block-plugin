@@ -1,5 +1,6 @@
 package pw.mc1800.sg.abyss;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.AbstractArrow;
@@ -21,6 +22,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityResurrectEvent;
 import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
@@ -138,12 +140,16 @@ final class AbyssListener implements Listener {
             }
             e.setDamage(d);
             if (e.getFinalDamage() >= p.getHealth()) {
-                // 不走真正的死亡：不掉落、不消耗图腾、不影响 /back
+                // 不走真正的死亡：不掉落、不影响 /back
                 if (guarded(e)) {
                     return;
                 }
+                boolean saved = m.survive();
+                if (!saved && m.totems < plugin.totemLimit() && totem(p, e.getCause())) {
+                    return;   // 不拦，交给原版：消耗手里的图腾，见 onResurrect
+                }
                 e.setCancelled(true);
-                if (!m.survive() && r.down(m)) {
+                if (!saved && r.down(m)) {
                     plugin.getServer().getScheduler().runTask(plugin, () -> plugin.wipe(r));
                 }
             }
@@ -161,6 +167,26 @@ final class AbyssListener implements Listener {
             real = by.onHit(f, real, e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
         }
         e.setDamage(real * f.armor() / f.scale);
+    }
+
+    /** 手里有没有能用的不死图腾。虚空和 /kill 原版也不吃图腾。 */
+    private static boolean totem(Player p, EntityDamageEvent.DamageCause cause) {
+        return cause != EntityDamageEvent.DamageCause.VOID && cause != EntityDamageEvent.DamageCause.KILL
+                && (p.getInventory().getItemInMainHand().hasData(DataComponentTypes.DEATH_PROTECTION)
+                || p.getInventory().getItemInOffHand().hasData(DataComponentTypes.DEATH_PROTECTION));
+    }
+
+    /** 图腾救回来只有 1 点血，和塔里别的复活一样给 1.5 秒不受伤。没图腾时这个事件是取消状态，不会进来。 */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onResurrect(EntityResurrectEvent e) {
+        Member m = member(e.getEntity());
+        if (m == null) {
+            return;
+        }
+        m.totems++;
+        int left = plugin.totemLimit() - m.totems;
+        m.say("&6不死图腾&f保住了你！" + (left > 0 ? "这一局还能用 &e" + left + " &f个" : "&c这一局的图腾次数用完了"));
+        plugin.getServer().getScheduler().runTask(plugin, () -> m.player.setNoDamageTicks(30));
     }
 
     /** 圣光四件套的圣佑排在塔里的复活和倒下前面。SG-RPG 主类实现了 Predicate，这样不用写依赖（写了会成环，见 plugin.yml）。 */

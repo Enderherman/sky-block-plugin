@@ -216,7 +216,7 @@ codex:
         SG_T2_Boss_MuChao: { name: "&4&l剧毒母巢", hp: 1500, damage: 8, drops: "尸王王冠碎片、精英徽记" }
         SG_T4_Boss_RongYu: { name: "&6&l熔狱之主", hp: 3000, damage: 14, drops: "进阶徽记 ×4、熔火余烬、掠夺者徽章" }
         SG_T6_Boss_ShenYuan: { name: "&5&l深渊领主", hp: 4000, damage: 16, drops: "深渊之核 3~5、进阶徽记" }
-        SG_T8_Boss_WangZuo: { name: "&6&l王座之主", hp: 6000, damage: 24, drops: "深渊之核 6~10、王者精华" }
+        SG_T8_Boss_WangZuo: { name: "&6&l王座之主", hp: 6000, damage: 24, drops: "深渊之核 6~10、王者之核" }
         SG_World_DuoLuo: { name: "&6&l堕落圣骑士（世界BOSS）", hp: 10000, damage: 15, drops: "按伤害排名发金币和深渊之核" }
 
 messages:

@@ -51,6 +51,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 | 插件 | 功能 | 装在 | 数据 | 主要指令 |
 |---|---|---|---|---|
 | SG-Chat | 聊天和私聊改用系统消息，离线客户端收消息不卡 | 全部 Paper 服 | | `/msg` `/r`（没装 EssentialsX 的服） |
+| SG-ChunkFix | 自动救活生成到一半卡死的区块（Paper 的 bug，修好后可删） | 生存 | — | `/sgchunk` |
 | SG-Hub | 菜单物品、大厅道具和保护、进服标题、小贴士、聊天格式 | 全部 Paper 服 | | `/sghub` |
 | SG-Log | 控制台只看玩家行为，刷屏日志静默，密码打码 | 全部 Paper 服 | | `sglog all / quiet` |
 | SG-Title | 全服称号，部分称号带效果 | 全部 Paper 服 | 全服库 `sg_global` | `/chenghao` |

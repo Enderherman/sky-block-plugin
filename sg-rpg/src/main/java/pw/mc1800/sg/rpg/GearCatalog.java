@@ -19,7 +19,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                    Set<String> auctionCommands, Set<String> auctionSubcommands,
                    List<String> shenqiDisabledWorlds, int shenqiTier,
                    double recoverRatio, int recoverCooldownHours,
-                   Set<String> weaponAbilityWorlds) {
+                   Set<String> weaponAbilityWorlds, List<String> refreshMaterials) {
 
     enum Slot {
         SWORD, BOW, CROSSBOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
@@ -42,7 +42,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
     record Tier(int level, String name, String color, Material icon, int minRank, int minFighting, String requireText,
                 double damageBonus, double swordLifesteal, double reduction, double setHealth, double setHealthGlobal, boolean witherImmune,
                 double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus,
-                double worldBossScale, int guardCooldown, double guardSeconds) {
+                double worldBossScale, int guardCooldown, double guardSeconds, String armorLook) {
     }
 
     /** cost 的键：MythicMobs 物品内部名，或 minecraft:xxx 表示原版物品（如 minecraft:diamond_pickaxe）。 */
@@ -141,7 +141,8 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                         t.getBoolean("wither-immune", false), t.getDouble("poison-multiplier", 1),
                         t.getDouble("fire-multiplier", 1), t.getBoolean("no-knockback", false),
                         t.getDouble("world-boss-bonus", 0), t.getDouble("world-boss-scale", 1),
-                        t.getInt("guard-cooldown", 0), t.getDouble("guard-seconds", 2)));
+                        t.getInt("guard-cooldown", 0), t.getDouble("guard-seconds", 2),
+                        t.getString("armor-look", null)));
             }
         }
         Map<String, Piece> pieces = new LinkedHashMap<>();
@@ -210,7 +211,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 Set.copyOf(lower(y.getStringList("auction-subcommands"), true)),
                 List.copyOf(y.getStringList("shenqi-disabled-worlds")), y.getInt("shenqi-tier", 5),
                 y.getDouble("shenqi-recover-ratio", 0.10), y.getInt("shenqi-recover-cooldown-hours", 24),
-                Set.copyOf(abilityWorlds));
+                Set.copyOf(abilityWorlds), List.copyOf(y.getStringList("refresh-materials")));
     }
 
     /** gear.yml 没写 weapon-ability-worlds 时用。 */

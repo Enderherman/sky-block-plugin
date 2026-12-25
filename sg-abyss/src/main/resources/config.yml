@@ -131,5 +131,8 @@ week:
 # 打破自己的最高纪录、而且到了这一层以上，全服播报。0 = 关
 broadcast-floor: 10
 
+# 每人每局最多用几个不死图腾，用完后手里有也不起作用（不会消耗）；0 = 塔里不能用
+totem-limit: 5
+
 # 塔里能用的指令（第一个词），其余拦下；有 sg.abyss.admin 的人不拦
 allowed-commands: [shenyuan, syt, abyss, 深渊之塔, msg, tell, w, r, m, g, gonghui, jineng, skills, stats, xiaoxi]

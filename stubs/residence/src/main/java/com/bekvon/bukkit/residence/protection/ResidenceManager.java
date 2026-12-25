@@ -5,6 +5,10 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 public class ResidenceManager {
+    public String checkAreaCollision(CuboidArea area, ClaimedResidence self) {
+        throw new UnsupportedOperationException();
+    }
+
     public ClaimedResidence getByLoc(Location loc) {
         throw new UnsupportedOperationException();
     }

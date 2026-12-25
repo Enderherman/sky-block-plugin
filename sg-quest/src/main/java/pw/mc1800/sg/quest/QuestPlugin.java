@@ -53,6 +53,9 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
 
     static final int[] INNER = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
 
+    /** 任务总览和章节界面里「一键领取」的格子。 */
+    private static final int CLAIM_ALL = 49;
+
     final Map<String, Chapter> chapters = new LinkedHashMap<>();
     final Map<String, Quest> quests = new HashMap<>();
     private final Map<UUID, PData> cache = new HashMap<>();
@@ -750,6 +753,8 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             inv.setItem(act[3], treasure.icon(p));
             h.slots.put(act[3], "treasure");
         }
+        links(inv, h);
+        claimAllButton(p, inv, h);
         bottomBar(inv, h, "&f&l返回主菜单", "menu");
         p.openInventory(inv);
     }
@@ -870,6 +875,7 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         }
         // 右上：章节说明
         inv.setItem(8, Text.icon(c.icon, c.name, c.desc, false));
+        claimAllButton(p, inv, h);
         bottomBar(inv, h, "&f&l返回任务总览", "main");
         p.openInventory(inv);
     }
@@ -902,6 +908,16 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
             }
         } else if (act.equals("main")) {
             openMain(p);
+        } else if (act.startsWith("link:")) {
+            clickLink(p, act.substring(5), e.isRightClick());
+        } else if (act.equals("all")) {
+            claimAll(p);
+            Chapter c = h.kind.equals("chapter") ? chapters.get(h.arg) : null;
+            if (c != null) {
+                openChapter(p, c);
+            } else {
+                openMain(p);
+            }
         } else if (act.startsWith("ch:")) {
             Chapter c = chapters.get(act.substring(3));
             if (c != null) {
@@ -950,6 +966,109 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
     public void onDrag(InventoryDragEvent e) {
         if (e.getInventory().getHolder() instanceof Holder) {
             e.setCancelled(true);
+        }
+    }
+
+    /** 任务总览里别的插件的入口（gui.links）：左键、右键各执行一条玩家指令。 */
+    private void links(Inventory inv, Holder h) {
+        ConfigurationSection ls = getConfig().getConfigurationSection("gui.links");
+        if (ls == null) {
+            return;
+        }
+        for (String k : ls.getKeys(false)) {
+            int slot = ls.getInt(k + ".slot", -1);
+            if (slot < 0 || slot > 53 || h.slots.containsKey(slot)) {
+                getLogger().warning("gui.links." + k + " 的格子 " + slot + " 不能用");
+                continue;
+            }
+            inv.setItem(slot, Text.icon(Text.mat(ls.getString(k + ".icon"), Material.COMPASS), ls.getString(k + ".name", k),
+                    ls.getStringList(k + ".lore"), false));
+            h.slots.put(slot, "link:" + k);
+        }
+    }
+
+    private void clickLink(Player p, String id, boolean right) {
+        String left = getConfig().getString("gui.links." + id + ".command", "");
+        String cmd = right ? getConfig().getString("gui.links." + id + ".right-command", left) : left;
+        if (!cmd.isBlank()) {
+            p.closeInventory();
+            p.performCommand(cmd);
+        }
+    }
+
+    /** 做到了、领奖也不收物品的任务：可以一键领。 */
+    private boolean ready(Player p, Quest q, PData d) {
+        return status(q, d) == St.OPEN && q.conds.stream().allMatch(c -> !c.take && c.met(this, p, d));
+    }
+
+    private void claimAllButton(Player p, Inventory inv, Holder h) {
+        PData d = data(p);
+        int n = (int) quests.values().stream().filter(q -> ready(p, q, d)).count();
+        n += (int) chapters.values().stream().filter(c -> chapterReady(c, d)).count();
+        if (daily.enabled()) {
+            n += daily.claimable(p);
+        }
+        List<String> lore = new ArrayList<>();
+        lore.add(n > 0 ? "&f现在有 &e" + n + " &f份奖励能领" : "&7现在没有能领的奖励");
+        lore.add("&f任务、章节奖励、委托一起领");
+        lore.add("&7要交物品的委托不会自动交，请自己点");
+        if (n > 0) {
+            lore.add("");
+            lore.add("&a&l点击全部领取");
+        }
+        inv.setItem(CLAIM_ALL, Text.icon(n > 0 ? Material.CHEST_MINECART : Material.MINECART, n > 0 ? "&6&l一键领取" : "&7一键领取", lore, n > 0));
+        h.slots.put(CLAIM_ALL, "all");
+    }
+
+    /** 整章做完、章节奖励还没领。 */
+    private boolean chapterReady(Chapter c, PData d) {
+        return !c.reward.lines.isEmpty() && chapterDone(c, d) && !chapterRewardClaimed(c, d);
+    }
+
+    /** 一份奖励最多几样东西，空格不够 3 个就不再往下领，免得掉在地上。 */
+    static boolean bagFull(Player p) {
+        int free = 0;
+        for (ItemStack it : p.getInventory().getStorageContents()) {
+            if (it == null || it.isEmpty()) {
+                free++;
+            }
+        }
+        return free < 3;
+    }
+
+    /** 一键领取。按顺序的章节领完一个会解锁下一个，所以一直领到没有为止。 */
+    void claimAll(Player p) {
+        PData d = data(p);
+        int n = 0;
+        boolean more = true;
+        while (more && !bagFull(p)) {
+            more = false;
+            for (Quest q : List.copyOf(quests.values())) {
+                if (!bagFull(p) && ready(p, q, d)) {
+                    claim(p, q);
+                    n++;
+                    more = true;
+                }
+            }
+            for (Chapter c : List.copyOf(chapters.values())) {
+                if (!bagFull(p) && chapterReady(c, d)) {
+                    claimChapter(p, c);
+                    n++;
+                    more = true;
+                }
+            }
+        }
+        if (daily.enabled()) {
+            n += daily.claimAll(p);
+        }
+        if (bagFull(p)) {
+            p.sendMessage(Text.c("&e背包空格不到 3 个，没领完的奖励还留着，清一清再点"));
+        }
+        if (n > 0) {
+            p.sendMessage(Text.c("&a✔ 一共领了 &e" + n + " &a份奖励"));
+        } else if (!bagFull(p)) {
+            p.sendMessage(Text.c("&7现在没有能领的奖励"));
+            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 0.8f);
         }
     }
 
