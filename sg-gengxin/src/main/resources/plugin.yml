@@ -1,0 +1,18 @@
+name: SG-Gengxin
+version: '${version}'
+main: pw.mc1800.sg.gengxin.GengxinPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 进服看错过的更新、更新日志
+authors: [shengguang]
+commands:
+  gengxin:
+    description: 更新日志
+    usage: /gengxin
+    aliases: [更新, 更新日志]
+  sggengxin:
+    description: 更新日志管理
+    usage: /sggengxin list|reload|preview [天数]
+    permission: sg.gengxin.admin
+permissions:
+  sg.gengxin.admin:
+    default: op

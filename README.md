@@ -40,7 +40,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 ```
 
 用到 `sg-common` 的：SG-Board、SG-Guild、SG-Mini、SG-Rank、SG-Shop、SG-Title。
-用到 `shared/yaml` 的：SG-Abyss、SG-Board、SG-PvE、SG-Qiugou、SG-Quest、SG-RPG、SG-Surv、SG-Taoyuan、SG-Yewai、SG-Yu。
+用到 `shared/yaml` 的：SG-Abyss、SG-Board、SG-PvE、SG-Qiugou、SG-Quest、SG-RPG、SG-Surv、SG-Taoyuan、SG-Yewai、SG-Yu、SG-Gengxin。
 
 ## 自写插件
 
@@ -88,6 +88,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 | SG-Taoyuan | 共建桃花源（交材料一截一截盖主城建筑）、农夫厨房（做菜、每日订单）、酒坊加成、万物图鉴、温泉、每月主题 | 生存 | `state.yml` | `/gongjian` `/chufang` `/jiufang` `/zhenbao` |
 | SG-Yu | 各水域不同的钓鱼加成、40 种鱼、鱼类图鉴、鱼王榜 | 生存 | `codex.yml` | `/yutu` `/yuwang` |
 | SG-Yewai | 资源世界的野外精英、随机事件、遗迹宝箱、陨石空投、探索图鉴（遗迹的建筑靠 BetterStructures） | 生存 | `codex.yml` | `/yewai` |
+| SG-Gengxin | 进服告诉回来的玩家错过了什么更新，更新日志书 | 生存 | `state.yml` | `/gengxin` |
 | SG-ResTool | 控制台按坐标建服务器领地，只在搭建时用 | 生存 | | `/sgres` |
 | SG-Mini | 跑酷记录、台球胜场 | 小游戏 | 库 `sg_mini1` | `/pk` `/back` `/zc` |
 
@@ -113,6 +114,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 1. 新 jar 放进该服的 `plugins/update/`，**文件名要和 `plugins/` 里现有的那个一样**，重启时自动换上。线上文件名里的版本号常常是旧的，真实版本看 `/version 插件名`。
 2. 配置不整份覆盖，线上有手工改过的地方。用 `deploy/` 里的合并脚本，先带 `--check` 看要改什么，脚本会自动备份。
 3. 用数据库的插件，在 `plugins/<插件>/config.yml` 的 `database` 段填密码，表会自动建。
+4. 玩家看得到的改动，同时往 `plugins/SG-Gengxin/updates/` 放一个新 yml（目前只有生存一区），写法见 `sg-gengxin/src/main/resources/updates/README.txt`。
 
 ### 容易踩的坑
 

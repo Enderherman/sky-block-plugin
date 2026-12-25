@@ -1,0 +1,5 @@
+# SG-Gengxin。更新内容不在这里，在 updates 文件夹，每批一个文件，写法见 updates/README.txt
+# 进服后第几秒弹。共建进度在第 10 秒，排在它后面
+join-delay-seconds: 13
+# 聊天框最多列几条，其余点「看全部」
+max-lines: 3

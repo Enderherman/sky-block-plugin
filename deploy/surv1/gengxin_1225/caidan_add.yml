@@ -1,0 +1,15 @@
+  gengxin:
+    slot: 50
+    item:
+      material: FILLED_MAP
+      name: "&a&l更新日志"
+      lore:
+        - "&f最近加了什么、改了什么，按日期排好"
+        - "&f你不在时更新的会标「新」"
+        - ""
+        - "&e点击打开 &f(/gengxin)"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "gengxin"
