@@ -26,6 +26,7 @@ include(
     "sg-shop",
     "sg-sign",
     "sg-skin",
+    "sg-stall",
     "sg-surv",
     "sg-taoyuan",
     "sg-thirst",
