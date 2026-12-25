@@ -1,0 +1,6 @@
+name: SG-Stall
+version: '${version}'
+main: pw.mc1800.sg.stall.StallPlugin
+api-version: '${apiVersion}'
+load: STARTUP
+description: 主线程卡住时记下所有线程在干什么、谁占着锁
