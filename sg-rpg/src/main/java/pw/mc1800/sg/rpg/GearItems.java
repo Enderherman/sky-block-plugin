@@ -253,7 +253,7 @@ final class GearItems {
             }
             if (t.guardCooldown() > 0) {
                 out.add("&8 - &e圣佑&f：致命一击保住 1 颗心，" + fmt(t.guardSeconds()) + " 秒内不受伤");
-                out.add("&8   &7每 " + t.guardCooldown() / 60 + " 分钟一次，PVP 和深渊之塔里没有");
+                out.add("&8   &7每 " + t.guardCooldown() / 60 + " 分钟一次，深渊之塔里也有，PVP 里没有");
             }
         }
         return out;
