@@ -75,7 +75,11 @@ final class BossMechanics implements Listener {
     /** 多人讨伐：血量按出力的人数涨；只有一个人出力时伤害打折；场内没人时回血并重置。 */
     record Raid(int minPlayers, int maxPlayers, double health, double perExtra, double joinDamage, double soloMult,
                 int emptyAfter, double emptyRegen, String hint, String soulMob, double soulHeal, double soulPower,
-                int soulMax) {
+                int soulMax, int gap) {
+        /** gap 不小于 0：一招完全放完、再歇 gap tick 才放下一招，不叠招。 */
+        boolean sequential() {
+            return gap >= 0;
+        }
     }
 
     // ---------- 战斗状态 ----------
@@ -114,6 +118,7 @@ final class BossMechanics implements Listener {
         final List<Location> pairSpots = new ArrayList<>();
         String pairMob = "";
         int pairWindow;
+        int pairWindowSolo;
         // 祷言
         double channelNeed;
         double channelDealt;
@@ -278,7 +283,8 @@ final class BossMechanics implements Listener {
         return new Raid(min, Math.max(min, r.getInt("max-players", 10)), r.getDouble("health", 30000), r.getDouble("per-extra", 7000),
                 r.getDouble("join-damage", 200), r.getDouble("solo-mult", 0.5), r.getInt("empty-after", 20) * 20,
                 r.getDouble("empty-regen", 0.02), r.getString("hint", ""), r.getString("soul.mob", ""), r.getDouble("soul.heal", 0.02),
-                r.getDouble("soul.power", 0.05), r.getInt("soul.max", 10));
+                r.getDouble("soul.power", 0.05), r.getInt("soul.max", 10),
+                r.contains("skill-gap") ? (int) (r.getDouble("skill-gap") * 20) : -1);
     }
 
     private Skill skill(String id, ConfigurationSection s) {
@@ -470,6 +476,16 @@ final class BossMechanics implements Listener {
         if (f.stunned() || f.hidden || players(f).isEmpty()) {
             return;
         }
+        if (f.def.raid() != null && f.def.raid().sequential()) {
+            if (now >= f.busyUntil && f.mirrorNeed <= 0) {
+                Skill one = due(f, null);
+                if (one != null) {
+                    f.busyUntil = now + duration(f, one) + (long) (f.def.raid().gap() * f.haste);
+                    cast(f, one);
+                }
+            }
+            return;
+        }
         Skill bg = f.shielded() || f.mirrorNeed > 0 ? null : due(f, true); // 背景招不占出招时间，和主招叠在一起
         if (bg != null) {
             cast(f, bg);
@@ -484,14 +500,30 @@ final class BossMechanics implements Listener {
         }
     }
 
+    /** 这招从开始预警到场上完全没有它的危险，一共多少 tick。 */
+    private static long duration(Fight f, Skill s) {
+        ConfigurationSection c = s.raw();
+        int n = Math.max(1, s.count());
+        return s.warn() + switch (s.type()) {
+            case "wave" -> (long) ((n - 1) * c.getDouble("gap", 1.6) * 20 + s.range() / c.getDouble("speed", 7) * 20);
+            case "wall" -> (long) ((n - 1) * c.getDouble("gap", 3) * 20
+                    + 2 * (f.shrink > 0 ? Math.min(s.range(), f.shrink) : s.range()) / c.getDouble("speed", 7) * 20);
+            case "laser" -> (long) (c.getDouble("seconds", 8) * 20);
+            case "tether" -> (long) (c.getDouble("seconds", 10) * 20);
+            default -> 0;
+        };
+    }
+
     /** 到时间的招里等得最久的一个，顺便排好下一次。 */
-    private Skill due(Fight f, boolean background) {
+    private Skill due(Fight f, Boolean background) {
+        int here = f.def.raid() == null ? 0 : players(f).size();
         Skill best = null;
         long most = Long.MAX_VALUE;
         for (String s : f.def.phases().get(f.phase).skills()) {
             Long t = f.next.get(s);
             Skill sk = f.def.skills().get(s);
-            if (t == null || t > now || t >= most || sk.raw().getBoolean("background", false) != background
+            if (t == null || t > now || t >= most || background != null && sk.raw().getBoolean("background", false) != background
+                    || f.def.raid() != null && here < sk.raw().getInt("min-players", 1) // 人不够就做不到的招不放
                     || f.shielded() && ("mirror".equals(sk.type()) || "guard".equals(sk.type()) || "channel".equals(sk.type()))) {
                 continue;
             }
@@ -544,6 +576,7 @@ final class BossMechanics implements Listener {
                     }
                 }
                 f.pairWindow = (int) (a.getDouble("pair-window", 0) * 20);
+                f.pairWindowSolo = (int) (a.getDouble("pair-window-solo", 0) * 20);
                 f.pairIndex.clear();
                 f.pairPending.clear();
                 f.pairSpots.clear();
@@ -1787,8 +1820,9 @@ final class BossMechanics implements Listener {
             tell(f, "&a&l一对圣光柱碎了！", f.adds.isEmpty() ? "" : "&f还剩另一对");
             return;
         }
-        f.pairPending.put(i, now + f.pairWindow);
-        tell(f, "&e&l快打对角那根！", "&f" + f.pairWindow / 20 + " 秒内不打碎，这根会重新立起来");
+        int window = players(f).size() < 2 ? Math.max(f.pairWindow, f.pairWindowSolo) : f.pairWindow; // 一个人来不及跑两头
+        f.pairPending.put(i, now + window);
+        tell(f, "&e&l快打对角那根！", "&f" + window / 20 + " 秒内不打碎，这根会重新立起来");
     }
 
     private void pairTick(Fight f) {
@@ -1809,15 +1843,20 @@ final class BossMechanics implements Listener {
         }
     }
 
-    /** 分担：一个人被点名，圈跟着他走，圈里的人平摊伤害。扛住的人短时间内伤害提高。 */
+    /**
+     * 分担：一个人被点名，圈跟着他走，圈里的人平摊伤害，没进圈的人重伤。
+     * 照提示站在圈里的人不会被这招打死；场上只有一个人时按 solo-damage 算。放这招时首领站着不动。
+     */
     private void soak(Fight f, Skill s, List<Player> ps, Color col) {
         Player m = ps.get(rnd.nextInt(ps.size()));
+        boolean alone = ps.size() == 1;
         m.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, s.warn() + 10, 0, false, false));
         for (Player p : ps) {
             title(p, p == m ? "&6&l圣裁落在你身上！" : "&6&l进 " + m.getName() + " 的金圈！",
-                    p == m ? "&f别跑，让队友进圈一起扛" : "&f人越多每人伤得越少，一个人扛必死", s.warn());
+                    alone ? "&f只有你一个人，站稳硬扛，扛得住" : p == m ? "&f原地等队友进圈一起扛" : "&f一起分担，没进圈的人会重伤", s.warn());
             p.playSound(p.getLocation(), Sound.BLOCK_BELL_USE, 1.5f, 0.6f);
         }
+        f.boss.setAI(false);
         telegraph(s.warn(), t -> {
             Location c = ground(m.getLocation());
             ring(c, s.radius(), col, 1.6f);
@@ -1826,34 +1865,49 @@ final class BossMechanics implements Listener {
                 dust(c.clone().add(0, y, 0), col, 1.2f);
             }
         }, () -> {
-            if (!m.isValid() || m.isDead() || m.getWorld() != f.home.getWorld()) {
+            unroot(f);
+            if (!live(f) || !m.isValid() || m.isDead() || m.getWorld() != f.home.getWorld()) {
                 return;
             }
             Location c = m.getLocation();
             List<Player> in = new ArrayList<>();
-            for (Player p : players(f)) {
+            List<Player> all = players(f);
+            for (Player p : all) {
                 if (flat(p.getLocation(), c) <= s.radius() && Math.abs(p.getLocation().getY() - c.getY()) < 4) {
                     in.add(p);
                 }
             }
             c.getWorld().strikeLightningEffect(c);
             c.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, c, 1, 0, 0, 0, 0, null, true);
-            log(f, "圣裁 " + in.size() + " 人分担");
-            if (in.isEmpty()) {
-                return;
-            }
-            double each = Math.max(s.raw().getDouble("min-each", 0.15), s.damage() / in.size());
+            log(f, "圣裁 " + in.size() + " 人分担，" + (all.size() - in.size()) + " 人没进圈");
+            double each = all.size() == 1 ? s.raw().getDouble("solo-damage", 0.5)
+                    : Math.max(s.raw().getDouble("min-each", 0.15), s.damage() / Math.max(1, in.size()));
             f.blessMult = s.raw().getDouble("bless-mult", 1.25);
             int bless = (int) (s.raw().getDouble("bless", 10) * 20);
-            for (Player p : in) {
-                hurt(p, each, f);
-                if (in.size() > 1 && !p.isDead()) {
+            for (Player p : all) {
+                if (!in.contains(p)) {
+                    if (ps.contains(p)) { // 中途回场的不算
+                        hurtBy(p, s.raw().getDouble("skip-damage", 0.75), f, s);
+                        p.sendActionBar(PvePlugin.c("&c&l你没进金圈，被圣裁波及了"));
+                    }
+                    continue;
+                }
+                hurtSafe(p, each, f, s);
+                if (in.size() > 1) {
                     f.blessed.put(p.getUniqueId(), now + bless);
                     p.sendActionBar(PvePlugin.c("&e一起扛住了！" + bless / 20 + " 秒内对首领伤害 ×" + trim(f.blessMult)));
-                    p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1, false, true));
                 }
+                p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 1, false, true));
             }
         });
+    }
+
+    /** 照提示做的人挨的伤害：再重也留 1 颗心。 */
+    private void hurtSafe(Player p, double pct, Fight f, Skill s) {
+        AttributeInstance mh = p.getAttribute(Attribute.MAX_HEALTH);
+        double max = mh == null ? 20 : mh.getValue();
+        double most = (p.getHealth() + p.getAbsorptionAmount() - 2) / (max * f.mult());
+        hurtBy(p, Math.min(pct, most), f, s);
     }
 
     /** 光暗双印：每人分到一种印记，要站进对应的圈；两个圈都得有人。 */
@@ -1893,6 +1947,7 @@ final class BossMechanics implements Listener {
         }, () -> {
             unroot(f);
             boolean[] manned = new boolean[2];
+            boolean[] owners = new boolean[2]; // 这种印记的人还在不在场；倒下或离场了就不算这个圈
             List<Player> wrong = new ArrayList<>();
             List<Player> all = players(f);
             for (Player p : all) {
@@ -1900,6 +1955,7 @@ final class BossMechanics implements Listener {
                 if (k == null) {
                     continue; // 中途进场的不算
                 }
+                owners[k] = true;
                 if (flat(p.getLocation(), c[k]) <= s.radius() + 0.3) {
                     manned[k] = true;
                 } else {
@@ -1908,9 +1964,9 @@ final class BossMechanics implements Listener {
             }
             f.boss.getWorld().playSound(f.boss.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 2f, 0.7f);
             log(f, "双印 站错 " + wrong.size() + " 人，光圈" + (manned[0] ? "有人" : "没人") + " 暗圈" + (manned[1] ? "有人" : "没人"));
-            if (manned[0] && manned[1]) {
+            if ((manned[0] || !owners[0]) && (manned[1] || !owners[1])) {
                 wrong.forEach(p -> hurt(p, s.damage(), f));
-                if (wrong.isEmpty()) {
+                if (wrong.isEmpty() && manned[0] && manned[1]) {
                     double st = s.raw().getDouble("stun", 4);
                     stun(f, st, s.raw().getDouble("stun-mult", 1.3));
                     tell(f, "&a&l光暗归位！", "&f" + f.def.name() + " 瘫痪 " + trim(st) + " 秒，快打");
@@ -1919,7 +1975,12 @@ final class BossMechanics implements Listener {
             }
             tell(f, "&4&l双印失衡！", "&c两个圈都要有对应印记的人");
             for (Player p : all) {
-                hurt(p, s.raw().getDouble("empty-damage", 0.6), f);
+                double d = s.raw().getDouble("empty-damage", 0.6);
+                if (wrong.contains(p)) {
+                    hurtBy(p, d, f, s);
+                } else {
+                    hurtSafe(p, d, f, s); // 站对的人不会死在队友的失误上
+                }
             }
         });
     }
@@ -1940,6 +2001,7 @@ final class BossMechanics implements Listener {
             return;
         }
         f.cages.put(u, v.getUniqueId());
+        f.boss.setAI(false); // 被关的人动不了，首领也站着，别过去白打
         for (Player p : ps) {
             title(p, p == v ? "&c&l你被关进圣光囚笼！" : "&c&l快救 " + v.getName() + "！",
                     p == v ? "&f等队友打碎笼子" : "&f" + s.warn() / 20 + " 秒内打碎发光的笼子", Math.min(60, s.warn()));
@@ -1955,6 +2017,10 @@ final class BossMechanics implements Listener {
                 boolean gone = !v.isValid() || v.isDead() || v.getWorld() != at.getWorld() || !fights.containsKey(f.boss.getUniqueId());
                 if (broken || gone || t >= s.warn()) {
                     cancel();
+                    unroot(f);
+                    if (f.def.raid() != null && f.def.raid().sequential()) {
+                        f.busyUntil = Math.min(f.busyUntil, now + f.def.raid().gap());
+                    }
                     f.cages.remove(u);
                     addOwner.remove(u);
                     f.minions.remove(u);
@@ -1969,7 +2035,7 @@ final class BossMechanics implements Listener {
                         v.sendActionBar(PvePlugin.c("&a得救了！"));
                     } else {
                         at.getWorld().spawnParticle(Particle.EXPLOSION, at.clone().add(0, 1, 0), 3, 0.5, 0.5, 0.5, 0, null, true);
-                        hurt(v, s.damage(), f);
+                        hurtSafe(v, s.damage(), f, s);
                     }
                     return;
                 }
