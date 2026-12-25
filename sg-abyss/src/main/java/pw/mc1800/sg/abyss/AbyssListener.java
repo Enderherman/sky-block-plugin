@@ -145,7 +145,7 @@ final class AbyssListener implements Listener {
                     return;
                 }
                 boolean saved = m.survive();
-                if (!saved && totem(p, e.getCause())) {
+                if (!saved && m.totems < plugin.totemLimit() && totem(p, e.getCause())) {
                     return;   // 不拦，交给原版：消耗手里的图腾，见 onResurrect
                 }
                 e.setCancelled(true);
@@ -183,7 +183,9 @@ final class AbyssListener implements Listener {
         if (m == null) {
             return;
         }
-        m.say("&6不死图腾&f保住了你！用掉一个");
+        m.totems++;
+        int left = plugin.totemLimit() - m.totems;
+        m.say("&6不死图腾&f保住了你！" + (left > 0 ? "这一局还能用 &e" + left + " &f个" : "&c这一局的图腾次数用完了"));
         plugin.getServer().getScheduler().runTask(plugin, () -> m.player.setNoDamageTicks(30));
     }
 
