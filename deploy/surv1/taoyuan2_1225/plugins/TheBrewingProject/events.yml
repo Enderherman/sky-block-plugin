@@ -1,0 +1,148 @@
+kick-event:
+  # The message to send to the player when getting kicked through the passout event
+  kick-event-message: null
+  # THe message to send to all players when a player gets kicked through the passout event
+  kick-server-message: null
+# How long will a player be passed out?
+pass-out-time: 5min
+# Drunken messages to send if the drunk_message event is enabled (not recommended to have enabled, gets a bit spammy)
+messages:
+- 我没醉，再来一碗！
+puke:
+  # How long should the puke items live
+  despawn-rate: 6s
+  # How long should the player puke
+  puke-time: 4s
+# What events will be randomly chosen over time when the player is drunk
+enabled-random-events:
+- stumble
+- repeating_drunken_walk
+# Teleport destinations for the 'teleport' event
+teleport-destinations: []
+# Whether we should find a safe location at the requested coordinates
+ensure-safe-location: true
+# Should we randomly offset target locations inside a given radius?
+# Set to -1 to use the world's spawn radius
+random-offset-radius: -1
+# How likely should it be that the target location is chosen underground? (%)
+underground-chance: 25
+# Deny joining the server if too drunk
+drunken-join-deny-event:
+  enabled: false
+  probability:
+    probability-expression: 85 - alcohol
+    allowed-ranges:
+      alcohol:
+        min: 85.0
+# Transform text with blurred speech if the player is drunk enough
+blurred-speech: true
+# Drunken players randomly move ridden minecarts and saddled/harnessed animals
+# Boats are not supported due to MC-104494
+stumble-in-vehicles: true
+# Drunken players randomly change direction when flying with an elytra
+stumble-with-elytra: false
+# What upwards velocity the player will get in the kaboom event
+kaboom-velocity: 0.2
+# What health players should be set to in the kaboom event
+# This will not heal them when they have less HP
+kaboom-health: 12.0
+# The duration where player freezes for the fever event
+fever-freezing-time: 10s
+# The duration where player freezes for the fever event
+fever-burning-time: 5s
+# Make your own events, see the wiki at https://hangar.papermc.io/BreweryTeam/TheBrewingProject/pages/Wiki/Configuration#-events
+custom-events:
+  repeating_drunken_walk:
+    probability:
+      probability-expression: 4*probabilityWeight(alcohol)
+      allowed-ranges:
+        alcohol:
+          min: 60.0
+    display-name: 走路摇晃
+    steps:
+    - named-event: drunken_walk
+    - wait-duration: 20s 1t
+    - if-condition:
+        modifier-above:
+          modifier: alcohol
+          value: 60.0
+    - event: repeating_drunken_walk
+# Change the properties of premade events
+named-drunk-event-overrides:
+- name: chicken
+  probability:
+    probability-expression: 0.1*probabilityWeight(alcohol)
+    allowed-ranges:
+      alcohol:
+        min: 99.0
+        max: 100.0
+- name: drunk_message
+  probability:
+    probability-expression: probabilityWeight(alcohol)
+    allowed-ranges:
+      alcohol:
+        min: 25.0
+        max: 100.0
+- name: drunken_walk
+  probability:
+    probability-expression: 4*probabilityWeight(alcohol)
+    allowed-ranges:
+      alcohol:
+        min: 60.0
+        max: 100.0
+- name: fever
+  probability:
+    probability-expression: probabilityWeight(toxins)
+    allowed-ranges:
+      toxins:
+        min: 60.0
+        max: 100.0
+- name: hallucination
+  probability:
+    probability-expression: 9*probabilityWeight(alcohol)
+    allowed-ranges:
+      alcohol:
+        min: 70.0
+        max: 100.0
+- name: kaboom
+  probability:
+    probability-expression: 2*probabilityWeight(alcohol)
+    allowed-ranges:
+      alcohol:
+        min: 60.0
+        max: 100.0
+- name: nausea
+  probability:
+    probability-expression: 10*probabilityWeight(toxins)
+    allowed-ranges:
+      toxins:
+        min: 30.0
+        max: 100.0
+- name: pass_out
+  probability:
+    probability-expression: 2*probabilityWeight(alcohol)
+    allowed-ranges:
+      alcohol:
+        min: 80.0
+        max: 100.0
+- name: puke
+  probability:
+    probability-expression: 4*probabilityWeight(toxins)
+    allowed-ranges:
+      toxins:
+        min: 45.0
+        max: 100.0
+- name: stumble
+  probability:
+    probability-expression: 10*probabilityWeight(alcohol)
+    allowed-ranges:
+      alcohol:
+        min: 40.0
+        max: 100.0
+- name: teleport
+  probability:
+    probability-expression: 0.5*probabilityWeight(alcohol)
+    allowed-ranges:
+      alcohol:
+        min: 90.0
+        max: 100.0

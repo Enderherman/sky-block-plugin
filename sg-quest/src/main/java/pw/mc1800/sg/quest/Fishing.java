@@ -481,7 +481,8 @@ final class Fishing implements Listener {
         lore.add("");
         lore.add("&f状态：&e" + stateText());
         if (running) {
-            lore.add((size() ? "&f我最大的：&a" + fish(p.getUniqueId()) : "&f我的分数：&a") + show(score(p.getUniqueId())) + " &7（第 " + rankOf(p.getUniqueId()) + " 名）");
+            lore.add(size() && score(p.getUniqueId()) <= 0 ? "&f我最大的：&7还没有，去" + zoneName() + "钓一条"
+                    : (size() ? "&f我最大的：&a" + fish(p.getUniqueId()) : "&f我的分数：&a") + show(score(p.getUniqueId())) + " &7（第 " + rankOf(p.getUniqueId()) + " 名）");
         }
         lore.add("&e点击查看排行");
         return Text.icon(Material.FISHING_ROD, "&b&l钓鱼大赛", lore, running);

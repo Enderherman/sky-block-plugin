@@ -3,6 +3,7 @@ package pw.mc1800.sg.taoyuan;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -38,6 +39,22 @@ final class Text {
         }
         it.setItemMeta(meta);
         return it;
+    }
+
+    /** 「世界 x1 z1 x2 z2」或「世界 x1 y1 z1 x2 y2 z2」，两头的方块都算在里面。 */
+    static boolean inside(String box, Location l) {
+        String[] a = box.trim().split("\\s+");
+        if (a.length != 5 && a.length != 7 || !a[0].equals(l.getWorld().getName())) {
+            return false;
+        }
+        int n = (a.length - 1) / 2;
+        double[] at = n == 3 ? new double[]{l.getX(), l.getY(), l.getZ()} : new double[]{l.getX(), l.getZ()};
+        for (int i = 0; i < n; i++) {
+            if (at[i] < Double.parseDouble(a[1 + i]) || at[i] >= Double.parseDouble(a[1 + n + i]) + 1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static String num(long n) {

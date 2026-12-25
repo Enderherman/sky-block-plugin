@@ -2,9 +2,11 @@ package pw.mc1800.sg.taoyuan;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
+import org.bukkit.Tag;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Item;
@@ -13,8 +15,10 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -23,7 +27,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +42,7 @@ final class Kitchen implements Listener {
 
     private final TaoyuanPlugin plugin;
     private final YamlConfiguration state;
+    private Location wild;
 
     Kitchen(TaoyuanPlugin plugin, YamlConfiguration state) {
         this.plugin = plugin;
@@ -62,14 +66,46 @@ final class Kitchen implements Listener {
             return;
         }
         Player p = e.getPlayer();
+        plugin.season().harvested(p);
         ThreadLocalRandom r = ThreadLocalRandom.current();
+        more(e, plugin.bath().harvest(p));
         if (plugin.buffs().active(p, Buffs.Kind.FARM) && r.nextDouble() < plugin.getConfig().getDouble("kitchen.double-chance", 0.5)) {
+            more(e, 1);
+        }
+        if (r.nextDouble() < plugin.getConfig().getDouble("kitchen.good-chance", 0.15)) {
+            e.getBlock().getWorld().dropItemNaturally(e.getBlock().getLocation(), plugin.items().goodCrop(crop, 1));
+        }
+    }
+
+    /** 按机会再掉一份一样的。 */
+    private static void more(BlockDropItemEvent e, double chance) {
+        if (chance > 0 && ThreadLocalRandom.current().nextDouble() < chance) {
             for (Item it : List.copyOf(e.getItems())) {
                 e.getBlock().getWorld().dropItemNaturally(e.getBlock().getLocation(), it.getItemStack().clone());
             }
         }
-        if (r.nextDouble() < plugin.getConfig().getDouble("kitchen.good-chance", 0.15)) {
-            e.getBlock().getWorld().dropItemNaturally(e.getBlock().getLocation(), plugin.items().goodCrop(crop, 1));
+    }
+
+    /** 野生的原木：先在破坏时记下是不是自己放的，等掉东西时再算温泉的加成。 */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onChop(BlockBreakEvent e) {
+        wild = Tag.LOGS.isTagged(e.getBlock().getType()) && plugin.aura() && plugin.bath().harvest(e.getPlayer()) > 0 && !AuraHook.placed(e.getBlock())
+                ? e.getBlock().getLocation() : null;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onLog(BlockDropItemEvent e) {
+        if (wild != null && wild.equals(e.getBlock().getLocation()) && e.getPlayer().getGameMode() != GameMode.CREATIVE) {
+            wild = null;
+            more(e, plugin.bath().harvest(e.getPlayer()));
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHungry(FoodLevelChangeEvent e) {
+        if (e.getEntity() instanceof Player p && e.getFoodLevel() < p.getFoodLevel() && plugin.buffs().active(p, Buffs.Kind.FULL)
+                && ThreadLocalRandom.current().nextBoolean()) {
+            e.setCancelled(true);
         }
     }
 
@@ -191,15 +227,21 @@ final class Kitchen implements Listener {
     // ---------- 订单 ----------
 
     private LocalDate today() {
-        return LocalDate.now(ZoneId.of("Asia/Shanghai"));
+        return LocalDate.now(Season.ZONE);
     }
 
     List<Orders.Order> orders() {
-        return Orders.of(today(), List.copyOf(plugin.dishes().values()), plugin.getConfig().getInt("kitchen.orders-per-day", 5));
+        List<Drink> drinks = plugin.brewing() && plugin.project().opened("jiufang") ? List.copyOf(plugin.drinks().values()) : List.of();
+        List<Orders.Order> all = Orders.of(today(), List.copyOf(plugin.dishes().values()), drinks, plugin.getConfig().getInt("kitchen.orders-per-day", 5));
+        Orders.Order theme = plugin.season().order(today(), drinks);
+        if (theme != null) {
+            all.add(theme);
+        }
+        return all;
     }
 
     private long pay(Orders.Order o) {
-        return Math.round(o.dish().value() * o.amount() * plugin.getConfig().getDouble("kitchen.order-multiplier", 3));
+        return Math.round(o.value() * (o.theme() ? 1.5 : 1) * plugin.getConfig().getDouble("kitchen.order-multiplier", 3));
     }
 
     private String at(Player p) {
@@ -220,8 +262,8 @@ final class Kitchen implements Listener {
             return;
         }
         Orders.Order o = all.get(index);
-        if (!plugin.items().takeAll(p, Map.of("dish:" + o.dish().id(), o.amount()), 1)) {
-            p.sendMessage(Text.c("&6[食肆] &c背包里的 " + o.dish().name() + " &c不够 " + o.amount() + " 份。"));
+        if (!plugin.items().takeAll(p, o.need(), 1)) {
+            p.sendMessage(Text.c("&6[食肆] &c背包里的东西不够这张订单要的。"));
             deny(p);
             return;
         }
@@ -236,6 +278,9 @@ final class Kitchen implements Listener {
         plugin.deposit(p, pay(o));
         p.sendMessage(Text.c("&6[食肆] &f订单交了，收到 &6" + Text.num(pay(o)) + " 金币&f。"));
         p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_YES, 1f, 1f);
+        if (o.theme()) {
+            plugin.season().delivered(p);
+        }
         int goal = plugin.getConfig().getInt("kitchen.week-goal", 20);
         if (week == goal) {
             plugin.reward(p.getUniqueId(), plugin.getConfig().getString("kitchen.week-command", ""));
@@ -245,12 +290,16 @@ final class Kitchen implements Listener {
 
     ItemStack orderIcon(Player p, int index, Orders.Order o) {
         boolean ok = done(p).contains(index);
-        int have = plugin.items().count(p, "dish:" + o.dish().id());
+        boolean enough = true;
         List<Component> lore = new ArrayList<>();
-        lore.add(Text.c("&f要 " + o.dish().name() + " &e×" + o.amount()));
+        for (var n : o.need().entrySet()) {
+            int have = plugin.items().count(p, n.getKey());
+            enough &= have >= n.getValue();
+            lore.add(Text.c("&f要 ").append(plugin.items().label(n.getKey())).append(Text.c(" &e×" + n.getValue() + " &7背包里有 " + have)));
+        }
         lore.add(Text.c("&f给 &6" + Text.num(pay(o)) + " 金币"));
         lore.add(Text.c(""));
-        lore.add(Text.c(ok ? "&a✔ 今天这张已经交了" : have >= o.amount() ? "&a点击交菜" : "&7背包里有 " + have + " 份"));
-        return Text.icon(ok ? Material.LIME_DYE : Material.PAPER, Text.c("&e今日订单 " + (index + 1)), lore, !ok && have >= o.amount());
+        lore.add(Text.c(ok ? "&a✔ 今天这张已经交了" : enough ? "&a点击交货" : "&7凑齐了再来"));
+        return Text.icon(ok ? Material.LIME_DYE : o.theme() ? Material.FIREWORK_ROCKET : Material.PAPER, Text.c(o.theme() ? "&d主题订单 &7钱多一半" : "&e今日订单 " + (index + 1)), lore, !ok && enough);
     }
 }

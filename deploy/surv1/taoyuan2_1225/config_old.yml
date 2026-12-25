@@ -1,0 +1,112 @@
+# SG-Taoyuan：共建桃花源 + 农夫厨房。改完用 /sgtaoyuan reload 生效。
+
+world: zhucheng
+# 坐标写法：x y z 朝向
+points:
+  gate: "3.5 65 65.5 90"        # 施工时把工地里的人送到这里
+  foreman: "-8.5 65 61.5 -90"   # 工头
+  display: "-8.5 66 58.5"       # 工头旁边的进度牌
+  cook: "-19.5 66 60.5 0"       # 厨娘，站在食肆柜台后面
+
+# 挂在房子上的字：盖到第 stage 截才出现
+labels:
+  shisi: {phase: shisi, stage: 5, at: "-12.95 74.3 65.5 -90", scale: 4.5, text: '&6&l桃源食肆'}
+
+build:
+  blocks-per-tick: 4            # 每 tick 放几个方块，4 = 一截大约十秒
+
+# ---------- 共建 ----------
+# 要的东西写「材质名 数量」，MythicMobs 物品写「mm:内部名 数量」
+current-phase: shisi
+auto-start: true                # 开服一分钟后，这一期还没开工就自动开工
+phases:
+  shisi:
+    name: '桃源食肆'
+    finish-say:
+      - '&6[共建] &f食肆开张！进门找厨娘，或者输入 &a/chufang &f做菜。'
+      - '&6[共建] &f亲手收成熟的庄稼，有机会掉 &a优质作物&f，做菜就用它。'
+    packs:
+      shiliao: {name: '石料', icon: STONE_BRICKS, need: ['COBBLESTONE 60000', 'STONE_BRICKS 3000']}
+      jinshu: {name: '金属', icon: IRON_INGOT, need: ['IRON_INGOT 15000', 'COPPER_INGOT 2000']}
+      tianyuan: {name: '田园', icon: WHEAT, need: ['WHEAT 2000', 'PUMPKIN 1000', 'HONEY_BOTTLE 100']}
+      shuichan: {name: '水产', icon: COD, need: ['COD 400', 'SALMON 200', 'TROPICAL_FISH 30']}
+      liemo: {name: '猎魔', icon: IRON_SWORD, need: ['mm:SG_CanRen 200', 'mm:SG_YuJin 150']}
+
+reward:
+  share-cap: 0.4                # 一个人在一个包里最多算四成功劳
+  pack-money: 20000             # 每个包的金币和小号券，按功劳分
+  pack-tickets: 20
+  ticket-command: 'dh giveticket {player} xiao {n}'
+  top-command: 'dh givegem {player} zixuan 1'
+  finish-min-share: 0.05        # 任意一个包里出力到 5%，完工时都有
+  finish-commands: ['dh givegem {player} zixuan 1', 'dh givegem {player} suiji 2']
+  server-xp: 0.5                # 完工后全服技能经验加成
+  server-xp-hours: 72
+  text:
+    - '&f每交满一个包：按出力分 &6金币&f和&b技能经验券'
+    - '&f每个包出力第一：&d自选宝石袋 ×1&f，名字留在牌子上'
+    - '&f全部盖好：任意一个包出力满 5% 的人'
+    - '&f  每人 &d自选宝石袋 ×1&f、&d未鉴定的宝石 ×2'
+    - '&f全服 &a三天技能经验 +50%'
+    - ''
+    - '&7一个人在一个包里最多算四成功劳，'
+    - '&7多交的照样推进度。'
+
+# ---------- 菜的效果 ----------
+# 数值写在插件里，这里只是显示的文字
+effects:
+  FARM: '&a收庄稼有一半机会收双份'
+  MINE: '&a挖掘速度 +40%'
+  HEART: '&a生命上限 +4 颗心'
+  FISH: '&a幸运 +2，更容易钓到宝藏'
+  ROAD: '&a走路快 20%'
+# 这些地方不生效，时间也停着
+disabled-worlds: [shenyuan]
+disabled-regions: ['zhucheng 969 -31 1031 31']   # 演武场：世界 x1 z1 x2 z2
+
+# ---------- 厨房 ----------
+kitchen:
+  enabled: true
+  need-phase: shisi             # 这一期盖好才开门
+  good-chance: 0.15             # 亲手收一棵成熟作物掉优质作物的机会
+  double-chance: 0.5
+  orders-per-day: 5
+  order-multiplier: 3           # 订单给的钱 = value × 份数 × 这个数
+  week-goal: 20
+  week-command: 'dh givegem {player} zixuan 1'
+
+# value 是一份菜的材料值多少回收价，优质作物按普通价 ÷ 0.15 算
+# cost 里 good:作物 = 优质作物；scroll = 要先学会的食谱（MythicMobs 物品）
+dishes:
+  caibao: {name: '&a田园蔬菜煲', look: RABBIT_STEW, kind: FARM, minutes: 60, value: 12,
+    cost: ['good:CARROT 2', 'good:POTATO 2', 'good:BEETROOT 1', 'BROWN_MUSHROOM 4'], story: ['地里有什么，锅里就有什么。']}
+  nanguafan: {name: '&6南瓜饭', look: PUMPKIN_PIE, kind: FARM, minutes: 60, value: 12,
+    cost: ['good:WHEAT 3', 'PUMPKIN 8', 'SUGAR 4'], story: ['金黄软糯，锅巴要抢着吃。']}
+  mantou: {name: '&f麦香馒头', look: BREAD, kind: FARM, minutes: 60, value: 12,
+    cost: ['good:WHEAT 4', 'SUGAR 2'], story: ['刚出笼，掰开还冒热气。']}
+  luosong: {name: '&c&l罗宋汤', look: BEETROOT_SOUP, kind: FARM, minutes: 120, value: 33, scroll: SG_ShiPu_LuoSong,
+    cost: ['good:BEETROOT 5', 'good:POTATO 3', 'good:CARROT 3', 'BEEF 6'], story: ['红亮亮一大碗，越熬越香。']}
+  dunrou: {name: '&6矿工炖肉', look: MUSHROOM_STEW, kind: MINE, minutes: 60, value: 13,
+    cost: ['good:POTATO 3', 'good:CARROT 1', 'BEEF 4'], story: ['下井前来一碗，抡镐都带风。']}
+  tudouniurou: {name: '&6土豆烧牛肉', look: COOKED_BEEF, kind: MINE, minutes: 60, value: 15,
+    cost: ['good:POTATO 4', 'BEEF 5'], story: ['土豆炖得起沙，汤汁拌饭最好。']}
+  kaoyangpai: {name: '&6烤羊排', look: COOKED_MUTTON, kind: MINE, minutes: 60, value: 17,
+    cost: ['good:WHEAT 2', 'good:POTATO 1', 'MUTTON 5'], story: ['外皮焦脆，滋滋冒油。']}
+  tieguo: {name: '&c&l铁锅炖鱼', look: COOKED_COD, kind: MINE, minutes: 120, value: 27, scroll: SG_ShiPu_TieGuo,
+    cost: ['good:POTATO 5', 'good:WHEAT 4', 'COD 6', 'SALMON 4'], story: ['大铁锅贴一圈饼子，咕嘟咕嘟。']}
+  changshou: {name: '&d&l桃源长寿面', look: SUSPICIOUS_STEW, kind: HEART, minutes: 120, value: 29, scroll: SG_ShiPu_ChangShou,
+    cost: ['good:WHEAT 8', 'good:CARROT 3', 'EGG 8', 'CHICKEN 4'], story: ['一碗只有一根面，别咬断。']}
+  yutang: {name: '&b鲑鱼豆腐汤', look: COOKED_SALMON, kind: HEART, minutes: 60, value: 13,
+    cost: ['good:WHEAT 2', 'good:CARROT 2', 'SALMON 5'], story: ['汤色奶白，喝完浑身都暖。']}
+  mizhiji: {name: '&e蜂蜜烤鸡', look: COOKED_CHICKEN, kind: HEART, minutes: 60, value: 16,
+    cost: ['good:WHEAT 2', 'CHICKEN 6', 'HONEY_BOTTLE 1'], story: ['刷了三遍蜜，亮得能照人。']}
+  zaguoyu: {name: '&3&l渔夫杂鱼锅', look: BEETROOT_SOUP, kind: FISH, minutes: 120, value: 26, scroll: SG_ShiPu_YuFu,
+    cost: ['good:POTATO 4', 'good:BEETROOT 3', 'COD 5', 'SALMON 3', 'TROPICAL_FISH 1'], story: ['今天钓到什么，就煮什么。']}
+  haidai: {name: '&3海带鲜汤', look: DRIED_KELP, kind: FISH, minutes: 60, value: 9,
+    cost: ['good:CARROT 2', 'KELP 12', 'COD 3'], story: ['喝一口，就知道鱼在哪儿。']}
+  quqi: {name: '&6可可曲奇', look: COOKIE, kind: ROAD, minutes: 60, value: 18,
+    cost: ['good:COCOA_BEANS 2', 'good:WHEAT 1', 'SUGAR 4'], story: ['揣一包在兜里，边走边吃。']}
+  huluobosu: {name: '&6胡萝卜酥饼', look: GOLDEN_CARROT, kind: ROAD, minutes: 60, value: 9,
+    cost: ['good:CARROT 4', 'good:WHEAT 1', 'EGG 4'], story: ['兔子看了都走不动路。']}
+  nanguapai: {name: '&6南瓜派', look: PUMPKIN_PIE, kind: ROAD, minutes: 60, value: 9,
+    cost: ['good:WHEAT 2', 'PUMPKIN 6', 'EGG 4', 'SUGAR 2'], story: ['切成小块，路上分给朋友。']}

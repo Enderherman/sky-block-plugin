@@ -27,6 +27,8 @@ reward:
 
 # faster 上钩快 | twin 一次两条 | xp 钓鱼技能经验 | longer 个头 | mineral 带矿物 | gem 宝石，都是 0~1
 # 鱼：编号: '名字 原版鱼 最小厘米 最大厘米 [rare|king] [night|rain]'，一种水域最多 8 种。稀有鱼和鱼王要有同名的 MythicMobs 物品 SG_Yu_编号
+# 码头墙上的鱼王榜：need 那座盖好才出现，每十秒翻一种水域
+king-board: {need: matou, at: "zhucheng 57.9 67.2 -38.5 90"}   # 世界 x y z 朝向
 zones:
   he:
     name: '河流湖泊'

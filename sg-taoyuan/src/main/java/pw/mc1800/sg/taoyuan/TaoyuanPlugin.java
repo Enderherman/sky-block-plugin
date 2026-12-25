@@ -6,7 +6,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -25,6 +27,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -70,9 +73,16 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
     private boolean dirty;
     private BukkitTask task;
     private int tick;
+    private Season season;
+    private Museum museum;
+    private Bath bath;
+    private final Map<String, Drink> drinks = new LinkedHashMap<>();
+    private boolean brewing;
+    private boolean aura;
     private Entity foreman;
-    private Entity cook;
-    private TextDisplay board;
+    private String foremanAt = "";
+    private final Map<String, Entity> npcs = new HashMap<>();
+    private final Map<String, TextDisplay> boards = new HashMap<>();
     private final Map<String, TextDisplay> labels = new HashMap<>();
 
     @Override
@@ -88,15 +98,24 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
         buffs = new Buffs(this);
         builder = new Builder(this);
         loadDishes();
+        loadDrinks();
         project = new Project(this, state);
         kitchen = new Kitchen(this, state);
+        season = new Season(this, state);
+        museum = new Museum(this, state);
+        bath = new Bath(this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(kitchen, this);
-        if (getServer().getPluginManager().isPluginEnabled("AuraSkills")) {
+        aura = getServer().getPluginManager().isPluginEnabled("AuraSkills");
+        brewing = getServer().getPluginManager().isPluginEnabled("TheBrewingProject");
+        if (brewing) {
+            getServer().getPluginManager().registerEvents(new TbpHook(this), this);
+        }
+        if (aura) {
             getServer().getPluginManager().registerEvents(new AuraHook(this), this);
         }
         task = getServer().getScheduler().runTaskTimer(this, this::second, 40, 20);
-        getLogger().info("菜 " + dishes.size() + " 道，这一期：" + project.name() + (project.open() ? "，进度 " + (int) (project.progress() * 100) + "%" : "，还没开工"));
+        getLogger().info("菜 " + dishes.size() + " 道，酒 " + (brewing ? drinks.size() + " 种" : "没装酿酒插件") + "，这一期：" + project.name() + (project.open() ? "，进度 " + (int) (project.progress() * 100) + "%" : "，还没开工"));
     }
 
     @Override
@@ -112,11 +131,11 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
                 p.closeInventory();
             }
         }
-        for (Entity e : new Entity[]{foreman, cook, board}) {
-            if (e != null) {
-                e.remove();
-            }
+        if (foreman != null) {
+            foreman.remove();
         }
+        npcs.values().forEach(Entity::remove);
+        boards.values().forEach(Entity::remove);
         labels.values().forEach(Entity::remove);
         if (state != null && dirty) {
             saveNow();
@@ -144,6 +163,50 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
                 getLogger().warning("菜 " + id + " 写错了，先不上：" + e.getMessage());
             }
         }
+    }
+
+    private void loadDrinks() {
+        drinks.clear();
+        ConfigurationSection all = getConfig().getConfigurationSection("drinks");
+        for (String id : all == null ? List.<String>of() : List.copyOf(all.getKeys(false))) {
+            ConfigurationSection s = all.getConfigurationSection(id);
+            try {
+                drinks.put(id, new Drink(id, s.getString("name", id), Material.valueOf(s.getString("look")), Buffs.Kind.valueOf(s.getString("kind")),
+                        s.getInt("minutes", 30) * 60, s.getLong("value"), s.getStringList("steps")));
+            } catch (RuntimeException e) {
+                getLogger().warning("酒 " + id + " 写错了，先不上：" + e.getMessage());
+            }
+        }
+    }
+
+    Map<String, Drink> drinks() {
+        return drinks;
+    }
+
+    /** 装了酿酒插件没有。 */
+    boolean brewing() {
+        return brewing;
+    }
+
+    /** 给 SG-Yu 问的：某一座楼盖好没有。 */
+    public boolean opened(String id) {
+        return project.opened(id);
+    }
+
+    boolean aura() {
+        return aura;
+    }
+
+    Kitchen kitchen() {
+        return kitchen;
+    }
+
+    Season season() {
+        return season;
+    }
+
+    Bath bath() {
+        return bath;
     }
 
     Items items() {
@@ -188,8 +251,14 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
         return new Location(w, Double.parseDouble(a[0]), Double.parseDouble(a[1]), Double.parseDouble(a[2]), a.length > 3 ? Float.parseFloat(a[3]) : 0, 0);
     }
 
-    Location gate() {
-        return point("gate");
+    /** 某一期自己的工头、进度牌、门口；那一期没写就用总的 points。 */
+    Location point(String phase, String name) {
+        String own = getConfig().getString("phases." + phase + "." + name, getConfig().getString("extras." + phase + "." + name, ""));
+        return own.isEmpty() ? point(name) : location(own);
+    }
+
+    Location gate(String phase) {
+        return point(phase, "gate");
     }
 
     String effect(Buffs.Kind k) {
@@ -267,8 +336,10 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
 
     private void second() {
         tick++;
+        buffs.nextSecond();
         for (Player p : Bukkit.getOnlinePlayers()) {
             buffs.tick(p);
+            bath.tick(p);
         }
         if (tick == 60 && getConfig().getBoolean("auto-start", false) && !project.open()) {
             try {
@@ -281,6 +352,14 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
             keepEntities();
             project.advance();
         }
+        if (tick % 60 == 30) {
+            try {
+                project.schedule();
+                season.check();
+            } catch (IOException | RuntimeException e) {
+                getLogger().log(Level.SEVERE, "下一期或加盖没接上", e);
+            }
+        }
         if (dirty && tick % 30 == 0) {
             saveNow();
         }
@@ -288,23 +367,45 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
 
     private void keepEntities() {
         if (project.open()) {
-            foreman = keepVillager(foreman, "foreman", "&6&l共建工头 &f右键我交材料", Villager.Profession.MASON);
-            Location l = point("display");
-            if (l != null && l.isChunkLoaded()) {
-                if (board == null || !board.isValid()) {
-                    board = l.getWorld().spawn(l, TextDisplay.class, d -> {
-                        d.setPersistent(false);
-                        d.setBillboard(Display.Billboard.VERTICAL);
-                        d.setLineWidth(400);
-                    });
-                }
-                board.text(project.board());
+            if (!foremanAt.equals(project.phase()) && foreman != null) { // 换了一期，工头跟着搬过去
+                foreman.remove();
+                foreman = null;
             }
+            foremanAt = project.phase();
+            foreman = keepVillager(foreman, point(foremanAt, "foreman"), "&6&l共建工头 &f右键我交材料", Villager.Profession.MASON);
+        }
+        for (String ph : project.begun()) {
+            Location l = point(ph, "display");
+            if (l == null || !l.isChunkLoaded()) {
+                continue;
+            }
+            TextDisplay b = boards.get(ph);
+            if (b == null || !b.isValid()) {
+                b = l.getWorld().spawn(l, TextDisplay.class, d -> {
+                    d.setPersistent(false);
+                    d.setBillboard(Display.Billboard.VERTICAL);
+                    d.setLineWidth(400);
+                });
+                boards.put(ph, b);
+            }
+            b.text(project.board(ph));
         }
         keepLabels();
-        if (kitchen.open()) {
-            cook = keepVillager(cook, "cook", "&6&l食肆厨娘 &f右键我做菜", Villager.Profession.BUTCHER);
+        ConfigurationSection all = getConfig().getConfigurationSection("npcs");
+        for (String id : all == null ? List.<String>of() : all.getKeys(false)) {
+            ConfigurationSection c = all.getConfigurationSection(id);
+            if (project.opened(c.getString("need", ""))) {
+                Entity now = keepVillager(npcs.get(id), location(c.getString("at", "")), c.getString("name", id), profession(c.getString("job", "farmer")));
+                if (now != null) {
+                    npcs.put(id, now);
+                }
+            }
         }
+    }
+
+    private static Villager.Profession profession(String name) {
+        Villager.Profession p = Registry.VILLAGER_PROFESSION.get(NamespacedKey.minecraft(name));
+        return p == null ? Villager.Profession.NONE : p;
     }
 
     /** 挂在房子上的字，盖到那一截才出现，拆掉就跟着没。 */
@@ -339,8 +440,7 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
     }
 
     /** 不存盘的村民：区块卸掉就没了，回来再放一个，不会越积越多。 */
-    private Entity keepVillager(Entity now, String point, String name, Villager.Profession job) {
-        Location l = point(point);
+    private Entity keepVillager(Entity now, Location l, String name, Villager.Profession job) {
         if (l == null || !l.isChunkLoaded() || now != null && now.isValid()) {
             return now;
         }
@@ -361,25 +461,38 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onNpc(PlayerInteractEntityEvent e) {
-        Entity t = e.getRightClicked();
-        if (!t.equals(foreman) && !t.equals(cook)) {
-            return;
-        }
-        e.setCancelled(true);
-        if (e.getHand() == EquipmentSlot.HAND) {
-            if (t.equals(foreman)) {
-                openProject(e.getPlayer());
-            } else {
-                openKitchen(e.getPlayer());
+        String cmd = npcCommand(e.getRightClicked());
+        if (cmd != null) {
+            e.setCancelled(true);
+            if (e.getHand() == EquipmentSlot.HAND) {
+                e.getPlayer().performCommand(cmd);
             }
         }
     }
 
+    /** 右键这个村民等于输入哪条指令；不是我们的村民返回 null。 */
+    private String npcCommand(Entity t) {
+        if (t.equals(foreman)) {
+            return "gongjian";
+        }
+        for (var n : npcs.entrySet()) {
+            if (t.equals(n.getValue())) {
+                return getConfig().getString("npcs." + n.getKey() + ".command", "gongjian");
+            }
+        }
+        return null;
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void onHurt(EntityDamageEvent e) {
-        if (e.getEntity().equals(foreman) || e.getEntity().equals(cook)) {
+        if (npcCommand(e.getEntity()) != null) {
             e.setCancelled(true);
         }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        bath.left(e.getPlayer());
     }
 
     // ---------- 界面 ----------
@@ -463,17 +576,101 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
                 openKitchen(p);
             });
         }
-        Dish now = buffs.current(p);
+        List<String> month = season.lines(p);
+        if (!month.isEmpty()) {
+            g.inv.setItem(0, Text.icon(Material.FIREWORK_ROCKET, Text.c("&d&l本月主题 · " + season.now().getString("name")), month.stream().map(Text::c).toList(), true));
+        }
+        if (project.opened("jiufang") && brewing) {
+            g.inv.setItem(8, Text.icon(Material.BREWING_STAND, Text.c("&6&l酒坊酒单"), List.of(Text.c("&f六种喝的怎么酿，设备怎么搭"), Text.c("&a点击查看")), false));
+            g.acts.put(8, shift -> openDrinks(p));
+        }
+        Meal now = buffs.current(p, Buffs.Slot.DISH);
         g.inv.setItem(4, Text.icon(Material.CAMPFIRE, Text.c("&6&l桃源食肆"), List.of(
                 Text.c("&f亲手收成熟的庄稼，偶尔会掉优质作物。"),
                 Text.c("&f凑齐材料点一下就能做菜。"),
                 Text.c(""),
-                Text.c(now == null ? "&7现在没有菜的效果" : "&f正在生效：" + now.name() + " &7还剩 " + Text.minutes(buffs.left(p)))), false));
+                Text.c(now == null ? "&7现在没有菜的效果" : "&f正在生效：" + now.name() + " &7还剩 " + Text.minutes(buffs.left(p, Buffs.Slot.DISH)))), false));
         int goal = getConfig().getInt("kitchen.week-goal", 20);
         g.inv.setItem(36, Text.icon(Material.WRITABLE_BOOK, Text.c("&e今日订单"), List.of(
                 Text.c("&f每天 " + os.size() + " 张，所有人都一样，每张能交一次。"),
                 Text.c("&f这周已交 &e" + Math.min(kitchen.weekCount(p), goal) + "&7/" + goal + "&f，交满送一个 &d自选宝石袋"),
                 Text.c("&7每周一重新算")), false));
+        p.openInventory(g.inv);
+    }
+
+    /** 酒单：六种喝的和三样设备。 */
+    void openDrinks(Player p) {
+        if (!project.opened("jiufang") || !brewing) {
+            p.sendMessage(Text.c("&6[酒坊] &7酒坊还没开张，食肆开张一周后就能酿酒。"));
+            return;
+        }
+        Gui g = gui(5, "&8桃源酒坊");
+        closeAct(g, 40, p);
+        Meal now = buffs.current(p, Buffs.Slot.DRINK);
+        g.inv.setItem(4, Text.icon(Material.BREWING_STAND, Text.c("&6&l桃源酒坊"), List.of(
+                Text.c("&f在自己家里搭锅、蒸馏器和木桶，慢慢酿。"),
+                Text.c("&f用料、时间、木头越准，星星越多，管得越久。"),
+                Text.c("&f一道菜加一杯喝的，可以同时生效。"),
+                Text.c(""),
+                Text.c(now == null ? "&7现在没有喝的效果" : "&f正在生效：" + now.name() + " &7还剩 " + Text.minutes(buffs.left(p, Buffs.Slot.DRINK)))), false));
+        int[] slots = {10, 11, 12, 14, 15, 16};
+        int i = 0;
+        for (Drink d : drinks.values()) {
+            if (i < slots.length) {
+                List<Component> lore = new ArrayList<>();
+                lore.add(Text.c("&f" + effect(d.kind()) + "&7，最好的管 " + Text.minutes(d.seconds())));
+                lore.add(Text.c(""));
+                d.steps().forEach(t -> lore.add(Text.c("&f" + t)));
+                g.inv.setItem(slots[i++], Text.icon(d.look(), Text.c(d.name()), lore, false));
+            }
+        }
+        int at = 29;
+        for (Map<?, ?> m : getConfig().getMapList("brew-guide")) {
+            List<Component> lore = new ArrayList<>();
+            if (m.get("text") instanceof List<?> l) {
+                l.forEach(t -> lore.add(Text.c("&f" + t)));
+            }
+            g.inv.setItem(at, Text.icon(Material.valueOf("" + m.get("icon")), Text.c("&e" + m.get("name")), lore, false));
+            at += 2;
+        }
+        p.openInventory(g.inv);
+    }
+
+    void openMuseum(Player p, int page, boolean missing) {
+        if (!museum.open()) {
+            p.sendMessage(Text.c("&6[珍宝阁] &7珍宝阁还没盖，轮到它的时候会开工。"));
+            return;
+        }
+        List<Material> list = museum.all().stream().filter(m -> !missing || museum.donor(m) == null).toList();
+        int pages = Math.max(1, Math.ceilDiv(list.size(), 36));
+        int at = Math.clamp(page, 0, pages - 1);
+        Gui g = gui(6, "&8万物图鉴 · " + (at + 1) + "/" + pages);
+        closeAct(g, 49, p);
+        for (int i = 0; i < 36 && at * 36 + i < list.size(); i++) {
+            g.inv.setItem(9 + i, museum.icon(list.get(at * 36 + i)));
+        }
+        int lit = museum.lit();
+        int all = museum.all().size();
+        g.inv.setItem(4, Text.icon(Material.AMETHYST_CLUSTER, Text.c("&6&l万物图鉴"), List.of(
+                Text.c("&f每种东西捐一件，全服一起点亮，图鉴上留你的名字。"),
+                Text.c(Text.bar((double) lit / all) + " &e" + lit + "&7/" + all),
+                Text.c("&f每亮一成，全服技能经验 +50% 一天"),
+                Text.c("&f你捐了 &e" + museum.mine(p) + " &f种")), false));
+        int ready = museum.ready(p);
+        g.inv.setItem(8, Text.icon(ready > 0 ? Material.CHEST : Material.HOPPER, Text.c(ready > 0 ? "&a捐出背包里的 " + ready + " 种新东西" : "&7背包里没有还缺的东西"), List.of(
+                Text.c("&f每种只收一件，每件给 &6" + getConfig().getInt("museum.money", 50) + " 金币"),
+                Text.c("&f每捐满 " + getConfig().getInt("museum.personal-every", 20) + " 种，再给一张技能经验券"),
+                Text.c("&7快捷栏里的不收；附过魔、改过名、用旧了的不收")), ready > 0));
+        g.acts.put(8, s -> {
+            museum.donate(p);
+            openMuseum(p, at, missing);
+        });
+        g.inv.setItem(47, Text.icon(Material.ARROW, Text.c("&e上一页"), List.of(), false));
+        g.acts.put(47, s -> openMuseum(p, at - 1, missing));
+        g.inv.setItem(51, Text.icon(Material.ARROW, Text.c("&e下一页"), List.of(), false));
+        g.acts.put(51, s -> openMuseum(p, at + 1, missing));
+        g.inv.setItem(45, Text.icon(Material.SPYGLASS, Text.c(missing ? "&e看全部" : "&e只看还缺的"), List.of(), false));
+        g.acts.put(45, s -> openMuseum(p, 0, !missing));
         p.openInventory(g.inv);
     }
 
@@ -509,10 +706,11 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender s, Command cmd, String label, String [] a) {
         if (!cmd.getName().equals("sgtaoyuan")) {
             if (s instanceof Player p) {
-                if (cmd.getName().equals("gongjian")) {
-                    openProject(p);
-                } else {
-                    openKitchen(p);
+                switch (cmd.getName()) {
+                    case "gongjian" -> openProject(p);
+                    case "jiufang" -> openDrinks(p);
+                    case "zhenbao" -> openMuseum(p, 0, false);
+                    default -> openKitchen(p);
                 }
             }
             return true;
@@ -534,6 +732,7 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
                     }
                     reloadConfig();
                     loadDishes();
+                    loadDrinks();
                     project.load();
                     say(s, "&a已重新读取 config.yml");
                 }

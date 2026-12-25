@@ -1,0 +1,135 @@
+# Config version. Don't change this
+config-version: 1
+# What language file should we use? See: /TheBrewingProject/locale
+language: zh-CN
+# Whether an ingredient can be added into a brew regardless if it's not in any of the recipes
+allow-unregistered-ingredients: false
+# Whether items should be consumed when in creative mode when using it on tbp structures
+consume-items-in-creative: false
+# Some clients and tools allow players to see the NBT data of an item, which, for our potions, includes
+# all the brewing steps it went through. Encrypt this data to prevent it from being abused as a recipe?
+encrypt-sensitive-data: true
+# The key that is going to be used for the encryption, this is unique per server
+# A list of previous keys to try when decryption with the current one fails
+previousEncryptionKeys: []
+# Should we re-encrypt all items in opened inventories to use the newest encryption standard and the latest key?
+# If your encryption key got leaked, use this to prevent anyone from seeing items encrypted with old keys ever again
+reencryptItemsInInventories: false
+# Whether we should try to migrate old brews from BreweryX (TBP's predecessor) to the new TBP format
+migrateFromBreweryX: false
+# A list of encryption seeds from BreweryX used to convert encrypted BreweryX brews
+# This only converts brews when a recipe with matching id is configured in TBP
+breweryxMigrationSeeds: []
+# Empty any drink when right-clicking a hopper. If false, only applies to failed brews
+empty-any-drink-using-hopper: false
+# How a brewer should be displayed on the brew
+# Values = [none, first_step, last_step, lead_brewer, all]
+brewers-display: LEAD_BREWER
+# Define the order to display the brew tooltip in the item lore
+brew-tooltip-order:
+- RECIPE_LORE
+- EMPTY_LINE
+- SEALED_TEXT
+- SCORE
+- STEPS
+- BREWERS
+- MODIFIER
+cauldrons:
+  # What blocks cauldrons must have below them to be able to brew.
+  # If this list is empty, cauldrons will brew regardless of the block below them.
+  # Campfires must be lit and lava must be a source block.
+  heat-sources:
+  - minecraft:campfire
+  - minecraft:soul_campfire
+  - minecraft:lava
+  - minecraft:fire
+  - minecraft:soul_fire
+  - minecraft:magma_block
+  # How many ticks it will take to cook something one minute
+  cooking-minute-ticks: 1200
+  # The base color lava cauldrons have
+  lava-base-particle-color: '#d45a12'
+  # The base color water cauldrons have. If none is provided, the biome color will be used
+  water-base-particle-color: null
+  # The base color snow cauldrons have
+  snow-base-particle-color: '#f8fdfd'
+  # The base color snow cauldrons have
+  failed-particle-color: GRAY
+  # The water color is a text display, this defines the opacity of the text display (0 - 255)
+  water-color-opacity: 128
+  # To whom animations should be rendered when adding items [none, brewer, everyone]
+  ingredient-added-animation-display: NONE
+  # Reset the ingredient cook time whenever a new ingredient is added
+  reset-cook-time-on-ingredient-add: true
+  # How to display the time [action_bar, chat, title]
+  clock-display: ACTION_BAR
+  # What items can be used to display time
+  clock-items:
+  - clock
+  # What particles should be displayed when brewing in a cauldron
+  # Allowed particle effects can be found here https://jd.papermc.io/paper/26.1.2/org/bukkit/Particle.html
+  cook-particle-definitions:
+  - +++crit/0.01/0.8;INF
+  - entity_effect/0.1/0.1;INF
+  - dust/0.2/0.05;0.1
+  # What particles should be displayed when brewing in a cauldron
+  # Allowed particle effects can be found here https://jd.papermc.io/paper/26.1.2/org/bukkit/Particle.html
+  mix-particle-definitions:
+  - +++crit/0.01/0.8;INF
+  - entity_effect/0.05
+  # Whether sealed brews can be added as an ingredient to a cauldron brewing a different recipe
+  allow-sealed-brew-as-ingredient: false
+  # What items should be transformed into another item when added as an ingredient
+  ingredient-empty-transforms:
+    brewery:*: glass_bottle
+    potion: glass_bottle
+    lingering_potion: glass_bottle
+    honey_bottle: glass_bottle
+    ominous_bottle: glass_bottle
+    dragons_breath: glass_bottle
+    milk_bucket: bucket
+    lava_bucket: bucket
+    water_bucket: bucket
+    powder_snow_bucket: bucket
+    beetroot_soup: bowl
+    mushroom_stew: bowl
+    rabbit_stew: bowl
+    suspicious_stew: bowl
+barrels:
+  # How many ticks it will take to age a brew one year
+  aging-year-ticks: 24000
+  # Should players only be able to create barrels with a sign that has a keyword on the first line?
+  require-sign-keyword: false
+  # For what keywords should we check? (case insensitive)
+  sign-keywords:
+  - barrel
+# This field accepts either a single sound definition or a list of definitions.
+# If a list is provided, one sound will be chosen randomly.
+
+# A single sound entry is a string with one of the following formats
+# - <sound_id>
+# - <sound_id>/<pitch>
+# - <sound_id>/<min_pitch>;<max_pitch>
+
+# See the default values below for examples
+sounds:
+  barrel-close: minecraft:block.barrel.close/0.8;0.9
+  barrel-open: minecraft:block.barrel.open/0.8;0.9
+  cauldron-ingredient-add-brew: minecraft:block.pointed_dripstone.drip_water_into_cauldron/0.55;0.65
+  cauldron-ingredient-add: minecraft:entity.generic.splash/1.4;1.6
+  cauldron-brew-extract: minecraft:item.bottle.fill/0.9;1.0
+  distillery-access: minecraft:block.vault.fall
+  distillery-process: minecraft:block.brewing_stand.brew
+  kaboom: minecraft:entity.generic.explode
+  empty-failed-drink: minecraft:item.bottle.empty
+# The aliases for the 'tbp' command
+command-aliases:
+- brewery
+- brew
+# Disable some integrations. (Only loaded on startup)
+# Matches against an integration type and integration name.
+# for example 'item.nexo' for exact match, and just 'nexo' to match with all nexo integrations
+integration-blacklist: []
+# What modules should show verbose logs to the console,
+# can be a list with the allowed [resource_pack_parsing]
+verbose-logging: []

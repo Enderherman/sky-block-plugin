@@ -1,0 +1,30 @@
+# 酒量。喝酒涨，慢慢退；喝牛奶、吃面包解酒
+drunken-modifiers:
+- name: alcohol
+  min-value: 0.0
+  max-value: 100.0
+  decrement-time: '200'
+  increment-dependency: consumed_alcohol
+  display-name: 酒意
+# 自带的几个事件要用到这一项，不配就报错；没有东西会让它涨
+- name: toxins
+  min-value: 0.0
+  max-value: 100.0
+  decrement-time: '800'
+  increment-dependency: consumed_toxins
+  display-name: 反胃
+drunken-displays:
+- message: '<gray>酒意 <red>[<bars>]'
+  filter: abs(consumed_alcohol)
+  display-value: alcohol
+  display-window: ACTION_BAR
+drunken-tooltips:
+- filter: alcohol
+  brewing-tooltip: <lang:tbp.brew.tooltip.detailed-alcoholic:'<alcohol>'>
+  default-tooltip: <lang:tbp.brew.tooltip.alcoholic>
+  sealed-tooltip: <lang:tbp.brew.tooltip.alcoholic>
+consumables:
+- alcohol: -30.0
+  type: milk_bucket
+- alcohol: -10.0
+  type: bread

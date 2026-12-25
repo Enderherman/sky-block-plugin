@@ -1,0 +1,20 @@
+  bowu:
+    display: "&5&l[博物君子]"
+    how: "生存一区珍宝阁捐满 60 种东西（/zhenbao）"
+    attributes: ["luck 1"]
+    effect-text: "幸运 +1"
+  kaigong:
+    display: "&6&l[桃源匠人]"
+    how: "生存一区 2027 年 1 月交满 12 张主题订单"
+    attributes: ["block_interaction_range 0.5"]
+    effect-text: "放方块、挖方块远半格"
+  xinchun:
+    display: "&c&l[新春掌勺]"
+    how: "生存一区 2027 年 2 月交满 12 张主题订单"
+    attributes: ["max_health 2"]
+    effect-text: "生命上限 +1 颗心"
+  chungeng:
+    display: "&a&l[春耕能手]"
+    how: "生存一区 2027 年 3 月交满 12 张主题订单"
+    attributes: ["movement_speed 5%"]
+    effect-text: "走路速度 +5%"

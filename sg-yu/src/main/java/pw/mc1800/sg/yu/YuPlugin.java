@@ -12,7 +12,9 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -73,6 +75,8 @@ public final class YuPlugin extends JavaPlugin implements Listener {
     private Codex codex;
     private boolean dirty;
     private BukkitTask task;
+    private TextDisplay board;
+    private int boardPage;
 
     @Override
     public void onEnable() {
@@ -90,6 +94,7 @@ public final class YuPlugin extends JavaPlugin implements Listener {
                 save();
             }
         }, 600, 600);
+        getServer().getScheduler().runTaskTimer(this, this::boardTick, 200, 200);
         getLogger().info("水域 " + zones.size() + " 种，鱼 " + zones.values().stream().mapToInt(z -> z.fish().size()).sum() + " 种");
     }
 
@@ -97,6 +102,9 @@ public final class YuPlugin extends JavaPlugin implements Listener {
     public void onDisable() {
         if (task != null) {
             task.cancel();
+        }
+        if (board != null) {
+            board.remove();
         }
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.getOpenInventory().getTopInventory().getHolder(false) instanceof Gui) {
@@ -353,6 +361,86 @@ public final class YuPlugin extends JavaPlugin implements Listener {
 
     // ---------- 图鉴 ----------
 
+    // ---------- 鱼王榜 ----------
+
+    /** 码头盖好才开。没装 SG-Taoyuan 就一直不开。 */
+    private boolean kingsOpen() {
+        return getServer().getPluginManager().getPlugin("SG-Taoyuan") != null && TaoyuanHook.opened(getConfig().getString("king-board.need", "matou"));
+    }
+
+    /** 全服纪录最多的几个人：名字到几条。 */
+    private List<Map.Entry<String, Integer>> kings() {
+        Map<String, Integer> n = new HashMap<>();
+        zones.values().forEach(z -> z.fish().stream().filter(f -> codex.record(f.id()) > 0).forEach(f -> n.merge(codex.recordName(f.id()), 1, Integer::sum)));
+        return n.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())).limit(5).toList();
+    }
+
+    /** 码头墙上的榜，每十秒翻一种水域。 */
+    private void boardTick() {
+        String[] a = getConfig().getString("king-board.at", "").trim().split("\\s+"); // 世界 x y z 朝向
+        World w = a.length == 5 ? Bukkit.getWorld(a[0]) : null;
+        if (w == null || zones.isEmpty() || !kingsOpen()) {
+            return;
+        }
+        Location l = new Location(w, Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]), Float.parseFloat(a[4]), 0);
+        if (!l.isChunkLoaded()) {
+            return;
+        }
+        if (board == null || !board.isValid()) {
+            board = w.spawn(l, TextDisplay.class, d -> {
+                d.setPersistent(false);
+                d.setBillboard(Display.Billboard.FIXED);
+                d.setLineWidth(400);
+            });
+        }
+        Zone z = List.copyOf(zones.values()).get(boardPage++ % zones.size());
+        StringBuilder s = new StringBuilder("&3&l鱼王榜 &b" + z.name());
+        for (Fish f : z.fish()) {
+            s.append("\n&f").append(f.name()).append(codex.record(f.id()) > 0 ? " &e" + codex.record(f.id()) + " 厘米 &a" + codex.recordName(f.id()) : " &8还没有人");
+        }
+        board.text(Text.c(s.toString()));
+    }
+
+    private void openKings(Player p) {
+        if (!kingsOpen()) {
+            p.sendMessage(Text.c("&3[码头] &7渔港码头盖好才有鱼王榜。你钓过的最大一条先记着，输入 &a/yutu &7能看。"));
+            return;
+        }
+        Gui g = new Gui();
+        g.inv = Bukkit.createInventory(g, 54, Text.c("&8鱼王榜"));
+        int row = 0;
+        for (Zone z : zones.values()) {
+            if (row >= 5) {
+                break;
+            }
+            g.inv.setItem(row * 9, Text.icon(z.icon(), Text.c("&b&l" + z.name()), List.of(Text.c("&f这种水里每种鱼的全服最大纪录")), false));
+            for (int i = 0; i < z.fish().size() && i < 8; i++) {
+                Fish f = z.fish().get(i);
+                double cm = codex.record(f.id());
+                g.inv.setItem(row * 9 + 1 + i, cm > 0
+                        ? Text.icon(f.look(), Text.c("&f" + f.name()), List.of(Text.c("&f最大 &e" + cm + " 厘米"), Text.c("&f鱼王 &a" + codex.recordName(f.id())), Text.c("&7你的最大 " + codex.best(p.getUniqueId(), f.id()) + " 厘米")),
+                        codex.recordName(f.id()).equals(p.getName()))
+                        : Text.icon(Material.GRAY_DYE, Text.c("&7" + f.name()), List.of(Text.c("&8还没有人钓到")), false));
+            }
+            row++;
+        }
+        var pane = Text.icon(Material.LIGHT_BLUE_STAINED_GLASS_PANE, Component.text(" "), List.of(), false);
+        for (int i = 45; i < 54; i++) {
+            g.inv.setItem(i, pane);
+        }
+        List<Component> top = new ArrayList<>();
+        int i = 1;
+        for (var k : kings()) {
+            top.add(Text.c("&7第 " + i++ + " 名 &e" + k.getKey() + " &f" + k.getValue() + " 种"));
+        }
+        g.inv.setItem(49, Text.icon(Material.HEART_OF_THE_SEA, Text.c("&6谁的鱼王最多"), top.isEmpty() ? List.of(Text.c("&8还没有纪录")) : top, false));
+        g.inv.setItem(47, Text.icon(Material.BOOK, Text.c("&e看我的图鉴"), List.of(), false));
+        g.commands.put(47, "yutu");
+        g.inv.setItem(53, Text.icon(Material.BARRIER, Text.c("&c关闭"), List.of(), false));
+        g.commands.put(53, "");
+        p.openInventory(g.inv);
+    }
+
     private void open(Player p) {
         Gui g = new Gui();
         g.inv = Bukkit.createInventory(g, 54, Text.c("&8鱼类图鉴"));
@@ -459,6 +547,12 @@ public final class YuPlugin extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
+        if (cmd.getName().equals("yuwang")) {
+            if (s instanceof Player p) {
+                openKings(p);
+            }
+            return true;
+        }
         if (cmd.getName().equals("yutu")) {
             if (s instanceof Player p) {
                 open(p);

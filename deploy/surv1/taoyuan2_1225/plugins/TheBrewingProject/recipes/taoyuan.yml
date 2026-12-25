@@ -1,0 +1,100 @@
+enabled: true
+recipes:
+  taohua:
+    brew-difficulty: 3
+    potion-attributes:
+      color: ffb7d5
+      name: 酸涩的桃花酿/桃花酿/陈年桃花酿
+      lore:
+        - '<gray>樱花瓣泡在蜂蜜里，喝一口像过了一个春天'
+    steps:
+      - type: cook
+        cauldron-type: water
+        cook-time: 3
+        ingredients: [pink_petals/8, honey_bottle/2]
+      - type: distill
+        runs: 1
+      - type: age
+        age-years: 1
+        barrel-type: cherry
+    modifiers:
+      alcohol: 12
+  fengmi:
+    brew-difficulty: 3
+    potion-attributes:
+      color: ffaa00
+      name: 寡淡的蜂蜜酒/蜂蜜酒/金黄蜂蜜酒
+      lore:
+        - '<gray>脚步轻快，路也变短了'
+    steps:
+      - type: cook
+        cauldron-type: water
+        cook-time: 4
+        ingredients: [honey_bottle/4]
+      - type: distill
+        runs: 1
+      - type: age
+        age-years: 1
+        barrel-type: birch
+    modifiers:
+      alcohol: 12
+  jiangguo:
+    brew-difficulty: 3
+    potion-attributes:
+      color: c2185b
+      name: 发酸的甜浆果酒/甜浆果酒/醇厚甜浆果酒
+      lore:
+        - '<gray>微酸微甜，今天手气不错'
+    steps:
+      - type: cook
+        cauldron-type: water
+        cook-time: 3
+        ingredients: [sweet_berries/12]
+      - type: age
+        age-years: 2
+        barrel-type: oak
+    modifiers:
+      alcohol: 10
+  mijiu:
+    brew-difficulty: 4
+    potion-attributes:
+      color: f5f0dc
+      name: 浑浊的米酒/米酒/清亮的米酒
+      lore:
+        - '<gray>下矿前来一碗，抡镐不累'
+    steps:
+      - type: cook
+        cauldron-type: water
+        cook-time: 5
+        ingredients: [wheat/8, sugar/3]
+      - type: distill
+        runs: 2
+      - type: age
+        age-years: 1
+        barrel-type: spruce
+    modifiers:
+      alcohol: 15
+  lvcha:
+    brew-difficulty: 1
+    potion-attributes:
+      color: 7cb342
+      name: 淡绿茶/绿茶/明前绿茶
+      lore:
+        - '<gray>清心明目，夜里也看得见'
+    steps:
+      - type: cook
+        cauldron-type: water
+        cook-time: 1
+        ingredients: [azalea_leaves/3]
+  kekao:
+    brew-difficulty: 1
+    potion-attributes:
+      color: 6d3b1a
+      name: 稀热可可/热可可/浓香热可可
+      lore:
+        - '<gray>暖乎乎的，不容易饿'
+    steps:
+      - type: cook
+        cauldron-type: water
+        cook-time: 2
+        ingredients: [cocoa_beans/4, sugar/2, milk_bucket/1]

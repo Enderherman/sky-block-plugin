@@ -129,8 +129,17 @@ final class BuildContest implements Listener {
         return latestSettle().plusWeeks(1).toInstant().toEpochMilli();
     }
 
-    /** 本周主题：按第几周轮着来，重启不变；配置里没写就没有主题。 */
+    /**
+     * 本周主题：这一轮结算那天所在的月份在 month-themes 里写了，就用那个月第几个星期日对应的（不够就用最后一个）；
+     * 没写的月份按第几周轮着来。重启不变；都没写就没有主题。
+     */
     String theme() {
+        long last = pl.state.getLong("build.last-settle", 0);
+        LocalDate end = (last > 0 ? java.time.Instant.ofEpochMilli(last).atZone(now().getZone()) : latestSettle()).toLocalDate().plusWeeks(1);
+        List<String> month = cfg().getStringList("month-themes." + java.time.YearMonth.from(end));
+        if (!month.isEmpty()) {
+            return month.get(Math.min((end.getDayOfMonth() - 1) / 7, month.size() - 1));
+        }
         List<String> l = cfg().getStringList("themes");
         if (l.isEmpty()) {
             return "";

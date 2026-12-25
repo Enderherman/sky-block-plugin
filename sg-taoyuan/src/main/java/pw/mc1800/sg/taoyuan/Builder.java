@@ -37,7 +37,7 @@ final class Builder {
     private record Cell(int x, int y, int z, BlockData data) {
     }
 
-    private record Job(List<Cell> cells, World world, Runnable after) {
+    private record Job(List<Cell> cells, World world, Location gate, Runnable after) {
     }
 
     private final TaoyuanPlugin plugin;
@@ -76,7 +76,7 @@ final class Builder {
             }
             write(undo, old);
         }
-        enqueue(new Job(cells, w, after));
+        enqueue(new Job(cells, w, plugin.gate(phase), after));
         return true;
     }
 
@@ -86,7 +86,7 @@ final class Builder {
             return false;
         }
         List<Cell> cells = read(f);
-        enqueue(new Job(cells.reversed(), w, () -> {
+        enqueue(new Job(cells.reversed(), w, plugin.gate(phase), () -> {
             f.delete();
             after.run();
         }));
@@ -104,7 +104,7 @@ final class Builder {
 
     /** 站在工地里的人先请出去，免得被砌进墙里。 */
     private void moveOut(Job j) {
-        Location gate = plugin.gate();
+        Location gate = j.gate;
         if (gate == null || j.cells.isEmpty()) {
             return;
         }

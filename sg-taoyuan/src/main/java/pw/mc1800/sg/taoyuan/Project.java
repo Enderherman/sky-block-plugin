@@ -31,6 +31,8 @@ import java.util.logging.Level;
 /** 共建：当前这一期的五个收集包、进度、完工和发奖。 */
 final class Project {
 
+    private static final long DAY = 86_400_000L;
+
     private final TaoyuanPlugin plugin;
     private final YamlConfiguration state;
     private final Map<String, Pack> packs = new LinkedHashMap<>();
@@ -51,7 +53,8 @@ final class Project {
 
     void load() {
         packs.clear();
-        phase = plugin.getConfig().getString("current-phase", "");
+        phase = state.getString("current", plugin.getConfig().getString("current-phase", ""));
+        stamp();
         ConfigurationSection c = cfg();
         if (c == null) {
             return;
@@ -83,6 +86,82 @@ final class Project {
         }
     }
 
+    /** 开工和完工的时间。1.1.0 以前没记，第一次读到时补成现在。 */
+    private void stamp() {
+        String at = "phase." + phase + ".";
+        if (state.getBoolean(at + "laid") && !state.contains(at + "started")) {
+            state.set(at + "started", System.currentTimeMillis());
+            plugin.dirty();
+        }
+        if (state.getBoolean(at + "finished") && !state.contains(at + "finished-at")) {
+            state.set(at + "finished-at", System.currentTimeMillis());
+            plugin.dirty();
+        }
+    }
+
+    // ---------- 下一期和不用交材料的加盖 ----------
+
+    /** 排在这一期后面的是哪期，没有了返回 null。 */
+    private String next() {
+        List<String> order = plugin.getConfig().getStringList("phase-order");
+        int i = order.indexOf(phase);
+        return i < 0 || i + 1 >= order.size() ? null : order.get(i + 1);
+    }
+
+    /** 下一期最早什么时候开工。 */
+    private long nextAt() {
+        return state.getLong("phase." + phase + ".started") + plugin.getConfig().getInt("phase-gap-days", 14) * DAY;
+    }
+
+    /** 每分钟看一次：到时候了就开下一期，或者把加盖的房子盖起来。 */
+    void schedule() throws IOException {
+        World w = plugin.world();
+        if (w == null || plugin.builder().busy()) {
+            return;
+        }
+        ConfigurationSection ex = plugin.getConfig().getConfigurationSection("extras");
+        for (String id : ex == null ? List.<String>of() : ex.getKeys(false)) {
+            if (!opened(id) && extraDue(id, ex.getConfigurationSection(id))) {
+                Runnable after = () -> {
+                    state.set("extra." + id + ".done", true);
+                    plugin.saveNow();
+                    ex.getStringList(id + ".say").forEach(this::say);
+                };
+                if (!plugin.builder().build(id, 1, w, after)) {
+                    after.run();
+                }
+                return;
+            }
+        }
+        String next = next();
+        if (finished() && next != null && System.currentTimeMillis() >= nextAt()) {
+            state.set("current", next);
+            load();
+            start();
+        }
+    }
+
+    private boolean extraDue(String id, ConfigurationSection s) {
+        String after = s.getString("after", "");
+        return finished(after) && System.currentTimeMillis() >= state.getLong("phase." + after + ".finished-at", Long.MAX_VALUE) + s.getInt("days") * DAY;
+    }
+
+    /** 一座楼（共建的或加盖的）盖好没有，盖好就能用里面的玩法。 */
+    boolean opened(String id) {
+        return finished(id) || state.getBoolean("extra." + id + ".done", false);
+    }
+
+    /** 已经动工的各期，按先后。 */
+    List<String> begun() {
+        List<String> out = new ArrayList<>(plugin.getConfig().getStringList("phase-order"));
+        out.removeIf(p -> !state.getBoolean("phase." + p + ".laid", false));
+        return out;
+    }
+
+    String phase() {
+        return phase;
+    }
+
     Map<String, Pack> packs() {
         return packs;
     }
@@ -101,7 +180,7 @@ final class Project {
 
     /** 某一期盖好了几截。 */
     int built(String ph) {
-        return state.getInt("phase." + ph + ".built", 0);
+        return state.getBoolean("extra." + ph + ".done", false) ? 1 : state.getInt("phase." + ph + ".built", 0);
     }
 
     String name() {
@@ -115,6 +194,12 @@ final class Project {
 
     double xpBonus() {
         return state.getLong("xp-until", 0) > System.currentTimeMillis() ? plugin.getConfig().getDouble("reward.server-xp", 0.5) : 0;
+    }
+
+    /** 全服技能经验加成再加几小时。 */
+    void addXp(int hours) {
+        state.set("xp-until", Math.max(System.currentTimeMillis(), xpUntil()) + hours * 3_600_000L);
+        plugin.dirty();
     }
 
     long xpUntil() {
@@ -137,6 +222,7 @@ final class Project {
         Runnable after = () -> {
             laid = true;
             state.set("phase." + phase + ".laid", true);
+            state.set("phase." + phase + ".started", System.currentTimeMillis());
             plugin.saveNow();
             say("&6[共建] &e" + name() + " &f开工了！挖矿、种田、钓鱼、打塔的材料都用得上，输入 &a/gongjian &f看看缺什么。");
         };
@@ -252,9 +338,9 @@ final class Project {
 
     private void finish() {
         state.set("phase." + phase + ".finished", true);
+        state.set("phase." + phase + ".finished-at", System.currentTimeMillis());
         ConfigurationSection r = plugin.getConfig().getConfigurationSection("reward");
-        long until = Math.max(System.currentTimeMillis(), xpUntil()) + r.getLong("server-xp-hours", 72) * 3_600_000L;
-        state.set("xp-until", until);
+        addXp(r.getInt("server-xp-hours", 72));
         Set<UUID> all = new LinkedHashSet<>();
         for (Pack p : packs.values()) {
             p.credit.forEach((id, c) -> {
@@ -278,7 +364,7 @@ final class Project {
     }
 
     private void fireworks() {
-        Location l = plugin.point("display");
+        Location l = plugin.point(phase, "display");
         if (l == null) {
             return;
         }
@@ -304,13 +390,30 @@ final class Project {
 
     // ---------- 牌子和界面 ----------
 
+    /** 盖好的那几期，牌子上留着出力第一的名字。 */
+    Component board(String ph) {
+        if (ph.equals(phase)) {
+            return board();
+        }
+        ConfigurationSection c = plugin.getConfig().getConfigurationSection("phases." + ph);
+        StringBuilder s = new StringBuilder("&6&l" + c.getString("name", ph) + " &a是大家一起盖的");
+        for (String id : c.getConfigurationSection("packs").getKeys(false)) {
+            s.append("\n&7").append(c.getString("packs." + id + ".name", id)).append(" &7出力第一 &e")
+                    .append(state.getString("phase." + ph + ".packs." + id + ".top", "没留名"));
+        }
+        return Text.c(s.toString());
+    }
+
     /** 工地牌子上的字。 */
-    Component board() {
+    private Component board() {
         StringBuilder s = new StringBuilder("&6&l共建 · " + name());
         if (finished()) {
             s.append("\n&a已经盖好了，").append(unlock());
             for (Pack p : packs.values()) {
                 s.append("\n&7").append(p.name).append(" &7出力第一 &e").append(topName(p));
+            }
+            if (next() != null) {
+                s.append("\n&f下一座 &e").append(plugin.getConfig().getString("phases." + next() + ".name")).append(" &f").append(when());
             }
         } else {
             for (Pack p : packs.values()) {
@@ -323,6 +426,11 @@ final class Project {
         return Text.c(s.toString());
     }
 
+    private String when() {
+        long left = nextAt() - System.currentTimeMillis();
+        return left <= 0 ? "马上开工" : "&f" + Math.ceilDiv(left, DAY) + " 天后开工";
+    }
+
     /** 盖好有什么用。旧 config.yml 里没有这一项时用插件自带的。 */
     private String unlock() {
         String u = plugin.getConfig().getString("phases." + phase + ".unlock");
@@ -332,11 +440,12 @@ final class Project {
     /** 进服时说一句：盖到哪了、还缺什么、去哪交；盖好了就说能干什么。点一下直接打开。 */
     Component hint(boolean kitchen) {
         if (!open() || finished()) {
-            return Text.c("&6[食肆] &f" + (kitchen ? "桃源食肆开着门，亲手收庄稼掉的优质作物可以做菜，今天的订单也能交。&a&n点这里进厨房" : ""))
+            String next = open() && finished() && next() != null ? "下一座" + plugin.getConfig().getString("phases." + next() + ".name") + when() + "&f。" : "";
+            return Text.c("&6[桃源] &f" + (kitchen ? "食肆开着门，" + (opened("jiufang") ? "做菜、酿酒都行" : "亲手收庄稼掉的优质作物可以做菜") + "，今天的订单也能交。" : "") + next + "&a&n点这里进食肆")
                     .clickEvent(ClickEvent.runCommand("/chufang"));
         }
         List<String> left = packs.values().stream().filter(p -> !p.done()).map(p -> p.name + " &e" + (int) (p.progress() * 100) + "%&f").toList();
-        return Text.c("&6[共建] &f主城南门旁正在盖 &e" + name() + "&f，" + unlock() + "。还没交满的：" + String.join("、", left) + "。&a&n点这里交材料")
+        return Text.c("&6[共建] &f" + plugin.getConfig().getString("phases." + phase + ".where", "主城南门旁") + "正在盖 &e" + name() + "&f，" + unlock() + "。还没交满的：" + String.join("、", left) + "。&a&n点这里交材料")
                 .clickEvent(ClickEvent.runCommand("/gongjian"));
     }
 

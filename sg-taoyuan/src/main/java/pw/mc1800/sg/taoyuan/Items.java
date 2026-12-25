@@ -40,7 +40,11 @@ final class Items {
             return own;
         }
         String type = plugin.mythic() ? MythicHook.type(it) : null;
-        return type == null ? null : "mm:" + type;
+        if (type != null) {
+            return "mm:" + type;
+        }
+        String brew = plugin.brewing() ? TbpHook.brew(it) : null;
+        return brew == null ? null : "brew:" + brew;
     }
 
     boolean good(ItemStack it) {
@@ -96,6 +100,10 @@ final class Items {
         }
         if (id.startsWith("dish:")) {
             Dish d = plugin.dishes().get(id.substring(5));
+            return Text.c(d == null ? id : d.name());
+        }
+        if (id.startsWith("brew:")) {
+            Drink d = plugin.drinks().get(id.substring(5));
             return Text.c(d == null ? id : d.name());
         }
         return Text.name(Material.valueOf(id));
