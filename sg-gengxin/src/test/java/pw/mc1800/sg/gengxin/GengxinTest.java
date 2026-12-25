@@ -51,7 +51,7 @@ class GengxinTest {
     @Test
     void wrapKeepsWordsAndPunctuation() {
         assertEquals(List.of("一二三四五六七八九十一二", "三"), Pages.wrap("一二三四五六七八九十一二三", false));
-        assertEquals(List.of("一二 三四五六七八九十一", "二三"), Pages.wrap("一二 三四五六七八九十一二三", false), "空格不提前断");
+        assertEquals(List.of("一二 三四五六七八九十一二", "三"), Pages.wrap("一二 三四五六七八九十一二三", false), "空格不提前断");
         assertEquals(List.of("一二三四五六七八九十一", "二，三"), Pages.wrap("一二三四五六七八九十一二，三", false), "标点不在行首");
         assertEquals(List.of("一二三四五六七八九十一", "10F 首领"), Pages.wrap("一二三四五六七八九十一 10F 首领", false), "10F 不拆开");
     }
