@@ -81,7 +81,7 @@ pool:
   yinyue: {name: 云端琴声, icon: NOTE_BLOCK, level: easy, tag: play, desc: ['&7&o岛上太安静了，来点动静。', '&f敲 40 下音符盒'], stat: NOTEBLOCK_PLAYED, goal: 40, unit: 下}
   zaihua: {name: 窗台上的花, icon: FLOWER_POT, level: easy, tag: play, desc: ['&7&o屋里有花，心里不慌。', '&f往花盆里种 8 盆花'], stat: FLOWER_POTTED, goal: 8, unit: 盆}
   dangao: {name: 谁过生日, icon: CAKE, level: easy, tag: play, desc: ['&7&o别问，吃就对了。', '&f吃 7 块蛋糕'], stat: CAKE_SLICES_EATEN, goal: 7, unit: 块}
-  tieju: {name: 开炉, icon: FURNACE, level: easy, tag: craft, desc: ['&7&o铁匠：把锭子敲出来，活儿等着呢。', '&f做 3 把铁工具或铁剑'], stat: CRAFT_ITEM, materials: [IRON_PICKAXE, IRON_AXE, IRON_SHOVEL, IRON_HOE, IRON_SWORD], goal: 3, unit: 把}
+  tieju: {name: 开炉, icon: FURNACE, level: easy, tag: craft, desc: ['&7&o铁匠：把锭子敲出来，活儿等着呢。', '&f做 3 把铁工具、铁剑或剪刀'], stat: CRAFT_ITEM, materials: [IRON_PICKAXE, IRON_AXE, IRON_SHOVEL, IRON_HOE, IRON_SWORD, SHEARS], goal: 3, unit: 把}
   mianbao: {name: 面包铺, icon: BREAD, level: easy, tag: craft, desc: ['&7&o面包铺今天缺人手。', '&f做 24 个面包'], stat: CRAFT_ITEM, materials: [BREAD], goal: 24, unit: 个}
   jiaoyi: {name: 赶集, icon: EMERALD, level: easy, tag: trade, needs-done: 1, desc: ['&7&o商会：买卖不成情意在。', '&f和村民交易 10 次'], stat: TRADED_WITH_VILLAGER, goal: 10, unit: 次}
   pudi: {name: 添砖加瓦, icon: STONE_BRICKS, level: easy, tag: build, desc: ['&7&o泥瓦匠：岛是一块一块铺出来的。', '&f放 96 块石砖、砖块或木板'], stat: USE_ITEM, materials: [STONE_BRICKS, BRICKS, POLISHED_ANDESITE, POLISHED_DIORITE, POLISHED_GRANITE, DEEPSLATE_BRICKS, OAK_PLANKS, SPRUCE_PLANKS, BIRCH_PLANKS, JUNGLE_PLANKS, ACACIA_PLANKS, DARK_OAK_PLANKS, MANGROVE_PLANKS, CHERRY_PLANKS, PALE_OAK_PLANKS, BAMBOO_PLANKS], goal: 96, unit: 块}
