@@ -3,6 +3,7 @@ rootProject.name = "shengguang-plugins"
 include(
     "sg-common",
     "stubs:residence",
+    "stubs:zauctionhouse",
     "sg-abyss",
     "sg-board",
     "sg-carry",
