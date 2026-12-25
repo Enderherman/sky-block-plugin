@@ -1,6 +1,8 @@
 package pw.mc1800.sg.yewai;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -8,11 +10,15 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
 import org.bukkit.block.Container;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.block.ShulkerBox;
+import org.bukkit.block.Sign;
+import org.bukkit.block.data.type.Bed;
+import org.bukkit.block.sign.Side;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
@@ -26,6 +32,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.BoundingBox;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -54,10 +61,14 @@ final class Ruins implements Listener {
 
     /** 值是「种类:倍数」；倍数 0 是只放杂物的箱子。 */
     private final NamespacedKey key;
+    /** 宝箱所在建筑的模板名（不带 .schem），提示时换成中文名。 */
+    private final NamespacedKey nameKey;
     /** 建筑里 FreeMinecraftModels 摆件的底座。没装那个插件时只剩一个看不见、打不掉的盔甲架，占着格子放不了方块。 */
     private static final NamespacedKey PROP = new NamespacedKey("freeminecraftmodels", "prop");
     private final boolean clean;
     private int cleaned;
+    private int signs;
+    private int beds;
     /** 因为会盖到原版建筑而没放的次数，按原版建筑种类记。 */
     private final Map<String, Integer> skips = new TreeMap<>();
     private int built;
@@ -70,6 +81,7 @@ final class Ruins implements Listener {
     Ruins(YewaiPlugin plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "ruin");
+        this.nameKey = new NamespacedKey(plugin, "ruin-name");
         this.clean = plugin.getServer().getPluginManager().getPlugin("FreeMinecraftModels") == null;
     }
 
@@ -98,12 +110,12 @@ final class Ruins implements Listener {
     }
 
     /** 一座建筑贴完：最多挑两个箱子当宝箱，只有一个箱子就放双份，其余放杂物。 */
-    void tag(String kind, List<Location> containers) {
+    void tag(String kind, String build, List<Location> containers) {
         built++;
         kinds.merge(kind, 1, Integer::sum);
         if (!containers.isEmpty()) {
             Location l = containers.get(0);
-            last = "，最近一座 " + kind + " " + l.getWorld().getName() + " " + l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ();
+            last = "，最近一座 " + title(build) + "（" + kind + "）" + l.getWorld().getName() + " " + l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ();
         }
         List<Location> chests = new ArrayList<>(containers.stream().filter(l -> isBox(l.getBlock().getState(false))).toList());
         Collections.shuffle(chests, plugin.rnd());
@@ -112,7 +124,74 @@ final class Ruins implements Listener {
             Container c = (Container) chests.get(i).getBlock().getState(false);
             boxes += mult > 0 ? 1 : 0;
             c.getPersistentDataContainer().set(key, PersistentDataType.STRING, kind + ":" + mult);
+            c.getPersistentDataContainer().set(nameKey, PersistentDataType.STRING, build);
         }
+    }
+
+    /** 模板名换成中文名：ruins.names 里哪个词出现在模板名里就用哪个，都出现时用最长的；没写的叫「遗迹」。 */
+    String title(String build) {
+        ConfigurationSection names = plugin.section("ruins.names");
+        String best = "";
+        for (String k : names.getKeys(false)) {
+            if (k.length() > best.length() && build != null && build.contains(k)) {
+                best = k;
+            }
+        }
+        return names.getString(best.isEmpty() ? "default" : best, "遗迹");
+    }
+
+    /** 刚贴好的建筑收拾一下：模板里有作者忘了写字的立牌（本来是刷怪点）和只有一半的床。墙上的空牌子是装饰，不动。 */
+    void tidy(BoundingBox box, World w, List<Location> bedSpots) {
+        for (Location l : bedSpots) {
+            if (l.getBlock().getBlockData() instanceof Bed && mend(l.getBlock())) {
+                beds++;
+            }
+        }
+        for (int x = (int) Math.floor(box.getMinX()) >> 4; x <= (int) Math.floor(box.getMaxX()) >> 4; x++) {
+            for (int z = (int) Math.floor(box.getMinZ()) >> 4; z <= (int) Math.floor(box.getMaxZ()) >> 4; z++) {
+                for (BlockState s : w.getChunkAt(x, z).getTileEntities(b -> box.contains(b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5), false)) {
+                    if (s instanceof Sign sign && s.getBlockData() instanceof org.bukkit.block.data.type.Sign && blank(sign)) {
+                        s.getBlock().setType(Material.AIR, false);
+                        signs++;
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean blank(Sign s) {
+        for (Side side : Side.values()) {
+            for (Component line : s.getSide(side).lines()) {
+                if (!PlainTextComponentSerializer.plainText().serialize(line).isBlank()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** 床缺了另一半就补上：先补在它该在的那格，被墙占着就把这半当成另一半、往反方向补，两边都没地方就拆掉。 */
+    private static boolean mend(Block b) {
+        Bed bed = (Bed) b.getBlockData();
+        boolean head = bed.getPart() == Bed.Part.HEAD;
+        BlockFace toOther = head ? bed.getFacing().getOppositeFace() : bed.getFacing();
+        Bed.Part other = head ? Bed.Part.FOOT : Bed.Part.HEAD;
+        Block spot = b.getRelative(toOther);
+        if (spot.getBlockData() instanceof Bed o && spot.getType() == b.getType() && o.getPart() == other && o.getFacing() == bed.getFacing()) {
+            return false;
+        }
+        Bed half = (Bed) bed.clone();
+        if (spot.getType().isAir()) {
+            half.setPart(other);
+            spot.setBlockData(half, false);
+        } else if (b.getRelative(toOther.getOppositeFace()).getType().isAir()) {
+            b.getRelative(toOther.getOppositeFace()).setBlockData(half, false);
+            half.setPart(other);
+            b.setBlockData(half, false);
+        } else {
+            b.setType(Material.AIR, false);
+        }
+        return true;
     }
 
     /** 走近还没开过的地下遗迹时说一声在哪边。只看已经加载的区块，宝箱被开过标记就没了，自然不再提示。 */
@@ -134,10 +213,14 @@ final class Ruins implements Listener {
             Location box = nearestBox(at, range, cfg.getStringList("kinds"), seen.keySet());
             if (box != null) {
                 seen.put(box, now);
-                plugin.msg(p, "&f附近地下埋着一座没人开过的遗迹：&e" + where(box.getBlockX() - at.getBlockX(), box.getBlockY() - at.getBlockY(), box.getBlockZ() - at.getBlockZ()));
+                plugin.msg(p, "&f附近地下有&6「" + title(nameOf(box)) + "」&f，里面有没开过的宝箱：&e" + where(box.getBlockX() - at.getBlockX(), box.getBlockY() - at.getBlockY(), box.getBlockZ() - at.getBlockZ()));
                 p.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 0.8f);
             }
         }
+    }
+
+    private String nameOf(Location box) {
+        return box.getBlock().getState(false) instanceof Container c ? c.getPersistentDataContainer().get(nameKey, PersistentDataType.STRING) : null;
     }
 
     void forget(UUID id) {
@@ -191,7 +274,7 @@ final class Ruins implements Listener {
     }
 
     String status() {
-        return "&f开服以来生成遗迹 " + built + " 座，宝箱 " + boxes + " 个 " + kinds + last + "，清掉隐形摆件 " + cleaned + " 个，避开原版建筑 " + skips;
+        return "&f开服以来生成遗迹 " + built + " 座，宝箱 " + boxes + " 个 " + kinds + last + "，清掉隐形摆件 " + cleaned + " 个、空告示牌 " + signs + " 块，修好床 " + beds + " 张，避开原版建筑 " + skips;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -225,6 +308,7 @@ final class Ruins implements Listener {
             return;
         }
         c.getPersistentDataContainer().remove(key);
+        c.getPersistentDataContainer().remove(nameKey);
         String kind = tag.substring(0, tag.lastIndexOf(':'));
         int mult = Integer.parseInt(tag.substring(tag.lastIndexOf(':') + 1));
         Inventory inv = c instanceof Chest ch ? ch.getBlockInventory() : c.getInventory();
