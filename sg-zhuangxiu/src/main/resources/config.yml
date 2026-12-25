@@ -1,0 +1,5 @@
+# 这些世界的盔甲架不让玩家动（OP 不受限）。领地和地皮另外按主人、成员判断。
+locked-worlds: [zhucheng, shuaguai, shenyuan]
+# 杂货铺老板：世界 x y z 朝向。留空就不放。
+npc: zhucheng 44.5 65 -3.5 0
+npc-name: '&6&l杂货铺 &f装饰头颅'

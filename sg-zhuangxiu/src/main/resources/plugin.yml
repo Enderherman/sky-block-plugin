@@ -1,0 +1,19 @@
+name: SG-Zhuangxiu
+version: '${version}'
+main: pw.mc1800.sg.zhuangxiu.ZhuangxiuPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 盔甲架摆姿势、头颅杂货铺
+authors: [shengguang]
+depend: [Vault]
+softdepend: [Residence, PlotSquared]
+commands:
+  zahuo:
+    description: 杂货铺，买装饰头颅
+    usage: /zahuo
+    aliases: [杂货铺, touluo]
+  sgzhuangxiu:
+    description: 重读杂货铺的货架
+    permission: sg.zhuangxiu.admin
+permissions:
+  sg.zhuangxiu.admin:
+    default: op
