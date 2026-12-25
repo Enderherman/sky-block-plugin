@@ -15,6 +15,9 @@ max-reduction: 0.8
 broadcast-tier: 3
 broadcast: "<gold>[兑换]</gold> <white><player></white> 兑换了 <item>！"
 
+# 改过名字或说明的材料：旧物品在进服、开箱子、捡起来时自动换成新样子，能和新的叠在一起
+refresh-materials: [SG_WangZheJingHua]
+
 # 兑换材料：MythicMobs 物品内部名 → 显示名
 materials:
   SG_YaChi: "&f僵尸獠牙"
@@ -29,7 +32,7 @@ materials:
   SG_HuiZhang: "&f掠夺者徽章"
   SG_HuiJi_JJ: "&d进阶徽记"
   SG_ShenYuanHe: "&5深渊之核"
-  SG_WangZheJingHua: "&6王者精华"
+  SG_WangZheJingHua: "&6王者之核"
   SG_ShuangPo: "&b霜魄"
   SG_XingHui: "&d星辉碎片"
   SG_ShengHui: "&e圣光徽记"

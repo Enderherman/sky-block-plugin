@@ -55,7 +55,8 @@ final class CodexManager implements Listener {
             Map.entry("SG_HuoYaoHe", "&f不稳定火药核"), Map.entry("SG_HuiJi", "&6精英徽记"), Map.entry("SG_WangGuan", "&4尸王王冠碎片"),
             Map.entry("SG_CanRen", "&f暗影残刃"), Map.entry("SG_YuJin", "&f熔火余烬"), Map.entry("SG_YaoZha", "&f瘟疫药渣"),
             Map.entry("SG_HuiZhang", "&f掠夺者徽章"), Map.entry("SG_HuiJi_JJ", "&d进阶徽记"), Map.entry("SG_ShenYuanHe", "&5深渊之核"),
-            Map.entry("SG_WangZheJingHua", "&6王者精华"));
+            Map.entry("SG_WangZheJingHua", "&6王者之核"), Map.entry("SG_ShuangPo", "&b霜魄"), Map.entry("SG_XingHui", "&d星辉碎片"),
+            Map.entry("SG_ShengHui", "&e圣光徽记"), Map.entry("SG_ShengXin", "&6圣光之心"));
 
     static String itemName(String id) {
         return ITEM_NAMES.getOrDefault(id, id);

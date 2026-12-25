@@ -96,6 +96,7 @@ public final class RpgPlugin extends JavaPlugin implements Predicate<EntityDamag
             weapons = new Weapons(this);
             getServer().getPluginManager().registerEvents(weapons, this);
             getServer().getPluginManager().registerEvents(new HeavyShield(this), this);
+            getServer().getPluginManager().registerEvents(new RenamedMaterials(this), this);
             getServer().getPluginManager().registerEvents(new RepeatingCrossbow(this), this);
             getServer().getScheduler().runTaskTimer(this, weapons::tick, 20L, 10L);
             getServer().getScheduler().runTaskTimer(this, weapons::tickPending, 100L, 100L);
