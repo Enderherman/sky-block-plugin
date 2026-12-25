@@ -68,12 +68,14 @@ final class ExchangeMenu implements Listener {
     private static final int TOOL_COLUMN = 6;
 
     /** 武器、护甲每种固定一列；第 0 列是这一档的说明。 */
-    private static final Map<GearCatalog.Slot, Integer> FIGHT_COLUMNS = Map.of(
-            GearCatalog.Slot.SWORD, 2, GearCatalog.Slot.BOW, 3, GearCatalog.Slot.CROSSBOW, 4,
-            GearCatalog.Slot.SPEAR, 5, GearCatalog.Slot.MACE, 6, GearCatalog.Slot.TRIDENT, 7,
-            GearCatalog.Slot.HELMET, 1, GearCatalog.Slot.CHESTPLATE, 2, GearCatalog.Slot.LEGGINGS, 3, GearCatalog.Slot.BOOTS, 4);
+    private static final Map<GearCatalog.Slot, Integer> FIGHT_COLUMNS = Map.ofEntries(
+            Map.entry(GearCatalog.Slot.AXE, 1), Map.entry(GearCatalog.Slot.SWORD, 2), Map.entry(GearCatalog.Slot.BOW, 3),
+            Map.entry(GearCatalog.Slot.CROSSBOW, 4), Map.entry(GearCatalog.Slot.SPEAR, 5), Map.entry(GearCatalog.Slot.MACE, 6),
+            Map.entry(GearCatalog.Slot.TRIDENT, 7),
+            Map.entry(GearCatalog.Slot.HELMET, 1), Map.entry(GearCatalog.Slot.CHESTPLATE, 2),
+            Map.entry(GearCatalog.Slot.LEGGINGS, 3), Map.entry(GearCatalog.Slot.BOOTS, 4));
     private static final Map<GearCatalog.Slot, String> WEAPON_NAMES = Map.of(
-            GearCatalog.Slot.SWORD, "剑", GearCatalog.Slot.BOW, "弓", GearCatalog.Slot.CROSSBOW, "弩",
+            GearCatalog.Slot.AXE, "斧", GearCatalog.Slot.SWORD, "剑", GearCatalog.Slot.BOW, "弓", GearCatalog.Slot.CROSSBOW, "弩",
             GearCatalog.Slot.SPEAR, "矛", GearCatalog.Slot.MACE, "重锤", GearCatalog.Slot.TRIDENT, "三叉戟");
 
     /** 各档装备以外的东西默认放哪格（装备 id → 格子）。gear.yml 写了 menu-page 的按那边。 */
@@ -271,7 +273,7 @@ final class ExchangeMenu implements Listener {
 
     /** 四页共用的页签和右下角的关闭。 */
     static void tabs(Inventory inv, int page) {
-        tab(inv, PAGE_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7剑、弓、弩、矛、重锤、三叉戟，还有盾牌", page);
+        tab(inv, PAGE_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7斧、剑、弓、弩、矛、重锤、三叉戟，还有盾牌", page);
         tab(inv, PAGE_TOOL, Material.NETHERITE_CHESTPLATE, "&9", "护甲·工具", "&7各档护甲，挖矿、砍树的工具", page);
         tab(inv, PAGE_ITEM, Material.BUNDLE, "&6", "道具", "&7随身带着用的", page);
         tab(inv, PAGE_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用杀戮尖塔战利品换技能经验券", page);
