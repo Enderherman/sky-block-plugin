@@ -1,0 +1,23 @@
+name: SG-Taoyuan
+version: '${version}'
+main: pw.mc1800.sg.taoyuan.TaoyuanPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 共建桃花源和农夫厨房
+authors: [shengguang]
+depend: [Vault]
+softdepend: [AuraSkills, MythicMobs, SG-RPG]
+commands:
+  gongjian:
+    description: 共建桃花源，交材料
+    usage: /gongjian
+    aliases: [taoyuan]
+  chufang:
+    description: 桃源食肆，做菜和订单
+    usage: /chufang
+    aliases: [shisi]
+  sgtaoyuan:
+    description: 共建和厨房管理
+    permission: sg.taoyuan.admin
+permissions:
+  sg.taoyuan.admin:
+    default: op

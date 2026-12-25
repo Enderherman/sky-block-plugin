@@ -1,0 +1,52 @@
+# 桃源食肆的高级食谱（SG-Taoyuan 的 config.yml 里 scroll 用这些内部名）。杀戮尖塔首领和资源世界遗迹掉，可以交易
+SG_ShiPu_ChangShou:
+  Id: PAPER
+  Display: '&d&l食谱：桃源长寿面'
+  Lore:
+  - '&7墨迹有点糊，还能看清写了什么。'
+  - '&f右键学会，以后在桃源食肆就能做'
+  - '&f高级菜管两小时'
+  - '&e可以交易，学会了再捡到就卖给别人'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_ShiPu_TieGuo:
+  Id: PAPER
+  Display: '&d&l食谱：铁锅炖鱼'
+  Lore:
+  - '&7墨迹有点糊，还能看清写了什么。'
+  - '&f右键学会，以后在桃源食肆就能做'
+  - '&f高级菜管两小时'
+  - '&e可以交易，学会了再捡到就卖给别人'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_ShiPu_LuoSong:
+  Id: PAPER
+  Display: '&d&l食谱：罗宋汤'
+  Lore:
+  - '&7墨迹有点糊，还能看清写了什么。'
+  - '&f右键学会，以后在桃源食肆就能做'
+  - '&f高级菜管两小时'
+  - '&e可以交易，学会了再捡到就卖给别人'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_ShiPu_YuFu:
+  Id: PAPER
+  Display: '&d&l食谱：渔夫杂鱼锅'
+  Lore:
+  - '&7墨迹有点糊，还能看清写了什么。'
+  - '&f右键学会，以后在桃源食肆就能做'
+  - '&f高级菜管两小时'
+  - '&e可以交易，学会了再捡到就卖给别人'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS

@@ -1,0 +1,80 @@
+# SG-Taoyuan：共建桃花源 + 农夫厨房。改完用 /sgtaoyuan reload 生效。
+
+world: zhucheng
+# 坐标写法：x y z 朝向
+points:
+  gate: "3.5 65 65.5 90"        # 施工时把工地里的人送到这里
+  foreman: "-8.5 65 61.5 -90"   # 工头
+  display: "-8.5 66 58.5"       # 工头旁边的进度牌
+  cook: "-19.5 66 60.5 0"       # 厨娘，站在食肆柜台后面
+
+# 挂在房子上的字：盖到第 stage 截才出现
+labels:
+  shisi: {phase: shisi, stage: 5, at: "-12.95 74.3 65.5 -90", scale: 4.5, text: '&6&l桃源食肆'}
+
+build:
+  blocks-per-tick: 4            # 每 tick 放几个方块，4 = 一截大约十秒
+
+# ---------- 共建 ----------
+# 要的东西写「材质名 数量」，MythicMobs 物品写「mm:内部名 数量」
+current-phase: shisi
+auto-start: true                # 开服一分钟后，这一期还没开工就自动开工
+phases:
+  shisi:
+    name: '桃源食肆'
+    finish-say:
+      - '&6[共建] &f食肆开张！进门找厨娘，或者输入 &a/chufang &f做菜。'
+      - '&6[共建] &f亲手收成熟的庄稼，有机会掉 &a优质作物&f，做菜就用它。'
+    packs:
+      shiliao: {name: '石料', icon: STONE_BRICKS, need: ['COBBLESTONE 60000', 'STONE_BRICKS 3000']}
+      jinshu: {name: '金属', icon: IRON_INGOT, need: ['IRON_INGOT 15000', 'COPPER_INGOT 2000']}
+      tianyuan: {name: '田园', icon: WHEAT, need: ['WHEAT 2000', 'PUMPKIN 1000', 'HONEY_BOTTLE 100']}
+      shuichan: {name: '水产', icon: COD, need: ['COD 400', 'SALMON 200', 'TROPICAL_FISH 30']}
+      liemo: {name: '猎魔', icon: IRON_SWORD, need: ['mm:SG_CanRen 200', 'mm:SG_YuJin 150']}
+
+reward:
+  share-cap: 0.4                # 一个人在一个包里最多算四成功劳
+  pack-money: 20000             # 每个包的金币和小号券，按功劳分
+  pack-tickets: 20
+  ticket-command: 'dh giveticket {player} xiao {n}'
+  top-command: 'dh givegem {player} zixuan 1'
+  finish-min-share: 0.05        # 任意一个包里出力到 5%，完工时都有
+  finish-commands: ['dh givegem {player} zixuan 1', 'dh givegem {player} suiji 2']
+  server-xp: 0.5                # 完工后全服技能经验加成
+  server-xp-hours: 72
+  text:
+    - '&f每交满一个包：按出力分 &6金币&f和&b技能经验券'
+    - '&f每个包出力第一：&d自选宝石袋 ×1&f，名字留在牌子上'
+    - '&f全部盖好：任意一个包出力满 5% 的人'
+    - '&f  每人 &d自选宝石袋 ×1&f、&d未鉴定的宝石 ×2'
+    - '&f全服 &a三天技能经验 +50%'
+    - ''
+    - '&7一个人在一个包里最多算四成功劳，'
+    - '&7多交的照样推进度。'
+
+# ---------- 菜的效果 ----------
+# 数值写在插件里，这里只是显示的文字
+effects:
+  FARM: '&a收庄稼有一半机会收双份'
+  MINE: '&a挖掘速度 +40%'
+  HEART: '&a生命上限 +4 颗心'
+  FISH: '&a幸运 +2，更容易钓到宝藏'
+  ROAD: '&a走路快 20%'
+# 这些地方不生效，时间也停着
+disabled-worlds: [shenyuan]
+disabled-regions: ['zhucheng 969 -31 1031 31']   # 演武场：世界 x1 z1 x2 z2
+
+# ---------- 厨房 ----------
+kitchen:
+  enabled: true
+  need-phase: shisi             # 这一期盖好才开门
+  good-chance: 0.15             # 亲手收一棵成熟作物掉优质作物的机会
+  double-chance: 0.5
+  orders-per-day: 5
+  order-multiplier: 3           # 订单给的钱 = value × 份数 × 这个数
+  week-goal: 20
+  week-command: 'dh givegem {player} zixuan 1'
+
+# value 是一份菜的材料值多少回收价，优质作物按普通价 ÷ 0.15 算
+# cost 里 good:作物 = 优质作物；scroll = 要先学会的食谱（MythicMobs 物品）
+dishes:
