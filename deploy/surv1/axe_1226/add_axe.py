@@ -11,7 +11,7 @@ F = sys.argv[1]
 ANCHOR = '  # 不可损坏工具（'
 # id 前缀, 名字, 材质, 面板攻击, 面板攻速（原版斧子 +0.3）, 金币是剑的几倍, 狂斩秒数
 AXES = [('lm', '猎魔战斧', 'IRON_AXE', 9, 1.2, 1, 2), ('ay', '暗影战斧', 'DIAMOND_AXE', 9, 1.3, 1, 3),
-        ('wz', '开天', 'NETHERITE_AXE', 10, 1.3, 2, 4), ('sg', '圣光战斧', 'NETHERITE_AXE', 10, 1.3, 2, 5)]
+        ('wz', '开天', 'NETHERITE_AXE', 10, 1.3, 2, 4), ('sg', '圣光战斧', 'NETHERITE_AXE', 10, 1.3, 2, 6)]
 
 raw = open(F, encoding='utf-8', newline='').read()
 nl = '\r\n' if '\r\n' in raw else '\n'

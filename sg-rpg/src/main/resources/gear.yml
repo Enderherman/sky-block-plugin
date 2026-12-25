@@ -192,7 +192,7 @@ pieces:
   wz_axe:     { tier: 3, slot: AXE, material: NETHERITE_AXE, name: 开天, upgrade-from: ay_axe, gold: 80000, cost: { SG_ShenYuanHe: 20, SG_HuiJi_JJ: 10 },
                 attack-damage: 10, attack-speed: 1.3, params: { fury-seconds: 4, fury-cooldown: 120 } }
   sg_axe:     { tier: 6, slot: AXE, material: NETHERITE_AXE, name: 圣光战斧, upgrade-from: wz_axe, gold: 160000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 20, SG_ShengXin: 3, SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 },
-                attack-damage: 10, attack-speed: 1.3, params: { fury-seconds: 5, fury-cooldown: 120 } }
+                attack-damage: 10, attack-speed: 1.3, params: { fury-seconds: 6, fury-cooldown: 120 } }
 
   # 不可损坏工具（先只做镐）。2026-12-05 用户要求放进「特殊」档、不要等级门槛。暗影镐的「4F/5F 材料」先用残刃/药渣占位，等杀戮尖塔 4F/5F 新战利品定了再换。
   ay_pickaxe: { tier: 4, slot: PICKAXE, material: DIAMOND_PICKAXE,   name: 暗影之镐, gold: 50000,
