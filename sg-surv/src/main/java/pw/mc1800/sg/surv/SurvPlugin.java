@@ -187,6 +187,22 @@ public final class SurvPlugin extends JavaPlugin implements Listener {
         }
     }
 
+    /**
+     * 菜单、公会、公路这些不是 Essentials 自己的传送，Essentials 不记返回点，/back 就回不去。这里补记。
+     * 不直接开 Essentials 的 register-back-in-listener：那样闪现、电梯、塔里换房间也会盖掉返回点，还能用 /back 钻回塔里。
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLeaveForBack(PlayerTeleportEvent e) {
+        if (e.getCause() != PlayerTeleportEvent.TeleportCause.COMMAND
+                && e.getCause() != PlayerTeleportEvent.TeleportCause.PLUGIN) return;
+        Location from = e.getFrom(), to = e.getTo();
+        if (from.getWorld() == null || !getConfig().getStringList("back.worlds").contains(from.getWorld().getName())) return;
+        double min = getConfig().getDouble("back.min-distance", 100);
+        if (from.getWorld().equals(to.getWorld()) && from.distanceSquared(to) < min * min) return;
+        if (!Bukkit.getPluginManager().isPluginEnabled("Essentials")) return;
+        EssBack.set(e.getPlayer(), from.clone());
+    }
+
     // 主城：别把田踩坏
     @EventHandler(ignoreCancelled = true)
     public void onTrample(PlayerInteractEvent e) {

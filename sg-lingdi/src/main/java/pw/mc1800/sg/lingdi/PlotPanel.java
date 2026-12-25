@@ -45,6 +45,7 @@ final class PlotPanel {
 
     private static final List<Opt> ENV = List.of(
             new Opt("crop-grow", Material.WHEAT_SEEDS, "庄稼生长", "作物、树苗会不会长"),
+            new Opt("entity-change-block", Material.IRON_HOE, "村民种地", "开了村民才会收菜种菜，羊也会吃草"),
             new Opt("grass-grow", Material.GRASS_BLOCK, "草方块蔓延", "草方块会不会往泥土上长"),
             new Opt("vine-grow", Material.VINE, "藤蔓蔓延", "藤蔓会不会自己往下长"),
             new Opt("leaf-decay", Material.OAK_LEAVES, "树叶掉落", "没连着树干的树叶会不会消失"),
@@ -521,7 +522,7 @@ final class PlotPanel {
         String k = key(x);
         Panel g = new Panel(6, "&2环境设置：" + title(x));
         for (int i = 0; i < ENV.size(); i++) {
-            opt(g, 10 + i / 7 * 18 + i % 7, ENV.get(i), k, x, "开", "关", y -> env(p, y));
+            opt(g, 10 + i / 8 * 18 + i % 8, ENV.get(i), k, x, "开", "关", y -> env(p, y));
         }
         cycle(g, 2, k, x, "time", "时间", Material.CLOCK, new String[]{null, "6000", "12500", "18000"}, new String[]{"跟着世界走", "一直中午", "一直黄昏", "一直夜晚"});
         cycle(g, 6, k, x, "weather", "天气", Material.SUNFLOWER, new String[]{null, "clear", "rain"}, new String[]{"跟着世界走", "一直晴天", "一直下雨"});
