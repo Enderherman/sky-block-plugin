@@ -4,15 +4,29 @@ import com.magmaguy.betterstructures.api.BuildPasteCompleteEvent;
 import com.magmaguy.betterstructures.api.BuildPlaceEvent;
 import com.magmaguy.betterstructures.api.ChestFillEvent;
 import com.magmaguy.betterstructures.config.generators.GeneratorConfigFields.StructureType;
+import com.magmaguy.betterstructures.buildingfitter.FitAnything;
+import com.sk89q.worldedit.math.BlockVector3;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.generator.structure.GeneratedStructure;
+import org.bukkit.generator.structure.Structure;
+import org.bukkit.util.BoundingBox;
+import org.bukkit.util.Vector;
 
 import java.util.List;
 
 /** 接 BetterStructures 的事件；没装它时这个类不会被加载。 */
 final class RuinHook implements Listener {
+
+    /** 贴建筑时会顺手清树、垫地基，多留几格。 */
+    private static final double MARGIN = 4;
+    private static final Registry<Structure> STRUCTURES = RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE);
 
     private final YewaiPlugin plugin;
 
@@ -20,13 +34,43 @@ final class RuinHook implements Listener {
         this.plugin = plugin;
     }
 
-    /** 主要靠 BetterStructures 的 ValidWorlds.yml 限世界，这里再拦一道；有的建筑这时还没填位置，那就只能放行。 */
+    /** 限世界主要靠 BetterStructures 的 ValidWorlds.yml，这里再拦一道；会盖到要塞、古城这些原版建筑的也不让放。有的建筑这时还没填位置，那就只能放行。 */
     @EventHandler
     public void onPlace(BuildPlaceEvent e) {
-        Location at = e.getFitAnything().getLocation();
-        if (at != null && !plugin.allowed(at.getWorld())) {
-            e.setCancelled(true);
+        FitAnything f = e.getFitAnything();
+        Location at = f.getLocation();
+        if (at == null) {
+            return;
         }
+        if (!plugin.allowed(at.getWorld())) {
+            e.setCancelled(true);
+            return;
+        }
+        BlockVector3 size = f.getSchematicClipboard().getDimensions();
+        Vector low = at.toVector().add(f.getSchematicOffset());
+        String hit = vanilla(at.getWorld(), BoundingBox.of(low, low.clone().add(new Vector(size.x(), size.y(), size.z()))).expand(MARGIN));
+        if (hit != null) {
+            e.setCancelled(true);
+            plugin.ruins().skipped(hit);
+        }
+    }
+
+    /** 这块地方碰到了哪种原版建筑（按每个房间算，不按整座的外框；村庄房子之间也不能插，按整个村子算），没有返回 null。 */
+    private String vanilla(World w, BoundingBox box) {
+        List<String> ignore = plugin.getConfig().getStringList("ruins.ignore-structures");
+        for (int x = (int) Math.floor(box.getMinX()) >> 4; x <= (int) Math.floor(box.getMaxX()) >> 4; x++) {
+            for (int z = (int) Math.floor(box.getMinZ()) >> 4; z <= (int) Math.floor(box.getMaxZ()) >> 4; z++) {
+                for (GeneratedStructure g : w.getStructures(x, z)) {
+                    NamespacedKey key = STRUCTURES.getKey(g.getStructure());
+                    String name = key == null ? "?" : key.getKey();
+                    if (!ignore.contains(name) && g.getBoundingBox().overlaps(box)
+                            && (name.startsWith("village") || g.getPieces().stream().anyMatch(p -> p.getBoundingBox().overlaps(box)))) {
+                        return name;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** 箱子不用它自带的战利品表，木桶里的食物照旧。 */

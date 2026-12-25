@@ -1,0 +1,4 @@
+# 每隔几秒检查一次有没有卡死的区块
+check-seconds: 2
+# true = 自动救活；false = 只在日志里记，不动它
+rescue: true

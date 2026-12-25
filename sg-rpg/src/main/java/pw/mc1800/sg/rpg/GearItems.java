@@ -6,6 +6,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -186,6 +187,25 @@ final class GearItems {
         }
     }
 
+    /** 护甲换外观（档位的 armor-look，如 chainmail）：只改图标和穿在身上的样子，物品本身和护甲值、韧性、抗击退都不变。 */
+    static void applyLook(ItemMeta meta, GearCatalog cat, GearCatalog.Piece piece) {
+        String look = cat.tier(piece.tier()).armorLook();
+        if (look == null || !piece.slot().armor()) {
+            return;
+        }
+        meta.setItemModel(NamespacedKey.minecraft(look + "_" + piece.slot().name().toLowerCase(java.util.Locale.ROOT)));
+        var worn = meta.getEquippable();
+        worn.setSlot(switch (piece.slot()) {
+            case HELMET -> EquipmentSlot.HEAD;
+            case CHESTPLATE -> EquipmentSlot.CHEST;
+            case LEGGINGS -> EquipmentSlot.LEGS;
+            default -> EquipmentSlot.FEET;
+        });
+        worn.setModel(NamespacedKey.minecraft(look));
+        worn.setEquipSound(org.bukkit.Sound.ITEM_ARMOR_EQUIP_CHAIN);
+        meta.setEquippable(worn);
+    }
+
     /** 给装备加上配置里的自带附魔（已有更高等级的保留高的）。 */
     static void applyEnchants(ItemMeta meta, GearCatalog.Piece piece) {
         for (Map.Entry<String, Integer> en : piece.enchants().entrySet()) {
@@ -233,7 +253,7 @@ final class GearItems {
             }
             if (t.guardCooldown() > 0) {
                 out.add("&8 - &e圣佑&f：致命一击保住 1 颗心，" + fmt(t.guardSeconds()) + " 秒内不受伤");
-                out.add("&8   &7每 " + t.guardCooldown() / 60 + " 分钟一次，PVP 和深渊之塔里没有");
+                out.add("&8   &7每 " + t.guardCooldown() / 60 + " 分钟一次，深渊之塔里也有，PVP 里没有");
             }
         }
         return out;
@@ -269,6 +289,7 @@ final class GearItems {
                 lore.add("&8神器编号 #" + serial);
             }
             meta.lore(lines(lore));
+            applyLook(meta, cat, piece);
             it.setItemMeta(meta);
             inv.setItem(i, it);
         }
@@ -284,6 +305,7 @@ final class GearItems {
         applyEnchants(meta, piece);
         applyAttributes(meta, piece);
         Shenqi.applyAttributes(meta, piece);
+        applyLook(meta, cat, piece);
         if (piece.ability() != null) {
             meta.setEnchantmentGlintOverride(true);
         }

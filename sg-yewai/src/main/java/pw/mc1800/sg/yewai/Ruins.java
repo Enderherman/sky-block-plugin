@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 
 /** 野外遗迹的箱子：建筑由 BetterStructures 生成，箱子里放什么、开箱冒什么由这里管。标记存在箱子方块自己身上，资源世界重置就跟着没了。 */
@@ -57,6 +58,8 @@ final class Ruins implements Listener {
     private static final NamespacedKey PROP = new NamespacedKey("freeminecraftmodels", "prop");
     private final boolean clean;
     private int cleaned;
+    /** 因为会盖到原版建筑而没放的次数，按原版建筑种类记。 */
+    private final Map<String, Integer> skips = new TreeMap<>();
     private int built;
     private int boxes;
     private String last = "";
@@ -178,13 +181,17 @@ final class Ruins implements Listener {
         return flat + (deep == 0 ? "" : "，往" + (dy < 0 ? "下" : "上") + "约 " + deep + " 格");
     }
 
+    void skipped(String structure) {
+        skips.merge(structure, 1, Integer::sum);
+    }
+
     /** 箱子、陷阱箱、潜影盒归这里管；木桶留给 BetterStructures 放食物。 */
     static boolean isBox(BlockState s) {
         return s instanceof Chest || s instanceof ShulkerBox;
     }
 
     String status() {
-        return "&f开服以来生成遗迹 " + built + " 座，宝箱 " + boxes + " 个 " + kinds + last + "，清掉隐形摆件 " + cleaned + " 个";
+        return "&f开服以来生成遗迹 " + built + " 座，宝箱 " + boxes + " 个 " + kinds + last + "，清掉隐形摆件 " + cleaned + " 个，避开原版建筑 " + skips;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
