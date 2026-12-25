@@ -50,7 +50,7 @@ check(rel, text, want)
 out.append((rel, text, nl))
 
 # ---------- 尖塔首领 ----------
-todo = {'SG_T_Drop_Boss4', 'SG_T_Drop_Boss6', 'SG_T_Drop_Boss8', 'SG_T_Drop_Boss10'}
+todo = {'SG_T_Drop_Boss4', 'SG_T_Drop_Boss8', 'SG_T_Drop_Boss10'}
 add = [f'{s} 1 {BOSS}' for s in SCROLLS]
 for f in sorted(glob.glob(os.path.join(P, 'MythicMobs/DropTables/**/*.yml'), recursive=True)):
     rel = os.path.relpath(f, P)
@@ -68,6 +68,14 @@ for f in sorted(glob.glob(os.path.join(P, 'MythicMobs/DropTables/**/*.yml'), rec
     out.append((rel, text, nl))
 if todo:
     sys.exit(f'没找到首领掉落表 {sorted(todo)}，停下')
+# 6F 首领和旧首领共用一张掉落表，食谱直接写在 6F 首领自己的 Drops 里，旧首领不掉
+rel, boss6 = 'MythicMobs/Mobs/shengguang_ta.yml', 'SG_T6_Boss_ShenYuan'
+text, nl = load(rel)
+want = yaml.safe_load(text)
+text = one(text, r'^(' + boss6 + r':[ \t]*\n(?:(?:  [^\n]*|[ \t]*|#[^\n]*)\n)*?  Drops:[ \t]*\n)', r'\1' + ''.join(f'  - {a}\n' for a in add), boss6)
+want[boss6]['Drops'] = add + want[boss6]['Drops']
+check(rel, text, want)
+out.append((rel, text, nl))
 
 # ---------- 主菜单：功能那一行空着的 37、43 ----------
 rel = 'zMenu/inventories/caidan.yml'
