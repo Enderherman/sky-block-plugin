@@ -89,3 +89,12 @@ titles:
     how: "生存一区任务做完整章「城中名士」"
     attributes: ["block_interaction_range 1"]
     effect-text: "放方块、挖方块远 1 格"
+  ouhuang:
+    display: "&6&l[欧皇驾到]"
+    how: "生存一区抽奖第一期头奖（/choujiang）"
+  jinli:
+    display: "&c&l[锦鲤附体]"
+    how: "生存一区抽奖第二期头奖（/choujiang）"
+  tianxuan:
+    display: "&b&l[天选之人]"
+    how: "生存一区抽奖第三期头奖（/choujiang）"

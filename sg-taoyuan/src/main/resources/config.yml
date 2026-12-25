@@ -195,7 +195,7 @@ months:
     dishes: [dunrou, tudouniurou, kaoyangpai, mantou]
     goal: 12
     title-name: '&6[桃源匠人]'
-    goal-commands: ['sgtitle give {player} kaigong', 'dh givegem {player} zixuan 1']
+    goal-commands: ['sgtitle give {player} kaigong', 'dh givegem {player} zixuan 1', 'sgchoujiang ticket {player} 2']
   "2027-02":
     name: '新春年夜饭'
     say: ['&d[本月主题] &f二月 · &c新春年夜饭&f！每天一张年夜饭订单，一道菜配一壶酒，钱多一半，交满 12 张得限定称号 &c[新春掌勺]&f。']
@@ -204,7 +204,7 @@ months:
     feast: true
     goal: 12
     title-name: '&c[新春掌勺]'
-    goal-commands: ['sgtitle give {player} xinchun', 'dh givegem {player} zixuan 1']
+    goal-commands: ['sgtitle give {player} xinchun', 'dh givegem {player} zixuan 1', 'sgchoujiang ticket {player} 2']
   "2027-03":
     name: '春耕'
     say: ['&d[本月主题] &f三月 · &a春耕&f！比谁亲手收的庄稼最多，每天最多记 1500 棵；主题订单交满 12 张得限定称号 &a[春耕能手]&f。']
@@ -218,7 +218,7 @@ months:
       3: ['dh givegem {player} zixuan 1']
     goal: 12
     title-name: '&a[春耕能手]'
-    goal-commands: ['sgtitle give {player} chungeng', 'dh givegem {player} zixuan 1']
+    goal-commands: ['sgtitle give {player} chungeng', 'dh givegem {player} zixuan 1', 'sgchoujiang ticket {player} 2']
 
 # value 是一份菜的材料值多少回收价，优质作物按普通价 ÷ 0.15 算
 # cost 里 good:作物 = 优质作物；scroll = 要先学会的食谱（MythicMobs 物品）

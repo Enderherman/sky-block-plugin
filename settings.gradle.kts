@@ -8,6 +8,7 @@ include(
     "sg-board",
     "sg-carry",
     "sg-chat",
+    "sg-choujiang",
     "sg-chunkfix",
     "sg-guild",
     "sg-hub",

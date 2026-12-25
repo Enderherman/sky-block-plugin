@@ -1,0 +1,97 @@
+# 抽奖。开关不在这里：控制台或 OP 输 /sgchoujiang open 才开，第一期从那一刻起算；/sgchoujiang close 关掉。
+# 改完用 /sgchoujiang reload。
+
+# 一次多少金币
+price: 5000
+# 头奖概率（百分之几）；最多抽多少次一定出头奖。每人自己算，换期不清零，出了头奖重新数
+jackpot-percent: 1
+pity: 50
+# 抽到外观的概率（百分之几）。外观每人每样只出一次，全拿到以后这部分变成方块
+cosmetic-percent: 12
+# 一期几天，从打开那一刻起算
+period-days: 30
+# 头奖里的东西已经有了、备选也都有了，就补这么多张券
+fallback-tickets: 10
+# 每周可以来领几张免费券；在这个区玩满多少小时才能领，免得开小号
+weekly-tickets: 1
+weekly-min-hours: 5
+# 抽奖记录留几天
+log-days: 90
+# 走路粒子不显示的世界
+trail-off-worlds: [shuaguai, shenyuan, pvp]
+
+# 奖品。kind：
+#   gear  装备，id 是 SG-RPG 的装备 id，用 /dh give 发，绑定本人
+#   title 称号，id 是 SG-Title 的称号 id
+#   trail 走路时脚下的粒子；join 进服时的烟花
+#   items 物品，写法同 /give，后面空一格写数量；head:名字|贴图 是装饰头颅
+# price：这一期结束后在往期柜里卖多少金币，不写就不卖。
+prizes:
+  shanshuo: {kind: gear, id: shenjian, name: '&d神器 · 闪烁', icon: SHEARS, text: '右键朝准星闪现，绑定本人'}
+  kaishan: {kind: gear, id: kaishan_gao, name: '&6开山镐', icon: NETHERITE_PICKAXE, text: '3x3 范围挖掘，绑定本人'}
+  famu: {kind: gear, id: famu_fu, name: '&6伐木斧', icon: NETHERITE_AXE, text: '砍一下倒整棵树，绑定本人'}
+  t_ouhuang: {kind: title, id: ouhuang, name: '&6称号 [欧皇驾到]', icon: NAME_TAG, price: 100000}
+  t_jinli: {kind: title, id: jinli, name: '&c称号 [锦鲤附体]', icon: NAME_TAG, price: 100000}
+  t_tianxuan: {kind: title, id: tianxuan, name: '&b称号 [天选之人]', icon: NAME_TAG, price: 100000}
+  huaban: {kind: trail, particle: CHERRY_LEAVES, name: '&d脚下飘花瓣', icon: PINK_PETALS, price: 40000}
+  xuehua: {kind: trail, particle: SNOWFLAKE, name: '&f脚下飘雪花', icon: SNOWBALL, price: 40000}
+  yinfu: {kind: trail, particle: NOTE, name: '&a脚下跳音符', icon: NOTE_BLOCK, price: 40000}
+  aixin: {kind: trail, particle: HEART, name: '&c脚下冒爱心', icon: POPPY, price: 40000}
+  xingguang: {kind: trail, particle: END_ROD, name: '&e脚下洒星光', icon: END_ROD, price: 60000}
+  hunhuo: {kind: trail, particle: SOUL_FIRE_FLAME, name: '&b脚下燃魂火', icon: SOUL_LANTERN, price: 60000}
+  yinghuo: {kind: trail, particle: FIREFLY, name: '&a脚下绕萤火', icon: FIREFLY_BUSH, price: 60000}
+  yanhua: {kind: join, name: '&e进服放烟花', icon: FIREWORK_ROCKET, price: 30000}
+  lanxi: {kind: items, once: true, name: '&9蓝色美西螈', icon: AXOLOTL_BUCKET, text: '原版里很难遇到的颜色', price: 30000,
+          items: ['axolotl_bucket[axolotl/variant=blue] 1']}
+  facai: {kind: items, once: true, name: '&a头颅 · 招财进宝', icon: GOLD_INGOT, price: 8000,
+          items: ['head:招财猫|1c7b986f99cff8f348fc69669f817c874a005d5c43b5f6d71282df235e28d26f 2', 'head:存钱罐|96fe083c31ef6551051d26e7b01101886e08b85074c8b8c8128d0e4f49bc731a 2', 'head:宝箱|a0ac0560bd456a10b4bf81f52c8d820b8fda8a23d116dffda82d3aea26904267 2', 'head:金币|ebda5f31937b2ff755271d97f01be84d52a407b36ca77451856162ac6cfbb34f 4']}
+  keting: {kind: items, once: true, name: '&a头颅 · 客厅一套', icon: BOOKSHELF, price: 8000,
+          items: ['head:电视机|c62b946c02a254b7dff67026ab10457c4280e5755c20696bb902289d67658a3f 1', 'head:唱片机|cd913bdf199463204bfa35d6fff7181ed5b5e406d2a822d31da7ef3ed359825e 1', 'head:台灯|d88e0e812d4fd96bd1945ec1acc5ab4db2008b720efcca9d07deeaba27c8dd9f 2', 'head:红抱枕|96e5cb355de31c9da47db01cebe324f68fb1defae58a14c02c8e0359475adf54 2', 'head:鱼缸|14272a9a883c525f3d97031778ba1ac11ae1ff0d37ceaa8428a94f2f252e5333 1']}
+  chufang: {kind: items, once: true, name: '&a头颅 · 厨房一套', icon: SMOKER, price: 8000,
+          items: ['head:烤箱|2f5cffcc555c21e17a68f411ad5c19f089d36f42c9e04cd5c5ee6cd77439970e 1', 'head:炉灶|8f9da46d97461a1be10600cc546a9d4613e16cfb5719eeb39042e501836008ca 1', 'head:水槽|f74acd8dc239816e7f1519b1e0c514ca54358ba5ff73d69852305a77a1b94e 1', 'head:微波炉|1ca9535f7a896da4bb04f94f4c629c7b1df59fe2cd6680292dd510658ab634a8 1', 'head:一锅汤|f78e39e3aa14dab77ea3b51f0a72fb0ca555d7eb16dc592f70fa10c43029d734 2', 'head:电饭煲|a33f5055989006dee6211c8640a3e1cbe7c971fa8ea14e6c5aa58321a3e4c5b8 1']}
+  dongwu: {kind: items, once: true, name: '&a头颅 · 动物朋友', icon: BAMBOO, price: 8000,
+          items: ['head:熊猫|d188c980aacfa94cf33088512b1b9517ba826b154d4cafc262aff6977be8a 1', 'head:小熊猫|6a87731533570802ccbece0c0abecda66b4e3690f7a7301aed3aeaaaa6721b 1', 'head:企鹅|2fee9f5f52867ee4a5fe1325d729c78f1a37a591353d4e9cdf56319664b3c052 1', 'head:水豚|9501eb37b94579aebc60d2e0368c974dd89261297ac9697e7e70f4f65e988312 1', 'head:考拉|e72b8a7561bd3ee292cb54169020afead7277189bf018388d180e39e42a2f4cb 1']}
+  yanxi: {kind: items, once: true, name: '&a头颅 · 摆酒席', icon: COOKED_CHICKEN, price: 8000,
+          items: ['head:烤火鸡|c2a3ca892c6fe341fe1ae03af6e3ae0330904e23c452333c57b08feb6ffdece7 2', 'head:饺子|1af15ce3085aff7fcac262c42261b3a58413fb881daf4f50a0b2ea15f0c4b36b 2', 'head:一碗米饭|4a91f25b7e105718f9f9799c621f3bebd3aaefc18c2019062338a511128c456 4', 'head:大杯啤酒|d6b925d7939ec0d92705787d9f00a2c7b55c842937b88d9bb385c603263066a1 4', 'head:水果篮|257e2c5756d4f44d3834582663e6d848e11641634cb205b7ca3ea4ad2857341 2']}
+  huapu: {kind: items, once: true, name: '&a头颅 · 花铺开张', icon: SUNFLOWER, price: 8000,
+          items: ['head:花束|a728c161cb9a3ba58488cf4c31a1a19886ccba17a2a55e905161da32b9cbdddb 2', 'head:玫瑰花束|68259bfd41a9c6f01644c7253303a669401985681fcddf362b4abe4711e2c02e 2', 'head:向日葵|f2c4a75b5b6478087b6565edf7643c2b868a5e3eccec1250cdfaa371adfc0754 2', 'head:盆栽|54f24e08849fe2d40680d60d44bb217a832099aab043baf0a1251f5ff0ea907a 2', 'head:花盆|23fffc8955b0e8302898f7f015d849f0a01dbbb0427417506fb89ead54d45f6 2']}
+  guoyuan: {kind: items, once: true, name: '&a头颅 · 果园丰收', icon: APPLE, price: 8000,
+          items: ['head:一篮苹果|ce34c629a134b85dc695d4c508ff255e5e9e2d2dac43848b55ea224423eb8a0 2', 'head:草莓|ebcd63ba973f616e8a1bfa427818e6f713df19614be1c50a546d4c67aeeaf 3', 'head:葡萄|3e80c73b765d9f2e2a1ae6d9df96c5fbc6126ee54f9df0a46bb1f00ef0b0279e 3', 'head:桃子|78404cfe7ad116681b4850b89998acf03cebe4685cc76638930652dc4afc3762 3', 'head:小西瓜|efe4ef83baf105e8dee6cf03dfe7407f1911b3b9952c891ae34139560f2931d6 2']}
+  mengchong: {kind: items, once: true, name: '&a头颅 · 萌宠乐园', icon: BONE, price: 8000,
+          items: ['head:小猫|88eb2b52adcf8bfe846191e74940be098fe5799ee03d94eefb7056620c9975a2 1', 'head:小狗|aba11f98ab5f74597c795aab3a34e58a02f72ae823056fc01402daf4293ef9ff 1', 'head:仓鼠|2ae25a3bcae3fdf8a03d5edb941dab8b71dfd310caa1cdd28043a39f18a7c21 1', 'head:刺猬|b9cbf703a02bc8f69cc4db0f7753769214850fa6bd9007676a3209b5c2a4f1bc 1', 'head:兔子|ffecc6b5e6ea5ced74c46e7627be3f0826327fba26386c6cc7863372e9bc 1']}
+  libao: {kind: items, once: true, name: '&a头颅 · 拆礼物', icon: CHEST, price: 8000,
+          items: ['head:礼物盒|18f34a5a6b6a94e72823d6ed4bfa0b2b32e83f87ecf862cd7fde18709fbaf774 3', 'head:红色礼物|ed90816936569293a3824e6f1e7ea34a552fe90264b0352d914f8f645528b93d 3', 'head:金色礼物|bcaad86c708eb27773a64f93479e39f0442a5ce086b63296c7b7d1cf51160956 3', 'head:蓝色礼物|5b85e29f29ec9a90e482ea5b8391bcb4560bbae0dcd15d7ce1d86016b4356e98 3']}
+  # 方块：只放系统不回收、也合不成能回收的东西的，抽到换不回金币
+  b_haijing: {kind: items, name: '&f海晶石砖 x16', icon: PRISMARINE_BRICKS, items: ['prismarine_bricks 16']}
+  b_anhai: {kind: items, name: '&f暗海晶石 x16', icon: DARK_PRISMARINE, items: ['dark_prismarine 16']}
+  b_hai: {kind: items, name: '&f海晶石 x32', icon: PRISMARINE, items: ['prismarine 32']}
+  b_shujia: {kind: items, name: '&f书架 x32', icon: BOOKSHELF, items: ['bookshelf 32']}
+  b_diaoshu: {kind: items, name: '&f雕纹书架 x64', icon: CHISELED_BOOKSHELF, items: ['chiseled_bookshelf 64']}
+  b_jiangtai: {kind: items, name: '&f讲台 x24', icon: LECTERN, items: ['lectern 24']}
+  b_deng: {kind: items, name: '&f红石灯 x40', icon: REDSTONE_LAMP, items: ['redstone_lamp 40']}
+  b_tongdeng: {kind: items, name: '&f铜灯 x40', icon: WAXED_COPPER_BULB, items: ['waxed_copper_bulb 40']}
+  b_tongshan: {kind: items, name: '&f铜格栅 x48', icon: WAXED_COPPER_GRATE, items: ['waxed_copper_grate 48']}
+  b_tong: {kind: items, name: '&f雕纹铜块 x48', icon: WAXED_CHISELED_COPPER, items: ['waxed_chiseled_copper 48']}
+  b_yangtong: {kind: items, name: '&f氧化雕纹铜块 x48', icon: WAXED_OXIDIZED_CHISELED_COPPER, items: ['waxed_oxidized_chiseled_copper 48']}
+  b_boli: {kind: items, name: '&f遮光玻璃 x40', icon: TINTED_GLASS, items: ['tinted_glass 40']}
+  b_zhankuang: {kind: items, name: '&f荧光物品展示框 x48', icon: GLOW_ITEM_FRAME, items: ['glow_item_frame 48']}
+  b_guan: {kind: items, name: '&f饰纹陶罐 x64', icon: DECORATED_POT, items: ['decorated_pot 64']}
+
+# 每期一段，按顺序来。jackpot 全给；其中有已经有的，就从 spare 里补一样没有的，再没有就补券。
+# 排到最后一段以后没有新的，最后一期会一直开着，提前 7 天开始提醒 OP。
+periods:
+  - name: '&d第一期 · 闪烁'
+    jackpot: [t_ouhuang, shanshuo]
+    spare: [xingguang, yinfu]
+    cosmetic: [huaban, xuehua, yanhua, lanxi, facai, keting, dongwu]
+    block: [b_haijing, b_anhai, b_hai, b_shujia, b_diaoshu, b_jiangtai, b_deng, b_tongdeng, b_tongshan, b_tong, b_yangtong, b_boli, b_zhankuang, b_guan]
+  - name: '&6第二期 · 开山'
+    jackpot: [t_jinli, kaishan]
+    spare: [hunhuo, xingguang]
+    cosmetic: [aixin, yinfu, lanxi, yanhua, chufang, yanxi, libao]
+    block: [b_haijing, b_anhai, b_hai, b_shujia, b_diaoshu, b_jiangtai, b_deng, b_tongdeng, b_tongshan, b_tong, b_yangtong, b_boli, b_zhankuang, b_guan]
+  - name: '&b第三期 · 伐木'
+    jackpot: [t_tianxuan, famu]
+    spare: [yinghuo, hunhuo]
+    cosmetic: [huaban, xuehua, aixin, huapu, guoyuan, mengchong]
+    block: [b_haijing, b_anhai, b_hai, b_shujia, b_diaoshu, b_jiangtai, b_deng, b_tongdeng, b_tongshan, b_tong, b_yangtong, b_boli, b_zhankuang, b_guan]
