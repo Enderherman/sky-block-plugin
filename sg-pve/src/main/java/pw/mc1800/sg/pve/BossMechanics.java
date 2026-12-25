@@ -749,7 +749,7 @@ final class BossMechanics implements Listener {
     private void cast(Fight f, Skill s) {
         f.last = s.id();
         if (debug) {
-            plugin.getLogger().info("[首领调试] " + f.def.mobId() + " 放 " + s.id());
+            plugin.getLogger().info("[首领调试] " + f.def.mobId() + " 放 " + s.id() + " @" + now);
         }
         List<Player> ps = players(f);
         if (ps.isEmpty()) {
