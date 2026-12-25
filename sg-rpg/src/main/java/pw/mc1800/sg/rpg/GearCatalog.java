@@ -18,20 +18,20 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                    Map<String, String> materials, Map<Integer, Tier> tiers, Map<String, Piece> pieces,
                    Set<String> auctionCommands, Set<String> auctionSubcommands,
                    List<String> shenqiDisabledWorlds, int shenqiTier,
-                   Map<String, Object> shenqiLabels, double recoverRatio, int recoverCooldownHours,
+                   double recoverRatio, int recoverCooldownHours,
                    Set<String> weaponAbilityWorlds) {
 
     enum Slot {
-        SWORD, BOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
+        SWORD, BOW, CROSSBOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
 
         /** 吃「对怪物伤害」加成的武器。 */
         boolean weapon() {
-            return this == SWORD || this == BOW || this == SPEAR || this == MACE || this == TRIDENT;
+            return this == SWORD || this == BOW || this == CROSSBOW || this == SPEAR || this == MACE || this == TRIDENT;
         }
 
-        /** 拿在手里近战算加成的（弓只有射出的箭算）。 */
+        /** 拿在手里近战算加成的（弓和弩只有射出的箭算）。 */
         boolean melee() {
-            return weapon() && this != BOW;
+            return weapon() && this != BOW && this != CROSSBOW;
         }
 
         boolean armor() {
@@ -40,8 +40,9 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
     }
 
     record Tier(int level, String name, String color, Material icon, int minRank, int minFighting, String requireText,
-                double damageBonus, double swordLifesteal, double reduction, double setHealth, boolean witherImmune,
-                double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus) {
+                double damageBonus, double swordLifesteal, double reduction, double setHealth, double setHealthGlobal, boolean witherImmune,
+                double poisonMultiplier, double fireMultiplier, boolean noKnockback, double worldBossBonus,
+                double worldBossScale, int guardCooldown, double guardSeconds) {
     }
 
     /** cost 的键：MythicMobs 物品内部名，或 minecraft:xxx 表示原版物品（如 minecraft:diamond_pickaxe）。 */
@@ -49,7 +50,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                  Map<String, Integer> cost, double gold, Map<String, Integer> enchants, Map<String, Integer> heldEffects,
                  double rightClickHeal, int cooldownSeconds, List<String> description,
                  double attackDamage, double attackSpeed, double blinkDistance,
-                 boolean chestSell, int menuSlot, String ability, Map<String, Object> params) {
+                 boolean chestSell, String menuPage, int menuSlot, String ability, Map<String, Object> params) {
 
         /** 神器参数（gear.yml pieces.<id>.params）。 */
         double num(String k, double def) {
@@ -136,10 +137,11 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                         t.getInt("require.rank", 0), t.getInt("require.fighting", 0), t.getString("require-text", ""),
                         t.getDouble("damage-bonus", 0),
                         t.getDouble("sword-lifesteal", 0),
-                        t.getDouble("reduction", 0), t.getDouble("set-health", 0),
+                        t.getDouble("reduction", 0), t.getDouble("set-health", 0), t.getDouble("set-health-global", 0),
                         t.getBoolean("wither-immune", false), t.getDouble("poison-multiplier", 1),
                         t.getDouble("fire-multiplier", 1), t.getBoolean("no-knockback", false),
-                        t.getDouble("world-boss-bonus", 0)));
+                        t.getDouble("world-boss-bonus", 0), t.getDouble("world-boss-scale", 1),
+                        t.getInt("guard-cooldown", 0), t.getDouble("guard-seconds", 2)));
             }
         }
         Map<String, Piece> pieces = new LinkedHashMap<>();
@@ -180,7 +182,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                             List.copyOf(p.getStringList("description")),
                             p.getDouble("attack-damage", 0), p.getDouble("attack-speed", 0),
                             p.getDouble("right-click-blink", 0),
-                            p.getBoolean("left-click-sell-chest", false), p.getInt("menu-slot", -1),
+                            p.getBoolean("left-click-sell-chest", false), p.getString("menu-page", null), p.getInt("menu-slot", -1),
                             p.getString("ability", null),
                             p.getConfigurationSection("params") == null ? Map.of()
                                     : java.util.Collections.unmodifiableMap(p.getConfigurationSection("params").getValues(false))));
@@ -207,8 +209,6 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 Set.copyOf(lower(y.getStringList("auction-commands"), true)),
                 Set.copyOf(lower(y.getStringList("auction-subcommands"), true)),
                 List.copyOf(y.getStringList("shenqi-disabled-worlds")), y.getInt("shenqi-tier", 5),
-                y.getConfigurationSection("shenqi-labels") == null ? Map.of()
-                        : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(y.getConfigurationSection("shenqi-labels").getValues(false))),
                 y.getDouble("shenqi-recover-ratio", 0.10), y.getInt("shenqi-recover-cooldown-hours", 24),
                 Set.copyOf(abilityWorlds));
     }

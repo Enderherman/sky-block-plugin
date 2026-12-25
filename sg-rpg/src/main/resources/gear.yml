@@ -1,7 +1,7 @@
 # SG-RPG 战利品兑换装备（/dh）。改完 /sgrpg reload 生效。
 # 方案：项目文件 设计/刷怪战利品兑换装备-方案.md
 
-# 套装加血只在这些世界生效（刷怪区）
+# 套装的 set-health 只在这些世界生效（刷怪区）；set-health-global 不看这里
 pve-worlds: [shuaguai]
 # 武器增伤、盔甲免伤、套装特效（免凋零/中毒火焰减半/不被击飞）生效的世界，空 = 所有世界（2026-12-08 用户要求全区域）。只算玩家和怪之间，玩家打玩家不加成
 effect-worlds: []
@@ -30,6 +30,10 @@ materials:
   SG_HuiJi_JJ: "&d进阶徽记"
   SG_ShenYuanHe: "&5深渊之核"
   SG_WangZheJingHua: "&6王者精华"
+  SG_ShuangPo: "&b霜魄"
+  SG_XingHui: "&d星辉碎片"
+  SG_ShengHui: "&e圣光徽记"
+  SG_ShengXin: "&6圣光之心"
   "minecraft:diamond_pickaxe": "&b钻石镐（普通的）"
 
 # 档位。require：军衔等级（1 列兵 … 5 上士 … 9 少校 … 16 元帅）或 战斗等级，满足一个就行；都写 0 = 无门槛。
@@ -45,7 +49,7 @@ tiers:
     damage-bonus: 0.5
     sword-lifesteal: 0      # 剑打刷怪区怪物时按伤害回血的比例（0 = 没有；2026-12-05 用户去掉了吸血）
     reduction: 0.05
-    set-health: 10          # 刷怪区里 +10 点生命（5 颗心）
+    set-health-global: 10   # 所有世界 +10 点生命（5 颗心）；只想在刷怪区里加就写 set-health。高档盖掉低档，不叠加
   2:
     name: 暗影
     color: "&5"
@@ -87,9 +91,26 @@ tiers:
     require-text: "无门槛，只要金币"
     damage-bonus: 0
     reduction: 0
+  # 档位号 4、5 已经给了特殊和神器，所以第四档装备是 6
+  6:
+    name: 圣光
+    color: "&e"
+    icon: GOLDEN_SWORD
+    require: { rank: 11, fighting: 40 }
+    require-text: "上校 或 战斗 Lv.40"
+    damage-bonus: 3.0
+    # 打世界 BOSS 时最终伤害再乘这个：4 倍 × 0.75 = 王者的 3 倍，不让世界 BOSS 变容易
+    world-boss-scale: 0.75
+    sword-lifesteal: 0
+    reduction: 0.20         # 和王者一样，四件已到 max-reduction 上限
+    set-health-global: 20   # 猎魔的 10 + 圣光的 10
+    # 圣佑：致命一击保住 1 颗心并 guard-seconds 秒不受伤，guard-cooldown 秒一次；玩家打的、虚空不管
+    guard-cooldown: 180
+    guard-seconds: 5
 
-# 装备。slot：SWORD / BOW / SPEAR / MACE / TRIDENT / HELMET / CHESTPLATE / LEGGINGS / BOOTS。
+# 装备。slot：SWORD / BOW / CROSSBOW / SPEAR / MACE / TRIDENT / HELMET / CHESTPLATE / LEGGINGS / BOOTS。
 # upgrade-from：要交上来的上一档装备 id（附魔保留）。cost：材料内部名: 数量（minecraft:xxx 表示原版物品，分解不返）。
+# 三档以外的东西在 /dh 里自动分页，要自己指定就写 menu-page: zhandou / gongju / daoju（战斗 / 工具 / 道具）和 menu-slot: 格子号（9~44）；只写 menu-slot 不算。
 # gold：另外要扣的金币（分解不返）。enchants：自带附魔（可超原版上限）。held-effects：拿在主手时的药水效果和等级。
 pieces:
   lm_sword:   { tier: 1, slot: SWORD,      material: IRON_SWORD,       name: 猎魔之刃, gold: 10000, cost: { SG_YaChi: 60, SG_HuoYaoHe: 30, SG_HuiJi: 6 } }
@@ -132,6 +153,31 @@ pieces:
   wz_trident: { tier: 3, slot: TRIDENT, material: TRIDENT, name: 镇海,       upgrade-from: ay_trident, gold: 100000, cost: { SG_ShenYuanHe: 20, SG_HuiJi_JJ: 10, SG_YaoZha: 60, SG_WangZheJingHua: 2 },
                 enchants: { loyalty: 3 }, params: { thunder-damage: 40, thunder-radius: 4, thunder-cooldown: 4 } }
 
+  # ===== 弩（2026-12-24 用户要求）=====
+  # burst-shots 上一次弦连射几支（只有最后一档），burst-interval 每支隔几 tick；damage-bonus 是每支箭的加成
+  lm_crossbow: { tier: 1, slot: CROSSBOW, material: CROSSBOW, name: 猎魔劲弩, gold: 12000, cost: { SG_GuPian: 40, SG_HuoYaoHe: 25, SG_HuiJi: 6 },
+                enchants: { quick_charge: 1 }, params: { damage-bonus: 0.9 } }
+  ay_crossbow: { tier: 2, slot: CROSSBOW, material: CROSSBOW, name: 暗影劲弩, upgrade-from: lm_crossbow, gold: 25000, cost: { SG_YuJin: 40, SG_CanRen: 35, SG_HuiJi_JJ: 10 },
+                enchants: { quick_charge: 2 }, params: { damage-bonus: 1.5 } }
+  wz_crossbow: { tier: 3, slot: CROSSBOW, material: CROSSBOW, name: 穿云, upgrade-from: ay_crossbow, gold: 50000, cost: { SG_ShenYuanHe: 16, SG_HuiJi_JJ: 10, SG_CanRen: 100 },
+                enchants: { quick_charge: 3 }, params: { damage-bonus: 2.8 } }
+
+  # ===== 第四档「圣光」（2026-12-24 用户确认，方案：设计/杀戮尖塔-加层拓展）=====
+  sg_sword:    { tier: 6, slot: SWORD,      material: NETHERITE_SWORD,      name: 圣光之刃, upgrade-from: wz_sword,  gold: 80000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 20, SG_ShengXin: 3, SG_ShenYuanHe: 10 } }
+  sg_bow:      { tier: 6, slot: BOW,        material: BOW,                  name: 圣光长弓, upgrade-from: wz_bow,    gold: 80000, cost: { SG_ShuangPo: 100, SG_XingHui: 100, SG_ShengHui: 16, SG_ShengXin: 2, SG_ShenYuanHe: 10 } }
+  sg_crossbow: { tier: 6, slot: CROSSBOW,   material: CROSSBOW,             name: 诸葛连弩, upgrade-from: wz_crossbow, gold: 100000, cost: { SG_ShuangPo: 110, SG_XingHui: 110, SG_ShengHui: 18, SG_ShengXin: 3, SG_ShenYuanHe: 10 },
+                 enchants: { quick_charge: 3 }, params: { damage-bonus: 0.7, burst-shots: 10, burst-interval: 3 } }
+  sg_spear:    { tier: 6, slot: SPEAR,      material: NETHERITE_SPEAR,      name: 圣光长矛, upgrade-from: wz_spear,  gold: 120000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 18, SG_ShengXin: 3, SG_ShenYuanHe: 10 },
+                 enchants: { lunge: 3 }, params: { damage-bonus: 5.7 }, description: ["&7一下捅穿前面一排怪，&f2 格内打不到"] }
+  sg_mace:     { tier: 6, slot: MACE,       material: MACE,                 name: 圣光重锤, upgrade-from: wz_mace,   gold: 160000, cost: { SG_ShuangPo: 150, SG_XingHui: 150, SG_ShengHui: 24, SG_ShengXin: 4, SG_ShenYuanHe: 15 },
+                 enchants: { density: 5, wind_burst: 1 }, params: { damage-bonus: 1.7, max-hit: 400, player-max-hit: 12, leap-velocity: 1.05, leap-cooldown: 8 } }
+  sg_trident:  { tier: 6, slot: TRIDENT,    material: TRIDENT,              name: 圣光三叉戟, upgrade-from: wz_trident, gold: 200000, cost: { SG_ShuangPo: 140, SG_XingHui: 140, SG_ShengHui: 22, SG_ShengXin: 4, SG_ShenYuanHe: 12 },
+                 enchants: { loyalty: 3 }, params: { thunder-damage: 54, thunder-radius: 4, thunder-cooldown: 4 } }
+  sg_helmet:   { tier: 6, slot: HELMET,     material: NETHERITE_HELMET,     name: 圣光头盔, upgrade-from: wz_helmet, gold: 60000, cost: { SG_ShuangPo: 80, SG_XingHui: 80, SG_ShengHui: 12, SG_ShengXin: 1, SG_ShenYuanHe: 10 } }
+  sg_chest:    { tier: 6, slot: CHESTPLATE, material: NETHERITE_CHESTPLATE, name: 圣光胸甲, upgrade-from: wz_chest,  gold: 60000, cost: { SG_ShuangPo: 120, SG_XingHui: 120, SG_ShengHui: 16, SG_ShengXin: 2, SG_ShenYuanHe: 10 } }
+  sg_legs:     { tier: 6, slot: LEGGINGS,   material: NETHERITE_LEGGINGS,   name: 圣光护腿, upgrade-from: wz_legs,   gold: 60000, cost: { SG_ShuangPo: 100, SG_XingHui: 100, SG_ShengHui: 14, SG_ShengXin: 2, SG_ShenYuanHe: 10 } }
+  sg_boots:    { tier: 6, slot: BOOTS,      material: NETHERITE_BOOTS,      name: 圣光战靴, upgrade-from: wz_boots,  gold: 60000, cost: { SG_ShuangPo: 80, SG_XingHui: 80, SG_ShengHui: 12, SG_ShengXin: 1, SG_ShenYuanHe: 10 } }
+
   # 不可损坏工具（先只做镐）。2026-12-05 用户要求放进「特殊」档、不要等级门槛。暗影镐的「4F/5F 材料」先用残刃/药渣占位，等杀戮尖塔 4F/5F 新战利品定了再换。
   ay_pickaxe: { tier: 4, slot: PICKAXE, material: DIAMOND_PICKAXE,   name: 暗影之镐, gold: 50000,
                 cost: { SG_HuiJi_JJ: 6, SG_CanRen: 20, SG_YaoZha: 20, "minecraft:diamond_pickaxe": 1 },
@@ -141,40 +187,45 @@ pieces:
                 enchants: { efficiency: 6 }, held-effects: { haste: 2 } }
 
   # 特殊物品：直接用金币买，不用材料。right-click-heal 右键回复的生命点数（2 点 = 1 颗心），cooldown-seconds 冷却秒数。
-  latiao:     { tier: 4, slot: TRINKET, material: BLAZE_ROD, name: 辣条, gold: 50000, cost: {}, menu-slot: 37,
-                right-click-heal: 14, cooldown-seconds: 45, description: ["&6够辣才带劲！"] }
+  latiao:     { tier: 4, slot: TRINKET, material: BLAZE_ROD, name: 辣条, gold: 50000, cost: {},
+                right-click-heal: 14, cooldown-seconds: 30, description: ["&6够辣才带劲！"] }
   # 剪刀神器：attack-damage 面板攻击力，attack-speed 面板攻速（1.6 = 和剑一样），right-click-blink 右键闪现最远格数
-  shenjian:   { tier: 4, slot: TRINKET, material: SHEARS, name: 闪烁, gold: 200000, cost: {}, menu-slot: 38,
+  shenjian:   { tier: 4, slot: TRINKET, material: SHEARS, name: 闪烁, gold: 200000, cost: {},
                 attack-damage: 20, attack-speed: 1.6, right-click-blink: 20, cooldown-seconds: 30,
                 description: ["&d神器"] }
-  # 旋风棒：left-click-sell-chest 左键箱子/木桶/潜影盒，按 /hs 回收价卖出箱内可回收物品（聊天框点确认）；menu-slot 指定兑换界面格子（28 = 暗影之镐下方）
-  xuanfeng:   { tier: 4, slot: TRINKET, material: BREEZE_ROD, name: 旋风棒, gold: 100000, cost: {},
-                left-click-sell-chest: true, menu-slot: 39,
+  # 旋风棒：left-click-sell-chest 左键箱子/木桶/潜影盒，按 /hs 回收价卖出箱内可回收物品（聊天框点确认）
+  xuanfeng:   { tier: 4, slot: TRINKET, material: BREEZE_ROD, name: 旋风棒, gold: 50000, cost: {},
+                left-click-sell-chest: true,
                 description: ["&d神器", "&b左键箱子：卖出箱内所有可回收物品", "&7按系统回收价，聊天框点确认后出售"] }
+  # 玄铁重盾：不会坏，靠次数限制。block-limit 连续挡几下破防，block-reset 几秒没挨打重新数，broken-seconds 破防几秒不能举盾，
+  # heavy-weight 首领重击（深渊之塔首领技能）一下算几下，hold-speed 拿在手上的移速变化（-0.2 = -20%）
+  xuantie_dun: { tier: 4, slot: TRINKET, material: SHIELD, name: 玄铁重盾, gold: 88888, cost: { SG_ShenYuanHe: 10, SG_WangZheJingHua: 1 },
+                params: { block-limit: 7, block-reset: 3, broken-seconds: 5, heavy-weight: 2, hold-speed: -0.2 },
+                description: ["&e正面的攻击全挡住，多高的伤害都不会碎", "&7连续挡 &f7 &7下会破防，&f5 &7秒不能举盾", "&7首领重击一下算 &f2 &7下；&f3 &7秒没挨打重新数", "&c拿在手上移速 -20%"] }
 
-  # ===== 金币神器（2026-12-14，用户要求；/dh shenqi 或 /dh jinbi 直接打开这一页）=====
+  # ===== 金币神器（2026-12-14，用户要求；在 /dh 的「工具」「道具」两页）=====
   # ability：POCKET / NIGHT_VISION / MAGNET / AUTO_SMELT / DUAL_MODE / TREE_FELL / AREA_MINE；params 是各自的参数。
   # 都是绑定、不可损坏、不能丢弃/上拍卖/回收；每人每种限一件（背包+末影箱里找）。
-  baibao_dai:   { tier: 5, slot: TRINKET, material: BUNDLE, name: 百宝袋, gold: 50000, cost: {}, menu-slot: 10, ability: POCKET,
+  baibao_dai:   { tier: 5, slot: TRINKET, material: BUNDLE, name: 百宝袋, gold: 50000, cost: {}, ability: POCKET,
                   description: ["&e右键：打开随身末影箱", "&e潜行+右键：打开随身工作台", "&7所有世界都能用"] }
-  yemingzhu:    { tier: 5, slot: TRINKET, material: ENDER_EYE, name: 夜明珠, gold: 100000, cost: {}, menu-slot: 11, ability: NIGHT_VISION,
+  yemingzhu:    { tier: 5, slot: TRINKET, material: ENDER_EYE, name: 夜明珠, gold: 30000, cost: {}, ability: NIGHT_VISION,
                   params: { worlds: [ziyuan, ziyuan_nether, ziyuan_the_end] },
                   description: ["&e放在背包里，资源世界自动夜视", "&7右键开关"] }
-  cishi_hufu:   { tier: 5, slot: TRINKET, material: HEART_OF_THE_SEA, name: 磁石护符, gold: 150000, cost: {}, menu-slot: 12, ability: MAGNET,
+  cishi_hufu:   { tier: 5, slot: TRINKET, material: HEART_OF_THE_SEA, name: 磁石护符, gold: 80000, cost: {}, ability: MAGNET,
                   params: { radius: 6, xp-orbs: true, worlds: [ziyuan, ziyuan_nether, ziyuan_the_end, jianzhu, lingdi, lingdi_nether, lingdi_the_end], own-plot-worlds: [jianzhu], own-res-worlds: [lingdi, lingdi_nether, lingdi_the_end] },
                   description: ["&e放在背包里，吸周围 6 格的掉落物和经验球", "&7资源世界都吸；领地世界不吸别人领地里的；地皮世界只在自己的地皮里吸", "&7自己和别人扔的东西都不吸；右键开关"] }
-  ronglu_gao:   { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 熔炉镐, gold: 200000, cost: {}, menu-slot: 19, ability: AUTO_SMELT,
+  ronglu_gao:   { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 熔炉镐, gold: 120000, cost: {}, ability: AUTO_SMELT,
                   params: { xp-per-item: 0.7, map: { RAW_IRON: IRON_INGOT, RAW_GOLD: GOLD_INGOT, RAW_COPPER: COPPER_INGOT,
                             RAW_IRON_BLOCK: IRON_BLOCK, RAW_GOLD_BLOCK: GOLD_BLOCK, RAW_COPPER_BLOCK: COPPER_BLOCK, ANCIENT_DEBRIS: NETHERITE_SCRAP } },
                   description: ["&e挖矿直接出锭（时运照样有用）", "&7附了精准采集时不熔炼", "&7可以自己附效率、时运等"] }
-  shuangmo_gao: { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 双模镐, gold: 150000, cost: {}, menu-slot: 20, ability: DUAL_MODE,
+  shuangmo_gao: { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 双模镐, gold: 80000, cost: {}, ability: DUAL_MODE,
                   enchants: { fortune: 3 }, params: { fortune: 3, switch-cooldown-ms: 1000 },
                   description: ["&e自带时运 III", "&e潜行+右键：在时运 III 和精准采集之间切换", "&7自己加的效率等附魔切换时保留"] }
-  famu_fu:      { tier: 5, slot: TRINKET, material: NETHERITE_AXE, name: 伐木斧, gold: 200000, cost: {}, menu-slot: 28, ability: TREE_FELL,
+  famu_fu:      { tier: 5, slot: TRINKET, material: NETHERITE_AXE, name: 伐木斧, gold: 120000, cost: {}, ability: TREE_FELL,
                   params: { broadcast: true, max-logs: 1024, radius: 16, height: 48, min-leaves: 5, blocks-per-tick: 128, cooldown-ms: 500, replant: true,
                             fast-leaves: true, leaf-start-ticks: 5, leaf-step-ticks: 2 },
                   description: ["&e砍一下倒整棵树，自动补种", "&7只砍自然生成的树（要连着自然树叶）", "&7树叶几秒内掉光；潜行时只砍一块"] }
-  kaishan_gao:  { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 开山镐, gold: 300000, cost: {}, menu-slot: 29, ability: AREA_MINE,
+  kaishan_gao:  { tier: 5, slot: TRINKET, material: NETHERITE_PICKAXE, name: 开山镐, gold: 150000, cost: {}, ability: AREA_MINE,
                   params: { break-speed: -0.5, cooldown-ms: 200, max-hardness-ratio: 2.0, broadcast: true,
                             side-no-drop: [STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, ANDESITE, DIORITE, GRANITE, TUFF,
                                            NETHERRACK, DIRT, GRAVEL, BLACKSTONE, BASALT, END_STONE, CALCITE, SANDSTONE],
@@ -202,14 +253,8 @@ auction-commands: [ah, zah, zauctionhouse, hdv, pm, auction, auctionhouse]
 weapon-ability-worlds: [shuaguai, shenyuan, ziyuan, ziyuan_nether, ziyuan_the_end, lingdi, lingdi_nether, lingdi_the_end, jianzhu, gonghui]
 # 神器在这些世界不生效（百宝袋除外）
 shenqi-disabled-worlds: [zhucheng, shuaguai]
-# /dh shenqi 打开哪一档
+# 神器是哪一档
 shenqi-tier: 5
-# 「神器」页每行最左边的标签（格子号: "名字|说明"）
-shenqi-labels:
-  "9": "&e&l便利档|&7随身末影箱、夜视、吸物"
-  "18": "&b&l效率档|&7挖矿出锭、时运/精准切换"
-  "27": "&6&l毕业档|&7整棵砍树、3×3 挖掘"
-  "36": "&d&l其他|&7辣条、闪烁、旋风棒"
 # 找回：原价的比例、同一件多久能找回一次
 shenqi-recover-ratio: 0.10
 shenqi-recover-cooldown-hours: 24

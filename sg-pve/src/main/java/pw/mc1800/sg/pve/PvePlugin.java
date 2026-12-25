@@ -42,6 +42,12 @@ public final class PvePlugin extends JavaPlugin {
     KillListener kills;
     BossMechanics bosses;
     TowerContain contain;
+    MobDamage damage;
+
+    @Override
+    public void onLoad() {
+        PendingMove.run(getServer().getWorldContainer().toPath().toAbsolutePath().normalize(), getDataFolder().toPath().toAbsolutePath().resolve("move"), getLogger());
+    }
 
     @Override
     public void onEnable() {
@@ -59,8 +65,10 @@ public final class PvePlugin extends JavaPlugin {
         kills = new KillListener(this);
         bosses = new BossMechanics(this);
         contain = new TowerContain(this);
+        damage = new MobDamage(this);
         loadAll();
         Bukkit.getPluginManager().registerEvents(kills, this);
+        Bukkit.getPluginManager().registerEvents(new LootGuard(this), this);
         Bukkit.getPluginManager().registerEvents(affix, this);
         Bukkit.getPluginManager().registerEvents(events, this);
         Bukkit.getPluginManager().registerEvents(bounty, this);
@@ -70,8 +78,13 @@ public final class PvePlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(bosses, this);
         Bukkit.getScheduler().runTaskTimer(this, bosses::tick, 2L, 2L);
         Bukkit.getPluginManager().registerEvents(contain, this);
+        TowerMoved moved = new TowerMoved(this);
+        Bukkit.getPluginManager().registerEvents(moved, this);
+        moved.sweepLoaded();
+        Bukkit.getPluginManager().registerEvents(damage, this);
         Bukkit.getScheduler().runTaskTimer(this, contain::tick, 10L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, contain::rescan, 40L, 100L);
+        Bukkit.getScheduler().runTaskTimer(this, bosses::rescan, 50L, 100L);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             streak.tick();
             events.tick();
@@ -108,6 +121,7 @@ public final class PvePlugin extends JavaPlugin {
         bounty.load();
         codex.load();
         bosses.load();
+        damage.load();
     }
 
     /** 读 SG-RPG 的 mob-rewards 作为额外经验的基数。 */
@@ -290,6 +304,7 @@ public final class PvePlugin extends JavaPlugin {
         }
         switch (args[0].toLowerCase()) {
             case "reload" -> {
+                saveData(); // 先存盘再读，不然最近几分钟的悬赏领取、图鉴、连杀榜会退回去
                 loadAll();
                 msg(sender, "&a已重载 config.yml（图鉴 " + codex.entryCount() + " 种，悬赏 " + bounty.dailyPoolSize() + "/" + bounty.weeklyPoolSize() + "）");
             }
@@ -321,7 +336,10 @@ public final class PvePlugin extends JavaPlugin {
                 }
             }
             case "boss" -> bossCommand(sender, args);
-            case "contain" -> msg(sender, "&e" + contain.status());
+            case "contain" -> {
+                msg(sender, "&e" + contain.status());
+                contain.targets().forEach(x -> sender.sendMessage(c("&7- &f" + x)));
+            }
             default -> msg(sender, "&e/sgpve top | reload | boss | contain | event <id> | affix <id> | bounty reset <玩家>");
         }
         return true;

@@ -176,11 +176,13 @@ final class Weapons implements Listener {
         thunderReady.put(p.getUniqueId(), now + (long) (piece.num("thunder-cooldown", 4) * 1000));
         Location at = e.getEntity().getLocation();
         double r = piece.num("thunder-radius", 4);
+        GearCatalog.Tier tier = plugin.gear().tier(piece.tier());
+        double scale = tier == null ? 1 : tier.worldBossScale();
         // 等这一下的伤害先结算完
-        plugin.getServer().getScheduler().runTask(plugin, () -> thunder(p, at, r, dmg));
+        plugin.getServer().getScheduler().runTask(plugin, () -> thunder(p, at, r, dmg, scale));
     }
 
-    private void thunder(Player p, Location at, double r, double dmg) {
+    private void thunder(Player p, Location at, double r, double dmg, double bossScale) {
         if (!p.isOnline()) {
             return;
         }
@@ -192,7 +194,7 @@ final class Weapons implements Listener {
                         && le.getLocation().distanceSquared(at) <= r * r) {
                     int before = le.getNoDamageTicks();
                     le.setNoDamageTicks(0);   // 不被刚才那一下的无敌时间吃掉
-                    le.damage(dmg, p);
+                    le.damage(plugin.gearListener().isWorldBoss(le) ? dmg * bossScale : dmg, p);
                     if (!le.isDead()) {
                         le.setNoDamageTicks(Math.max(before, le.getNoDamageTicks()));
                     }

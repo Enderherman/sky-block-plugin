@@ -85,7 +85,14 @@ final class GearItems {
             lore.add("&7套装（4 件甲都是" + t.name() + "或更高）：");
             lore.addAll(setEffects(cat, t.level()));
         } else {
-            lore.add("&7对怪物伤害 &c+" + pct(cat.damageBonus(piece)));
+            int burst = (int) piece.num("burst-shots", 0);
+            lore.add((burst > 1 ? "&7每支箭对怪物伤害 &c+" : "&7对怪物伤害 &c+") + pct(cat.damageBonus(piece)));
+            if (burst > 1) {
+                lore.add("&e上一次弦，连射 " + burst + " 支箭 &7（只用 1 支箭）");
+            }
+            if (t.worldBossScale() < 1) {
+                lore.add("&7对世界 BOSS 只按上一档的加成算");
+            }
             for (Map.Entry<String, Integer> en : piece.enchants().entrySet()) {
                 lore.add("&7自带 &b" + enchantName(en.getKey()) + " " + roman(en.getValue()));
             }
@@ -130,6 +137,8 @@ final class GearItems {
             case "density" -> "致密";
             case "wind_burst" -> "风爆";
             case "loyalty" -> "忠诚";
+            case "quick_charge" -> "快速装填";
+            case "piercing" -> "穿透";
             default -> key;
         };
     }
@@ -153,6 +162,13 @@ final class GearItems {
 
     /** 攻击力/攻速：按「面板数值」写（玩家基础攻击 1、基础攻速 4，所以加的是差值）。 */
     static void applyAttributes(ItemMeta meta, GearCatalog.Piece piece) {
+        double holdSpeed = piece.num("hold-speed", 0);
+        if (holdSpeed != 0) {   // 拿在手上（主手或副手）移速变化，-0.2 = -20%
+            meta.removeAttributeModifier(org.bukkit.attribute.Attribute.MOVEMENT_SPEED);
+            meta.addAttributeModifier(org.bukkit.attribute.Attribute.MOVEMENT_SPEED, new org.bukkit.attribute.AttributeModifier(
+                    new NamespacedKey("sgrpg", "gear_hold_speed"), holdSpeed,
+                    org.bukkit.attribute.AttributeModifier.Operation.MULTIPLY_SCALAR_1, org.bukkit.inventory.EquipmentSlotGroup.HAND));
+        }
         if (piece.attackDamage() <= 0 && piece.attackSpeed() <= 0) {
             return;
         }
@@ -182,12 +198,23 @@ final class GearItems {
 
     static List<String> setEffects(GearCatalog cat, int level) {
         List<String> out = new ArrayList<>();
+        double health = 0;   // 高档的生命盖掉低档的，只写最高那个
+        double global = 0;
+        for (GearCatalog.Tier t : cat.tiers().values()) {
+            if (t.level() <= level) {
+                health = Math.max(health, t.setHealth());
+                global = Math.max(global, t.setHealthGlobal());
+            }
+        }
+        if (global > 0) {
+            out.add("&8 - &f生命 +" + fmt(global) + " 点，所有世界都有");
+        }
+        if (health > global) {
+            out.add("&8 - &f刷怪区里 +" + fmt(health) + " 点生命");
+        }
         for (GearCatalog.Tier t : cat.tiers().values()) {
             if (t.level() > level) {
                 break;
-            }
-            if (t.setHealth() > 0) {
-                out.add("&8 - &f刷怪区里 +" + fmt(t.setHealth()) + " 点生命");
             }
             if (t.witherImmune()) {
                 out.add("&8 - &f免疫凋零");
@@ -203,6 +230,10 @@ final class GearItems {
             }
             if (t.worldBossBonus() > 0) {
                 out.add("&8 - &f对世界 BOSS 伤害再 +" + pct(t.worldBossBonus()));
+            }
+            if (t.guardCooldown() > 0) {
+                out.add("&8 - &e圣佑&f：致命一击保住 1 颗心，" + fmt(t.guardSeconds()) + " 秒内不受伤");
+                out.add("&8   &7每 " + t.guardCooldown() / 60 + " 分钟一次，PVP 和深渊之塔里没有");
             }
         }
         return out;

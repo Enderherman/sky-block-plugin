@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** A 连杀：两次击杀间隔不超过 timeout 秒就累加，死亡、离开刷怪世界、超时归零。 */
+/** A 连杀：两次击杀间隔不超过 timeout 秒就累加，换层换房间不断；倒下、出塔（离开刷怪世界）、下线、超时归零。 */
 final class StreakManager implements Listener {
 
     record Tier(int min, double lootChance) {
@@ -41,7 +41,7 @@ final class StreakManager implements Listener {
     void load() {
         var c = plugin.getConfig();
         enabled = c.getBoolean("streak.enabled", true);
-        timeoutMs = c.getLong("streak.timeout-seconds", 8) * 1000L;
+        timeoutMs = c.getLong("streak.timeout-seconds", 60) * 1000L;
         broadcastEvery = c.getInt("streak.broadcast-every", 50);
         tiers.clear();
         for (Map<?, ?> m : c.getMapList("streak.tiers")) {
@@ -65,6 +65,11 @@ final class StreakManager implements Listener {
             plugin.data().set("streak." + bestDate + "." + en.getKey() + ".name", en.getValue()[0]);
             plugin.data().set("streak." + bestDate + "." + en.getKey() + ".best", en.getValue()[1]);
         }
+    }
+
+    /** 悬赏板上连杀任务的说明，秒数跟着配置走。 */
+    List<String> rules() {
+        return List.of("&7" + timeoutMs / 1000 + " 秒内杀下一只就接着算，换层、换房间不断", "&7出塔、倒下、下线会断");
     }
 
     private String today() {
@@ -131,6 +136,14 @@ final class StreakManager implements Listener {
                     p.sendActionBar(PvePlugin.c("&7连杀中断（这次 ×" + n + "）"));
                 }
                 return true;
+            }
+            long left = (timeoutMs - (now - en.getValue())) / 1000 + 1;
+            int n = count.getOrDefault(en.getKey(), 0);
+            if (left <= 10 && timeoutMs > 20_000L && n >= 10) {
+                Player p = Bukkit.getPlayer(en.getKey());
+                if (p != null) {
+                    p.sendActionBar(PvePlugin.c("&e连杀 ×" + n + "，再过 " + left + " 秒就断"));
+                }
             }
             return false;
         });

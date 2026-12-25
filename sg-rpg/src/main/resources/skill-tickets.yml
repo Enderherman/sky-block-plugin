@@ -6,7 +6,7 @@ tickets:
   xiao:  { name: "&a&l技能经验券·小", material: PAPER, xp: 2000 }
   zhong: { name: "&5&l技能经验券·中", material: PAPER, xp: 10000 }
   da:    { name: "&9&l技能经验券·大", material: PAPER, xp: 40000 }
-# 配方：slot 界面位置 9~44；cost 材料内部名（见 gear.yml materials）: 数量；gold 另收金币（可不写）；amount 一次给几张（默认 1）
+# 配方：slot 界面位置 9~44；cost 材料内部名（见 gear.yml materials）: 数量；gold 另收金币（可不写）；amount 一次给几张（默认 1）；weekly-limit 每人每周最多换几次（周一清零，不写 = 不限）
 recipes:
   xiao_yachi:    { ticket: xiao,  slot: 11, cost: { SG_YaChi: 16 } }
   xiao_gupian:   { ticket: xiao,  slot: 12, cost: { SG_GuPian: 12 } }
@@ -19,3 +19,4 @@ recipes:
   zhong_huizhang: { ticket: zhong, slot: 23, cost: { SG_HuiZhang: 30 } }
   zhong_jinjie:  { ticket: zhong, slot: 24, cost: { SG_HuiJi_JJ: 6 } }
   da_shenyuan:   { ticket: da,    slot: 31, cost: { SG_ShenYuanHe: 10 } }
+  da_shengguang: { ticket: da,    slot: 40, weekly-limit: 3, cost: { SG_ShuangPo: 30, SG_XingHui: 30 } }
