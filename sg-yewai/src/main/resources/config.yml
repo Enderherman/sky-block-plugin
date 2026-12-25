@@ -214,7 +214,7 @@ ruins:
     dungeon: 地牢
     circledungeon: 圆形地牢
     smalldungeon: 小地牢
-    betterstructures_mine: 小矿洞
+    _mine_: 小矿洞
     mine_connector: 矿道
     mine_oredeposit: 矿脉矿洞
     mine_storage: 矿洞仓库
