@@ -851,7 +851,8 @@ final class BuildContest implements Listener {
                 "&f随机传送到一块你还没打过分的地皮", "&f打完点聊天框里的「去下一块」接着逛"), true));
         h.slots.put(38, "next");
         int n = paid.getOrDefault(p.getUniqueId(), Set.of()).size();
-        List<String> mine = new ArrayList<>(List.of("&f本周打了 &e" + n + " &f块地皮", "&f每块 &6" + money("rater.per-plot") + " &f金币"));
+        List<String> mine = new ArrayList<>(List.of("&f本周打了 &e" + n + " &f块地皮",
+                "&f每块 &6" + money("rater.per-plot") + " &f金币，每周最多算 " + cfg().getInt("rater.max-paid", 30) + " 块"));
         ConfigurationSection ms = cfg().getConfigurationSection("rater.milestones");
         if (ms != null) {
             for (String k : ms.getKeys(false)) {
@@ -860,14 +861,15 @@ final class BuildContest implements Listener {
         }
         inv.setItem(39, Text.icon(Material.GOLD_INGOT, "&6&l我的打分奖励", mine, false));
         inv.setItem(40, Text.icon(Material.PAINTING, theme().isEmpty() ? "&7本周没有主题" : "&d&l本周主题：" + theme(), List.of(
-                "&f打完分可以投「切题」票", "&f票最多的拿 &6" + money("theme-reward.money") + " &f金币",
+                "&f打完分可以投「切题」票", "&f票最多的拿 &6" + money("theme-reward.money") + " &f金币，至少要 " + cfg().getInt("theme-reward.min-votes", 2) + " 票",
                 "&7不按主题建，也照常参加排名"), false));
         inv.setItem(41, myPlot(p));
         inv.setItem(42, Text.icon(Material.NETHER_STAR, "&e&l规则", List.of(
                 "&f1. 走进别人的地皮，聊天框会弹出 1~10 分，点一下", "&f2. 至少 " + minRaters() + " 人打分才上榜，随时能改分",
                 "&f3. 综合分：打分的人越多越接近平均分", "&f4. 每人只算最好的一块；冠军地皮休赛 " + cfg().getInt("champion.rest-weeks", 2) + " 周",
                 "&f5. 给冠军打 " + cfg().getInt("champion.scout-score", 9) + " 分以上的，得伯乐奖 &6" + money("champion.scout-money") + " &f金币",
-                "&f6. 每周日 " + cfg().getString("settle-time", "20:00") + " 结算，分数清空"), false));
+                "&f6. 每周日 " + cfg().getString("settle-time", "20:00") + " 结算，分数清空",
+                "&f7. 在本服玩满 " + cfg().getInt("rater.min-play-minutes", 60) + " 分钟、在那块地皮里待满 " + cfg().getLong("rater.min-stay-seconds", 15) + " 秒才能打分"), false));
         boolean off = muted.contains(p.getUniqueId());
         inv.setItem(43, Text.icon(off ? Material.GRAY_DYE : Material.LIME_DYE, "&f走进地皮弹打分条：" + (off ? "&7关" : "&a开"), List.of("&e点击切换"), false));
         h.slots.put(43, "tips");

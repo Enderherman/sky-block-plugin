@@ -92,6 +92,7 @@ final class Menus {
                 "&f精英和首领给 &6遗物&f，整局有效",
                 "&f每 5 层一个首领，&c地上的预警要躲开",
                 "&f" + skip + " 秒内清完一层，&a直接跳过下一层",
+                "&f选祝福、选路超过 " + pl.getConfig().getInt("choose-seconds", 45) + " 秒，会自动替你选",
                 "",
                 "&f你自己的装备和技能照常有用",
                 "&a死亡不掉落 &f· &6不死图腾&f拿在手里能保命，每局最多用 &e" + pl.totemLimit() + " &f个",
@@ -169,6 +170,7 @@ final class Menus {
         l.add("");
         l.add("&7今天已经打过的层（" + pl.store().todayBest(p.getUniqueId()) + " 层以内）");
         l.add("&7金币给 " + pct(pl, "rewards.repeat-ratio", 0.15) + "，碎片给 " + pct(pl, "shards.repeat-ratio", 0.4) + "，首领奖励不重复给");
+        l.add("&7每天凌晨 " + pl.getConfig().getInt("rewards.day-start-hour", 4) + " 点重新算");
         return l;
     }
 

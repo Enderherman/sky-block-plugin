@@ -951,13 +951,16 @@ final class Treasure implements Listener {
                 "", spare >= need ? "&e▶ 点击兑换" : "&c还不够"), spare >= need));
         h.slots.put(25, "tr:exchange");
         List<String> odds = new ArrayList<>(List.of("&71. 钓鱼、打杀戮尖塔的怪会掉残片，精英掉得多", "&72. 东南西北四张拼成一张图",
-                "&73. 到资源世界拿着图右键，宝藏就在几百格内", "&74. 走到红叉往下挖，打完守卫开箱", "", "&f图分三档："));
+                "&73. 到资源世界拿着图右键，宝藏就在几百格内", "&74. 走到红叉往下挖，打完守卫开箱", "",
+                "&f每天捡满 " + cfg.getInt("pieces.soft-cap", 8) + " 张残片后，再捡就难多了",
+                "&f守卫要在 " + cfg.getLong("hunt.time-limit", 360) / 60 + " 分钟内打完，离开或倒下超过 " + cfg.getLong("hunt.leave-seconds", 90) + " 秒算失败",
+                "&f没打过图还在；宝箱 " + cfg.getLong("hunt.chest-seconds", 180) / 60 + " 分钟没开会自动收进背包", "", "&f图分三档："));
         int sum = tiers.values().stream().mapToInt(Tier::weight).sum();
         for (Tier t : tiers.values()) {
             odds.add(t.name + " &7" + t.weight * 100 / sum + "% &f金币 &6" + Text.num(t.minMoney) + "~" + Text.num(t.maxMoney) + " &f加 " + t.rolls + " 样东西");
         }
         odds.add("");
-        odds.add("&f帮别人打守卫也能分到金币");
+        odds.add("&f帮别人打守卫，伤害占到 " + Math.round(cfg.getDouble("helper-min-share", 0.1) * 100) + "% 以上也能分到金币");
         inv.setItem(4, Text.icon(Material.KNOWLEDGE_BOOK, "&6&l怎么玩", odds, false));
         List<String> top = new ArrayList<>();
         ConfigurationSection f = pl.state.getConfigurationSection("treasure.found");

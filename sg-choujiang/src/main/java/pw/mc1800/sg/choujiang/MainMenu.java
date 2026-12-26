@@ -44,7 +44,7 @@ final class MainMenu extends Menu {
         button(p, 20, 1, tickets);
         button(p, 24, 10, tickets);
         boolean ready = plugin.weeklyReady(p);
-        List<String> ticket = new ArrayList<>(List.of("&f抽的时候先用券，不够再用金币", "&f每周一起能来领 " + plugin.getConfig().getInt("weekly-tickets") + " 张",
+        List<String> ticket = new ArrayList<>(List.of("&f抽的时候先用券，不够再用金币", "&f每周一起能来领 " + plugin.getConfig().getInt("weekly-tickets") + " 张，要在这个区玩满 " + plugin.getConfig().getInt("weekly-min-hours") + " 小时",
                 ready ? "&a点一下领这周的" : "&7这周的已经领了"));
         String more = plugin.getConfig().getString("ticket-note");
         if (more != null && !more.isEmpty()) {
