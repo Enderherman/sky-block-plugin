@@ -367,7 +367,7 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
             return;
         }
         if (p.getStatistic(Statistic.PLAY_ONE_MINUTE) < hours * 72000L) {
-            p.sendMessage(Text.c("&e在生存一区玩满 " + hours + " 小时才能领"));
+            p.sendMessage(Text.c("&e在这个区玩满 " + hours + " 小时才能领"));
             return;
         }
         int n = getConfig().getInt("weekly-tickets");
