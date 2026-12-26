@@ -220,8 +220,11 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
         claim(p);
         for (Result r : out) {
             if (r.jackpot()) {
-                getServer().broadcast(Text.c("&6[抽奖] &f恭喜 &e" + p.getName() + " &f抽到头奖：" + String.join("&f、", r.prizes().stream().map(Prize::name).toList())
-                        + (r.tickets() > 0 ? "&f、抽奖券 x" + r.tickets() : "") + "&f！"));
+                List<String> names = new ArrayList<>(r.prizes().stream().map(Prize::name).toList());
+                if (r.tickets() > 0) {
+                    names.add("&e抽奖券 x" + r.tickets());
+                }
+                getServer().broadcast(Text.c("&6[抽奖] &f恭喜 &e" + p.getName() + " &f抽到头奖：" + String.join("&f、", names) + "&f！"));
                 p.playSound(p, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1);
             }
         }

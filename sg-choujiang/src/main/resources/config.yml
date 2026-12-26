@@ -4,8 +4,11 @@
 # 一次多少金币
 price: 5000
 # 头奖概率（百分之几）；最多抽多少次一定出头奖。每人自己算，换期不清零，出了头奖重新数
+# 抽满 rise-after 次还没出，后面每次的头奖概率乘 rise-times，到第 pity 次必出
 jackpot-percent: 1
-pity: 50
+rise-after: 80
+rise-times: 2
+pity: 90
 # 抽到外观的概率（百分之几）。外观每人每样只出一次，全拿到以后这部分变成方块
 cosmetic-percent: 12
 # 一期几天，从打开那一刻起算

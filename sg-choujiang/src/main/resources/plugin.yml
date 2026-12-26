@@ -2,7 +2,7 @@ name: SG-Choujiang
 version: '${version}'
 main: pw.mc1800.sg.choujiang.ChoujiangPlugin
 api-version: '${apiVersion}'
-description: 圣光之城 · 抽奖，金币或活动券，50 次保底，每 30 天换一期
+description: 圣光之城 · 抽奖，金币或活动券，90 次保底，每 30 天换一期
 authors: [shengguang]
 depend: [Vault]
 softdepend: [SG-RPG, SG-Title]

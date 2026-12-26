@@ -33,7 +33,8 @@ final class MainMenu extends Menu {
         List<String> jackpot = new ArrayList<>(List.of("&f头奖一次全给："));
         now.jackpot().stream().map(plugin.pool().prizes()::get).forEach(z -> jackpot.add("  " + z.name() + (plugin.owns(p, z) ? " &7已有" : "")));
         jackpot.addAll(List.of("&f已经有的，换成备选里没有的外观，", "&f备选也全有了就给 " + plugin.getConfig().getInt("fallback-tickets") + " 张券", "",
-                "&f每次 &e" + percent(odds.jackpot()) + "&f，抽满 &e" + odds.pity() + " &f次必出",
+                "&f每次 &e" + percent(odds.jackpot()) + (odds.riseAfter() < odds.pity() - 1 ? "&f，" + odds.riseAfter() + " 次后每次 &e" + percent(odds.jackpot() * odds.riseTimes()) : ""),
+                "&f抽满 &e" + odds.pity() + " &f次必出，你下一次的概率 &e" + percent(odds.jackpotNow(book.since(id))),
                 "&f你最多再抽 &e" + left + " &f次就出头奖", "&7每人自己算，换期不清零，出了头奖重新数"));
         if (!plugin.ends().isEmpty()) {
             jackpot.add("&f这一期到 &e" + plugin.ends());

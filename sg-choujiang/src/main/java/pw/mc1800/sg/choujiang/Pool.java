@@ -37,10 +37,12 @@ record Pool(Map<String, Prize> prizes, List<Period> periods, Odds odds, Duration
         double cosmetic = c.getDouble("cosmetic-percent") / 100;
         int pity = c.getInt("pity");
         long days = c.getLong("period-days");
-        if (jackpot <= 0 || cosmetic < 0 || jackpot + cosmetic > 1 || pity < 1 || days < 1 || c.getInt("price") < 1) {
+        int riseAfter = c.getInt("rise-after", pity);
+        double riseTimes = c.getDouble("rise-times", 1);
+        if (jackpot <= 0 || cosmetic < 0 || riseAfter < 0 || riseTimes < 1 || jackpot * riseTimes + cosmetic > 1 || pity < 1 || days < 1 || c.getInt("price") < 1) {
             throw new IllegalArgumentException("概率、保底、天数或价格不对");
         }
-        return new Pool(prizes, periods, new Odds(jackpot, cosmetic, pity), Duration.ofDays(days));
+        return new Pool(prizes, periods, new Odds(jackpot, cosmetic, pity, riseAfter, riseTimes), Duration.ofDays(days));
     }
 
     private static List<String> ids(Map<?, ?> m, String key, Map<String, Prize> prizes, boolean once) {

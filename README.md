@@ -88,7 +88,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 | SG-Taoyuan | 共建桃花源（交材料一截一截盖主城建筑）、农夫厨房（做菜、每日订单）、酒坊加成、万物图鉴、温泉、每月主题 | 生存 | `state.yml` | `/gongjian` `/chufang` `/jiufang` `/zhenbao` |
 | SG-Yu | 各水域不同的钓鱼加成、40 种鱼、鱼类图鉴、鱼王榜 | 生存 | `codex.yml` | `/yutu` `/yuwang` |
 | SG-Yewai | 资源世界的野外精英、随机事件、遗迹宝箱、陨石空投、探索图鉴（遗迹的建筑靠 BetterStructures） | 生存 | `codex.yml` | `/yewai` |
-| SG-Choujiang | 抽奖：金币或活动券，50 次保底，每 30 天换一期 | 生存 | `state.yml`、`logs/` | `/choujiang` |
+| SG-Choujiang | 抽奖：金币或活动券，90 次保底，每 30 天换一期 | 生存 | `state.yml`、`logs/` | `/choujiang` |
 | SG-Zhuangxiu | 盔甲架摆姿势、头颅杂货铺（坐下、躺下靠 GSit） | 生存 | | `/zahuo` |
 | SG-Gengxin | 进服告诉回来的玩家错过了什么更新，更新日志书 | 生存 | `state.yml` | `/gengxin` |
 | SG-ResTool | 控制台按坐标建服务器领地，只在搭建时用 | 生存 | | `/sgres` |
