@@ -1,5 +1,5 @@
 // SG-Choujiang：抽奖。只收游戏金币和活动送的券；头奖 1%，50 次保底，每 30 天换一期。
-version = "1.1.0"
+version = "1.1.1"
 
 sourceSets.main { java.srcDir("../shared/yaml/src") }
 

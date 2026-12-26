@@ -8,7 +8,10 @@ import java.lang.reflect.Method;
 import java.util.UUID;
 import java.util.logging.Level;
 
-/** 这个位置的东西能不能动：Residence 领地看主人和 container 标记，PlotSquared 地皮看是不是主人或成员。用反射，两个插件都可以没有。 */
+/**
+ * 这个位置的东西能不能动：Residence 领地看主人和 container 标记，PlotSquared 地皮看是不是主人或成员（这两个用反射），
+ * 岛屿看 BentoBox 的盔甲架权限，公会世界看是不是自己公会的地。插件都可以没有。
+ */
 final class Land {
 
     private final ZhuangxiuPlugin plugin;
@@ -23,9 +26,13 @@ final class Land {
     private Method ownedPlot;
     private Method added;
     private boolean warned;
+    private final boolean islands;
+    private final boolean guilds;
 
     Land(ZhuangxiuPlugin plugin) {
         this.plugin = plugin;
+        islands = plugin.getServer().getPluginManager().isPluginEnabled("BentoBox");
+        guilds = plugin.getServer().getPluginManager().isPluginEnabled("SG-Guild");
         try {
             Plugin res = plugin.getServer().getPluginManager().getPlugin("Residence");
             if (res != null && res.isEnabled()) {
@@ -59,6 +66,9 @@ final class Land {
             return true;
         }
         try {
+            if (islands && !IslandHook.canUse(p, l) || guilds && !GuildHook.canUse(p, l)) {
+                return false;
+            }
             if (manager != null) {
                 Object r = byLoc.invoke(manager, l);
                 if (r != null) {
@@ -74,7 +84,7 @@ final class Land {
                 }
             }
             return true;
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             if (!warned) {
                 warned = true;
                 plugin.getLogger().log(Level.WARNING, "查领地出错，这次按不能动处理（之后同样的错不再提示）", e);

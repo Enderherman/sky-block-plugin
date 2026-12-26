@@ -5,7 +5,7 @@ api-version: '${apiVersion}'
 description: 圣光之城 · 盔甲架摆姿势、头颅杂货铺
 authors: [shengguang]
 depend: [Vault]
-softdepend: [Residence, PlotSquared]
+softdepend: [Residence, PlotSquared, BentoBox, SG-Guild]
 commands:
   zahuo:
     description: 杂货铺，买装饰头颅

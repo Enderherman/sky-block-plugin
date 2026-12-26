@@ -43,6 +43,13 @@ final class Gems implements Listener {
 
     static final int MAX_LEVEL = 3;
 
+    /** 界面里「宝石从哪来」的说明，gems.yml 没写 info-lore 时用。各区来源不同，别的区自己写。 */
+    private static final List<String> INFO_LORE = List.of(
+            "&7资源世界的精英、遗迹宝箱、空投、陨石", "&7每天做完全部委托、每晚钓鱼大赛", "&7杀戮尖塔不出宝石，出合成要的材料",
+            "", "&7宝石不绑定，可以上架拍卖",
+            "&7镶上去的宝石，装备升级时跟着走，分解时退回来",
+            "&7主城、深渊之塔里不生效，打世界 BOSS、打玩家不加伤害");
+
     /** 宝石物品：「id:等级」。 */
     private static final NamespacedKey GEM = new NamespacedKey("sgrpg", "gem");
     /** 装备或箭上镶的宝石：「id:等级,id:等级」。 */
@@ -108,12 +115,17 @@ final class Gems implements Listener {
     private double removeGold;
     private String randomItem = "";
     private String chooseItem = "";
+    private List<String> infoLore = List.of();
     private boolean enabled;
 
     Gems(RpgPlugin plugin) {
         this.plugin = plugin;
         this.pendingFile = new File(plugin.getDataFolder(), "gems-pending.yml");
         this.pending = SafeYaml.load(pendingFile, plugin.getLogger());
+    }
+
+    List<String> infoLore() {
+        return infoLore;
     }
 
     static String levelName(int level) {
@@ -154,6 +166,7 @@ final class Gems implements Listener {
         removeGold = y.getDouble("remove-gold", 10000);
         randomItem = y.getString("random-item", "");
         chooseItem = y.getString("choose-item", "");
+        infoLore = y.isList("info-lore") ? y.getStringList("info-lore") : INFO_LORE;
         for (int lv = 2; lv <= MAX_LEVEL; lv++) {
             ConfigurationSection u = y.getConfigurationSection("upgrade." + lv);
             if (u == null) {

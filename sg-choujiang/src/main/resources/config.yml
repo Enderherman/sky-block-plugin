@@ -15,6 +15,8 @@ fallback-tickets: 10
 # 每周可以来领几张免费券；在这个区玩满多少小时才能领，免得开小号
 weekly-tickets: 1
 weekly-min-hours: 5
+# 抽奖券说明里多写的一行：这个区别的来源。留空就不显示
+ticket-note: '&f每月主题订单交满也送'
 # 抽奖记录留几天
 log-days: 90
 # 走路粒子不显示的世界

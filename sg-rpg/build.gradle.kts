@@ -1,6 +1,6 @@
 // SG-RPG：AuraSkills / MythicMobs 与军衔 SG-Rank 的联动（不依赖 sg-common，不连数据库）
 // 军衔只通过 PlaceholderAPI 读（%sgrank_level%）、通过控制台指令加经验，和 SG-Rank 互不依赖
-version = "1.14.1"
+version = "1.14.2"
 
 // yml 存档的安全读写，和别的插件共用一份源码，编进各自的 jar
 sourceSets.main { java.srcDir("../shared/yaml/src") }

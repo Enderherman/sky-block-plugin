@@ -125,11 +125,7 @@ final class GemMenu implements Listener {
         }
         h.inv.setItem(BACK, ExchangeMenu.icon(Material.ARROW, "&f返回兑换", List.of()));
         h.left.put(BACK, () -> plugin.exchange().open(p, ExchangeMenu.PAGE_TOOL));
-        h.inv.setItem(INFO, ExchangeMenu.icon(Material.BOOK, "&6&l宝石从哪来", List.of(
-                "&7资源世界的精英、遗迹宝箱、空投、陨石", "&7每天做完全部委托、每晚钓鱼大赛", "&7杀戮尖塔不出宝石，出合成要的材料",
-                "", "&7宝石不绑定，可以上架拍卖",
-                "&7镶上去的宝石，装备升级时跟着走，分解时退回来",
-                "&7主城、深渊之塔里不生效，打世界 BOSS、打玩家不加伤害")));
+        h.inv.setItem(INFO, ExchangeMenu.icon(Material.BOOK, "&6&l宝石从哪来", gems().infoLore()));
         close(p, h);
         ExchangeMenu.border(h.inv, Material.ORANGE_STAINED_GLASS_PANE);
         p.openInventory(h.inv);
