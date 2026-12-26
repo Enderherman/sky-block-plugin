@@ -73,6 +73,8 @@ final class Gui implements InventoryHolder {
                 "<gray>1. 手持你想收的物品",
                 "<gray>2. 输入 <white>/pm buy <单价> <数量>",
                 "<gray>   例如 <white>/pm buy 3 640",
+                "<gray>我的求购 <white>/pm my</white>，取消 <white>/pm cancel <编号>",
+                "<gray>领收到的货 <white>/pm ling",
                 "",
                 "<gray>发布时预扣全部货款和 <white>" + Money.fmt(plugin.tax * 100) + "%</white> 手续费，另收发布费 <white>" + Money.fmt(plugin.fee),
                 "<gray>交货的人拿全额货款",
@@ -130,7 +132,7 @@ final class Gui implements InventoryHolder {
             l.add(Component.empty());
         }
         l.add(line("<dark_gray>――――――――――――"));
-        l.add(line("<gray>收购人：<white>" + o.buyerName));
+        l.add(line("<gray>收购人：<white>" + o.buyerName + "</white>　编号：<white>" + o.id));
         l.add(line("<gray>单价：<gold>" + Money.fmt(o.price)));
         l.add(line("<gray>还收：<white>" + o.remaining + "</white> / " + o.total));
         l.add(line("<gray>到期：<white>" + new SimpleDateFormat("MM-dd HH:mm").format(new Date(o.expires))));

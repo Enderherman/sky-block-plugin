@@ -72,7 +72,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 | SG-IceWater | 打碎冰留水、免费附魔台、铁块电梯、金币榜 | 三区 | | `/baltop` |
 | SG-Guild | 公会、公会地、等级增益、周目标、公会宴 | 空岛、生存 | 本区库 + `weekly.yml` | `/g` `/公会` |
 | SG-Abyss | 深渊之塔：随机场景、祝福三选一 | 空岛、生存 | `data.yml` | `/shenyuan` |
-| SG-Qiugou | 求购：预扣货款，卖家交货拿钱 | 空岛、生存 | `orders.yml` | `/qg` |
+| SG-Qiugou | 求购：预扣货款，卖家交货拿钱 | 空岛、生存 | `orders.yml` | `/pm buy` |
 | SG-Respawn | 在主城等世界死亡时回自己的岛 | 空岛、酸岛 | | |
 | SG-Island | 岛屿设置里加「幻翼生成」开关 | 空岛 | BentoBox | |
 | SG-Thirst | 口渴值 | 酸岛 | 玩家身上 | `/shuifen` |

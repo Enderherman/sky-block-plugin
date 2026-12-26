@@ -277,6 +277,12 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         }
     }
 
+    /** 编号写 q36、Q36 或 36 都行。 */
+    private static String orderId(String s) {
+        String id = s.toLowerCase(Locale.ROOT);
+        return id.matches("\\d+") ? "q" + id : id;
+    }
+
     void cancel(CommandSender who, String orderId) {
         Order o = store.orders.get(orderId);
         if (o == null) {
@@ -357,7 +363,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             tell(p, "<green>已领取 <n> 个收购到的物品", num("n", got));
         }
         if (!left.isEmpty()) {
-            tell(p, "<yellow>背包满了，还有 <n> 个没领，清出空位后输入 <white>/qg ling", num("n", store.mailCount(p.getUniqueId())));
+            tell(p, "<yellow>背包满了，还有 <n> 个没领，清出空位后输入 <white>/pm ling", num("n", store.mailCount(p.getUniqueId())));
         }
     }
 
@@ -366,14 +372,14 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         Player p = e.getPlayer();
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (p.isOnline() && store.mailCount(p.getUniqueId()) > 0) {
-                tell(p, "<green>你有 <n> 个收购到的物品待领取，输入 <white>/qg ling</white> 领取", num("n", store.mailCount(p.getUniqueId())));
+                tell(p, "<green>你有 <n> 个收购到的物品待领取，输入 <white>/pm ling</white> 领取", num("n", store.mailCount(p.getUniqueId())));
             }
         }, 60L);
     }
 
     // ---------- 命令 ----------
 
-    /** 发布求购，/qg fabu 和 /pm buy 共用。usage 是玩家输入的指令前缀，提示里照着写。 */
+    /** 发布求购，/pm buy 和旧的 /qg fabu 共用。usage 是玩家输入的指令前缀，提示里照着写。 */
     private void post(Player p, String[] args, String usage) {
         if (args.length < 3) {
             tell(p, "<yellow>手持要收购的物品，输入 <white>" + usage + " <单价> <数量></white>，例如 <white>" + usage + " 3 640");
@@ -391,7 +397,11 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         publish(p, price, qty, usage);
     }
 
-    /** /pm：不带参数打开拍卖行，sell 转给拍卖行上架，buy 发布求购，其余原样转给拍卖行。 */
+    /**
+     * /pm：拍卖和求购共用。不带参数打开拍卖行，sell 转给拍卖行上架；
+     * buy 不带参数打开求购市场、带单价数量发布求购，my 我的求购，cancel 取消，ling 领收到的货。
+     * 其余原样转给拍卖行，所以这里的名字不能和拍卖行的子指令重复（它的 claim 是领卖出的钱）。
+     */
     private void pm(CommandSender sender, String[] args) {
         if (!(sender instanceof Player p)) {
             sender.sendMessage("只能玩家使用");
@@ -400,7 +410,22 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "" -> p.performCommand(auctionCmd);
-            case "buy" -> post(p, args, "/pm buy");
+            case "buy", "求购" -> {
+                if (args.length < 2) {
+                    Gui.open(this, p, 0, false);
+                } else {
+                    post(p, args, "/pm buy");
+                }
+            }
+            case "my", "wode" -> Gui.open(this, p, 0, true);
+            case "cancel", "quxiao" -> {
+                if (args.length < 2) {
+                    Gui.open(this, p, 0, true);
+                } else {
+                    cancel(p, orderId(args[1]));
+                }
+            }
+            case "ling" -> claim(p, false);
             case "sell" -> {
                 if (p.getInventory().getItemInMainHand().getType().isAir()) {
                     p.sendMessage(MM.deserialize(auctionPrefix + "<red>请先把要卖的物品拿在手上，再输入 <white>/pm sell <价格> <数量>"));
@@ -431,7 +456,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             return true;
         }
         if (sub.equals("cancel") && args.length >= 2) {
-            cancel(sender, args[1]);
+            cancel(sender, orderId(args[1]));
             return true;
         }
         if (!(sender instanceof Player p)) {
@@ -443,7 +468,7 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
             case "wode", "my" -> Gui.open(this, p, 0, true);
             case "ling", "claim" -> claim(p, false);
             case "fabu", "post", "发布" -> post(p, args, "/" + label.toLowerCase(Locale.ROOT) + " " + sub);
-            default -> tell(p, "<yellow>/qg 打开求购市场 · /pm buy <单价> <数量> 发布 · /qg ling 领货 · /qg wode 我的求购");
+            default -> tell(p, "<yellow>/pm buy 打开求购市场 · /pm buy <单价> <数量> 发布 · /pm my 我的求购 · /pm cancel <编号> 取消 · /pm ling 领货");
         }
         return true;
     }
@@ -452,7 +477,11 @@ public final class QiugouPlugin extends JavaPlugin implements Listener {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (command.getName().equalsIgnoreCase("pm")) {
             if (args.length == 1) {
-                return List.of("sell", "buy").stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+                return List.of("sell", "buy", "my", "cancel", "ling").stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (args.length == 2 && args[0].equalsIgnoreCase("cancel") && sender instanceof Player p) {
+                return store.all().stream().filter(o -> o.buyer.equals(p.getUniqueId())).map(o -> o.id)
+                        .filter(id -> id.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
             }
             boolean sell = args[0].equalsIgnoreCase("sell");
             if (!sell && !args[0].equalsIgnoreCase("buy")) {

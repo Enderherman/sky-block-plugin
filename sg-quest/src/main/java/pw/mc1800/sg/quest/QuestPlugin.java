@@ -454,7 +454,8 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         if (m.length() < 2) {
             return;
         }
-        String base = m.substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        String[] a = m.substring(1).trim().split("\\s+", 3);
+        String base = a[0].toLowerCase(Locale.ROOT);
         int colon = base.indexOf(':');
         if (colon >= 0) {
             base = base.substring(colon + 1);
@@ -462,6 +463,12 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         PData d = data(e.getPlayer());
         if (d.commands.add(base)) {
             d.dirty = true;
+        }
+        if (a.length > 1) {
+            String sub = base + " " + a[1].toLowerCase(Locale.ROOT);
+            if (Cond.SUB_COMMANDS.contains(sub) && d.commands.add(sub)) {
+                d.dirty = true;
+            }
         }
     }
 

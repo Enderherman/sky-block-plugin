@@ -2619,15 +2619,16 @@ chapters:
         icon: PAPER
         desc:
         - '&7&o要什么东西，贴个求购单。'
-        - '&f输入 &e/qg'
+        - '&f输入 &e/pm buy'
         - '&7菜单里点进去的不算，要自己输入一次'
         conditions:
         - type: command
           keys:
+          - pm buy
           - qg
           - qiugou
           - 求购
-          text: 输入过 /qg
+          text: 输入过 /pm buy
         reward:
           money: 300
       guang:

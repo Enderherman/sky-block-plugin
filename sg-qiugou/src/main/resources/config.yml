@@ -1,6 +1,6 @@
 # SG-Qiugou 求购市场
-# 发布求购：手持要收的物品，/pm buy <单价> <数量>（/qg fabu 同样可用）。预扣 单价×数量 的货款和手续费，另收发布费（不退）。
-# 交货：别人在 /qg 里点这条求购，交出背包里的同款物品，按 单价×数量 拿全额；货进收购人的待领取。
+# 发布求购：手持要收的物品，/pm buy <单价> <数量>（旧的 /qg fabu 同样可用）。预扣 单价×数量 的货款和手续费，另收发布费（不退）。
+# 交货：别人在 /pm buy 里点这条求购，交出背包里的同款物品，按 单价×数量 拿全额；货进收购人的待领取。
 # 取消或过期：退还还没用掉的预扣货款（和对应手续费），发布费不退。
 
 publish-fee: 50          # 发布费，每条求购收一次，不退
@@ -34,7 +34,7 @@ blocked-materials:
   - BUNDLE
 
 # 新求购上架时的全服公告（MiniMessage 格式）。留空就不公告。
-broadcast: "<gold>有新求购上架拍卖行！</gold><click:run_command:'/qiugou'><hover:show_text:'<yellow>点击打开求购市场'><green><u>[点我查看]</u></green></hover></click><gray>或输入/pm查看</gray>"
+broadcast: "<gold>有新求购上架拍卖行！</gold><click:run_command:'/pm buy'><hover:show_text:'<yellow>点击打开求购市场'><green><u>[点我查看]</u></green></hover></click><gray>或输入 /pm buy 查看</gray>"
 
 gui-title: "求购市场"
 prefix: "<dark_purple>[求购]</dark_purple> "

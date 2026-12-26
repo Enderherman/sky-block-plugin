@@ -506,7 +506,7 @@ c["gonghui"] = q("加入公会", "WHITE_BANNER", "一个人走得快，一群人
 for qid, nm, icon, keys, show, story in [
         ("shangdian", "逛商店", "CHEST", ["sd", "shangdian", "商店"], "/sd", "缺什么，商店里买。"),
         ("paimai", "拍卖行", "GOLD_BLOCK", ["pm", "zauctionhouse"], "/pm", "好东西挂出来，价高者得。"),
-        ("qiugou", "发个求购", "PAPER", ["qg", "qiugou", "求购"], "/qg", "要什么东西，贴个求购单。"),
+        ("qiugou", "发个求购", "PAPER", ["pm buy", "qg", "qiugou", "求购"], "/pm buy", "要什么东西，贴个求购单。"),
         ("guang", "串门", "OAK_DOOR", ["guangdipi", "逛地皮", "suijidipi"], "/逛地皮", "去别人家看看，学学怎么盖房子。")]:
     c[qid] = q(nm, icon, story, ["输入 &e%s" % show, "&7菜单里点进去的不算，要自己输入一次"],
                cmd(keys, "输入过 " + show), reward(300))

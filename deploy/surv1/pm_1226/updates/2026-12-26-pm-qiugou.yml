@@ -1,0 +1,7 @@
+items:
+  - name: 求购也用 /pm
+    text: 打开求购市场 /pm buy，发布 /pm buy 单价 数量，我的求购 /pm my，取消 /pm cancel 编号，领货 /pm ling。旧的 /qg 还能用。
+    cmd: /pm buy
+  - name: 取消求购
+    text: 不用按 Shift + 右键了，点一下自己的求购，再点「取消求购并退款」就行。
+    cmd: /pm my

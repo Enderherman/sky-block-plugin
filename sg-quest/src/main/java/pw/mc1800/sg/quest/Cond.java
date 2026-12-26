@@ -13,8 +13,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * 一个完成条件。type：
@@ -22,9 +24,12 @@ import java.util.Locale;
  * advancement-criteria（进度里完成了几个条目，如走过的群系）、placeholder（PAPI 数值 ≥ min）、
  * plots（拥有地皮块数）、respawn-world（床/锚设在某世界）、world（去过某世界）、structure（进过某结构）、
  * depth（到过 y ≤ 某值）、level（经验等级）、item（背包里有，take: true 时交掉）、
- * command（用过某指令，key 或 keys 列表，不带斜杠）；placeholder 带 value 时按文字相等判断（如 "true"）
+ * command（用过某指令，key 或 keys 列表，不带斜杠；可以带一个子指令，如 pm buy）；placeholder 带 value 时按文字相等判断（如 "true"）
  */
 final class Cond {
+
+    /** 任务里用到的「指令 子指令」，QuestPlugin 只记这些，不把玩家打过的每个子指令都存下来 */
+    static final Set<String> SUB_COMMANDS = new HashSet<>();
 
     final String type;
     final String text;
@@ -77,6 +82,9 @@ final class Cond {
         }
         if (keys.isEmpty() && !key.isEmpty()) {
             keys.add(key.toLowerCase(Locale.ROOT));
+        }
+        if (type.equals("command")) {
+            keys.stream().filter(k -> k.contains(" ")).forEach(SUB_COMMANDS::add);
         }
         if (type.equals("structure") && !Structures.known(key)) {
             Bukkit.getLogger().warning("[SG-Quest] 没有这种结构 " + key + "（" + text + "）");
