@@ -19,5 +19,7 @@ recipes:
   zhong_huizhang: { ticket: zhong, slot: 23, cost: { SG_HuiZhang: 30 } }
   zhong_jinjie:  { ticket: zhong, slot: 24, cost: { SG_HuiJi_JJ: 6 } }
   da_shenyuan:   { ticket: da,    slot: 31, cost: { SG_ShenYuanHe: 10 } }
-  zhong_wangzhe: { ticket: zhong, slot: 32, amount: 2, weekly-limit: 5, cost: { SG_WangZheJingHua: 1 } }
+  da_wangzhe:    { ticket: da,    slot: 32, weekly-limit: 5, cost: { SG_WangZheJingHua: 2 } }
+  da_shenghui:   { ticket: da,    slot: 39, weekly-limit: 3, cost: { SG_ShengHui: 20 } }
+  da_shengxin:   { ticket: da,    slot: 41, weekly-limit: 3, cost: { SG_ShengXin: 2 } }
   da_shengguang: { ticket: da,    slot: 40, weekly-limit: 3, cost: { SG_ShuangPo: 30, SG_XingHui: 30 } }

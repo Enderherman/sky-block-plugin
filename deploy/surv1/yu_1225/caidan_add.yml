@@ -1,0 +1,16 @@
+  yutu:
+    slot: 48
+    item:
+      material: FISHING_ROD
+      name: "&b&l钓鱼 · 鱼类图鉴"
+      lore:
+        - "&f在不同的水里钓，好处不一样"
+        - "&f40 种鱼等你集齐，稀有鱼能卖好价钱"
+        - "&f每晚 8 点到 10 点比谁的一条最大"
+        - ""
+        - "&e点击打开 &f(/yutu)"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "yutu"

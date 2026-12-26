@@ -1,0 +1,9 @@
+# Specify if you want to disable or enable features globally or in a world
+# Global only features: [resource_pack_colors, client_side_translations, hopper_listening]
+# Locally applicable: [automation, brew_making, barrels, cauldrons, distilleries, dispose_brew, sealing, colored_cauldrons, brew_drinking, brew_effects, modifier_change]
+# Whitelist or blacklist features
+global:
+  blacklist: [automation, hopper_listening]
+worlds:
+  zhucheng:
+    blacklist: [brew_making, cauldrons, barrels, distilleries]

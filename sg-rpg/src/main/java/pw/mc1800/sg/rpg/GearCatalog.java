@@ -22,11 +22,11 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                    Set<String> weaponAbilityWorlds, List<String> refreshMaterials) {
 
     enum Slot {
-        SWORD, BOW, CROSSBOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
+        SWORD, AXE, BOW, CROSSBOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
 
         /** 吃「对怪物伤害」加成的武器。 */
         boolean weapon() {
-            return this == SWORD || this == BOW || this == CROSSBOW || this == SPEAR || this == MACE || this == TRIDENT;
+            return this == SWORD || this == AXE || this == BOW || this == CROSSBOW || this == SPEAR || this == MACE || this == TRIDENT;
         }
 
         /** 拿在手里近战算加成的（弓和弩只有射出的箭算）。 */

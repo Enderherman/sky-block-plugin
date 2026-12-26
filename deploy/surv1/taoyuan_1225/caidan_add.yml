@@ -1,0 +1,32 @@
+  gongjian:
+    slot: 37
+    item:
+      material: CHERRY_SAPLING
+      name: "&d&l共建桃花源"
+      lore:
+        - "&f大家一起交材料，给主城盖新房子"
+        - "&f每盖好一座，就多一样新玩法"
+        - "&a按出力发金币、经验券和宝石"
+        - ""
+        - "&e点击打开 &f(/gongjian)"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "gongjian"
+  shisi:
+    slot: 43
+    item:
+      material: SMOKER
+      name: "&6&l桃源食肆"
+      lore:
+        - "&f亲手收庄稼，用优质作物做菜"
+        - "&f吃了能多几颗心、挖得更快、庄稼收双份"
+        - "&f每天 5 张订单换金币"
+        - ""
+        - "&e点击打开 &f(/chufang)"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "chufang"

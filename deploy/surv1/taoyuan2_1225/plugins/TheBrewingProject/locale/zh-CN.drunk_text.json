@@ -1,0 +1,44 @@
+[
+  {
+    "from": "是",
+    "to": "四",
+    "alcohol": 20,
+    "percentage": 60
+  },
+  {
+    "from": "吃",
+    "to": "次",
+    "alcohol": 20,
+    "percentage": 60
+  },
+  {
+    "from": "说",
+    "to": "梭",
+    "alcohol": 20,
+    "percentage": 60
+  },
+  {
+    "from": "这",
+    "to": "介",
+    "alcohol": 20,
+    "percentage": 50
+  },
+  {
+    "from": "我",
+    "to": "我、我",
+    "alcohol": 30,
+    "percentage": 50
+  },
+  {
+    "from": "，",
+    "to": "……嗝，",
+    "alcohol": 30,
+    "percentage": 50
+  },
+  {
+    "from": "$",
+    "to": "～嗝",
+    "alcohol": 40,
+    "percentage": 40
+  }
+]

@@ -1,0 +1,32 @@
+# SG-Yu：在哪种水域钓鱼，加成就不一样；40 种鱼和图鉴。改完 /sgyu reload。
+
+# 加成给满的世界；其余世界按 other-worlds 打折（稀有鱼的机会也一起打折）；off-worlds 里完全不管
+full-worlds: [ziyuan, ziyuan_nether, ziyuan_the_end]
+other-worlds: 0.5
+off-worlds: [shenyuan, pvp]
+# 比这个高度低、又照不到天光的水算地下溶洞
+cave-below-y: 50
+# 三格内连着钓这么多分钟，加成和稀有鱼就停，挪几步恢复。普通鱼照钓
+idle-minutes: 30
+
+# 钓到普通鱼时抽成稀有鱼、鱼王的机会（宝藏和垃圾不受影响）
+rare-chance: 0.064
+king-chance: 0.006
+# 溶洞的矿物和宝石
+minerals: ['RAW_IRON 2', 'RAW_COPPER 4', 'RAW_GOLD 1', 'LAPIS_LAZULI 3', 'REDSTONE 4', 'AMETHYST_SHARD 2', 'DIAMOND 1']
+gem-per-day: 2                  # 每人每天最多从溶洞钓到几颗宝石
+gem-command: 'dh givegem {player} suiji 1'
+
+reward:
+  zone:
+    text: '&d自选宝石袋 ×1&f、&b中号技能经验券 ×1'
+    commands: ['dh givegem {player} zixuan 1', 'dh giveticket {player} zhong 1']
+  all:
+    text: '&6称号「江湖钓客」&f、&d自选宝石袋 ×3'
+    commands: ['sgtitle give {player} diaoke', 'dh givegem {player} zixuan 3']
+
+# faster 上钩快 | twin 一次两条 | xp 钓鱼技能经验 | longer 个头 | mineral 带矿物 | gem 宝石，都是 0~1
+# 鱼：编号: '名字 原版鱼 最小厘米 最大厘米 [rare|king] [night|rain]'，一种水域最多 8 种。稀有鱼和鱼王要有同名的 MythicMobs 物品 SG_Yu_编号
+# 码头墙上的鱼王榜：need 那座盖好才出现，每十秒翻一种水域
+king-board: {need: matou, at: "zhucheng 57.9 67.2 -38.5 90"}   # 世界 x y z 朝向
+zones:

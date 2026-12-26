@@ -219,6 +219,8 @@ final class Daily implements Listener {
     private final Map<String, Map<String, Task>> pools = new HashMap<>();
     private final Map<String, String> levelNames = new HashMap<>();
     private final Map<String, Reward> levelRewards = new HashMap<>();
+    /** 开幸运箱时抽奖之外必得的一份（daily.chest-bonus），没写就是空的。 */
+    private Reward chestBonus = new Reward(null);
     private final List<Prize> chest = new ArrayList<>();
     private boolean on;
 
@@ -255,6 +257,7 @@ final class Daily implements Listener {
             m.forEach((k, v) -> y.set(String.valueOf(k), v));
             chest.add(new Prize(Math.max(1, y.getInt("weight", 1)), y.getString("name", "奖品"), new Reward(y), y.getBoolean("broadcast")));
         }
+        chestBonus = new Reward(cfg.getConfigurationSection("daily.chest-bonus"));
         on = !pools.get(DAY).isEmpty();
         if (!on) {
             pl.getLogger().warning("daily.yml 没有可用的委托，每日委托关闭");
@@ -977,6 +980,12 @@ final class Daily implements Listener {
         for (Prize z : chest) {
             lore.add("&7 · " + z.name);
         }
+        if (cfg.isConfigurationSection("daily.chest-bonus")) {
+            lore.add("&f另外必得：");
+            for (String t : cfg.getStringList("daily.chest-bonus.text")) {
+                lore.add("&7 · " + t);
+            }
+        }
         lore.add("");
         if (b.chest) {
             lore.add("&a✔ 今天开过了");
@@ -1166,6 +1175,7 @@ final class Daily implements Listener {
             }
         }
         got.reward.give(pl, p);
+        chestBonus.give(pl, p);
         pl.data(p).save(pl.dataDir);
         p.sendMessage(Text.c("&d幸运箱开出了 " + got.name + "&d！"));
         p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);

@@ -1,0 +1,23 @@
+# 宝石（SG-RPG 1.13.0 的 gems.yml 用这两个内部名）。掉落表、奖励里直接写它们就行
+SG_BaoShi_SuiJi:
+  Id: HEART_OF_THE_SEA
+  Display: '&d&l未鉴定的宝石'
+  Lore:
+  - '&7外面裹着一层石壳，看不出是哪种。'
+  - '&f右键开出一颗一级宝石，潜行右键全开'
+  - '&e镶在王者、圣光装备上：/dh baoshi'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_BaoShi_ZiXuan:
+  Id: NETHER_STAR
+  Display: '&6&l自选宝石袋'
+  Lore:
+  - '&7右键打开，六种一级宝石里挑一颗。'
+  - '&e镶在王者、圣光装备上：/dh baoshi'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS

@@ -1,0 +1,225 @@
+# SG-Taoyuan：共建桃花源、厨房、酒坊、珍宝阁、温泉、每月主题。改完用 /sgtaoyuan reload 生效。
+
+world: zhucheng
+# 坐标写法：x y z 朝向
+points:
+  gate: "3.5 65 65.5 90"        # 施工时把工地里的人送到这里
+  foreman: "-8.5 65 61.5 -90"   # 工头
+  display: "-8.5 66 58.5"       # 工头旁边的进度牌
+
+# 站在各座楼里的人：need 那座盖好才出现，右键等于玩家自己输入 command
+npcs:
+  cook: {need: shisi, at: "-19.5 66 60.5 0", name: '&6&l食肆厨娘 &f右键我做菜', job: butcher, command: chufang}
+  jiubao: {need: jiufang, at: "-36.5 66 68.5 -90", name: '&6&l酒坊掌柜 &f右键我看酒单', job: cleric, command: jiufang}
+  yuweng: {need: matou, at: "55.5 66 -38.5 90", name: '&3&l码头渔翁 &f右键我看鱼王榜', job: fisherman, command: yuwang}
+  zhanggui: {need: zhenbao, at: "-46.5 66 16.5 -90", name: '&d&l珍宝阁主 &f右键我捐东西', job: librarian, command: zhenbao}
+
+# 挂在房子上的字：盖到第 stage 截才出现（加盖的只有 1 截）
+labels:
+  shisi: {phase: shisi, stage: 5, at: "-12.95 74.3 65.5 -90", scale: 4.5, text: '&6&l桃源食肆'}
+  jiufang: {phase: jiufang, stage: 1, at: "-29.9 72.2 68.5 -90", scale: 3.5, text: '&6&l桃源酒坊'}
+  matou: {phase: matou, stage: 5, at: "47.9 72.2 -38.5 90", scale: 3.5, text: '&3&l渔港码头'}
+  zhenbao: {phase: zhenbao, stage: 5, at: "-34.9 72.4 16.5 -90", scale: 4, text: '&d&l珍宝阁'}
+  wenquan: {phase: wenquan, stage: 5, at: "-26.5 72.4 -69.1 0", scale: 4, text: '&b&l桃源温泉'}
+
+build:
+  blocks-per-tick: 4            # 每 tick 放几个方块，4 = 一截大约十秒
+
+# ---------- 共建 ----------
+# 要的东西写「材质名 数量」，MythicMobs 物品写「mm:内部名 数量」
+current-phase: shisi
+auto-start: true                # 开服一分钟后，这一期还没开工就自动开工
+phase-order: [shisi, matou, zhenbao, wenquan]   # 上一期盖好、并且离它开工满 phase-gap-days 天，自动开下一期
+phase-gap-days: 14
+# 每一期可以写自己的 foreman（工头）、display（进度牌）、gate（施工时把人送到哪），没写用上面 points 里的
+phases:
+  shisi:
+    name: '桃源食肆'
+    where: '主城南门旁'
+    unlock: '盖好就能做菜'         # 进度牌和进服提示里说盖好有什么用
+    finish-say:
+      - '&6[共建] &f食肆开张！进门找厨娘，或者输入 &a/chufang &f做菜。'
+      - '&6[共建] &f亲手收成熟的庄稼，有机会掉 &a优质作物&f，做菜就用它。'
+    packs:
+      shiliao: {name: '石料', icon: STONE_BRICKS, need: ['COBBLESTONE 60000', 'STONE_BRICKS 3000']}
+      jinshu: {name: '金属', icon: IRON_INGOT, need: ['IRON_INGOT 15000', 'COPPER_INGOT 2000']}
+      tianyuan: {name: '田园', icon: WHEAT, need: ['WHEAT 2000', 'PUMPKIN 1000', 'HONEY_BOTTLE 100']}
+      shuichan: {name: '水产', icon: COD, need: ['COD 400', 'SALMON 200', 'TROPICAL_FISH 30']}
+      liemo: {name: '猎魔', icon: IRON_SWORD, need: ['mm:SG_CanRen 200', 'mm:SG_YuJin 150']}
+  matou:
+    name: '渔港码头'
+    where: '主城东边河旁'
+    unlock: '盖好就立鱼王榜'
+    foreman: "46.5 65 -33.5 90"
+    display: "46.5 66 -32.5 90"
+    gate: "43.5 65 -32.5 90"
+    finish-say:
+      - '&3[码头] &f渔港码头开张！全服每种鱼最大的一条都写在&e鱼王榜&f上，输入 &a/yuwang &f看是谁钓的。'
+    packs:
+      yuhuo: {name: '鱼获', icon: COD, need: ['COD 1000', 'SALMON 600', 'TROPICAL_FISH 60', 'PUFFERFISH 60']}
+      mucai: {name: '木料', icon: SPRUCE_LOG, need: ['SPRUCE_LOG 8000', 'OAK_LOG 6000']}
+      haizhen: {name: '海珍', icon: PRISMARINE_SHARD, need: ['KELP 6000', 'PRISMARINE_SHARD 800', 'INK_SAC 300']}
+      maogou: {name: '锚与灯', icon: LANTERN, need: ['IRON_INGOT 12000', 'COAL 8000', 'STRING 3000']}
+      liemo: {name: '猎魔', icon: IRON_SWORD, need: ['mm:SG_YaoZha 300', 'mm:SG_HuiZhang 200']}
+  zhenbao:
+    name: '珍宝阁'
+    where: '主城西边竹林旁'
+    unlock: '盖好就开万物图鉴'
+    foreman: "-33.5 65 11.5 -90"
+    display: "-33.5 66 9.5 -90"
+    gate: "-30.5 65 16.5 -90"
+    finish-say:
+      - '&d[珍宝阁] &f珍宝阁开门！每种东西捐一件，全服一起点亮&e万物图鉴&f，图鉴上留你的名字。输入 &a/zhenbao'
+    packs:
+      yushi: {name: '玉石', icon: AMETHYST_SHARD, need: ['QUARTZ 8000', 'AMETHYST_SHARD 1500', 'LAPIS_LAZULI 5000']}
+      jinyin: {name: '金银', icon: GOLD_INGOT, need: ['GOLD_INGOT 8000', 'EMERALD 1500']}
+      sichou: {name: '丝绸', icon: WHITE_WOOL, need: ['STRING 5000', 'WHITE_WOOL 4000', 'LEATHER 1000']}
+      taoqi: {name: '陶器', icon: DECORATED_POT, need: ['CLAY_BALL 8000', 'TERRACOTTA 5000']}
+      liemo: {name: '猎魔', icon: IRON_SWORD, need: ['mm:SG_CanRen 300', 'mm:SG_ShuangPo 150', 'ENDER_PEARL 500']}
+  wenquan:
+    name: '桃源温泉'
+    where: '主城北边樱花林里'
+    unlock: '盖好就能泡温泉'
+    foreman: "-20.5 65 -55.5 0"
+    display: "-18.5 66 -55.5 0"
+    gate: "-26.5 65 -54.5 0"
+    finish-say:
+      - '&b[温泉] &f桃源温泉开了！在池子里泡满一分钟，两小时里&a种田、砍树多收 30%，技能经验 +25%&f。'
+    packs:
+      qishi: {name: '砌石', icon: SMOOTH_STONE, need: ['SMOOTH_STONE 10000', 'BASALT 5000']}
+      dihuo: {name: '地火', icon: MAGMA_CREAM, need: ['COAL 10000', 'BLAZE_ROD 500', 'MAGMA_CREAM 250']}
+      zhumu: {name: '竹木', icon: BAMBOO, need: ['BAMBOO 15000', 'CHERRY_LOG 6000']}
+      huacao: {name: '花草', icon: PINK_PETALS, need: ['PINK_PETALS 2000', 'HONEYCOMB 600', 'SUGAR_CANE 8000']}
+      liemo: {name: '猎魔', icon: IRON_SWORD, need: ['mm:SG_YuJin 300', 'mm:SG_ShuangPo 200']}
+
+# 不用交材料的加盖：after 那一期盖好满 days 天，自己盖起来
+extras:
+  jiufang:
+    after: shisi
+    days: 7
+    gate: "-27.5 65 68.5 90"
+    say:
+      - '&6[酒坊] &f桃源酒坊开张！就在食肆后院，锅、蒸馏器、木桶都摆好了样子，照着在自己家里搭一套就能酿。'
+      - '&6[酒坊] &f六种喝的怎么酿，输入 &a/jiufang &f看酒单。&a一道菜加一杯喝的，可以同时生效。'
+
+reward:
+  share-cap: 0.4                # 一个人在一个包里最多算四成功劳
+  pack-money: 20000             # 每个包的金币和小号券，按功劳分
+  pack-tickets: 20
+  ticket-command: 'dh giveticket {player} xiao {n}'
+  top-command: 'dh givegem {player} zixuan 1'
+  finish-min-share: 0.05        # 任意一个包里出力到 5%，完工时都有
+  finish-commands: ['dh givegem {player} zixuan 1', 'dh givegem {player} suiji 2']
+  server-xp: 0.5                # 完工后全服技能经验加成
+  server-xp-hours: 72
+  text:
+    - '&f每交满一个包：按出力分 &6金币&f和&b技能经验券'
+    - '&f每个包出力第一：&d自选宝石袋 ×1&f，名字留在牌子上'
+    - '&f全部盖好：任意一个包出力满 5% 的人'
+    - '&f  每人 &d自选宝石袋 ×1&f、&d未鉴定的宝石 ×2'
+    - '&f全服 &a三天技能经验 +50%'
+    - ''
+    - '&7一个人在一个包里最多算四成功劳，'
+    - '&7多交的照样推进度。'
+
+# ---------- 菜的效果 ----------
+# 数值写在插件里，这里只是显示的文字
+effects:
+  FARM: '&a收庄稼有一半机会收双份'
+  MINE: '&a挖掘速度 +40%'
+  HEART: '&a生命上限 +4 颗心'
+  FISH: '&a幸运 +2，更容易钓到宝藏'
+  ROAD: '&a走路快 20%'
+  REGEN: '&a每 5 秒回半颗心'
+  WALK: '&a走路快 10%'
+  LUCK: '&a幸运 +1，更容易钓到宝藏'
+  DIG: '&a挖掘速度 +20%'
+  SIGHT: '&a夜视'
+  FULL: '&a饿得慢一半'
+# 这些地方不生效，时间也停着
+disabled-worlds: [shenyuan]
+disabled-regions: ['zhucheng 969 -31 1031 31']   # 演武场：世界 x1 z1 x2 z2
+
+# ---------- 厨房 ----------
+kitchen:
+  enabled: true
+  need-phase: shisi             # 这一期盖好才开门
+  good-chance: 0.15             # 亲手收一棵成熟作物掉优质作物的机会
+  double-chance: 0.5
+  orders-per-day: 5
+  order-multiplier: 3           # 订单给的钱 = value × 份数 × 这个数
+  week-goal: 20
+  week-command: 'dh givegem {player} zixuan 1'
+
+# ---------- 酒坊 ----------
+# 配方写在 TheBrewingProject 的 recipes/taoyuan.yml，名字要对得上；这里是喝了有什么用、酒单上怎么写
+drinks:
+  taohua: {name: '&d桃花酿', look: PINK_PETALS, kind: REGEN, minutes: 30, value: 45, steps: ['① 粉红色花簇 8、蜂蜜瓶 2，煮 3 分钟', '② 蒸馏 1 遍', '③ 樱花木桶放 1 年']}
+  fengmi: {name: '&6蜂蜜酒', look: HONEY_BOTTLE, kind: WALK, minutes: 30, value: 50, steps: ['① 蜂蜜瓶 4，煮 4 分钟', '② 蒸馏 1 遍', '③ 白桦木桶放 1 年']}
+  jiangguo: {name: '&c甜浆果酒', look: SWEET_BERRIES, kind: LUCK, minutes: 30, value: 40, steps: ['① 甜浆果 12，煮 3 分钟', '② 不用蒸馏', '③ 橡木桶放 2 年']}
+  mijiu: {name: '&f米酒', look: WHEAT, kind: DIG, minutes: 30, value: 45, steps: ['① 小麦 8、糖 3，煮 5 分钟', '② 蒸馏 2 遍', '③ 云杉木桶放 1 年']}
+  lvcha: {name: '&a绿茶', look: AZALEA_LEAVES, kind: SIGHT, minutes: 30, value: 15, steps: ['杜鹃树叶 3，煮 1 分钟就好', '&7不是酒，不会醉']}
+  kekao: {name: '&6热可可', look: COCOA_BEANS, kind: FULL, minutes: 30, value: 18, steps: ['可可豆 4、糖 2、牛奶 1，煮 2 分钟就好', '&7不是酒，不会醉']}
+brew-guide:
+  - {icon: CAULDRON, name: '锅', text: ['炼药锅装满水，下面放点着的营火。', '拿着材料右键锅，一样一样放进去。', '拿钟右键能看煮了多久。', '到时间用玻璃瓶右键装出来。']}
+  - {icon: DECORATED_POT, name: '蒸馏器', text: ['地上并排两个饰纹陶罐，一个上面再叠一个。', '旁边接三根竹栅栏，样子看酒坊里的。', '右键打开，把酒放进去，蒸好会到另一边。']}
+  - {icon: BARREL, name: '木桶', text: ['八个楼梯背对背搭成两格长的小桶。', '桶上挂一个告示牌就认得出来了。', '右键打开放酒，20 分钟算 1 年。', '楼梯是哪种木头，就算哪种桶。']}
+
+# ---------- 珍宝阁 ----------
+museum:
+  need-phase: zhenbao
+  money: 50                     # 点亮一种给多少金币
+  personal-every: 20            # 每人每捐满这么多种
+  personal-command: 'dh giveticket {player} zhong 1'
+  title-at: 60
+  title-command: 'sgtitle give {player} bowu'
+  step-xp-hours: 24             # 全服每亮一成，技能经验 +50% 加几小时
+  exclude: []                   # 不想收的材质名
+
+# ---------- 温泉 ----------
+bath:
+  need-phase: wenquan
+  pools: ['zhucheng -36 62 -71 -18 66 -60']   # 世界 x1 y1 z1 x2 y2 z2，在这里面的水里才算
+  soak-seconds: 60
+  minutes: 120
+  harvest: 0.3
+  xp: 0.25
+
+# ---------- 每月主题 ----------
+# 食肆开着门的月份才有。goal 张主题订单给限定称号；feast 是一道菜配一壶酒；harvest 是比谁亲手收的庄稼多
+months:
+  "2027-01":
+    name: '桃源开工'
+    say: ['&d[本月主题] &f一月 · &e桃源开工&f！食肆每天多一张给工匠的主题订单，钱多一半，交满 12 张得限定称号 &6[桃源匠人]&f。']
+    text: ['&f给工匠们做饭，都是下力气的菜。']
+    dishes: [dunrou, tudouniurou, kaoyangpai, mantou]
+    goal: 12
+    title-name: '&6[桃源匠人]'
+    goal-commands: ['sgtitle give {player} kaigong', 'dh givegem {player} zixuan 1']
+  "2027-02":
+    name: '新春年夜饭'
+    say: ['&d[本月主题] &f二月 · &c新春年夜饭&f！每天一张年夜饭订单，一道菜配一壶酒，钱多一半，交满 12 张得限定称号 &c[新春掌勺]&f。']
+    text: ['&f年夜饭，一道菜配一壶酒。', '&7酒坊没开张时只要菜。']
+    dishes: [yutang, mizhiji, nanguafan, tudouniurou, kaoyangpai]
+    feast: true
+    goal: 12
+    title-name: '&c[新春掌勺]'
+    goal-commands: ['sgtitle give {player} xinchun', 'dh givegem {player} zixuan 1']
+  "2027-03":
+    name: '春耕'
+    say: ['&d[本月主题] &f三月 · &a春耕&f！比谁亲手收的庄稼最多，每天最多记 1500 棵；主题订单交满 12 张得限定称号 &a[春耕能手]&f。']
+    text: ['&f比谁亲手收的庄稼多，月底前三名有宝石。']
+    dishes: [caibao, nanguafan, mantou, huluobosu]
+    harvest: true
+    harvest-daily: 1500
+    harvest-rewards:
+      1: ['dh givegem {player} zixuan 3']
+      2: ['dh givegem {player} zixuan 2']
+      3: ['dh givegem {player} zixuan 1']
+    goal: 12
+    title-name: '&a[春耕能手]'
+    goal-commands: ['sgtitle give {player} chungeng', 'dh givegem {player} zixuan 1']
+
+# value 是一份菜的材料值多少回收价，优质作物按普通价 ÷ 0.15 算
+# cost 里 good:作物 = 优质作物；scroll = 要先学会的食谱（MythicMobs 物品）
+dishes:
