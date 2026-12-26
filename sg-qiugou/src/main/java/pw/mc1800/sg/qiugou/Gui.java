@@ -1,5 +1,6 @@
 package pw.mc1800.sg.qiugou;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
@@ -34,6 +35,8 @@ final class Gui implements InventoryHolder {
     final Map<Integer, String> slots = new HashMap<>();
     /** 不为空时这是「取消这条求购？」确认页 */
     private String confirm;
+    /** 这一页已经处理过一次操作，正等着换页；模组一次操作会连发好几个点击，后面的都不算 */
+    private boolean done;
     private Inventory inv;
 
     private Gui(QiugouPlugin plugin, int page, boolean mine) {
@@ -90,7 +93,8 @@ final class Gui implements InventoryHolder {
     }
 
     /**
-     * 取消确认页。以前只认 Shift + 右键，有的客户端按了发不出来，也没有任何提示，所以改成点一下就进这里。
+     * 取消确认页。Shift + 右键直接取消；其它点法进这里。
+     * Item Scroller 模组默认占用左 Shift + 右键，发到服务器的是普通右键，也靠这页接住。
      * 按钮放在最下一行：求购都在上 5 行，连点两下不会误取消。
      */
     private static void openConfirm(QiugouPlugin plugin, Player p, Order o, int page, boolean mine) {
@@ -140,7 +144,8 @@ final class Gui implements InventoryHolder {
         if (o.buyer.equals(viewer.getUniqueId())) {
             l.add(line("<aqua>这是你的求购"));
             if (hint) {
-                l.add(line("<red>点击 取消并退款<gray>（会再问一次）"));
+                l.add(line("<red>Shift + 右键 取消并退款"));
+                l.add(line("<gray>直接点也可以，会再问一次"));
             }
         } else {
             int have = QiugouPlugin.countSimilar(viewer.getInventory(), o.template);
@@ -149,7 +154,22 @@ final class Gui implements InventoryHolder {
         }
         meta.lore(l);
         s.setItemMeta(meta);
+        if (hint && o.buyer.equals(viewer.getUniqueId()) && s.getAmount() < 2) {
+            makeClickable(s, o.remaining);
+        }
         return s;
+    }
+
+    /**
+     * 只有 1 个的图标，Item Scroller 按左 Shift + 右键时什么都不发给服务器；2 个以上才会发。
+     * 图标只用来看，所以自己的求购至少显示 2 个，真实数量看介绍里的「还收」。
+     */
+    private static void makeClickable(ItemStack s, int remaining) {
+        // 有耐久的物品不能叠放，先去掉图标的耐久
+        s.unsetData(DataComponentTypes.MAX_DAMAGE);
+        s.unsetData(DataComponentTypes.DAMAGE);
+        s.setData(DataComponentTypes.MAX_STACK_SIZE, 64);
+        s.setAmount(Math.max(2, Math.min(remaining, 64)));
     }
 
     static final class Listener implements org.bukkit.event.Listener {
@@ -179,22 +199,25 @@ final class Gui implements InventoryHolder {
             if (raw < 0 || raw >= 54) {
                 return;
             }
+            if (g.done) {
+                return;
+            }
             ClickType c = e.getClick();
             if (g.confirm != null) {
                 if (raw == CONFIRM_YES) {
                     plugin.cancel(p, g.confirm);
-                    reopen(p, g.page, g.mine);
+                    reopen(p, g, g.page, g.mine);
                 } else if (raw == CONFIRM_NO) {
-                    reopen(p, g.page, g.mine);
+                    reopen(p, g, g.page, g.mine);
                 }
                 return;
             }
             switch (raw) {
-                case 45 -> { if (g.page > 0) reopen(p, g.page - 1, g.mine); return; }
-                case 53 -> { reopen(p, g.page + 1, g.mine); return; }
-                case 47 -> { reopen(p, 0, !g.mine); return; }
+                case 45 -> { if (g.page > 0) reopen(p, g, g.page - 1, g.mine); return; }
+                case 53 -> { reopen(p, g, g.page + 1, g.mine); return; }
+                case 47 -> { reopen(p, g, 0, !g.mine); return; }
                 case 49 -> { return; }
-                case 51 -> { plugin.claim(p, false); reopen(p, g.page, g.mine); return; }
+                case 51 -> { plugin.claim(p, false); reopen(p, g, g.page, g.mine); return; }
                 default -> { }
             }
             String id = g.slots.get(raw);
@@ -203,10 +226,16 @@ final class Gui implements InventoryHolder {
             }
             Order o = plugin.store.orders.get(id);
             if (o == null) {
-                reopen(p, g.page, g.mine);
+                reopen(p, g, g.page, g.mine);
                 return;
             }
             if (o.buyer.equals(p.getUniqueId())) {
+                if (c == ClickType.SHIFT_RIGHT) {
+                    plugin.cancel(p, id);
+                    reopen(p, g, g.page, g.mine);
+                    return;
+                }
+                g.done = true;
                 Bukkit.getScheduler().runTask(plugin, () -> openConfirm(plugin, p, o, g.page, g.mine));
                 return;
             }
@@ -217,10 +246,11 @@ final class Gui implements InventoryHolder {
             } else {
                 return;
             }
-            reopen(p, g.page, g.mine);
+            reopen(p, g, g.page, g.mine);
         }
 
-        private void reopen(Player p, int page, boolean mine) {
+        private void reopen(Player p, Gui g, int page, boolean mine) {
+            g.done = true;
             Bukkit.getScheduler().runTask(plugin, () -> Gui.open(plugin, p, page, mine));
         }
     }

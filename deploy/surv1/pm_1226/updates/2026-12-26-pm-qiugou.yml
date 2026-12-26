@@ -3,5 +3,5 @@ items:
     text: 打开求购市场 /pm buy，发布 /pm buy 单价 数量，我的求购 /pm my，取消 /pm cancel 编号，领货 /pm ling。旧的 /qg 还能用。
     cmd: /pm buy
   - name: 取消求购
-    text: 不用按 Shift + 右键了，点一下自己的求购，再点「取消求购并退款」就行。
+    text: 对自己的求购按 Shift + 右键就取消。左 Shift 被模组占用的，会弹出确认页，再点一下就行。
     cmd: /pm my
