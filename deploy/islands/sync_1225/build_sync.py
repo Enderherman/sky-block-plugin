@@ -36,7 +36,7 @@ HUIXUE = 60    # 寒潮女巫给同伴回的血
 BINGZHUI = 34  # 寒潮女巫冰锥的伤害
 KOU = '小怪扣 10（陨铁魔猪 12）、精英 14、首领 18'  # 写在配置注释里：全套王者 + 保护四的实扣
 # 系统商店回收：区 → 材料 → (单价, 额度)。空 = 不收；三个区回收都不递减，额度只是照样写上
-SHOU = {'SG_ShuangPo': (20, 100), 'SG_XingHui': (25, 100)}  # 圣光徽记、圣光之心不收
+SHOU = {'SG_ShuangPo': (45, 100), 'SG_XingHui': (50, 100)}  # 圣光徽记、圣光之心不收
 HUISHOU = {'sky1': SHOU, 'acid1': SHOU}
 MING = {'SG_ShuangPo': '霜魄', 'SG_XingHui': '星辉碎片', 'SG_ShengHui': '圣光徽记', 'SG_ShengXin': '圣光之心'}
 
