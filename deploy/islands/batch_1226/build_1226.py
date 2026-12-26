@@ -117,14 +117,21 @@ else:
     for f in fs:
         rel = 'MythicMobs/DropTables/' + os.path.basename(f)
         t = read(rel); want = yaml.safe_load(t)
-        for n in (4, 6, 8, 10):
+        for n in (4, 8, 10):
             k = f'SG_T_Drop_Boss{n}'
             if k not in want: continue
             t, c = re.subn(rf'^({k}:\n(?:  .*\n)*?  Drops:\n(?:  - .*\n)+)', lambda m: m[1] + f'  - SG_BaoShi_SuiJi 1 {SHOULING}\n', t, flags=re.M)
             if c != 1: die(k + ' 格式不对')
             want[k]['Drops'].append(f'SG_BaoShi_SuiJi 1 {SHOULING}'); got.append(n)
         same(rel, t, want)
-    if sorted(got) != [4, 6, 8, 10]: die(f'首领掉落表只找到 {got}')
+    if sorted(got) != [4, 8, 10]: die(f'首领掉落表只找到 {got}')
+    # 6F 首领用的掉落表和旧刷怪区的怪共用，所以只在这只怪自己的 Drops 里加
+    rel, k = 'MythicMobs/Mobs/shengguang_ta.yml', 'SG_T6_Boss_ShenYuan'
+    t = read(rel); want = yaml.safe_load(t)
+    t, c = re.subn(rf'^({k}:\n(?:  .*\n)*?  Drops:\n(?:  - .*(?:\n|\Z))+)', lambda m: m[1].rstrip('\n') + f'\n  - SG_BaoShi_SuiJi 1 {SHOULING}\n', t, flags=re.M)
+    if c != 1: die(k + ' 格式不对')
+    want[k]['Drops'].append(f'SG_BaoShi_SuiJi 1 {SHOULING}')
+    same(rel, t, want)
     rel = 'SG-Quest/config.yml'
     t = read(rel); want = yaml.safe_load(t)
     rw = want['fishing']['rewards']
