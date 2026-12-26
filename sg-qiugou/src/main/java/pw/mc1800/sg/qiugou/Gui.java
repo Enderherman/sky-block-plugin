@@ -25,11 +25,15 @@ import java.util.Map;
 /** 求购市场界面：上 5 行求购，最下一行翻页/我的/说明/领货。 */
 final class Gui implements InventoryHolder {
     private static final int PER_PAGE = 45;
+    private static final int CONFIRM_YES = 48;
+    private static final int CONFIRM_NO = 50;
 
     final QiugouPlugin plugin;
     final int page;
     final boolean mine;
     final Map<Integer, String> slots = new HashMap<>();
+    /** 不为空时这是「取消这条求购？」确认页 */
+    private String confirm;
     private Inventory inv;
 
     private Gui(QiugouPlugin plugin, int page, boolean mine) {
@@ -57,7 +61,7 @@ final class Gui implements InventoryHolder {
         int from = page * PER_PAGE;
         for (int i = 0; i < PER_PAGE && from + i < list.size(); i++) {
             Order o = list.get(from + i);
-            g.inv.setItem(i, icon(plugin, p, o));
+            g.inv.setItem(i, icon(plugin, p, o, true));
             g.slots.put(i, o.id);
         }
         if (page > 0) {
@@ -83,6 +87,21 @@ final class Gui implements InventoryHolder {
         p.openInventory(g.inv);
     }
 
+    /**
+     * 取消确认页。以前只认 Shift + 右键，有的客户端按了发不出来，也没有任何提示，所以改成点一下就进这里。
+     * 按钮放在最下一行：求购都在上 5 行，连点两下不会误取消。
+     */
+    private static void openConfirm(QiugouPlugin plugin, Player p, Order o, int page, boolean mine) {
+        Gui g = new Gui(plugin, page, mine);
+        g.confirm = o.id;
+        g.inv = Bukkit.createInventory(g, 54, QiugouPlugin.MM.deserialize("取消这条求购？"));
+        g.inv.setItem(22, icon(plugin, p, o, false));
+        g.inv.setItem(CONFIRM_YES, button(Material.RED_CONCRETE, "<red>取消求购并退款",
+                "<gray>退回 <gold>" + Money.fmt(plugin.refundOf(o)) + "</gold>，发布费不退"));
+        g.inv.setItem(CONFIRM_NO, button(Material.ARROW, "<yellow>返回，不取消"));
+        p.openInventory(g.inv);
+    }
+
     private static Component line(String mini) {
         return QiugouPlugin.MM.deserialize(mini).decoration(TextDecoration.ITALIC, false);
     }
@@ -100,7 +119,7 @@ final class Gui implements InventoryHolder {
         return s;
     }
 
-    private static ItemStack icon(QiugouPlugin plugin, Player viewer, Order o) {
+    private static ItemStack icon(QiugouPlugin plugin, Player viewer, Order o, boolean hint) {
         ItemStack s = o.template.clone();
         s.setAmount(Math.max(1, Math.min(o.remaining, s.getMaxStackSize())));
         ItemMeta meta = s.getItemMeta();
@@ -118,7 +137,9 @@ final class Gui implements InventoryHolder {
         l.add(Component.empty());
         if (o.buyer.equals(viewer.getUniqueId())) {
             l.add(line("<aqua>这是你的求购"));
-            l.add(line("<red>Shift + 右键 取消并退款"));
+            if (hint) {
+                l.add(line("<red>点击 取消并退款<gray>（会再问一次）"));
+            }
         } else {
             int have = QiugouPlugin.countSimilar(viewer.getInventory(), o.template);
             l.add(line("<gray>你背包里有 <white>" + have + "</white> 个"));
@@ -157,6 +178,15 @@ final class Gui implements InventoryHolder {
                 return;
             }
             ClickType c = e.getClick();
+            if (g.confirm != null) {
+                if (raw == CONFIRM_YES) {
+                    plugin.cancel(p, g.confirm);
+                    reopen(p, g.page, g.mine);
+                } else if (raw == CONFIRM_NO) {
+                    reopen(p, g.page, g.mine);
+                }
+                return;
+            }
             switch (raw) {
                 case 45 -> { if (g.page > 0) reopen(p, g.page - 1, g.mine); return; }
                 case 53 -> { reopen(p, g.page + 1, g.mine); return; }
@@ -175,10 +205,7 @@ final class Gui implements InventoryHolder {
                 return;
             }
             if (o.buyer.equals(p.getUniqueId())) {
-                if (c == ClickType.SHIFT_RIGHT) {
-                    plugin.cancel(p, id);
-                    reopen(p, g.page, g.mine);
-                }
+                Bukkit.getScheduler().runTask(plugin, () -> openConfirm(plugin, p, o, g.page, g.mine));
                 return;
             }
             if (c == ClickType.LEFT || c == ClickType.SHIFT_LEFT) {
