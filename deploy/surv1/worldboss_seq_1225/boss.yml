@@ -16,7 +16,7 @@
       empty-after: 20
       empty-regen: 0.02
       # 一招完全放完，再歇这么多秒才放下一招，不叠招（background 不再起作用）；删掉这行就回到叠招
-      skill-gap: 1.5
+      skill-gap: 4
       soul: {mob: SG_World_WangHun, heal: 0.015, power: 0.04, max: 8}
       hint: '&6&l[世界BOSS] &f堕落圣骑士变强了：分担圣裁、光暗站位、破护卫、识破分身、拦亡魂。&e建议 3 人以上一起打。'
     # 颜色统一：金圈、紫圈、绿圈是要站进去的，红圈是要躲开的。min-players：场上不够人就不放（一个人做不到）
