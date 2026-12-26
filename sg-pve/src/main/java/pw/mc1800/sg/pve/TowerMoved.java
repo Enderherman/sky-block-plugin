@@ -44,8 +44,13 @@ final class TowerMoved implements Listener {
 
     /** 在某一层里（离地 6 格以内）或塔顶场地上，并且脚下有地、身体不卡方块。旧高度正好都落在离地 7 格以上，会被挡下。 */
     private boolean standable(Location l) {
+        return standable(l, false);
+    }
+
+    /** anyHeight：不管离这层地面多高，只看脚下有没有地、身体卡不卡方块。 */
+    private boolean standable(Location l, boolean anyHeight) {
         double arena = plugin.getConfig().getDouble("tower.arena-y", 0);
-        boolean level = arena != 0 && l.getY() >= arena - 1;
+        boolean level = anyHeight || arena != 0 && l.getY() >= arena - 1;
         for (Tower.Floor f : plugin.tower.floors.values()) {
             level |= l.getY() >= f.y() - 0.6 && l.getY() <= f.y() + 6.5;
         }
@@ -135,6 +140,12 @@ final class TowerMoved implements Listener {
     public void onTeleport(PlayerTeleportEvent e) {
         GameMode g = e.getPlayer().getGameMode();
         if (g == GameMode.CREATIVE || g == GameMode.SPECTATOR || !near(e.getTo()) || standable(e.getTo())) {
+            return;
+        }
+        // 人就在塔里、只挪了一小段（闪烁、末影珍珠落在高处）：不是旧位置，踩得到地就不管
+        Location from = e.getFrom();
+        if (near(from) && from.distanceSquared(e.getTo()) <= 32 * 32 && Math.abs(from.getY() - e.getTo().getY()) <= 12
+                && standable(e.getTo(), true)) {
             return;
         }
         Location to = hall(e.getTo());

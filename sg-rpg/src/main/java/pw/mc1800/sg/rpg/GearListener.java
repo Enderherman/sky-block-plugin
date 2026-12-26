@@ -269,7 +269,7 @@ final class GearListener implements Listener {
             return;
         }
         if (piece.blinkDistance() > 0) {
-            org.bukkit.Location to = blinkTarget(p, piece.blinkDistance());
+            org.bukkit.Location to = pve(p) ? blinkGround(p, piece.blinkDistance()) : blinkTarget(p, piece.blinkDistance());
             if (to == null) {
                 plugin.sendActionBar(p, "<red>前面没有能落脚的地方");
                 return;
@@ -316,6 +316,40 @@ final class GearListener implements Listener {
                     to.setPitch(p.getLocation().getPitch());
                     return to;
                 }
+            }
+        }
+        return null;
+    }
+
+    /** 刷怪塔里闪现的落点比现在的位置最多高或低几格；塔每层隔 24 格，不会闪到别的层。 */
+    private static final int BLINK_CLIMB = 8;
+
+    /**
+     * 刷怪塔里用：落点必须踩着地。准星朝天时，从视线最远处往正下方找地面；那里没有地（塔顶场地外面）就往回收。
+     * 落在半空的话，SG-PvE 会当成失效的旧位置，把人送回 1F 大厅。
+     */
+    private static org.bukkit.Location blinkGround(Player p, double dist) {
+        org.bukkit.Location eye = p.getEyeLocation();
+        org.bukkit.Location me = p.getLocation();
+        org.bukkit.util.Vector dir = eye.getDirection().normalize();
+        org.bukkit.util.RayTraceResult hit = p.getWorld().rayTraceBlocks(eye, dir, dist,
+                org.bukkit.FluidCollisionMode.NEVER, true);
+        double max = hit == null ? dist : eye.toVector().distance(hit.getHitPosition()) - 0.6;
+        for (double d = max; d >= 1.0; d -= 0.5) {
+            org.bukkit.block.Block f = eye.clone().add(dir.clone().multiply(d)).getBlock();
+            if (!f.isPassable()) {
+                f = f.getRelative(0, 1, 0);   // 准星贴着台阶、地毯这类矮方块
+            }
+            while (f.isPassable() && !f.isLiquid() && f.getY() >= me.getBlockY() - BLINK_CLIMB
+                    && f.getRelative(0, -1, 0).isPassable()) {
+                f = f.getRelative(0, -1, 0);
+            }
+            org.bukkit.Location to = f.getLocation().add(0.5, 0, 0.5);
+            if (f.isPassable() && !f.isLiquid() && f.getRelative(0, 1, 0).isPassable()
+                    && Math.abs(f.getY() - me.getBlockY()) <= BLINK_CLIMB && to.distanceSquared(me) >= 2.25) {
+                to.setYaw(me.getYaw());
+                to.setPitch(me.getPitch());
+                return to;
             }
         }
         return null;
