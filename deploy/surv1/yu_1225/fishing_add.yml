@@ -1,0 +1,7 @@
+  # 比谁在当天那种水域里钓到的一条最大（要装 SG-Yu，没装就退回按分数比）；水域每天轮换
+  mode: size
+  zones: {he: 河流湖泊, hai: 大海, zhao: 沼泽丛林, xue: 雪地, dong: 地下溶洞}
+  # 在当天那种水域里钓满几条有参与奖
+  participation-min-fish: 10
+  # 周日 20:00 有地皮评选结算，开赛公告晚这么多秒
+  sunday-delay-seconds: 120

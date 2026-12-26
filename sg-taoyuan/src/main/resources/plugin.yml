@@ -1,0 +1,31 @@
+name: SG-Taoyuan
+version: '${version}'
+main: pw.mc1800.sg.taoyuan.TaoyuanPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 共建桃花源、厨房、酒坊、珍宝阁和温泉
+authors: [shengguang]
+depend: [Vault]
+softdepend: [AuraSkills, MythicMobs, SG-RPG, TheBrewingProject, Residence, PlotSquared]
+commands:
+  gongjian:
+    description: 共建桃花源，交材料
+    usage: /gongjian
+    aliases: [taoyuan]
+  chufang:
+    description: 桃源食肆，做菜和订单
+    usage: /chufang
+    aliases: [shisi]
+  jiufang:
+    description: 桃源酒坊，酒单和酿酒设备
+    usage: /jiufang
+    aliases: [jiudan]
+  zhenbao:
+    description: 珍宝阁，万物图鉴
+    usage: /zhenbao
+    aliases: [wanwu]
+  sgtaoyuan:
+    description: 共建和厨房管理
+    permission: sg.taoyuan.admin
+permissions:
+  sg.taoyuan.admin:
+    default: op

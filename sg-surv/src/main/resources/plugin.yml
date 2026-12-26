@@ -4,7 +4,7 @@ main: pw.mc1800.sg.surv.SurvPlugin
 api-version: '${apiVersion}'
 description: 圣光之城 · 生存一区（PVP 区域、资源世界复活、随机传送、传送点、资源世界重置）
 authors: [shengguang]
-softdepend: [Essentials, EssentialsSpawn, Multiverse-Core]
+softdepend: [Essentials, EssentialsSpawn, Multiverse-Core, zAuctionHouse]
 commands:
   rtp:
     description: 随机传送到资源世界

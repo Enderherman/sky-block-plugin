@@ -1,0 +1,4 @@
+execute in minecraft:shuaguai run forceload add 28 253 51 277
+execute in minecraft:shuaguai run clone 28 137 253 51 140 253 28 10 253 strict replace move
+execute in minecraft:shuaguai run clone 50 137 254 51 140 277 50 10 254 strict replace move
+execute in minecraft:shuaguai run forceload remove 28 253 51 277

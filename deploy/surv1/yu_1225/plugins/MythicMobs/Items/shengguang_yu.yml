@@ -1,0 +1,165 @@
+# 稀有鱼和鱼王（SG-Yu 钓出来的，内部名 SG_Yu_鱼的编号），用 /hs 卖给系统
+SG_Yu_gui:
+  Id: SALMON
+  Display: '&b鳜鱼'
+  Lore:
+  - '&7河流湖泊里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &640 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_heman:
+  Id: COD
+  Display: '&b河鳗'
+  Lore:
+  - '&7河流湖泊里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &650 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_xun:
+  Id: SALMON
+  Display: '&6&l中华鲟'
+  Lore:
+  - '&7河流湖泊里的鱼王'
+  - '&f用 &a/hs &f能卖 &6350 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_shiban:
+  Id: COD
+  Display: '&b石斑鱼'
+  Lore:
+  - '&7大海里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &640 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_qi:
+  Id: SALMON
+  Display: '&b旗鱼'
+  Lore:
+  - '&7大海里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &660 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_jinqiang:
+  Id: COD
+  Display: '&6&l蓝鳍金枪鱼'
+  Lore:
+  - '&7大海里的鱼王'
+  - '&f用 &a/hs &f能卖 &6400 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_long:
+  Id: TROPICAL_FISH
+  Display: '&b金龙鱼'
+  Lore:
+  - '&7沼泽丛林里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &650 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_shirenchang:
+  Id: TROPICAL_FISH
+  Display: '&b食人鲳'
+  Lore:
+  - '&7沼泽丛林里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &650 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_jugu:
+  Id: SALMON
+  Display: '&6&l巨骨舌鱼'
+  Lore:
+  - '&7沼泽丛林里的鱼王'
+  - '&f用 &a/hs &f能卖 &6400 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_yinxue:
+  Id: COD
+  Display: '&b银鳕鱼'
+  Lore:
+  - '&7雪地里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &665 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_jiguang:
+  Id: TROPICAL_FISH
+  Display: '&b极光鱼'
+  Lore:
+  - '&7雪地里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &685 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_diwang:
+  Id: SALMON
+  Display: '&6&l霜冠帝王鲑'
+  Lore:
+  - '&7雪地里的鱼王'
+  - '&f用 &a/hs &f能卖 &6550 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_ankang:
+  Id: PUFFERFISH
+  Display: '&b荧光鮟鱇'
+  Lore:
+  - '&7地下溶洞里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &650 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_shuijing:
+  Id: TROPICAL_FISH
+  Display: '&b水晶鱼'
+  Lore:
+  - '&7地下溶洞里的稀有鱼'
+  - '&f用 &a/hs &f能卖 &650 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS
+
+SG_Yu_shenyuan:
+  Id: SALMON
+  Display: '&6&l深渊龙鱼'
+  Lore:
+  - '&7地下溶洞里的鱼王'
+  - '&f用 &a/hs &f能卖 &6450 金币'
+  Enchantments:
+  - UNBREAKING:1
+  Hide:
+  - ENCHANTS

@@ -1,0 +1,16 @@
+  choujiang:
+    slot: 28
+    item:
+      material: FIREWORK_ROCKET
+      name: "&6&l抽奖"
+      lore:
+        - "&f头奖每次 &e1%&f，抽满 &e50 &f次必出，每 30 天换一期"
+        - "&f5,000 金币或 1 张抽奖券一次，每周一起能领 1 张券"
+        - "&f概率和你还差几次，里面都写着"
+        - ""
+        - "&e点击打开 &f(/choujiang)"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "choujiang"

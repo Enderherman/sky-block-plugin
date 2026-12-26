@@ -5,6 +5,7 @@ import com.magmaguy.betterstructures.api.BuildPlaceEvent;
 import com.magmaguy.betterstructures.api.ChestFillEvent;
 import com.magmaguy.betterstructures.config.generators.GeneratorConfigFields.StructureType;
 import com.magmaguy.betterstructures.buildingfitter.FitAnything;
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.math.BlockVector3;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
@@ -19,7 +20,10 @@ import org.bukkit.generator.structure.Structure;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** 接 BetterStructures 的事件；没装它时这个类不会被加载。 */
 final class RuinHook implements Listener {
@@ -29,6 +33,7 @@ final class RuinHook implements Listener {
     private static final Registry<Structure> STRUCTURES = RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE);
 
     private final YewaiPlugin plugin;
+    private final Map<String, List<BlockVector3>> beds = new HashMap<>();
 
     RuinHook(YewaiPlugin plugin) {
         this.plugin = plugin;
@@ -86,8 +91,25 @@ final class RuinHook implements Listener {
         World w = e.getLowestCorner().getWorld();
         if (plugin.allowed(w)) {
             List<StructureType> t = e.getFitAnything().getSchematicContainer().getGeneratorConfigFields().getStructureTypes();
-            plugin.ruins().tag(kind(w, t == null || t.isEmpty() ? StructureType.UNDEFINED : t.get(0)), e.getContainerLocations());
+            String build = e.getFitAnything().getSchematicContainer().getClipboardFilename().replace(".schem", "");
+            plugin.ruins().tag(kind(w, t == null || t.isEmpty() ? StructureType.UNDEFINED : t.get(0)), build, e.getContainerLocations());
+            plugin.ruins().tidy(BoundingBox.of(e.getLowestCorner(), e.getHighestCorner()).expand(1), w, beds(build, e));
         }
+    }
+
+    /** 这座建筑里床的位置。床没有方块实体，只能翻模板；每个模板只翻一次，记下相对最低角的偏移。 */
+    private List<Location> beds(String build, BuildPasteCompleteEvent e) {
+        List<BlockVector3> spots = beds.computeIfAbsent(build, k -> {
+            Clipboard c = e.getFitAnything().getSchematicClipboard();
+            List<BlockVector3> out = new ArrayList<>();
+            for (BlockVector3 p : c.getRegion()) {
+                if (c.getBlock(p).getBlockType().id().endsWith("_bed")) {
+                    out.add(p.subtract(c.getMinimumPoint()));
+                }
+            }
+            return out;
+        });
+        return spots.stream().map(p -> e.getLowestCorner().clone().add(p.x(), p.y(), p.z())).toList();
     }
 
     private static String kind(World w, StructureType t) {

@@ -68,12 +68,14 @@ final class ExchangeMenu implements Listener {
     private static final int TOOL_COLUMN = 6;
 
     /** 武器、护甲每种固定一列；第 0 列是这一档的说明。 */
-    private static final Map<GearCatalog.Slot, Integer> FIGHT_COLUMNS = Map.of(
-            GearCatalog.Slot.SWORD, 2, GearCatalog.Slot.BOW, 3, GearCatalog.Slot.CROSSBOW, 4,
-            GearCatalog.Slot.SPEAR, 5, GearCatalog.Slot.MACE, 6, GearCatalog.Slot.TRIDENT, 7,
-            GearCatalog.Slot.HELMET, 1, GearCatalog.Slot.CHESTPLATE, 2, GearCatalog.Slot.LEGGINGS, 3, GearCatalog.Slot.BOOTS, 4);
+    private static final Map<GearCatalog.Slot, Integer> FIGHT_COLUMNS = Map.ofEntries(
+            Map.entry(GearCatalog.Slot.AXE, 1), Map.entry(GearCatalog.Slot.SWORD, 2), Map.entry(GearCatalog.Slot.BOW, 3),
+            Map.entry(GearCatalog.Slot.CROSSBOW, 4), Map.entry(GearCatalog.Slot.SPEAR, 5), Map.entry(GearCatalog.Slot.MACE, 6),
+            Map.entry(GearCatalog.Slot.TRIDENT, 7),
+            Map.entry(GearCatalog.Slot.HELMET, 1), Map.entry(GearCatalog.Slot.CHESTPLATE, 2),
+            Map.entry(GearCatalog.Slot.LEGGINGS, 3), Map.entry(GearCatalog.Slot.BOOTS, 4));
     private static final Map<GearCatalog.Slot, String> WEAPON_NAMES = Map.of(
-            GearCatalog.Slot.SWORD, "剑", GearCatalog.Slot.BOW, "弓", GearCatalog.Slot.CROSSBOW, "弩",
+            GearCatalog.Slot.AXE, "斧", GearCatalog.Slot.SWORD, "剑", GearCatalog.Slot.BOW, "弓", GearCatalog.Slot.CROSSBOW, "弩",
             GearCatalog.Slot.SPEAR, "矛", GearCatalog.Slot.MACE, "重锤", GearCatalog.Slot.TRIDENT, "三叉戟");
 
     /** 各档装备以外的东西默认放哪格（装备 id → 格子）。gear.yml 写了 menu-page 的按那边。 */
@@ -176,8 +178,17 @@ final class ExchangeMenu implements Listener {
                             "&7没有等级门槛，只要金币", "&7买后绑定给你：别人拿着没效果",
                             "&7百宝袋、夜明珠、磁石护符每人一件", "&7夜明珠、磁石护符在主城、杀戮尖塔里不生效")));
         }
+        if (gemSlot(page) >= 0) {
+            h.inv.setItem(gemSlot(page), icon(Material.AMETHYST_CLUSTER, "&d&l宝石台",
+                    List.of("&7给王者、圣光装备镶宝石", "&7合成、拆卸也在这里", "&e点击打开")));
+        }
         border(h.inv, pane(page == PAGE_WEAPON ? "&c" : page == PAGE_TOOL ? "&9" : "&6"));
         p.openInventory(h.inv);
+    }
+
+    /** 宝石台按钮在哪格：武器页正中，护甲·工具页的 47。没开宝石的区没有。 */
+    private int gemSlot(int page) {
+        return !plugin.gems().enabled() ? -1 : page == PAGE_WEAPON ? INFO_SLOT : page == PAGE_TOOL ? 47 : -1;
     }
 
     /** 武器和护甲：一行一档，最左边是这一档的说明，每种装备固定一列。 */
@@ -262,7 +273,7 @@ final class ExchangeMenu implements Listener {
 
     /** 四页共用的页签和右下角的关闭。 */
     static void tabs(Inventory inv, int page) {
-        tab(inv, PAGE_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7剑、弓、弩、矛、重锤、三叉戟，还有盾牌", page);
+        tab(inv, PAGE_WEAPON, Material.NETHERITE_SWORD, "&c", "武器", "&7斧、剑、弓、弩、矛、重锤、三叉戟，还有盾牌", page);
         tab(inv, PAGE_TOOL, Material.NETHERITE_CHESTPLATE, "&9", "护甲·工具", "&7各档护甲，挖矿、砍树的工具", page);
         tab(inv, PAGE_ITEM, Material.BUNDLE, "&6", "道具", "&7随身带着用的", page);
         tab(inv, PAGE_SKILL, Material.EXPERIENCE_BOTTLE, "&2", "技能", "&7用杀戮尖塔战利品换技能经验券", page);
@@ -390,6 +401,9 @@ final class ExchangeMenu implements Listener {
         for (Map.Entry<String, Integer> e : GearItems.salvage(cat, piece).entrySet()) {
             lore.add("&f" + cat.materialName(e.getKey()) + " &7×" + e.getValue());
         }
+        for (Gems.Gem g : plugin.gems().sockets(hand)) {
+            lore.add("&f" + g.title() + " &7×1");
+        }
         lore.add("&c装备上的附魔会消失，上一档装备不返");
         h.inv.setItem(11, icon(Material.LIME_CONCRETE, "&a&l确认分解", lore));
         h.inv.setItem(13, hand.clone());
@@ -425,6 +439,10 @@ final class ExchangeMenu implements Listener {
                 }
                 if (s == RECOVER_SLOT && (h.tier == PAGE_TOOL || h.tier == PAGE_ITEM)) {
                     later(() -> plugin.shenqiStore().openRecover(p, h.tier));
+                    return;
+                }
+                if (s == gemSlot(h.tier)) {
+                    later(() -> plugin.gemMenu().open(p));
                     return;
                 }
                 if (s == SALVAGE_SLOT && h.tier != PAGE_ITEM) {
@@ -539,6 +557,9 @@ final class ExchangeMenu implements Listener {
                 if (m instanceof ArmorMeta am && prev.getItemMeta() instanceof ArmorMeta pm && pm.hasTrim()) {
                     am.setTrim(pm.getTrim());   // 升级时纹饰跟着走
                 }
+                Gems.copy(prev.getItemMeta().getPersistentDataContainer(), m.getPersistentDataContainer());   // 宝石也跟着走
+                m.lore(GearItems.lines(GearItems.describe(cat, piece, p.getName(), m.getPersistentDataContainer())));
+                GearItems.copySkin(prev.getItemMeta(), m);
                 made.setItemMeta(m);
             }
         }
@@ -586,7 +607,15 @@ final class ExchangeMenu implements Listener {
                 return;
             }
         }
+        if (plugin.gems().unreadable(it)) {
+            plugin.send(p, "<red>这件镶着宝石，现在认不出来，没有分解，请告诉管理员");
+            return;
+        }
+        List<Gems.Gem> gems = plugin.gems().sockets(it);
         inv.setItem(h.salvageSlot, null);
+        for (Gems.Gem g : gems) {
+            GearItems.give(p, plugin.gems().item(g, 1));
+        }
         for (Map.Entry<String, Integer> e : back.entrySet()) {
             GearItems.giveMythic(p, e.getKey(), e.getValue());
         }

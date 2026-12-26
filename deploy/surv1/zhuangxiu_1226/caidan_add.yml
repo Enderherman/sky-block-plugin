@@ -1,0 +1,16 @@
+  zahuo:
+    slot: 34
+    item:
+      material: ARMOR_STAND
+      name: "&e&l装修工具"
+      lore:
+        - "&6杂货铺&f：食物、家电、小动物等 259 种装饰头颅，100 金币起"
+        - "&a坐下&f：空手右键楼梯、台阶的上面，或者 &e/sit&f；躺下 &e/lay"
+        - "&b盔甲架&f：蹲下空手右键，摆姿势、装手臂、隐身、缩小、挪位置"
+        - ""
+        - "&e点击打开杂货铺 &f(/zahuo)"
+    actions:
+      - type: close
+      - type: player-command
+        commands:
+          - "zahuo"

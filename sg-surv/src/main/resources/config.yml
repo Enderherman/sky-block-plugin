@@ -29,6 +29,13 @@ warps:
   jianzhu: "jianzhu,0.5,65,0.5,0,0"
   yanwu: "zhucheng,1000.5,66,0.5,180,0"
 
+# /back：从这些世界用菜单或别的插件传走时，也记下返回点（Essentials 自己只记它自己的指令）
+# 主城和各种塔不写进来：不会盖掉外面的返回点，也不能用 /back 钻回塔里
+back:
+  worlds: [ziyuan, ziyuan_nether, ziyuan_the_end, lingdi, lingdi_nether, lingdi_the_end, jianzhu, gonghui]
+  # 同一个世界里传送不到这么远不记（闪现、电梯）
+  min-distance: 100
+
 # 资源世界定时重置：从 anchor-date 那天起每 interval-days 天的 hour 点
 reset:
   enabled: true

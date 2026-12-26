@@ -1,0 +1,21 @@
+name: SG-Yu
+version: '${version}'
+main: pw.mc1800.sg.yu.YuPlugin
+api-version: '${apiVersion}'
+description: 圣光之城 · 各水域钓鱼加成、鱼类图鉴
+authors: [shengguang]
+softdepend: [AuraSkills, MythicMobs, SG-Quest, SG-RPG, SG-Title, SG-Taoyuan]
+commands:
+  yutu:
+    description: 鱼类图鉴和各水域的加成
+    usage: /yutu
+    aliases: [鱼图鉴]
+  yuwang:
+    description: 鱼王榜，每种鱼的全服最大纪录
+    usage: /yuwang
+  sgyu:
+    description: 钓鱼管理
+    permission: sg.yu.admin
+permissions:
+  sg.yu.admin:
+    default: op

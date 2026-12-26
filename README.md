@@ -40,7 +40,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 ```
 
 用到 `sg-common` 的：SG-Board、SG-Guild、SG-Mini、SG-Rank、SG-Shop、SG-Title。
-用到 `shared/yaml` 的：SG-Abyss、SG-Board、SG-PvE、SG-Qiugou、SG-Quest、SG-RPG、SG-Surv、SG-Yewai。
+用到 `shared/yaml` 的：SG-Abyss、SG-Board、SG-PvE、SG-Qiugou、SG-Quest、SG-RPG、SG-Surv、SG-Taoyuan、SG-Yewai、SG-Yu、SG-Gengxin、SG-Choujiang。
 
 ## 自写插件
 
@@ -52,6 +52,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 |---|---|---|---|---|
 | SG-Chat | 聊天和私聊改用系统消息，离线客户端收消息不卡 | 全部 Paper 服 | | `/msg` `/r`（没装 EssentialsX 的服） |
 | SG-ChunkFix | 自动救活生成到一半卡死的区块（Paper 的 bug，修好后可删） | 生存 | — | `/sgchunk` |
+| SG-Stall | 主线程卡住超过 5 秒时记下所有线程和锁 | 生存 | — | — |
 | SG-Hub | 菜单物品、大厅道具和保护、进服标题、小贴士、聊天格式 | 全部 Paper 服 | | `/sghub` |
 | SG-Log | 控制台只看玩家行为，刷屏日志静默，密码打码 | 全部 Paper 服 | | `sglog all / quiet` |
 | SG-Title | 全服称号，部分称号带效果 | 全部 Paper 服 | 全服库 `sg_global` | `/chenghao` |
@@ -64,7 +65,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 |---|---|---|---|---|
 | SG-Shop | 系统回收、系统商店、付费飞行、限时增益 | 三区 | 本区库 | `/huishou` `/shangdian` `/feixing` |
 | SG-Sign | 每日签到，连续签到奖励递增 | 三区 | `data.yml` | `/qd` |
-| SG-RPG | 刷怪奖励、战利品兑换装备、神器、技能券、世界 BOSS | 三区 | yml | `/dh` |
+| SG-RPG | 刷怪奖励、战利品兑换装备、宝石镶嵌（目前只有生存一区）、神器、技能券、世界 BOSS | 三区 | yml | `/dh` |
 | SG-PvE | 杀戮尖塔：连杀、悬赏、词缀、图鉴、首领机制 | 三区 | `data.yml` | `/xs` `/tujian` |
 | SG-Quest | 任务树、远征悬赏、地皮评选、钓鱼大赛、每日委托、藏宝图（各区可单独开关） | 三区 | `data/` 每人一个 yml | `/renwu` `/yz` `/px` `/dy` `/wt` `/cbt` |
 | SG-Carry | 抱生物的保护和中文名，配合 ClickMobs | 三区 | | `/sgcarry` |
@@ -84,7 +85,12 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 | SG-Board | 主城告示亭：租牌子给店铺打广告 | 生存 | 本区库 | `/ggl` |
 | SG-Lingdi | 领地面板、地皮面板、领地飞行 | 生存 | | `/ldgl` `/dpgl` |
 | SG-Visit | 随机参观别人的公开地皮，清理路面下的草径 | 生存 | | `/guangdipi` |
+| SG-Taoyuan | 共建桃花源（交材料一截一截盖主城建筑）、农夫厨房（做菜、每日订单）、酒坊加成、万物图鉴、温泉、每月主题 | 生存 | `state.yml` | `/gongjian` `/chufang` `/jiufang` `/zhenbao` |
+| SG-Yu | 各水域不同的钓鱼加成、40 种鱼、鱼类图鉴、鱼王榜 | 生存 | `codex.yml` | `/yutu` `/yuwang` |
 | SG-Yewai | 资源世界的野外精英、随机事件、遗迹宝箱、陨石空投、探索图鉴（遗迹的建筑靠 BetterStructures） | 生存 | `codex.yml` | `/yewai` |
+| SG-Choujiang | 抽奖：金币或活动券，50 次保底，每 30 天换一期 | 生存 | `state.yml`、`logs/` | `/choujiang` |
+| SG-Zhuangxiu | 盔甲架摆姿势、头颅杂货铺（坐下、躺下靠 GSit） | 生存 | | `/zahuo` |
+| SG-Gengxin | 进服告诉回来的玩家错过了什么更新，更新日志书 | 生存 | `state.yml` | `/gengxin` |
 | SG-ResTool | 控制台按坐标建服务器领地，只在搭建时用 | 生存 | | `/sgres` |
 | SG-Mini | 跑酷记录、台球胜场 | 小游戏 | 库 `sg_mini1` | `/pk` `/back` `/zc` |
 
@@ -110,6 +116,7 @@ Minecraft 服务器「圣光之城」用到的自写插件、部署脚本和给�
 1. 新 jar 放进该服的 `plugins/update/`，**文件名要和 `plugins/` 里现有的那个一样**，重启时自动换上。线上文件名里的版本号常常是旧的，真实版本看 `/version 插件名`。
 2. 配置不整份覆盖，线上有手工改过的地方。用 `deploy/` 里的合并脚本，先带 `--check` 看要改什么，脚本会自动备份。
 3. 用数据库的插件，在 `plugins/<插件>/config.yml` 的 `database` 段填密码，表会自动建。
+4. 玩家看得到的改动，同时往 `plugins/SG-Gengxin/updates/` 放一个新 yml（目前只有生存一区），写法见 `sg-gengxin/src/main/resources/updates/README.txt`。
 
 ### 容易踩的坑
 

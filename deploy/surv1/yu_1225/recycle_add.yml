@@ -1,0 +1,180 @@
+  yu_gui:
+    name: 鳜鱼
+    category: animal
+    unit: 1
+    price: 40
+    quota: 100
+    decay: false
+    icon: SALMON
+    mythic:
+    - id: SG_Yu_gui
+      material: SALMON
+      name: 鳜鱼
+  yu_heman:
+    name: 河鳗
+    category: animal
+    unit: 1
+    price: 50
+    quota: 100
+    decay: false
+    icon: COD
+    mythic:
+    - id: SG_Yu_heman
+      material: COD
+      name: 河鳗
+  yu_xun:
+    name: 中华鲟
+    category: animal
+    unit: 1
+    price: 350
+    quota: 100
+    decay: false
+    icon: SALMON
+    mythic:
+    - id: SG_Yu_xun
+      material: SALMON
+      name: 中华鲟
+  yu_shiban:
+    name: 石斑鱼
+    category: animal
+    unit: 1
+    price: 40
+    quota: 100
+    decay: false
+    icon: COD
+    mythic:
+    - id: SG_Yu_shiban
+      material: COD
+      name: 石斑鱼
+  yu_qi:
+    name: 旗鱼
+    category: animal
+    unit: 1
+    price: 60
+    quota: 100
+    decay: false
+    icon: SALMON
+    mythic:
+    - id: SG_Yu_qi
+      material: SALMON
+      name: 旗鱼
+  yu_jinqiang:
+    name: 蓝鳍金枪鱼
+    category: animal
+    unit: 1
+    price: 400
+    quota: 100
+    decay: false
+    icon: COD
+    mythic:
+    - id: SG_Yu_jinqiang
+      material: COD
+      name: 蓝鳍金枪鱼
+  yu_long:
+    name: 金龙鱼
+    category: animal
+    unit: 1
+    price: 50
+    quota: 100
+    decay: false
+    icon: TROPICAL_FISH
+    mythic:
+    - id: SG_Yu_long
+      material: TROPICAL_FISH
+      name: 金龙鱼
+  yu_shirenchang:
+    name: 食人鲳
+    category: animal
+    unit: 1
+    price: 50
+    quota: 100
+    decay: false
+    icon: TROPICAL_FISH
+    mythic:
+    - id: SG_Yu_shirenchang
+      material: TROPICAL_FISH
+      name: 食人鲳
+  yu_jugu:
+    name: 巨骨舌鱼
+    category: animal
+    unit: 1
+    price: 400
+    quota: 100
+    decay: false
+    icon: SALMON
+    mythic:
+    - id: SG_Yu_jugu
+      material: SALMON
+      name: 巨骨舌鱼
+  yu_yinxue:
+    name: 银鳕鱼
+    category: animal
+    unit: 1
+    price: 65
+    quota: 100
+    decay: false
+    icon: COD
+    mythic:
+    - id: SG_Yu_yinxue
+      material: COD
+      name: 银鳕鱼
+  yu_jiguang:
+    name: 极光鱼
+    category: animal
+    unit: 1
+    price: 85
+    quota: 100
+    decay: false
+    icon: TROPICAL_FISH
+    mythic:
+    - id: SG_Yu_jiguang
+      material: TROPICAL_FISH
+      name: 极光鱼
+  yu_diwang:
+    name: 霜冠帝王鲑
+    category: animal
+    unit: 1
+    price: 550
+    quota: 100
+    decay: false
+    icon: SALMON
+    mythic:
+    - id: SG_Yu_diwang
+      material: SALMON
+      name: 霜冠帝王鲑
+  yu_ankang:
+    name: 荧光鮟鱇
+    category: animal
+    unit: 1
+    price: 50
+    quota: 100
+    decay: false
+    icon: PUFFERFISH
+    mythic:
+    - id: SG_Yu_ankang
+      material: PUFFERFISH
+      name: 荧光鮟鱇
+  yu_shuijing:
+    name: 水晶鱼
+    category: animal
+    unit: 1
+    price: 50
+    quota: 100
+    decay: false
+    icon: TROPICAL_FISH
+    mythic:
+    - id: SG_Yu_shuijing
+      material: TROPICAL_FISH
+      name: 水晶鱼
+  yu_shenyuan:
+    name: 深渊龙鱼
+    category: animal
+    unit: 1
+    price: 450
+    quota: 100
+    decay: false
+    icon: SALMON
+    mythic:
+    - id: SG_Yu_shenyuan
+      material: SALMON
+      name: 深渊龙鱼

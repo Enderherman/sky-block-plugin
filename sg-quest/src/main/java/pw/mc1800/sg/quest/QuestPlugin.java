@@ -281,6 +281,16 @@ public final class QuestPlugin extends JavaPlugin implements Listener {
         }
     }
 
+    /** 给 SG-Yu 用：有人钓到一条鱼，比最大的大赛要用。 */
+    public void fishCaught(Player p, String zone, String fish, double cm) {
+        fishing.caught(p, zone, fish, cm);
+    }
+
+    /** 给 SG-Yu 用：今天的大赛比哪种水域，不比大小时是空串。 */
+    public String fishZone() {
+        return fishing.enabled() ? fishing.zone() : "";
+    }
+
     static void broadcast(String s) {
         Bukkit.broadcast(Text.c(s));
     }

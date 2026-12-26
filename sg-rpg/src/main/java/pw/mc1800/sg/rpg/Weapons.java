@@ -138,7 +138,7 @@ final class Weapons implements Listener {
     }
 
     /** 右键真有反应的方块。楼梯、栅栏在 Bukkit 里也算 interactable，但对着它们右键什么都不会发生。 */
-    private static boolean usable(Material m) {
+    static boolean usable(Material m) {
         return m.isInteractable() && !Tag.STAIRS.isTagged(m) && !Tag.FENCES.isTagged(m);
     }
 

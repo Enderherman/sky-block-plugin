@@ -19,14 +19,14 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                    Set<String> auctionCommands, Set<String> auctionSubcommands,
                    List<String> shenqiDisabledWorlds, int shenqiTier,
                    double recoverRatio, int recoverCooldownHours,
-                   Set<String> weaponAbilityWorlds) {
+                   Set<String> weaponAbilityWorlds, List<String> refreshMaterials) {
 
     enum Slot {
-        SWORD, BOW, CROSSBOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
+        SWORD, AXE, BOW, CROSSBOW, SPEAR, MACE, TRIDENT, HELMET, CHESTPLATE, LEGGINGS, BOOTS, PICKAXE, TRINKET;
 
         /** 吃「对怪物伤害」加成的武器。 */
         boolean weapon() {
-            return this == SWORD || this == BOW || this == CROSSBOW || this == SPEAR || this == MACE || this == TRIDENT;
+            return this == SWORD || this == AXE || this == BOW || this == CROSSBOW || this == SPEAR || this == MACE || this == TRIDENT;
         }
 
         /** 拿在手里近战算加成的（弓和弩只有射出的箭算）。 */
@@ -211,7 +211,7 @@ record GearCatalog(Set<String> pveWorlds, Set<String> effectWorlds, boolean effe
                 Set.copyOf(lower(y.getStringList("auction-subcommands"), true)),
                 List.copyOf(y.getStringList("shenqi-disabled-worlds")), y.getInt("shenqi-tier", 5),
                 y.getDouble("shenqi-recover-ratio", 0.10), y.getInt("shenqi-recover-cooldown-hours", 24),
-                Set.copyOf(abilityWorlds));
+                Set.copyOf(abilityWorlds), List.copyOf(y.getStringList("refresh-materials")));
     }
 
     /** gear.yml 没写 weapon-ability-worlds 时用。 */

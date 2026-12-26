@@ -3,10 +3,12 @@ rootProject.name = "shengguang-plugins"
 include(
     "sg-common",
     "stubs:residence",
+    "stubs:zauctionhouse",
     "sg-abyss",
     "sg-board",
     "sg-carry",
     "sg-chat",
+    "sg-choujiang",
     "sg-chunkfix",
     "sg-guild",
     "sg-hub",
@@ -25,11 +27,16 @@ include(
     "sg-shop",
     "sg-sign",
     "sg-skin",
+    "sg-stall",
     "sg-surv",
+    "sg-taoyuan",
+    "sg-yu",
+    "sg-gengxin",
     "sg-thirst",
     "sg-title",
     "sg-visit",
     "sg-yewai",
+    "sg-zhuangxiu",
 )
 
 // SG-Artifact（神器）放到后续，草稿代码存档在项目文件 代码存档/ 里

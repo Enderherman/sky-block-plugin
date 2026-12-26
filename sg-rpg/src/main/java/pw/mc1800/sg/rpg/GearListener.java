@@ -131,14 +131,17 @@ final class GearListener implements Listener {
             int t = GearItems.ownTier(e.getBow(), p.getUniqueId());
             // 弩也能射烟花，烟花是范围爆炸，不吃加成
             if (t > 0 && e.getProjectile() instanceof org.bukkit.entity.AbstractArrow) {
-                markArrow(e.getProjectile(), t, GearItems.pieceId(e.getBow()));
+                markArrow(e.getProjectile(), t, GearItems.pieceId(e.getBow()), e.getBow());
             }
         }
     }
 
-    static void markArrow(Entity arrow, int tier, String pieceId) {
+    static void markArrow(Entity arrow, int tier, String pieceId, ItemStack weapon) {
         arrow.getPersistentDataContainer().set(GearItems.ARROW_TIER, PersistentDataType.INTEGER, tier);
         arrow.getPersistentDataContainer().set(GearItems.PIECE, PersistentDataType.STRING, pieceId);
+        if (weapon != null && weapon.hasItemMeta()) {
+            Gems.copy(weapon.getItemMeta().getPersistentDataContainer(), arrow.getPersistentDataContainer());
+        }
     }
 
     // ---------- 伤害 ----------
@@ -165,7 +168,9 @@ final class GearListener implements Listener {
             }
             int t;
             GearCatalog.Piece piece = null;
+            java.util.List<Gems.Gem> gems = java.util.List.of();
             if (e.getDamager() instanceof Projectile pr) {
+                gems = plugin.gems().sockets(pr.getPersistentDataContainer());
                 Integer a = pr.getPersistentDataContainer().get(GearItems.ARROW_TIER, PersistentDataType.INTEGER);
                 t = a == null ? 0 : a;
                 piece = cat().pieces().get(pr.getPersistentDataContainer()
@@ -177,6 +182,7 @@ final class GearListener implements Listener {
                 if (piece != null && !piece.slot().melee()) {
                     t = 0;   // 拿弓弩近战不算
                 }
+                gems = t > 0 ? plugin.gems().sockets(hand) : gems;
             }
             double mult = 1;
             GearCatalog.Tier tier = t > 0 ? cat().tier(t) : null;
@@ -187,6 +193,9 @@ final class GearListener implements Listener {
             if (isWorldBoss(victim)) {
                 scale = tier == null ? 1 : tier.worldBossScale();
                 mult *= scale * (1 + setValue(p, GearCatalog.Tier::worldBossBonus, 0, false));
+            } else if (tier != null && !gems.isEmpty() && !plugin.gems().off(victim)) {
+                // 和这一档的加成相加；各种武器自己的加成写得不一样，按档位折算，免得弩占便宜、矛吃亏
+                mult *= 1 + plugin.gems().damage(gems, victim) / (1 + tier.damageBonus());
             }
             if (mult != 1) {
                 e.setDamage(e.getDamage() * mult);
@@ -435,7 +444,8 @@ final class GearListener implements Listener {
         }
         GearCatalog.Tier t = guardTier(p);
         long now = System.currentTimeMillis();
-        if (t == null || now - guardUsed.getOrDefault(p.getUniqueId(), 0L) < t.guardCooldown() * 1000L) {
+        long cooldown = t == null ? 0 : Math.max(0, t.guardCooldown() - (long) plugin.gems().armor(p, Gems.Kind.GUARD_COOLDOWN));
+        if (t == null || now - guardUsed.getOrDefault(p.getUniqueId(), 0L) < cooldown * 1000L) {
             return false;
         }
         e.setCancelled(true);
@@ -446,19 +456,40 @@ final class GearListener implements Listener {
         p.getWorld().playSound(p.getLocation(), org.bukkit.Sound.ITEM_TOTEM_USE, 0.7f, 1.3f);
         p.getWorld().spawnParticle(org.bukkit.Particle.END_ROD, p.getLocation().add(0, 1, 0), 60, 0.4, 0.8, 0.4, 0.15);
         plugin.sendActionBar(p, "<yellow>圣佑！<white>" + GearItems.fmt(t.guardSeconds()) + " 秒内不会受伤，"
-                + t.guardCooldown() / 60 + " 分钟后能再触发");
+                + (cooldown % 60 == 0 ? cooldown / 60 + " 分钟" : cooldown + " 秒") + "后能再触发");
         return true;
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         guardUntil.remove(e.getPlayer().getUniqueId());
+        gemLeft.remove(e.getPlayer().getUniqueId());
         keepHealth(e.getPlayer());
         lastMobHit.remove(e.getPlayer().getUniqueId());
         removeHealth(e.getPlayer());
     }
 
-    // ---------- 套装生命：每秒检查一次 ----------
+    // ---------- 套装和宝石的生命：每秒检查一次 ----------
+
+    private static final NamespacedKey SPEED_KEY = new NamespacedKey("sgrpg", "gem_speed");
+
+    /** 进了宝石不生效的世界（主城、深渊之塔）时少掉的那截血，出来还给他。 */
+    private final Map<UUID, Double> gemLeft = new HashMap<>();
+
+    private void gemSpeed(Player p) {
+        AttributeInstance a = p.getAttribute(Attribute.MOVEMENT_SPEED);
+        double want = plugin.gems().armor(p, Gems.Kind.SPEED);
+        AttributeModifier cur = a == null ? null : a.getModifier(SPEED_KEY);
+        if (a == null || (cur == null ? 0 : cur.getAmount()) == want) {
+            return;
+        }
+        if (cur != null) {
+            a.removeModifier(SPEED_KEY);
+        }
+        if (want > 0) {
+            a.addTransientModifier(new AttributeModifier(SPEED_KEY, want, AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));
+        }
+    }
 
     void tick() {
         for (Player p : plugin.getServer().getOnlinePlayers()) {
@@ -476,6 +507,10 @@ final class GearListener implements Listener {
             }
             double want = Math.max(pve(p) ? setValue(p, GearCatalog.Tier::setHealth, 0, false) : 0,
                     setValue(p, GearCatalog.Tier::setHealthGlobal, 0, false));
+            double gem = plugin.gems().armorAnywhere(p, Gems.Kind.HEALTH);
+            boolean gemOff = plugin.gems().off(p);
+            want += gemOff ? 0 : gem;
+            gemSpeed(p);
             AttributeInstance a = p.getAttribute(Attribute.MAX_HEALTH);
             if (a == null) {
                 continue;
@@ -488,6 +523,7 @@ final class GearListener implements Listener {
                 }
                 continue;
             }
+            double before = p.getHealth();
             if (cur != null) {
                 a.removeModifier(HEALTH_KEY);
             }
@@ -501,8 +537,20 @@ final class GearListener implements Listener {
                     }
                 }
             }
-            if (p.getHealth() > a.getValue()) {
-                p.setHealth(a.getValue());
+            if (p.isDead()) {
+                continue;
+            }
+            double max = a.getValue();
+            if (gemOff && gem > 0 && before > max) {
+                gemLeft.put(p.getUniqueId(), Math.min(gem, before - max));
+            } else if (!gemOff) {
+                Double left = gemLeft.remove(p.getUniqueId());
+                if (left != null && want > have) {
+                    p.setHealth(Math.min(max, p.getHealth() + Math.min(left, gem)));
+                }
+            }
+            if (p.getHealth() > max) {
+                p.setHealth(max);
             }
         }
     }

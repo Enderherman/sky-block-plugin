@@ -1,0 +1,81 @@
+incomplete-recipes:
+  ruined_brew:
+    name: '酿坏的酒'
+    color: gray
+    lore: ['<gray>不像是能喝的样子']
+  overcooked_wash:
+    name: '煮过头的酒醅'
+    color: gray
+    lore: ['<gray>有股焦味']
+    condition:
+      final-step:
+        type: cook
+        cook-time: excessive
+  undercooked_wash:
+    name: '没煮透的酒醅'
+    color: gray
+    lore: ['<gray>还有生渣沉在底下']
+    condition:
+      final-step:
+        type: cook
+        cook-time: lacking
+  ruined_wash:
+    name: '煮坏的酒醅'
+    color: gray
+    lore: ['<gray>材料不对，看看酒单']
+    condition:
+      final-step:
+        type: cook
+  undermixed_brew:
+    name: '没搅匀的酒'
+    color: gray
+    lore: ['<gray>上头酸，底下甜']
+    condition:
+      final-step:
+        type: mix
+        mix-time: lacking
+  overmixed_brew:
+    name: '搅过头的酒'
+    color: gray
+    lore: ['<gray>什么味道都混在一起了']
+    condition:
+      final-step:
+        type: mix
+        mix-time: excessive
+  ruined_mix:
+    name: '搅坏的酒'
+    color: gray
+    lore: ['<gray>材料不对，看看酒单']
+    condition:
+      final-step:
+        type: mix
+  odorless_distillate:
+    name: '蒸过头的酒'
+    color: gray
+    lore: ['<gray>味道全蒸没了']
+    condition:
+      final-step:
+        type: distill
+        runs: excessive
+  ruined_distillate:
+    name: '蒸坏的酒'
+    color: gray
+    lore: ['<gray>有股怪味']
+    condition:
+      final-step:
+        type: distill
+  murky_vinegar:
+    name: '放成醋了'
+    color: gray
+    lore: ['<gray>放得太久，发酸了']
+    condition:
+      final-step:
+        type: age
+        age-years: excessive
+  aged_ruined_brew:
+    name: '陈年坏酒'
+    color: gray
+    lore: ['<gray>至少它放了很久']
+    condition:
+      final-step:
+        type: age

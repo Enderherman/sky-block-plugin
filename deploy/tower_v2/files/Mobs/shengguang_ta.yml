@@ -1527,7 +1527,7 @@ SG_T6_Boss_YingWei:
   Drops:
   - experience 5 1
 
-# 8F 王座之主（新）：王之审判（雷击）、震地、挨打召唤王座侍卫；掉 深渊之核 6~10 + 王者精华
+# 8F 王座之主（新）：王之审判（雷击）、震地、挨打召唤王座侍卫；掉 深渊之核 6~10 + 王者之核
 SG_T8_Boss_WangZuo:
   Type: WITHER_SKELETON
   Display: '&6&l王座之主'
