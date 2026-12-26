@@ -27,6 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.IsoFields;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
@@ -35,7 +36,7 @@ import java.util.logging.Level;
 public final class ChoujiangPlugin extends JavaPlugin implements Listener {
 
     /** SG-RPG 给兑换装备打的标记，用来看玩家是不是已经有了。 */
-    private static final NamespacedKey GEAR = new NamespacedKey("sgrpg", "gear");
+    static final NamespacedKey GEAR = new NamespacedKey("sgrpg", "gear");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("M 月 d 日 HH:mm").withZone(DrawLog.ZONE);
 
     /** 一次抽奖的结果：头奖可能一下给好几样。 */
@@ -47,6 +48,7 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
     private Book book;
     private DrawLog log;
     private Looks looks;
+    private Skins skins;
 
     @Override
     public void onEnable() {
@@ -62,7 +64,10 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
         log = new DrawLog(new File(getDataFolder(), "logs"), getConfig().getInt("log-days", 90), getLogger());
         log.clean();
         looks = new Looks(this);
+        skins = new Skins(this);
+        backfill();
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(skins, this);
         getServer().getScheduler().runTaskTimer(this, looks::tick, 40, 4);
         getServer().getScheduler().runTaskTimer(this, log::clean, 20L * 3600 * 6, 20L * 3600 * 6);
         getLogger().info("抽奖 " + pool.periods().size() + " 期，奖品 " + pool.prizes().size() + " 种，" + (open() ? "开着：" + Text.plain(period().name()) : "没开"));
@@ -96,6 +101,10 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
         return book;
     }
 
+    Skins skins() {
+        return skins;
+    }
+
     DrawLog log() {
         return log;
     }
@@ -124,6 +133,34 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
     String ends() {
         int i = index();
         return book.opened() > 0 && i + 1 < pool.periods().size() ? DAY.format(Instant.ofEpochMilli(pool.endOf(book.opened(), i))) : "";
+    }
+
+    /** 一期开着的时候往头奖里加了武器外观，以前抽中过这期头奖的人补上。看有没有头奖的第一样，那一样只有抽中头奖才会记。 */
+    private void backfill() {
+        if (book.opened() == 0) {
+            return;
+        }
+        boolean changed = false;
+        for (Pool.Period q : pool.periods().subList(0, index() + 1)) {
+            for (UUID id : book.players()) {
+                if (!book.has(id, q.jackpot().getFirst())) {
+                    continue;
+                }
+                List<String> add = q.jackpot().stream().filter(s -> pool.prizes().get(s).kind() == Prize.Kind.SKIN && !book.has(id, s)).toList();
+                if (add.isEmpty()) {
+                    continue;
+                }
+                add.forEach(s -> book.own(id, s));
+                List<String> news = new ArrayList<>(book.news(id));
+                news.addAll(add);
+                book.news(id, news);
+                getLogger().info("补发头奖外观：" + id + " " + add);
+                changed = true;
+            }
+        }
+        if (changed) {
+            book.save();
+        }
     }
 
     void later(Runnable r) {
@@ -225,7 +262,7 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
         if (z.once()) {
             book.own(id, z.id());
         }
-        if (z.kind() != Prize.Kind.TRAIL && z.kind() != Prize.Kind.JOIN) {
+        if (z.kind() == Prize.Kind.GEAR || z.kind() == Prize.Kind.TITLE || z.kind() == Prize.Kind.ITEMS) {
             book.wait(id, z.id());
         }
     }
@@ -385,7 +422,13 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
                     t.getPlayer().sendMessage(Text.c("&6[抽奖] &f你得到 &e" + n + " &f张抽奖券" + (open() ? "，去 &e/choujiang &f用" : "，抽奖开放后能用")));
                 }
             }
-            case "reload" -> s.sendMessage(Text.c(read() ? "&a已重读" : "&c配置有错，还用原来的，看控制台"));
+            case "reload" -> {
+                boolean ok = read();
+                if (ok) {
+                    backfill();
+                }
+                s.sendMessage(Text.c(ok ? "&a已重读" : "&c配置有错，还用原来的，看控制台"));
+            }
             default -> s.sendMessage(Text.c("&f/sgchoujiang open 开 | close 关 | ticket <玩家> <张数> | reload；现在" + (open() ? "开着：" + period().name() : "没开")));
         }
     }
@@ -417,6 +460,13 @@ public final class ChoujiangPlugin extends JavaPlugin implements Listener {
             UUID id = p.getUniqueId();
             if (!book.fireworkOff(id) && pool.prizes().values().stream().anyMatch(z -> z.kind() == Prize.Kind.JOIN && book.has(id, z.id()))) {
                 looks.welcome(p);
+            }
+            List<String> news = book.news(id);
+            if (!news.isEmpty()) {
+                book.news(id, List.of());
+                book.save();
+                p.sendMessage(Text.c("&6[抽奖] &f这期头奖加了武器外观，你抽中过头奖，补给你：" + String.join("&f、",
+                        news.stream().map(pool.prizes()::get).filter(Objects::nonNull).map(Prize::name).toList()) + "&f。&e/choujiang &f里点「我的外观」换上"));
             }
             int i = index();
             if (p.isOp() && open() && i + 1 == pool.periods().size()

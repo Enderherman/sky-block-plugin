@@ -50,7 +50,7 @@ final class MainMenu extends Menu {
         });
 
         put(36, Text.icon(Material.BOOK, "&f全部奖品和概率", false, List.of("&f每样奖品的概率都在里面")), go(p, () -> ListMenu.prizes(plugin, p)));
-        put(38, Text.icon(Material.LEATHER_BOOTS, "&f我的外观", false, List.of("&f走路粒子、进服烟花，点了就换")), go(p, () -> ListMenu.looks(plugin, p)));
+        put(38, Text.icon(Material.LEATHER_BOOTS, "&f我的外观", false, List.of("&f走路粒子、进服烟花、武器外观，点了就换")), go(p, () -> ListMenu.looks(plugin, p)));
         put(40, Text.icon(Material.CHEST, "&f往期柜", false, List.of("&f以前几期的外观，不用抽，直接买")), go(p, () -> ListMenu.past(plugin, p)));
         put(42, Text.icon(Material.WRITABLE_BOOK, "&f我的抽奖记录", false, List.of("&f留 " + plugin.getConfig().getInt("log-days") + " 天")), go(p, () -> ListMenu.log(plugin, p)));
         int waiting = book.waiting(id).size();

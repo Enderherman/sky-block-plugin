@@ -54,7 +54,7 @@ final class Looks {
         l.getWorld().playSound(l, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 0.8f, 1);
     }
 
-    private static boolean hidden(Player p) {
+    static boolean hidden(Player p) {
         return p.getGameMode() == GameMode.SPECTATOR || p.isSneaking() || p.isDead() || p.hasPotionEffect(PotionEffectType.INVISIBILITY) || p.hasMetadata("vanished");
     }
 }

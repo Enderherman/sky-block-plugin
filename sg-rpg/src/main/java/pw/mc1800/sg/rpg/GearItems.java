@@ -222,6 +222,22 @@ final class GearItems {
         meta.setEquippable(worn);
     }
 
+    /** 升级时把 SG-Choujiang 套的武器外观带到新装备上（模型、流光和它的标记）。 */
+    static void copySkin(ItemMeta from, ItemMeta to) {
+        NamespacedKey skin = new NamespacedKey("sgchoujiang", "skin");
+        String id = from.getPersistentDataContainer().get(skin, PersistentDataType.STRING);
+        if (id == null || !from.hasItemModel()) {
+            return;
+        }
+        PersistentDataContainer pdc = to.getPersistentDataContainer();
+        pdc.set(skin, PersistentDataType.STRING, id);
+        if (to.hasEnchantmentGlintOverride()) {
+            pdc.set(new NamespacedKey("sgchoujiang", "skin_glint"), PersistentDataType.BOOLEAN, to.getEnchantmentGlintOverride());
+        }
+        to.setItemModel(from.getItemModel());
+        to.setEnchantmentGlintOverride(true);
+    }
+
     /** 给装备加上配置里的自带附魔（已有更高等级的保留高的）。 */
     static void applyEnchants(ItemMeta meta, GearCatalog.Piece piece) {
         for (Map.Entry<String, Integer> en : piece.enchants().entrySet()) {

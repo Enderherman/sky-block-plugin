@@ -92,6 +92,9 @@ final class ListMenu extends Menu {
         if (!z.text().isEmpty()) {
             lore.add("&f" + z.text());
         }
+        if (z.kind() == Prize.Kind.SKIN) {
+            lore.add("&f武器外观，只换样子，没有加成");
+        }
         if (z.kind() == Prize.Kind.TITLE) {
             lore.add("&f好看用的，没有加成");
         }
@@ -106,11 +109,17 @@ final class ListMenu extends Menu {
     }
 
     static Menu looks(ChoujiangPlugin plugin, Player p) {
-        return new ListMenu(plugin, "&0我的外观", "&f还没有走路粒子或进服烟花", () -> {
+        return new ListMenu(plugin, "&0我的外观", "&f还没有外观", () -> {
             UUID id = p.getUniqueId();
             Book book = plugin.book();
             List<Row> out = new ArrayList<>();
             for (Prize z : plugin.pool().prizes().values()) {
+                if (book.has(id, z.id()) && z.kind() == Prize.Kind.SKIN) {
+                    boolean on = z.id().equals(Skins.on(p.getInventory().getItemInMainHand()));
+                    out.add(new Row(Text.icon(z.icon(), z.name(), true, List.of("&f" + z.text(), "&f只换样子，伤害和附魔不变",
+                            on ? "&a手上这把正在用，点一下换回原样" : "&e把武器拿在主手，点一下换上")), t -> plugin.skins().toggle(p, z)));
+                    continue;
+                }
                 if (!book.has(id, z.id()) || z.kind() != Prize.Kind.TRAIL && z.kind() != Prize.Kind.JOIN) {
                     continue;
                 }

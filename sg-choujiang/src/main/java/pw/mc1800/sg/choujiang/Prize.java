@@ -12,14 +12,16 @@ import org.bukkit.inventory.meta.SkullMeta;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** 一样奖品，读自 config.yml 的 prizes。写错了直接抛异常，整个抽奖不开，免得抽到空的。 */
 record Prize(String id, Kind kind, String ref, String name, Material icon, String text, boolean once, int price,
-             Particle particle, List<ItemStack> items) {
+             Particle particle, Map<String, String> fits, List<ItemStack> items) {
 
-    enum Kind {GEAR, TITLE, TRAIL, JOIN, ITEMS}
+    enum Kind {GEAR, TITLE, TRAIL, JOIN, SKIN, ITEMS}
 
     static Prize read(String id, ConfigurationSection c) {
         Kind kind = Kind.valueOf(c.getString("kind", "").toUpperCase());
@@ -27,9 +29,22 @@ record Prize(String id, Kind kind, String ref, String name, Material icon, Strin
         if (icon == null) {
             throw new IllegalArgumentException(id + " 的 icon 不对");
         }
-        Particle particle = kind == Kind.TRAIL ? Particle.valueOf(c.getString("particle")) : null;
+        Particle particle = kind == Kind.TRAIL || kind == Kind.SKIN && c.contains("particle") ? Particle.valueOf(c.getString("particle")) : null;
         if (particle != null && particle.getDataType() != Void.class) {
             throw new IllegalArgumentException(id + " 的粒子要带参数，用不了");
+        }
+        Map<String, String> fits = new HashMap<>();
+        if (kind == Kind.SKIN) {
+            ConfigurationSection f = c.getConfigurationSection("fits");
+            if (f == null) {
+                throw new IllegalArgumentException(id + " 没写 fits");
+            }
+            for (String k : f.getKeys(false)) {
+                if (Material.matchMaterial(f.getString(k)) == null) {
+                    throw new IllegalArgumentException(id + " 的 fits 里没有这种样子：" + f.getString(k));
+                }
+                fits.put(k, f.getString(k));
+            }
         }
         List<ItemStack> items = new ArrayList<>();
         for (String s : c.getStringList("items")) {
@@ -39,7 +54,7 @@ record Prize(String id, Kind kind, String ref, String name, Material icon, Strin
             throw new IllegalArgumentException(id + " 没写清楚给什么");
         }
         return new Prize(id, kind, c.getString("id"), c.getString("name", id), icon, c.getString("text", ""),
-                kind != Kind.ITEMS || c.getBoolean("once"), c.getInt("price"), particle, items);
+                kind != Kind.ITEMS || c.getBoolean("once"), c.getInt("price"), particle, fits, items);
     }
 
     /** 往期柜卖不卖。 */

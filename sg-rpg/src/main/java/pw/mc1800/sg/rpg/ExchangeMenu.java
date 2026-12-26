@@ -559,6 +559,7 @@ final class ExchangeMenu implements Listener {
                 }
                 Gems.copy(prev.getItemMeta().getPersistentDataContainer(), m.getPersistentDataContainer());   // 宝石也跟着走
                 m.lore(GearItems.lines(GearItems.describe(cat, piece, p.getName(), m.getPersistentDataContainer())));
+                GearItems.copySkin(prev.getItemMeta(), m);
                 made.setItemMeta(m);
             }
         }

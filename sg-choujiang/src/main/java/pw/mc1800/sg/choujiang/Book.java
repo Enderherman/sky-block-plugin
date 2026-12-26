@@ -1,5 +1,6 @@
 package pw.mc1800.sg.choujiang;
 
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import pw.mc1800.sg.yaml.SafeYaml;
 
@@ -84,6 +85,21 @@ final class Book {
 
     void waiting(UUID id, List<String> left) {
         y.set(at(id, "waiting"), left.isEmpty() ? null : left);
+    }
+
+    /** 所有有存档的人。 */
+    List<UUID> players() {
+        ConfigurationSection s = y.getConfigurationSection("players");
+        return s == null ? List.of() : s.getKeys(false).stream().map(UUID::fromString).toList();
+    }
+
+    /** 补发了外观但人不在，等他进服告诉他。 */
+    List<String> news(UUID id) {
+        return y.getStringList(at(id, "news"));
+    }
+
+    void news(UUID id, List<String> prizes) {
+        y.set(at(id, "news"), prizes.isEmpty() ? null : prizes);
     }
 
     String trail(UUID id) {

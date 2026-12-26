@@ -24,12 +24,17 @@ trail-off-worlds: [shuaguai, shenyuan, pvp]
 #   gear  装备，id 是 SG-RPG 的装备 id，用 /dh give 发，绑定本人
 #   title 称号，id 是 SG-Title 的称号 id
 #   trail 走路时脚下的粒子；join 进服时的烟花
+#   skin  武器外观，在「我的外观」里换。fits 写什么能套、套上变成哪种原版物品的样子：装备 id，或 sword、axe；particle 是挥动时飘的，不写就不飘
 #   items 物品，写法同 /give，后面空一格写数量；head:名字|贴图 是装饰头颅
 # price：这一期结束后在往期柜里卖多少金币，不写就不卖。
 prizes:
   shanshuo: {kind: gear, id: shenjian, name: '&d神器 · 闪烁', icon: SHEARS, text: '右键朝准星闪现，绑定本人'}
   kaishan: {kind: gear, id: kaishan_gao, name: '&6开山镐', icon: NETHERITE_PICKAXE, text: '3x3 范围挖掘，绑定本人'}
   famu: {kind: gear, id: famu_fu, name: '&6伐木斧', icon: NETHERITE_AXE, text: '砍一下倒整棵树，绑定本人'}
+  w_yingren: {kind: skin, name: '&d武器外观 · 樱刃', icon: COPPER_SWORD, text: '兑换来的剑和斧都能用，挥动时飘樱花瓣',
+          fits: {sword: copper_sword, axe: copper_axe}, particle: CHERRY_LEAVES}
+  w_changqiang: {kind: skin, name: '&d闪烁外观 · 樱花长枪', icon: COPPER_SPEAR, text: '闪烁专用，挥动时飘樱花瓣',
+          fits: {shenjian: copper_spear}, particle: CHERRY_LEAVES}
   t_ouhuang: {kind: title, id: ouhuang, name: '&6称号 [欧皇驾到]', icon: NAME_TAG, price: 100000}
   t_jinli: {kind: title, id: jinli, name: '&c称号 [锦鲤附体]', icon: NAME_TAG, price: 100000}
   t_tianxuan: {kind: title, id: tianxuan, name: '&b称号 [天选之人]', icon: NAME_TAG, price: 100000}
@@ -81,7 +86,7 @@ prizes:
 # 排到最后一段以后没有新的，最后一期会一直开着，提前 7 天开始提醒 OP。
 periods:
   - name: '&d第一期 · 闪烁'
-    jackpot: [t_ouhuang, shanshuo]
+    jackpot: [t_ouhuang, w_yingren, w_changqiang, shanshuo]
     spare: [xingguang, yinfu]
     cosmetic: [huaban, xuehua, yanhua, lanxi, facai, keting, dongwu]
     block: [b_haijing, b_anhai, b_hai, b_shujia, b_diaoshu, b_jiangtai, b_deng, b_tongdeng, b_tongshan, b_tong, b_yangtong, b_boli, b_zhankuang, b_guan]
