@@ -113,11 +113,23 @@ public final class ZhuangxiuPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
+    private static boolean emptySneak(Player p) {
+        return p.isSneaking() && p.getInventory().getItemInMainHand().isEmpty();
+    }
+
+    /** 抱生物（ClickMobs）也是蹲下空手右键，会先把盔甲架抱走，所以抢在它前面拦下。 */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onCarry(PlayerInteractEntityEvent e) {
+        if (e.getRightClicked() instanceof ArmorStand && emptySneak(e.getPlayer())) {
+            e.setCancelled(true);
+        }
+    }
+
     /** 蹲下空手右键盔甲架。别的保护插件拦下的不管；看不见又动不了的装饰架（marker）点不到。 */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onStand(PlayerInteractAtEntityEvent e) {
         Player p = e.getPlayer();
-        if (!(e.getRightClicked() instanceof ArmorStand stand) || !p.isSneaking() || !p.getInventory().getItemInMainHand().isEmpty()) {
+        if (!(e.getRightClicked() instanceof ArmorStand stand) || !emptySneak(p)) {
             return;
         }
         e.setCancelled(true);
