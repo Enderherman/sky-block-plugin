@@ -215,7 +215,7 @@ for n in ('SG-RPG-1.14.2.jar', 'SG-Quest-1.7.1.jar'):
     live = [os.path.basename(f) for f in glob.glob(P(n.rsplit('-', 1)[0] + '-[0-9]*.jar'))]
     if len(live) != 1: die(f'{n} 线上是 {live}')
     shutil.copyfile(os.path.join(BIN, n), os.path.join(OUT, 'update', live[0]))
-for n in ('SG-Choujiang-1.1.1.jar', 'SG-Zhuangxiu-1.0.2.jar', 'SG-Gengxin-1.0.0.jar'):
+for n in ('SG-Choujiang-1.1.1.jar', 'SG-Zhuangxiu-1.0.3.jar', 'SG-Gengxin-1.0.0.jar'):
     if glob.glob(P(n.rsplit('-', 1)[0] + '-[0-9]*.jar')): die(n + ' 已经装了')
     shutil.copyfile(os.path.join(BIN, n), os.path.join(OUT, 'plugins', n))
 if sha(GSIT) != '6e27c8624c822fcb438757f6f7081161b650d823d4f227979287a9c1d2b16799': die('GSit 校验值不对')

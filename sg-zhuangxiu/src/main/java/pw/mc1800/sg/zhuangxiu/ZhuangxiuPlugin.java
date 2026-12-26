@@ -14,7 +14,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -113,23 +112,15 @@ public final class ZhuangxiuPlugin extends JavaPlugin implements Listener {
         return true;
     }
 
-    private static boolean emptySneak(Player p) {
-        return p.isSneaking() && p.getInventory().getItemInMainHand().isEmpty();
-    }
-
-    /** 抱生物（ClickMobs）也是蹲下空手右键，会先把盔甲架抱走，所以抢在它前面拦下。 */
+    /**
+     * 蹲下空手右键盔甲架。抱生物（ClickMobs）用的是同一个动作，会把盔甲架抱走，所以抢在最前面拦下；
+     * 能不能动由 canEdit 判断，不等别的保护插件。看不见又动不了的装饰架（marker）点不到。
+     * 26.3 点一下实体只发 PlayerInteractAtEntityEvent，听父类也收得到。
+     */
     @EventHandler(priority = EventPriority.LOWEST)
-    public void onCarry(PlayerInteractEntityEvent e) {
-        if (e.getRightClicked() instanceof ArmorStand && emptySneak(e.getPlayer())) {
-            e.setCancelled(true);
-        }
-    }
-
-    /** 蹲下空手右键盔甲架。别的保护插件拦下的不管；看不见又动不了的装饰架（marker）点不到。 */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onStand(PlayerInteractAtEntityEvent e) {
+    public void onStand(PlayerInteractEntityEvent e) {
         Player p = e.getPlayer();
-        if (!(e.getRightClicked() instanceof ArmorStand stand) || !emptySneak(p)) {
+        if (!(e.getRightClicked() instanceof ArmorStand stand) || !p.isSneaking() || !p.getInventory().getItemInMainHand().isEmpty()) {
             return;
         }
         e.setCancelled(true);

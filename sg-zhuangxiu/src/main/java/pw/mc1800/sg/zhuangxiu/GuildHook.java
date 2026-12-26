@@ -5,7 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import pw.mc1800.sg.guild.api.GuildLandApi;
 
-/** 只有装了 SG-Guild 才会加载。公会世界里只有自己公会的地能动。公会插件自己拦不到蹲下右键盔甲架，所以在这里查。 */
+/** 只有装了 SG-Guild 才会加载。公会世界里只有自己公会的地能动。盔甲架的点击在最前面就拦下了，轮不到公会插件，所以在这里查。 */
 final class GuildHook {
 
     private GuildHook() {
