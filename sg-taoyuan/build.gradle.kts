@@ -1,5 +1,5 @@
 // SG-Taoyuan：生存一区「共建桃花源」和「农夫厨房」。玩家交材料一截一截盖起主城新建筑，盖好就开放新玩法。
-version = "1.1.0"
+version = "1.2.0"
 
 repositories {
     maven("https://mvn.lumine.io/repository/maven-public/")

@@ -514,36 +514,75 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
         g.acts.put(slot, s -> p.closeInventory());
     }
 
+    /** 从共建菜单进来的几个界面，关闭旁边放一个返回。 */
+    private void back(Gui g, int slot, Player p) {
+        g.inv.setItem(slot, Text.icon(Material.CHERRY_SAPLING, Text.c("&e返回共建桃花源"), List.of(), false));
+        g.acts.put(slot, s -> openProject(p));
+    }
+
+    /** 共建桃花源：上面一行是每座楼，盖好的点了就进；下面一行给正在盖的那座交材料。 */
     void openProject(Player p) {
-        if (!project.open()) {
-            p.sendMessage(Text.c("&6[共建] &7现在没有在盖的房子，开工会全服通知。"));
-            return;
+        Gui g = gui(6, "&8共建桃花源");
+        closeAct(g, 49, p);
+        boolean working = project.open() && !project.finished();
+        List<Component> top = new ArrayList<>(List.of(
+                Text.c("&f大家一起交材料，把主城的房子一座座盖起来。"),
+                Text.c("&f盖好一座，就多一样玩法。"),
+                Text.c("")));
+        if (working) {
+            top.add(Text.c("&f正在盖：&6" + project.name()));
+            top.add(Text.c(Text.bar(project.progress()) + " &e" + (int) (project.progress() * 100) + "%"));
+        } else {
+            top.add(Text.c("&7现在没有在盖的房子，开工会全服通知。"));
         }
-        Gui g = gui(5, "&8共建 · " + project.name());
-        closeAct(g, 40, p);
-        g.inv.setItem(4, Text.icon(Material.CHERRY_SAPLING, Text.c("&6&l" + project.name()), List.of(
-                Text.c("&f大家一起交材料，把它盖起来。"),
-                Text.c("&f每交满一个包，房子就多盖好一截。"),
-                Text.c(""),
-                Text.c(Text.bar(project.progress()) + " &e" + (int) (project.progress() * 100) + "%")), false));
-        int slot = 20;
-        for (Pack pack : project.packs().values()) {
-            g.inv.setItem(slot, project.icon(p, pack));
-            g.acts.put(slot, s -> {
-                project.donate(p, pack);
-                openProject(p);
-            });
-            slot++;
-        }
-        ConfigurationSection r = getConfig().getConfigurationSection("reward");
-        List<Component> lore = new ArrayList<>();
-        r.getStringList("text").forEach(t -> lore.add(Text.c(t)));
-        g.inv.setItem(31, Text.icon(Material.GOLD_INGOT, Text.c("&e有什么奖励"), lore, false));
-        if (kitchen.open()) {
-            g.inv.setItem(44, Text.icon(Material.SMOKER, Text.c("&6去食肆做菜"), List.of(), false));
-            g.acts.put(44, s -> openKitchen(p));
+        g.inv.setItem(4, Text.icon(Material.CHERRY_SAPLING, Text.c("&d&l共建桃花源"), top, false));
+        halls(g, p);
+        if (working) {
+            var side = Text.icon(Material.ORANGE_STAINED_GLASS_PANE, Text.c("&6&l交材料 · " + project.name()), List.of(
+                    Text.c("&f点右边的包，把背包里对得上的都交进去。"),
+                    Text.c("&f每交满一个包，房子就多盖好一截。")), false);
+            g.inv.setItem(27, side);
+            g.inv.setItem(35, side);
+            int slot = 29;
+            for (Pack pack : project.packs().values()) {
+                g.inv.setItem(slot, project.icon(p, pack));
+                g.acts.put(slot, s -> {
+                    project.donate(p, pack);
+                    openProject(p);
+                });
+                slot++;
+            }
+            List<Component> lore = new ArrayList<>();
+            getConfig().getStringList("reward.text").forEach(t -> lore.add(Text.c(t)));
+            g.inv.setItem(40, Text.icon(Material.GOLD_INGOT, Text.c("&e交材料有什么奖励"), lore, false));
         }
         p.openInventory(g.inv);
+    }
+
+    /** 每座楼一个按钮，居中排在第二行，最多七座。 */
+    private void halls(Gui g, Player p) {
+        ConfigurationSection c = getConfig().getConfigurationSection("halls");
+        List<String> ids = c == null ? List.of() : c.getKeys(false).stream().limit(7).toList();
+        int slot = 13 - ids.size() / 2;
+        for (String id : ids) {
+            boolean open = project.opened(id);
+            String cmd = c.getString(id + ".command", "");
+            List<Component> lore = new ArrayList<>();
+            c.getStringList(id + ".text").forEach(t -> lore.add(Text.c("&f" + t)));
+            lore.add(Text.c("&7在" + c.getString(id + ".where")));
+            lore.add(Text.c(""));
+            if (!open) {
+                project.waiting(id).forEach(t -> lore.add(Text.c(t)));
+            } else {
+                lore.add(Text.c(cmd.isEmpty() ? "&a已经开张，直接过去就能用" : "&a点击打开 &7/" + cmd));
+            }
+            Material look = Material.valueOf(c.getString(id + ".icon"));
+            g.inv.setItem(slot, Text.icon(open ? look : Material.GRAY_DYE, Text.c((open ? "&6&l" : "&7&l") + c.getString(id + ".name")), lore, open));
+            if (open && !cmd.isEmpty()) {
+                g.acts.put(slot, s -> p.performCommand(cmd));
+            }
+            slot++;
+        }
     }
 
     void openKitchen(Player p) {
@@ -553,6 +592,7 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
         }
         Gui g = gui(6, "&8桃源食肆");
         closeAct(g, 49, p);
+        back(g, 48, p);
         List<Dish> list = dishes.values().stream().sorted(java.util.Comparator.comparing(Dish::kind)).toList();
         int[] slots = {9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 23, 24, 27, 28, 29};
         int i = 0;
@@ -606,6 +646,7 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
         }
         Gui g = gui(5, "&8桃源酒坊");
         closeAct(g, 40, p);
+        back(g, 39, p);
         Meal now = buffs.current(p, Buffs.Slot.DRINK);
         g.inv.setItem(4, Text.icon(Material.BREWING_STAND, Text.c("&6&l桃源酒坊"), List.of(
                 Text.c("&f在自己家里搭锅、蒸馏器和木桶，慢慢酿。"),
@@ -646,6 +687,7 @@ public final class TaoyuanPlugin extends JavaPlugin implements Listener {
         int at = Math.clamp(page, 0, pages - 1);
         Gui g = gui(6, "&8万物图鉴 · " + (at + 1) + "/" + pages);
         closeAct(g, 49, p);
+        back(g, 48, p);
         for (int i = 0; i < 36 && at * 36 + i < list.size(); i++) {
             g.inv.setItem(9 + i, museum.icon(list.get(at * 36 + i)));
         }

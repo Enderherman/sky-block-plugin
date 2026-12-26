@@ -18,6 +18,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -149,6 +151,43 @@ final class Project {
     /** 一座楼（共建的或加盖的）盖好没有，盖好就能用里面的玩法。 */
     boolean opened(String id) {
         return finished(id) || state.getBoolean("extra." + id + ".done", false);
+    }
+
+    /** 一座还没盖好的楼现在到哪一步了，写在共建菜单的按钮上。 */
+    List<String> waiting(String id) {
+        ConfigurationSection ex = plugin.getConfig().getConfigurationSection("extras." + id);
+        if (ex != null) {
+            String after = ex.getString("after", "");
+            return List.of(finished(after)
+                    ? "&e" + date(state.getLong("phase." + after + ".finished-at") + ex.getInt("days") * DAY) + "自动盖好"
+                    : "&7「" + phaseName(after) + "」开张 " + ex.getInt("days") + " 天后自动盖好", "&7不用交材料");
+        }
+        if (id.equals(phase)) {
+            return laid ? List.of("&a正在盖 " + Text.bar(progress()) + " &e" + (int) (progress() * 100) + "%", "&f材料在下面一行交")
+                    : List.of("&e马上开工");
+        }
+        List<String> order = plugin.getConfig().getStringList("phase-order");
+        int i = order.indexOf(id);
+        List<String> out = new ArrayList<>(List.of("&7还没开工"));
+        if (id.equals(next()) && laid) {
+            boolean due = System.currentTimeMillis() >= nextAt();
+            if (!finished()) {
+                out.add("&7「" + name() + "」盖好后开工" + (due ? "" : "，最早 " + date(nextAt())));
+            } else {
+                out.add(due ? "&e马上开工" : "&e" + date(nextAt()) + "开工");
+            }
+        } else if (i > 0) {
+            out.add("&7排在「" + phaseName(order.get(i - 1)) + "」后面");
+        }
+        return out;
+    }
+
+    private String phaseName(String id) {
+        return plugin.getConfig().getString("phases." + id + ".name", id);
+    }
+
+    private static String date(long at) {
+        return DateTimeFormatter.ofPattern("M 月 d 日").format(Instant.ofEpochMilli(at).atZone(Season.ZONE));
     }
 
     /** 已经动工的各期，按先后。 */

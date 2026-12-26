@@ -255,3 +255,12 @@ dishes:
     cost: ['good:CARROT 4', 'good:WHEAT 1', 'EGG 4'], story: ['兔子看了都走不动路。']}
   nanguapai: {name: '&6南瓜派', look: PUMPKIN_PIE, kind: ROAD, minutes: 60, value: 9,
     cost: ['good:WHEAT 2', 'PUMPKIN 6', 'EGG 4', 'SUGAR 2'], story: ['切成小块，路上分给朋友。']}
+
+# ---------- 共建菜单 ----------
+# /gongjian 第二行的楼，按顺序，最多 7 座。盖好的点了等于玩家自己输入 command（空着就只是说明），没盖好的显示进度
+halls:
+  shisi: {name: '桃源食肆', icon: SMOKER, where: '主城南门旁', command: chufang, text: ['做菜，吃了有增益', '每天的订单换金币和宝石袋']}
+  jiufang: {name: '桃源酒坊', icon: BREWING_STAND, where: '食肆后院', command: jiufang, text: ['六种喝的怎么酿', '一道菜加一杯喝的，可以同时生效']}
+  matou: {name: '渔港码头', icon: FISHING_ROD, where: '主城东边河旁', command: yuwang, text: ['鱼王榜：每种鱼最大的一条是谁钓的']}
+  zhenbao: {name: '珍宝阁', icon: AMETHYST_CLUSTER, where: '主城西边竹林旁', command: zhenbao, text: ['万物图鉴：每种东西捐一件，全服一起点亮']}
+  wenquan: {name: '桃源温泉', icon: WATER_BUCKET, where: '主城北边樱花林里', command: '', text: ['在池子里泡满一分钟', '两小时里种田、砍树多收，技能经验也多']}
