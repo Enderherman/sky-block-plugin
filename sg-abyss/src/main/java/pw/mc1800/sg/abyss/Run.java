@@ -754,7 +754,8 @@ final class Run {
         if (skip > 0 && members.stream().anyMatch(m -> m.has(Relic.SHALOU))) {
             skip += 8;
         }
-        boolean jump = type == Room.FIGHT && sec < skip && !isBoss(floor + 1);
+        // 首领层和它前一层（一定有商人和营地）都不能跳过
+        boolean jump = type == Room.FIGHT && sec < skip && !isBoss(floor + 1) && !isBoss(floor + 2);
         if (jump) {
             cleared = floor + 1;
         }
@@ -869,12 +870,18 @@ final class Run {
                 lore.add("&f场景：&b" + Arena.SCENES[scene]);
             }
             lore.add(t.desc);
+            if (t == Room.SHOP) {
+                lore.add("&f你现在有 &e" + leader().coins + " &f塔币");
+            }
             lore.add("");
             lore.add("&e点击前往");
             c.add(t.icon, 1, (t == Room.ELITE ? "&6&l" : t.fight() ? "&c&l" : "&a&l") + t.title, lore, t == Room.ELITE, () -> {
                 go(next, t, scene);
                 return true;
             });
+        }
+        if (isBoss(next + 1)) {
+            sayAll("&f再下一层就是首领，这层可以去&a商人&f花塔币，或去&a营地&f休整");
         }
         restartClock();
         Member lead = leader();
@@ -889,7 +896,7 @@ final class Run {
         }
     }
 
-    /** 下一层的两三扇门：一定有战斗；每 5 层最多歇两次，首领前一层一定有一次歇脚的机会。 */
+    /** 下一层的门：一定有战斗。首领前一层固定有商人和营地；其余层有几率出不打怪的门，每 5 层最多歇两次。 */
     private List<Object[]> doorsFor(int next) {
         List<Object[]> l = new ArrayList<>();
         int a = otherScene(-1);
@@ -897,9 +904,11 @@ final class Run {
         if (next >= 3 && rnd.nextInt(100) < cfg().getInt("doors.elite", 55)) {
             l.add(new Object[]{Room.ELITE, otherScene(a)});
         }
-        boolean before = isBoss(next + 1);
-        if (quiet < 2 && (before || type.fight() && next > 2 && rnd.nextInt(100) < cfg().getInt("doors.quiet", 40))) {
-            List<Room> q = before ? List.of(Room.CAMP, Room.SHOP) : List.of(Room.CHEST, Room.SHOP, Room.EVENT, Room.EVENT);
+        if (isBoss(next + 1)) {
+            l.add(new Object[]{Room.SHOP, -1});
+            l.add(new Object[]{Room.CAMP, -1});
+        } else if (quiet < 2 && type.fight() && next > 2 && rnd.nextInt(100) < cfg().getInt("doors.quiet", 40)) {
+            List<Room> q = List.of(Room.CHEST, Room.SHOP, Room.EVENT, Room.EVENT);
             l.add(new Object[]{q.get(rnd.nextInt(q.size())), -1});
         }
         if (l.size() == 1) {

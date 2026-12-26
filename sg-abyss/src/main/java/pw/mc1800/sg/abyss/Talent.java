@@ -9,7 +9,7 @@ enum Talent {
     HUTI("护体", Material.IRON_CHESTPLATE, "受到的伤害 &a-%s%%", 2, 5, 40),
     XUNJIE("迅捷", Material.SUGAR, "移动速度 &a+%s%%", 2, 3, 40),
     YUHE("愈合", Material.GLISTERING_MELON_SLICE, "每清一层多回复 &a%s%%&7 生命", 2, 4, 30),
-    XINGNANG("行囊", Material.BUNDLE, "开局带 &a%s&7 塔币", 25, 4, 20),
+    XINGNANG("行囊", Material.GOLD_NUGGET, "开局带 &a%s&7 塔币", 25, 4, 20),
     HUIYAN("慧眼", Material.SPYGLASS, "每局 &a%s&7 次重抽祝福", 1, 3, 50),
     ZHENCANG("珍藏", Material.DIAMOND, "祝福出现珍品（直接 2 级）的几率 &a+%s%%", 3, 4, 40),
     XIANSHOU("先手", Material.NETHER_STAR, "开局先选 &a%s&7 个祝福", 1, 2, 120),
