@@ -197,6 +197,44 @@ event:
 ruins:
   # 走到离没开过的遗迹宝箱水平 distance 格内，提示大概方向和深浅；同一座 repeat-minutes 分钟内不重复。kinds 是哪些遗迹要提示
   hint: { enabled: true, distance: 48, repeat-minutes: 10, kinds: [shallow, deep] }
+  # 提示里用的中文名：左边的词出现在建筑模板名里就用右边的名字，几个都出现用最长的；default 是都对不上时的叫法
+  names:
+    default: 遗迹
+    airballoon: 热气球
+    boat: 帆船
+    raft: 木筏
+    cistern: 蓄水池
+    cropfarm: 农家小屋
+    graveyard: 墓地
+    tomb: 古墓
+    waypoint: 路标石台
+    well: 水井
+    skyisland: 浮空小岛
+    large_skyisland: 浮空大岛
+    dungeon: 地牢
+    circledungeon: 圆形地牢
+    smalldungeon: 小地牢
+    _mine_: 小矿洞
+    mine_connector: 矿道
+    mine_oredeposit: 矿脉矿洞
+    mine_storage: 矿洞仓库
+    mine_surfacebore: 竖井矿场
+    mine_tailingdump: 废石矿坑
+    lostcivilizations_free_mines: 废弃矿洞
+    lostcivilizations_free_flagship: 失落文明遗址
+    crystalcave: 水晶洞
+    lostlake: 地下湖
+    prison: 地下监牢
+    ruins: 地下废墟
+    verticalcave: 垂直溶洞
+    bridgecave: 断桥洞窟
+    exploration_flagship: 大型据点
+    floatingfortress: 浮空要塞
+    temple: 神庙
+    undergroundtemple: 地下神殿
+    tower: 高塔
+    waterhouse: 水上高屋
+    watertemplesmall: 水上小神殿
   # 会盖到要塞、古城、村庄这类原版建筑的遗迹不生成；这里列的不用避开（矿井到处都是，全避开地下就没几座遗迹了）
   ignore-structures: [mineshaft, mineshaft_mesa, nether_fossil]
   filler: ["TORCH 4-12 0.6", "COAL 3-8 0.5", "IRON_INGOT 1-4 0.4", "ARROW 6-16 0.4", "EXPERIENCE_BOTTLE 1-4 0.3", "EMERALD 2-5 0.6", "DIAMOND 1-2 0.4", "NETHERITE_INGOT 1 0.02",
